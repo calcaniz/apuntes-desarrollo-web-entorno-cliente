@@ -4,8 +4,6 @@ title: UP04 · Introducción a Vue y al entorno del navegador
 
 ---
 
-## 2. Introducción a Vue y al entorno del navegador
-
 Hasta ahora hemos utilizado TypeScript para trabajar con datos, funciones, objetos y clases. En esta unidad aplicaremos estos conocimientos a la construcción de interfaces capaces de responder a las acciones del usuario.
 
 Estudiaremos dos formas de hacerlo:
@@ -43,6 +41,8 @@ Este enfoque es **imperativo** porque indicamos expresamente:
 3. En qué orden debe ejecutarse.
 
 Cuando la interfaz contiene muchos elementos y estados, estas operaciones pueden resultar difíciles de organizar.
+
+!!! salto-pagina-pdf ""
 
 ### 2.2. Creación de un proyecto Vue
 
@@ -123,6 +123,8 @@ En `index.html` encontramos el elemento que será controlado por Vue:
 !!! nota "Herramientas posteriores"
 
     Vue Router y Pinia no son necesarios todavía. Los incorporaremos cuando desarrollemos aplicaciones Vue más completas.
+
+!!! salto-pagina-pdf ""
 
 ### 2.3. Desarrollo declarativo y `script setup`
 
@@ -216,6 +218,9 @@ Dentro de `<script setup>` accedemos al dato mediante `.value`. En `<template>`,
 | `.value` | Accede al valor desde TypeScript. |
 | `{{ }}` | Muestra un dato en la plantilla. |
 | `@click` | Responde a un evento. |
+
+
+!!! salto-pagina-pdf ""
 
 ### 2.5. Componentes Vue
 

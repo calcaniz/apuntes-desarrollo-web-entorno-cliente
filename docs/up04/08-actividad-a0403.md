@@ -237,100 +237,11 @@ mensaje.textContent = /* TODO */;
 
 El mensaje debe incluir el nombre del evento seleccionado.
 
-### 9. Detectar la selección de una tarjeta
-
-Si no se ha pulsado un botón, comprueba si la pulsación se ha realizado dentro de una tarjeta:
-
-```ts
-const tarjeta =
-  elementoPulsado.closest<HTMLElement>(".evento");
-
-if (tarjeta === null) {
-  return;
-}
-```
-
-Antes de seleccionar la nueva tarjeta, elimina la clase `.seleccionado` de las anteriores:
-
-```ts
-catalogo
-  .querySelectorAll<HTMLElement>(
-    ".evento.seleccionado"
-  )
-  .forEach((elemento) => {
-    elemento.classList.remove("seleccionado");
-  });
-```
-
-Añade la clase a la tarjeta pulsada:
-
-```ts
-tarjeta.classList.add("seleccionado");
-```
-
-Localiza el evento correspondiente y muestra su información:
-
-```ts
-const eventoId =
-  Number(tarjeta.dataset.eventoId);
-
-const eventoSeleccionado =
-  eventos.find((evento) => evento.id === eventoId);
-
-if (eventoSeleccionado !== undefined) {
-  mensaje.textContent =
-    `${eventoSeleccionado.nombre} · ` +
-    `${eventoSeleccionado.localidad} · ` +
-    `${eventoSeleccionado.fecha}`;
-}
-```
 
 ### 10. Completar el manejador
 
-La estructura final del manejador será:
-
-```ts
-function gestionarInteraccionCatalogo(
-  evento: MouseEvent
-): void {
-  if (!(evento.target instanceof Element)) {
-    return;
-  }
-
-  const elementoPulsado = evento.target;
-
-  const boton =
-    elementoPulsado.closest<HTMLButtonElement>(
-      ".boton-inscripcion"
-    );
-
-  if (boton !== null) {
-    const tarjeta =
-      boton.closest<HTMLElement>(".evento");
-
-    if (tarjeta !== null) {
-      gestionarInscripcion(tarjeta, boton);
-    }
-
-    return;
-  }
-
-  const tarjeta =
-    elementoPulsado.closest<HTMLElement>(".evento");
-
-  if (tarjeta === null) {
-    return;
-  }
-
-  // TODO: desmarcar las tarjetas anteriores.
-
-  // TODO: seleccionar la tarjeta pulsada.
-
-  // TODO: localizar el evento.
-
-  // TODO: mostrar sus datos.
-}
-```
+* Todas los eventos seleccionados que previamente tengan la clase "seleccionado" deben de perderla.
+* Todos los botones deshabilitados deben perder este estado y quedarse únicamente el seleccionado.
 
 ### 11. Comprobar el burbujeo
 

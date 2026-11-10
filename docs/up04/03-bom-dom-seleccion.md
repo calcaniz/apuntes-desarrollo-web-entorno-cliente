@@ -191,6 +191,8 @@ console.log(document.documentElement);
 console.log(document.body);
 ```
 
+!!! salto-pagina-pdf ""
+
 ### 3.6. Selección de elementos
 
 Para trabajar con un elemento debemos localizarlo dentro del documento.

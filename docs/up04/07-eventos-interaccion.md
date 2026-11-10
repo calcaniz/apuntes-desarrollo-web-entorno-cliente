@@ -14,7 +14,7 @@ Algunos ejemplos son:
 - Enviar un formulario.
 - Terminar de cargar el documento.
 
-### 7.1. Tipos de eventos
+### 5.1. Tipos de eventos
 
 Los eventos más habituales pueden agruparse de la siguiente forma:
 
@@ -28,7 +28,10 @@ Los eventos más habituales pueden agruparse de la siguiente forma:
 
 No es necesario memorizar todos los eventos. Debemos seleccionar el que represente mejor la interacción que queremos detectar.
 
-### 7.2. Registrar un manejador
+
+!!! salto-pagina-pdf ""
+
+### 5.2. Registrar un manejador
 
 El método `addEventListener()` permite ejecutar una función cuando se produce un evento:
 
@@ -50,7 +53,7 @@ boton?.addEventListener("click", () => {
 
 La función ejecutada recibe el nombre de **manejador** o *listener*.
 
-### 7.3. Utilizar una función con nombre
+### 5.3. Utilizar una función con nombre
 
 También podemos declarar el manejador por separado:
 
@@ -83,7 +86,7 @@ boton?.removeEventListener(
 
 Para eliminarlo debemos proporcionar la misma función que utilizamos al registrarlo.
 
-### 7.4. El objeto `Event`
+### 5.4. El objeto `Event`
 
 El navegador proporciona información sobre el evento mediante un objeto:
 
@@ -105,7 +108,7 @@ boton?.addEventListener(
 | `currentTarget` | Elemento cuyo manejador se está ejecutando. |
 | `defaultPrevented` | Indica si se ha cancelado la acción predeterminada. |
 
-### 7.5. `target` y `currentTarget`
+### 5.5. `target` y `currentTarget`
 
 Supongamos que un botón contiene un elemento interno:
 
@@ -134,7 +137,7 @@ boton?.addEventListener(
 
 Como sabemos que el manejador está registrado en un botón, podemos realizar la aserción a `HTMLButtonElement`.
 
-### 7.6. Añadir eventos a varios elementos
+### 5.6. Añadir eventos a varios elementos
 
 Podemos seleccionar todos los botones y registrar un manejador en cada uno:
 
@@ -154,7 +157,7 @@ botones.forEach((boton) => {
 
 Si las tarjetas se generan antes de registrar los manejadores, los botones estarán disponibles y podrán seleccionarse correctamente.
 
-### 7.7. Identificar el evento seleccionado
+### 5.7. Identificar el evento seleccionado
 
 Cada botón se encuentra dentro de una tarjeta con un atributo `data-evento-id`.
 
@@ -194,7 +197,7 @@ Los valores almacenados en `dataset` son cadenas de texto. Si necesitamos un nú
 const id = Number(eventoId);
 ```
 
-### 7.8. Propagación y burbujeo
+### 5.8. Propagación y burbujeo
 
 Los elementos HTML se encuentran anidados unos dentro de otros. Por ejemplo, el botón de inscripción está dentro de una tarjeta y la tarjeta está dentro del catálogo:
 
@@ -263,7 +266,7 @@ Solo hemos realizado una pulsación, pero el mismo evento ha alcanzado los manej
 
 Esta propagación permite que un elemento padre detecte las acciones producidas en sus descendientes.
 
-### 7.9. Detener el burbujeo
+### 5.9. Detener el burbujeo
 
 En algunas situaciones queremos que el evento sea gestionado únicamente por el elemento pulsado.
 
@@ -303,7 +306,7 @@ Iniciar inscripción
 
 No debemos detener el burbujeo automáticamente. En muchas situaciones resulta útil que el evento llegue hasta un elemento padre.
 
-### 7.10. Delegación de eventos
+### 5.10. Delegación de eventos
 
 El burbujeo permite registrar un único manejador en el catálogo en lugar de añadir uno a cada botón.
 
@@ -371,7 +374,7 @@ Este procedimiento recibe el nombre de **delegación de eventos**:
 
     No. El clic del nuevo botón también burbujeará hasta el catálogo.
 
-### 7.11. Comportamiento predeterminado
+### 5.11. Comportamiento predeterminado
 
 Algunos elementos tienen una acción predeterminada:
 
@@ -404,7 +407,7 @@ enlace?.addEventListener(
 | `preventDefault()` | Cancela la acción predeterminada. |
 | `stopPropagation()` | Detiene la propagación del evento. |
 
-### 7.12. Modificar la interfaz como respuesta
+### 5.12. Modificar la interfaz como respuesta
 
 Un manejador puede cambiar el estado visual de una tarjeta:
 

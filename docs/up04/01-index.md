@@ -29,6 +29,9 @@ title: UP04 · Modelo de objetos del navegador, DOM y eventos · Relación curri
 |---|
 | Desarrolla aplicaciones web analizando y aplicando las características del modelo de objetos del documento. |
 
+
+!!! salto-pagina-pdf ""
+
 ### 1.3. Mapa de criterios de evaluación
 
 #### RA03 · Objetos predefinidos del navegador
@@ -41,6 +44,8 @@ title: UP04 · Modelo de objetos del navegador, DOM y eventos · Relación curri
 | CE03-e { .table-cl-secundario .table-text-bold } | Se han escrito sentencias que utilicen los objetos predefinidos del lenguaje para interactuar con el usuario. |
 | CE03-f { .table-cl-secundario .table-text-bold } | Se han utilizado las características propias del lenguaje en documentos compuestos por varias ventanas. |
 
+!!! salto-pagina-pdf ""
+
 #### RA05 · Eventos y formularios
 
 | CE { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Descripción { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
@@ -51,6 +56,8 @@ title: UP04 · Modelo de objetos del navegador, DOM y eventos · Relación curri
 | CE05-d { .table-cl-secundario .table-text-bold } | Se ha creado un código que capture y utilice eventos. |
 | CE05-e { .table-cl-secundario .table-text-bold } | Se han reconocido las capacidades del lenguaje relativas a la gestión de formularios web. |
 | CE05-f { .table-cl-secundario .table-text-bold } | Se han validado formularios web utilizando eventos. |
+
+!!! salto-pagina-pdf ""
 
 #### RA06 · Modelo de objetos del documento
 

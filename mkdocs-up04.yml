@@ -1,0 +1,43 @@
+INHERIT: mkdocs.yml
+
+plugins:
+  - search:
+      lang: es
+
+  - print-site:
+      add_to_navigation: true
+      print_page_title: "Versión imprimible de la UP04"
+      print_page_basename: "imprimir-up04"
+
+      add_table_of_contents: true
+      toc_title: "Índice"
+      toc_depth: 2
+
+      enumerate_headings: false
+      enumerate_figures: false
+
+      add_cover_page: true
+      cover_page_template: "docs/assets/templates/portada-pdf.tpl"
+
+      add_print_site_banner: false
+      add_full_urls: false
+      include_css: true
+
+nav:
+  - UP04:
+      - Relación Curricular: up04/01-index.md
+      - Introducción a Vue y al entorno del navegador: up04/02-introduccion-vue-entorno-navegador.md
+      - BOM, árbol DOM y selección de elementos: up04/03-bom-dom-seleccion.md
+      - Modificación y creación dinámica del DOM: up04/05-modificacion-creacion-dom.md
+      - Eventos e interacción con el usuario: up04/07-eventos-interaccion.md
+      - Formularios y validación: up04/09-formularios-validacion.md
+      - Del DOM imperativo a los componentes de Vue: up04/11-componentes-vue-composition-api.md
+      
+extra:
+  generator: false
+
+  pdf:
+    modulo: "Desarrollo Web en Entorno Cliente"
+    codigo_up: "UP04"
+    titulo_up: "Programación de TypeScript"
+    curso: "2026-2027"

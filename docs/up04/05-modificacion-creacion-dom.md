@@ -9,7 +9,7 @@ Después de seleccionar un elemento podemos consultar o modificar su contenido, 
 
 Estas operaciones permiten construir interfaces dinámicas a partir de los datos de la aplicación.
 
-### 5.1. Consultar y modificar contenido
+### 4.1. Consultar y modificar contenido
 
 La propiedad `textContent` permite consultar o sustituir el contenido textual de un elemento:
 
@@ -31,7 +31,7 @@ console.log(titulo?.textContent);
 
 `textContent` trata el valor como texto y no interpreta etiquetas HTML.
 
-### 5.2. Insertar contenido HTML
+### 4.2. Insertar contenido HTML
 
 La propiedad `innerHTML` permite consultar o sustituir el contenido HTML interno:
 
@@ -55,7 +55,7 @@ if (mensaje !== null) {
 
 Para mostrar datos externos, utilizaremos preferentemente `textContent`.
 
-### 5.3. Atributos y propiedades
+### 4.3. Atributos y propiedades
 
 Los atributos pueden consultarse y modificarse mediante diferentes métodos:
 
@@ -108,7 +108,7 @@ if (boton !== null) {
 }
 ```
 
-### 5.4. Atributos personalizados
+### 4.4. Atributos personalizados
 
 Los atributos que comienzan por `data-` permiten almacenar información asociada a un elemento:
 
@@ -136,7 +136,7 @@ if (evento !== null) {
 
 El atributo `data-evento-id` se convierte en la propiedad `dataset.eventoId`.
 
-### 5.5. Gestión de clases CSS
+### 4.5. Gestión de clases CSS
 
 La propiedad `classList` permite añadir, eliminar o comprobar clases:
 
@@ -168,7 +168,7 @@ console.log(esDestacado);
 
 Utilizar clases es preferible a modificar muchos estilos directamente desde TypeScript.
 
-### 5.6. Crear elementos
+### 4.6. Crear elementos
 
 El método `document.createElement()` crea un elemento, pero no lo incorpora todavía al documento:
 
@@ -216,7 +216,7 @@ La siguiente instrucción es incorrecta:
 tarjeta.appendChild = titulo;
 ```
 
-### 5.7. Incorporar elementos al documento
+### 4.7. Incorporar elementos al documento
 
 Una vez creada la tarjeta, podemos añadirla al catálogo:
 
@@ -251,7 +251,7 @@ const eventoAgotado =
 eventoAgotado?.remove();
 ```
 
-### 5.8. Generar una tarjeta completa
+### 4.8. Generar una tarjeta completa
 
 Podemos reunir las operaciones anteriores para crear una tarjeta:
 
@@ -289,7 +289,9 @@ document.querySelector("#catalogo")?.append(tarjeta);
 
 La tarjeta se construye en memoria y se incorpora al DOM cuando está completa.
 
-### 5.9. Crear elementos a partir de datos
+!!! salto-pagina-pdf ""
+
+### 4.9. Crear elementos a partir de datos
 
 La información utilizada para construir una tarjeta puede almacenarse en un objeto:
 
