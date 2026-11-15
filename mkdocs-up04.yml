@@ -25,13 +25,13 @@ plugins:
 
 nav:
   - UP04:
-      - Relación Curricular: up04/01-index.md
-      - Introducción a Vue y al entorno del navegador: up04/02-introduccion-vue-entorno-navegador.md
-      - BOM, árbol DOM y selección de elementos: up04/03-bom-dom-seleccion.md
-      - Modificación y creación dinámica del DOM: up04/05-modificacion-creacion-dom.md
-      - Eventos e interacción con el usuario: up04/07-eventos-interaccion.md
-      - Formularios y validación: up04/09-formularios-validacion.md
-      - Del DOM imperativo a los componentes de Vue: up04/11-componentes-vue-composition-api.md
+      - 1. Relación Curricular: up04/01-index.md
+      - 2. Introducción a Vue y al entorno del navegador: up04/02-introduccion-vue-entorno-navegador.md
+      - 3. BOM, árbol DOM y selección de elementos: up04/03-bom-dom-seleccion.md
+      - 4. Modificación y creación dinámica del DOM: up04/05-modificacion-creacion-dom.md
+      - 5. Eventos e interacción con el usuario: up04/07-eventos-interaccion.md
+      - 6. Formularios y validación: up04/09-formularios-validacion.md
+      - 7. Del DOM imperativo a los componentes de Vue: up04/11-componentes-vue-composition-api.md
       
 extra:
   generator: false
@@ -39,5 +39,5 @@ extra:
   pdf:
     modulo: "Desarrollo Web en Entorno Cliente"
     codigo_up: "UP04"
-    titulo_up: "Programación de TypeScript"
+    titulo_up: "Modelo de objetos del navegador, DOM y eventos"
     curso: "2026-2027"

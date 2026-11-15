@@ -10,6 +10,8 @@ En esta actividad eliminaremos las tarjetas escritas directamente en el HTML y l
 
 Cada evento se almacenará como un objeto y se transformará en una tarjeta mediante los métodos de creación y modificación del DOM.
 
+Antes de escribir el código en el proyecto, ensayaremos la construcción de la tarjeta en el **Laboratorio del DOM**, que comprueba cada instrucción al momento y genera un informe en PDF.
+
 ### 1. Información de la actividad
 
 | Elemento { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Descripción { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
@@ -17,9 +19,10 @@ Cada evento se almacenará como un objeto y se transformará en una tarjeta medi
 | Tipo | Actividad formativa guiada |
 | Duración | 1 hora |
 | Agrupamiento | Grupo-clase |
-| Herramientas | Vite, TypeScript y DevTools |
+| Herramientas | Vite, TypeScript, DevTools y Laboratorio del DOM |
 | Punto de partida | Proyecto utilizado en A04.01 |
 | Resultado | Catálogo generado dinámicamente |
+| Entrega | Informe PDF del laboratorio, en Aules |
 
 ### 2. Preparar el proyecto
 
@@ -153,9 +156,52 @@ if (catalogo === null) {
 ```
 
 Lanzamos un error porque la aplicación no puede generar las tarjetas si el contenedor principal no existe.
-### 7. Crear la primera tarjeta
+### 7. Ensayar en el laboratorio del DOM
 
-Utiliza el primer evento del listado:
+Antes de crear las tarjetas en tu proyecto, practica en el laboratorio. Trabaja sobre la página de FestWeb con el catálogo vacío y muestra qué ocurre con cada instrucción.
+
+[Abrir el laboratorio en una pestaña nueva](../assets/up04/laboratorio-catalogo.html){ .md-button .md-button--primary target="_blank" }
+
+<iframe src="../../assets/up04/laboratorio-catalogo.html"
+        title="Laboratorio del DOM: generación del catálogo"
+        style="width:100%;height:860px;border:1px solid #d9c9b6;border-radius:8px"
+        loading="lazy"></iframe>
+
+El laboratorio tiene cinco bloques, que coinciden con los apartados siguientes de la actividad:
+
+| Bloque { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Qué debes escribir { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+|---|---|
+| 1. Crear la tarjeta | La creación del `<article>`, su clase, su identificador y la clase opcional. |
+| 2. Imagen y textos | El dato de `primerEvento` que corresponde a cada elemento. |
+| 3. Construir e insertar | Los argumentos de `append()` para montar la tarjeta e incorporarla al catálogo. |
+| 4. Función y recorrido | El cuerpo de `crearTarjetaEvento()` y el recorrido del listado. |
+| 5. Comprobaciones | Las expresiones que cuentan las tarjetas generadas. |
+
+Funcionamiento:
+
+1. Escribe tu respuesta en el hueco y pulsa **Probar** o la tecla **Intro**.
+2. En los tres primeros bloques verás el HTML de la tarjeta **en memoria**, tal como queda tras cada instrucción.
+3. Cuando la tarjeta se inserta en el catálogo, aparece en la página y en el árbol DOM.
+4. La función del bloque 4 se corrige con una lista de pruebas automáticas. En el editor, ejecuta con **Ctrl + Intro**.
+5. Tras dos intentos fallidos podrás pedir una pista.
+
+!!! nota "TypeScript y JavaScript"
+
+    El laboratorio ejecuta JavaScript. Verás los tipos de TypeScript en el código de cada reto, pero tú no debes escribirlos en los huecos. En tu proyecto sí los escribirás.
+
+!!! importante "Un elemento creado no está en el documento"
+
+    Fíjate en el momento exacto en que la tarjeta aparece en la página. Hasta entonces existe, puede modificarse y puede recibir hijos, pero el usuario no la ve.
+
+Cuando termines, abre la pestaña **Informe**, escribe tu nombre y apellidos y descarga el PDF:
+
+`A04.02_Laboratorio_Nombre_Apellido.pdf`
+
+Súbelo a la tarea correspondiente de Aules.
+
+### 8. Crear la primera tarjeta
+
+Ahora traslada a tu proyecto lo que has ensayado. Utiliza el primer evento del listado:
 
 ```ts
 const primerEvento = eventos[0];
@@ -216,7 +262,7 @@ Para un evento no destacado se generará:
 !!! importante "Una clase base y otra opcional"
 
     La clase `.evento` debe añadirse siempre. La clase `.destacado` solamente se añade cuando la propiedad `destacado` del objeto contiene `true`.
-### 8. Crear la imagen y el contenido
+### 9. Crear la imagen y el contenido
 
 Crea la imagen de la tarjeta:
 
@@ -272,7 +318,7 @@ boton.textContent = /* TODO */;
 
 El botón todavía no realizará ninguna acción. Los eventos se trabajarán en el siguiente apartado.
 
-### 9. Construir e insertar la tarjeta
+### 10. Construir e insertar la tarjeta
 
 Añade los elementos informativos al contenedor interior:
 
@@ -300,7 +346,7 @@ catalogo.append(tarjeta);
 
 Comprueba desde DevTools que el nuevo `<article>` contiene la misma estructura que tenían las tarjetas originales.
 
-### 10. Crear una función reutilizable
+### 11. Crear una función reutilizable
 
 La creación de la tarjeta debe poder repetirse para cualquier evento.
 
@@ -339,7 +385,7 @@ La función:
 
 Cuando la función esté preparada, elimina el código temporal utilizado para generar manualmente la primera tarjeta.
 
-### 11. Generar todo el catálogo
+### 12. Generar todo el catálogo
 
 Recorre el listado y crea una tarjeta para cada evento:
 
@@ -354,7 +400,7 @@ eventos.forEach((evento) => {
 
 El resultado debe contener tres tarjetas generadas completamente desde TypeScript.
 
-### 12. Estructura final del proyecto
+### 13. Estructura final del proyecto
 
 La estructura del proyecto debe ser semejante a esta:
 
@@ -378,7 +424,7 @@ a04-02-generacion-catalogo/
 
 El directorio `domain` podrá ampliarse posteriormente con nuevas interfaces, tipos y clases.
 
-### 13. Comprobaciones finales
+### 14. Comprobaciones finales
 
 Utiliza las herramientas de desarrollo para comprobar que:
 
@@ -412,7 +458,7 @@ Tarjetas generadas: 3
 Eventos destacados: 1
 ```
 
-### 14. Resultado esperado
+### 15. Resultado esperado
 
 Al finalizar la actividad deberás ser capaz de:
 
@@ -426,7 +472,7 @@ Al finalizar la actividad deberás ser capaz de:
 - Generar elementos a partir de un listado.
 - Separar los datos de su representación visual.
 
-### 15. Cierre de la actividad
+### 16. Cierre de la actividad
 
 Responde oralmente:
 
@@ -442,6 +488,6 @@ Responde oralmente:
 
 !!! nota "Actividad formativa"
 
-    Esta actividad no se califica. Su finalidad es preparar la gestión de eventos e interacción con el usuario del siguiente apartado.
+    Esta actividad no se califica. Su finalidad es preparar la gestión de eventos e interacción con el usuario del siguiente apartado. El informe del laboratorio permite comprobar el trabajo realizado.
 
 !!! salto-pagina-pdf ""

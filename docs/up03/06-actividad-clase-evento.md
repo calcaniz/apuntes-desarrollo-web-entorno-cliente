@@ -4,7 +4,7 @@ title: A03.02 · Construcción de la clase Evento
 
 ---
 
-## 6. Actividad guiada: construcción de la clase `Evento`
+## A03.02. Construcción de la clase `Evento`
 
 En esta actividad sustituiremos el objeto literal anterior por una clase que permita crear diferentes eventos con una estructura común.
 
@@ -17,7 +17,7 @@ La actividad se realizará mediante **live coding** y no será calificable.
 | **Duración** | 45 minutos |
 | **Criterios relacionados** | CE04-g · CE04-h |
 
-### 6.1. Punto de partida
+### 1. Punto de partida
 
 Partiremos de la siguiente interfaz:
 
@@ -38,7 +38,7 @@ interface EventoBase {
 }
 ```
 
-### 6.2. Tareas
+### 2. Tareas
 
 Durante el desarrollo guiado realizaremos los siguientes pasos:
 
@@ -70,7 +70,7 @@ Durante el desarrollo guiado realizaremos los siguientes pasos:
 
 10. Intentar acceder directamente a la propiedad privada y analizar el error.
 
-### 6.3. Eventos que debemos crear
+### 3. Eventos que debemos crear
 
 Utilizaremos los siguientes datos:
 
@@ -80,7 +80,7 @@ Utilizaremos los siguientes datos:
 | Valencia Tech Meeting | Tecnología | 15 € | 800 | València |
 | Carrera FestWeb | Deporte | 10 € | 1200 | Sueca |
 
-### 6.4. Comprobaciones
+### 4. Comprobaciones
 
 Una vez creada la clase, comprobaremos:
 
@@ -90,7 +90,7 @@ Una vez creada la clase, comprobaremos:
 4. Si cada instancia conserva sus propios datos.
 5. Si la clase cumple completamente la interfaz `EventoBase`.
 
-### 6.5. Resultado esperado
+### 5. Resultado esperado
 
 Al finalizar la actividad tendremos:
 

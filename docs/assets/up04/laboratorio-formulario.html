@@ -1,0 +1,1262 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio del DOM · A04.04</title>
+<style>
+:root{
+  --principal:#ff9944; --secundario:#81501c; --claro:#fdf4e9; --borde:#d9c9b6;
+  --ok:#2e7d32; --okbg:#e8f5e9; --ko:#b3261e; --kobg:#fdecea; --texto:#2b2118; --gris:#6b6258;
+  --azul:#1565c0; --mono:Consolas,"Cascadia Code",Menlo,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--texto);background:#fff;font-size:15px;line-height:1.45}
+header{background:var(--secundario);color:#fff;padding:8px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;font-weight:600}
+header .prog{font-size:14px;display:flex;gap:10px;align-items:center}
+.barra{width:140px;height:8px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--principal);width:0;transition:width .3s}
+.aviso{background:#fff3cd;border-bottom:1px solid #e0b100;color:#5a4300;padding:5px 14px;font-size:13px}
+.senal{background:#e3f2fd;border-bottom:2px solid var(--azul);color:#0d3c6e;padding:6px 14px;font-size:14px;font-weight:600}
+main{display:grid;grid-template-columns:minmax(320px,44%) 1fr;gap:12px;padding:12px;align-items:start}
+@media (max-width:860px){main{grid-template-columns:1fr}}
+.col-izq{position:sticky;top:8px;display:flex;flex-direction:column;gap:10px}
+@media (max-width:860px){.col-izq{position:static}}
+.panel{border:1px solid var(--borde);border-radius:8px;background:#fff;overflow:hidden}
+.panel>h2,.panel>summary{margin:0;padding:6px 10px;font-size:13px;font-weight:600;background:var(--claro);color:var(--secundario);border-bottom:1px solid var(--borde);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.panel>summary{cursor:pointer;list-style:none}
+.panel>summary::-webkit-details-marker{display:none}
+.vista{overflow:auto;max-height:42vh;background:#eee}
+.vista.senalando{outline:3px solid var(--azul);outline-offset:-3px}
+.sizer{position:relative;width:100%}
+.lienzo{position:absolute;top:0;left:0;width:960px;transform-origin:0 0}
+.lienzo iframe{display:block;width:960px;border:0;background:#fff}
+.capa{position:absolute;inset:0;pointer-events:none}
+.capa div{position:absolute;border:3px solid var(--azul);background:rgba(21,101,192,.16);border-radius:4px}
+.capa div.sec{border:2px dashed #7b1fa2;background:rgba(123,31,162,.10)}
+.arbol{max-height:24vh;overflow:auto;font-family:var(--mono);font-size:12.5px;padding:6px 8px;line-height:1.5;white-space:pre}
+.arbol .n{display:block;cursor:default;border-radius:3px}
+.arbol.senalando .n{cursor:pointer}
+.arbol .n:hover{background:#f1e7fb}
+.arbol .n.hl{background:#d6e6fb;font-weight:700}
+.arbol .tag{color:#7a3e00}.arbol .id{color:#0b5cad}.arbol .cls{color:#2e7d32}.arbol .txt{color:#777}
+.consola{max-height:18vh;overflow:auto;font-family:var(--mono);font-size:12.5px;padding:4px 8px;background:#fbfbfb}
+.consola div{padding:2px 0;border-bottom:1px solid #eee;white-space:pre-wrap;word-break:break-word}
+.consola .err{color:#b3261e;background:#fff5f5}
+.consola .vacia{color:#999;border:0}
+.btn{font:inherit;border:1px solid #b9ad9f;background:#fff;border-radius:6px;padding:5px 12px;cursor:pointer;color:var(--texto)}
+.btn:hover{background:#f8f1e8}
+.btn.pri{background:var(--principal);border-color:var(--secundario);font-weight:700;color:#2b1a05}
+.btn.azul{background:#e3f2fd;border-color:var(--azul);color:#0d3c6e;font-weight:600}
+.btn.mini{font-size:12px;padding:2px 8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.tabs button{font:inherit;font-size:13.5px;border:1px solid var(--borde);background:#f6eee2;color:var(--secundario);padding:6px 10px;border-radius:6px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--secundario);color:#fff;border-color:var(--secundario);font-weight:600}
+.tabs button .c{font-size:12px;opacity:.85}
+.intro{background:var(--claro);border-left:4px solid var(--principal);padding:8px 12px;border-radius:4px;margin:0 0 10px;font-size:14px}
+.intro code,.fb code,.pista code,.reto p code,.experimento code{font-family:var(--mono);background:#f1e9dd;padding:0 4px;border-radius:3px}
+.reto{border:1px solid var(--borde);border-radius:8px;padding:10px;margin-bottom:10px}
+.reto.ok{border-color:var(--ok);background:#fafdf9}
+.reto h3{margin:0 0 6px;font-size:14.5px;display:flex;justify-content:space-between;gap:8px}
+.reto h3 small{font-weight:400;color:var(--gris);font-size:12.5px;white-space:nowrap}
+.reto p{margin:4px 0 8px;font-size:14px}
+.codigo{font-family:var(--mono);font-size:13.5px;background:#1f1b16;color:#e8dfd2;border-radius:6px;padding:8px 10px;line-height:1.75;overflow-x:auto}
+.codigo .l{display:block;white-space:pre}
+.codigo .l.atenuada{color:#9c9184}
+.codigo .k{color:#f0a868}
+.codigo input{font-family:var(--mono);font-size:13.5px;background:#fff;color:#1f1b16;border:2px solid var(--principal);border-radius:4px;padding:1px 6px;width:16ch;min-width:9ch}
+.codigo input.ancho{width:34ch}
+.codigo textarea{font-family:var(--mono);font-size:13.5px;background:#fff;color:#1f1b16;border:2px solid var(--principal);border-radius:4px;padding:6px 8px;width:100%;min-height:360px;resize:vertical;line-height:1.5;tab-size:2;white-space:pre}
+.codigo input:focus,.codigo textarea:focus{outline:2px solid #ffd4a8}
+.acc{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap}
+.fb{margin-top:8px;font-size:13.5px;border-radius:6px;padding:7px 10px}
+.fb.ok{background:var(--okbg);color:#1b5e20;border:1px solid var(--ok)}
+.fb.ko{background:var(--kobg);color:#7a1a14;border:1px solid var(--ko)}
+.fb.neutro{background:#f4f4f4;border:1px solid #ccc}
+.fb .res{font-family:var(--mono);display:block;margin-top:3px;word-break:break-word}
+.fb p{margin:4px 0}
+table.casos{border-collapse:collapse;width:100%;margin-top:6px;font-size:13px;background:#fff;color:var(--texto)}
+table.casos td{border-top:1px solid #e8e2da;padding:4px 6px;vertical-align:top}
+table.casos td:first-child{width:1.6em;font-weight:700}
+table.casos .bien{color:var(--ok)} table.casos .mal{color:var(--ko)}
+table.casos .obt{display:block;font-family:var(--mono);font-size:12.5px;color:#5c4f43;margin-top:2px;word-break:break-word}
+.pista{margin-top:8px;font-size:13.5px;background:#fff8e1;border:1px solid #e0b100;border-radius:6px;padding:7px 10px}
+.marcas{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.marcas span{border:1px solid #ccc;border-radius:99px;padding:3px 12px;font-size:13.5px;background:#fff}
+.marcas span.si{border-color:var(--ok);background:var(--okbg);color:#1b5e20;font-weight:600}
+.recorrido{border:1px solid #c9d3de;border-radius:8px;margin-bottom:10px;overflow:hidden}
+.recorrido b.cab{display:block;font-size:13px;background:#eef3f8;color:#2f4a63;padding:5px 10px;border-bottom:1px solid #c9d3de}
+.recorrido ol{margin:0;padding:8px 10px 8px 34px;font-family:var(--mono);font-size:13px}
+.recorrido li{padding:2px 4px;border-radius:4px;transition:background .2s}
+.recorrido li.act{background:#d6e6fb}
+.recorrido .et{font-family:system-ui,sans-serif;font-size:12.5px;font-weight:700;color:var(--azul);margin-left:6px}
+.recorrido .et.stop{color:var(--ko)}
+.recorrido .nota{padding:6px 10px;font-size:13.5px;border-top:1px solid #e3e8ee}
+.recorrido .vacio{padding:8px 10px;color:var(--gris);font-size:13.5px}
+.experimento{border:1px dashed #9aa5b1;border-radius:8px;padding:10px;margin:14px 0 10px;background:#fafbfc}
+.experimento h3{margin:0 0 6px;font-size:14.5px}
+.experimento label{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.experimento pre{font-family:var(--mono);font-size:12.5px;background:#1f1b16;color:#e8dfd2;border-radius:6px;padding:6px 8px;margin:8px 0 0;overflow-x:auto}
+.informe label{display:block;font-weight:600;margin:8px 0 4px}
+.informe input[type=text]{font:inherit;padding:6px 8px;border:1px solid #b9ad9f;border-radius:6px;width:100%;max-width:420px}
+table.res{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0}
+table.res th,table.res td{border-bottom:1px solid #eee;padding:4px 6px;text-align:left}
+table.res th{color:var(--secundario)}
+.arbol .inv{color:#b3261e;font-weight:700}
+.nota{font-size:13px;color:#6b6258;margin:0 0 10px}
+.nombre-pdf{font-family:var(--mono);background:#f4f4f4;border:1px solid #ccc;border-radius:6px;padding:6px 10px;margin:6px 0;word-break:break-all;font-size:13.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔬 Laboratorio del DOM · A04.04 · Alta de eventos</h1>
+  <div class="prog"><span id="progTxt">0 de 0 retos</span><div class="barra"><i id="progBar"></i></div></div>
+</header>
+<div class="aviso" id="avisoSto" hidden>El navegador no permite guardar el progreso. No cierres esta página hasta descargar el informe.</div>
+
+<main>
+  <div class="col-izq">
+    <div class="panel">
+      <h2>FestWeb <span><button class="btn mini" id="btnLimpiar">Quitar resaltado</button> <button class="btn mini" id="btnRestaurar" title="Vuelve al estado inicial y registra de nuevo el código del bloque">Reiniciar página</button></span></h2>
+      <div class="vista" id="vista"><div class="sizer" id="sizer"><div class="lienzo" id="lienzo"><iframe id="fw" title="Página de FestWeb"></iframe><div class="capa" id="capa"></div></div></div></div>
+    </div>
+    <details class="panel" open>
+      <summary>Árbol DOM del documento <span style="font-weight:400">▾</span></summary>
+      <div class="arbol" id="arbol"></div>
+    </details>
+    <details class="panel" open>
+      <summary>Consola <span><button class="btn mini" id="btnConsola">Limpiar</button></span></summary>
+      <div class="consola" id="consola"></div>
+    </details>
+  </div>
+
+  <div class="col-der">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div id="contenido"></div>
+  </div>
+</main>
+
+<script type="text/plain" id="fw-css">:root {
+  font-family:
+    Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  color: #2d241d;
+  background-color: #fffaf5;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+}
+
+/* Cabecera y navegación */
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 1rem clamp(1rem, 5vw, 4rem);
+  border-bottom: 1px solid #ecd9c5;
+  background-color: #ffffff;
+}
+
+.marca__logo {
+  display: block;
+  width: 150px;
+  height: auto;
+}
+
+.navegacion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.navegacion a,
+.seccion-eventos__cabecera a {
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.navegacion a:hover,
+.seccion-eventos__cabecera a:hover {
+  color: #c85a16;
+}
+
+/* Presentación */
+
+.presentacion {
+  padding:
+    clamp(3rem, 8vw, 6rem)
+    clamp(1rem, 8vw, 7rem);
+  color: #ffffff;
+  background: linear-gradient(130deg, #4c2b1a, #d76a20);
+}
+
+.presentacion h1 {
+  max-width: 760px;
+  margin: 0.35rem 0 0.75rem;
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  line-height: 1;
+}
+
+.presentacion__etiqueta,
+.seccion-eventos__etiqueta,
+.evento__categoria {
+  color: #d2611c;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12rem;
+  text-transform: uppercase;
+}
+
+.presentacion__etiqueta {
+  color: #ffd4b3;
+}
+
+/* Sección de eventos */
+
+.seccion-eventos {
+  width: min(1180px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 3rem 0 5rem;
+}
+
+.seccion-eventos__cabecera {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.seccion-eventos__cabecera h2 {
+  margin-top: 0.25rem;
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+}
+
+/* Catálogo */
+
+.catalogo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+}
+
+.evento {
+  overflow: hidden;
+  border: 1px solid #ead9cb;
+  border-radius: 1rem;
+  background-color: #ffffff;
+  box-shadow: 0 12px 30px rgb(78 44 25 / 8%);
+}
+
+.evento.destacado {
+  border-color: #d76a20;
+}
+
+.evento img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.evento__contenido {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1.25rem;
+}
+
+.evento__titulo {
+  font-size: 1.35rem;
+}
+
+.evento__localidad,
+.evento__fecha {
+  color: #6b5a4d;
+}
+
+/* Botones */
+
+.boton-inscripcion {
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 0.55rem;
+  color: #ffffff;
+  background-color: #c85a16;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.boton-inscripcion:hover {
+  background-color: #9d4310;
+}
+
+.boton-inscripcion:focus-visible {
+  outline: 3px solid #f4a261;
+  outline-offset: 3px;
+}
+
+/* Pie de página */
+
+.pie-pagina {
+  padding: 1.5rem;
+  color: #ffffff;
+  background-color: #2d241d;
+  text-align: center;
+}
+
+/* Adaptación para pantallas pequeñas */
+
+@media (max-width: 620px) {
+  .cabecera,
+  .seccion-eventos__cabecera {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+/* A04.03 */
+.evento { transition: transform 0.2s ease, outline 0.2s ease; }
+.evento.seleccionado { outline: 3px solid #d76a20; transform: translateY(-4px); }
+.evento.inscrito { border-color: #248a54; }
+.mensaje-interaccion { margin-top: 1.5rem; padding: 1rem; border-left: 4px solid #d76a20; background-color: #ffffff; }
+.boton-inscripcion:disabled { color: #ffffff; background-color: #248a54; cursor: not-allowed; }
+/* A04.04 */
+.seccion-formulario {
+  width: min(700px, calc(100% - 2rem));
+  margin: 3rem auto;
+  padding: 1.5rem;
+  border: 1px solid #ead9cb;
+  border-radius: 1rem;
+  background-color: #ffffff;
+}
+
+.seccion-formulario h2 {
+  margin-bottom: 1.25rem;
+}
+
+#formulario-evento {
+  display: grid;
+  gap: 1rem;
+}
+
+.campo {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.campo label,
+.campo-check {
+  font-weight: 700;
+}
+
+.campo input,
+.campo select {
+  width: 100%;
+  padding: 0.7rem;
+  border: 1px solid #9b8b7e;
+  border-radius: 0.4rem;
+  font: inherit;
+}
+
+.campo input:focus,
+.campo select:focus {
+  outline: 3px solid #f4a261;
+  outline-offset: 2px;
+}
+
+.campo input:invalid,
+.campo select:invalid {
+  border-color: #a52a2a;
+}
+
+.boton-formulario {
+  padding: 0.8rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: #ffffff;
+  background-color: #c85a16;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.resultado-formulario {
+  min-height: 1.5rem;
+  margin-top: 1rem;
+  font-weight: 700;
+}
+</script>
+<script type="text/plain" id="fw-html">
+        <header class="cabecera">
+            <a class="marca" href="#inicio" aria-label="Ir al inicio de FestWeb">
+                <img class="marca__logo" src="data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA0MjAgMTAwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLWxvZ28iDQo+DQogIDx0aXRsZSBpZD0idGl0dWxvLWxvZ28iPkZlc3RXZWI8L3RpdGxlPg0KDQogIDxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiByeD0iMjQiIGZpbGw9IiNkNzZhMjAiIC8+DQoNCiAgPHBhdGgNCiAgICBkPSJNMjggMjJoNTJ2MTRINDR2MTVoMzB2MTRINDR2MjdIMjh6Ig0KICAgIGZpbGw9IiNmZmZmZmYiDQogIC8+DQoNCiAgPGNpcmNsZSBjeD0iNzYiIGN5PSI3NiIgcj0iOSIgZmlsbD0iI2ZmZDRiMyIgLz4NCg0KICA8dGV4dA0KICAgIHg9IjEyMiINCiAgICB5PSI2NiINCiAgICBmb250LWZhbWlseT0iQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiINCiAgICBmb250LXNpemU9IjUwIg0KICAgIGZvbnQtd2VpZ2h0PSI3MDAiDQogICAgZmlsbD0iIzJkMjQxZCINCiAgPg0KICAgIEZlc3RXZWINCiAgPC90ZXh0Pg0KPC9zdmc+" alt="FestWeb"/>
+            </a>
+            <nav class="navegacion" aria-label="Navegación principal">
+                <a href="#inicio">Inicio</a>
+                <a href="#eventos">Eventos</a>
+                <a href="#contacto">Contacto</a>
+            </nav>
+        </header>
+        <main id="inicio">
+            <section class="presentacion">
+                <p class="presentacion__etiqueta">Festivales y experiencias</p>
+                <h1>Encuentra tu próximo evento</h1>
+                <p>Consulta la selección semanal de FestWeb.</p>
+            </section>
+            <section
+  class="seccion-formulario"
+  aria-labelledby="titulo-formulario"
+>
+  <h2 id="titulo-formulario">
+    Añadir un evento
+  </h2>
+
+  <form id="formulario-evento" novalidate action="javascript:void(0)">
+    <div class="campo">
+      <label for="nombre">Nombre</label>
+
+      <input
+        id="nombre"
+        name="nombre"
+        type="text"
+        minlength="3"
+        maxlength="60"
+        required
+      />
+    </div>
+
+    <div class="campo">
+      <label for="categoria">
+        Categoría
+      </label>
+
+      <select
+        id="categoria"
+        name="categoria"
+        required
+      >
+        <option value="">
+          Selecciona una categoría
+        </option>
+
+        <option value="Música">Música</option>
+        <option value="Teatro">Teatro</option>
+        <option value="Deporte">Deporte</option>
+        <option value="Tecnología">Tecnología</option>
+      </select>
+    </div>
+
+    <div class="campo">
+      <label for="localidad">
+        Localidad
+      </label>
+
+      <input
+        id="localidad"
+        name="localidad"
+        type="text"
+        minlength="3"
+        maxlength="60"
+        required
+      />
+    </div>
+
+    <div class="campo">
+      <label for="fecha">Fecha</label>
+
+      <input
+        id="fecha"
+        name="fecha"
+        type="date"
+        required
+      />
+    </div>
+
+    <label class="campo-check">
+      <input
+        id="destacado"
+        name="destacado"
+        type="checkbox"
+      />
+
+      Evento destacado
+    </label>
+
+    <button
+      class="boton-formulario"
+      type="submit"
+    >
+      Añadir evento
+    </button>
+  </form>
+
+  <p
+    id="resultado-formulario"
+    class="resultado-formulario"
+    aria-live="polite"
+  ></p>
+</section>
+
+            <section id="eventos" class="seccion-eventos" aria-labelledby="titulo-eventos">
+            <header class="seccion-eventos__cabecera">
+                <div>
+                    <p class="seccion-eventos__etiqueta">Selección de la semana</p>
+                    <h2 id="titulo-eventos">Próximos eventos</h2>
+                </div>
+                <a href="#catalogo">Ver todos</a>
+            </header>
+            <div id="catalogo" class="catalogo">
+            </div>
+            <p id="mensaje-interaccion" class="mensaje-interaccion" aria-live="polite">Selecciona un evento para consultar sus datos.</p>
+        </section>
+    </main>
+    <footer id="contacto" class="pie-pagina">
+      <p>FestWeb · Desarrollo Web en Entorno Cliente</p>
+    </footer>
+  </script>
+<script type="application/json" id="fw-img">{"mediterranea": "data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLW1lZGl0ZXJyYW5lYSINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tbWVkaXRlcnJhbmVhIj5GZXN0aXZhbCBNZWRpdGVycsOhbmVhPC90aXRsZT4NCg0KICA8ZGVmcz4NCiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZvbmRvLW1lZGl0ZXJyYW5lYSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPg0KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWQ4YjQ1IiAvPg0KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNjczNTFmIiAvPg0KICAgIDwvbGluZWFyR3JhZGllbnQ+DQogIDwvZGVmcz4NCg0KICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjQ1MCIgZmlsbD0idXJsKCNmb25kby1tZWRpdGVycmFuZWEpIiAvPg0KDQogIDxjaXJjbGUNCiAgICBjeD0iNjQwIg0KICAgIGN5PSIxMDUiDQogICAgcj0iNTgiDQogICAgZmlsbD0iI2ZmZDdhOCINCiAgICBvcGFjaXR5PSIwLjkiDQogIC8+DQoNCiAgPHBhdGgNCiAgICBkPSJNMCAzNjUgMTIwIDI5NSAyMTAgMzQwIDM2MCAyMzAgNTMwIDM1MCA2NTAgMjg1IDgwMCAzNjVWNDUwSDBaIg0KICAgIGZpbGw9IiMzNDI1MWYiDQogICAgb3BhY2l0eT0iMC44NSINCiAgLz4NCg0KICA8cGF0aA0KICAgIGQ9Ik0yOTAgMzY1VjI2NWgxNDB2MTAwTTI3NSAyNjVoMTcwTTMxNSAyNjV2LTM1aDkwdjM1Ig0KICAgIGZpbGw9Im5vbmUiDQogICAgc3Ryb2tlPSIjZjhjNDhjIg0KICAgIHN0cm9rZS13aWR0aD0iMTAiDQogIC8+DQoNCiAgPGcgZmlsbD0iI2ZmZDdhOCI+DQogICAgPGNpcmNsZSBjeD0iMzI1IiBjeT0iMzIwIiByPSI4IiAvPg0KICAgIDxjaXJjbGUgY3g9IjM2MCIgY3k9IjMxMCIgcj0iOCIgLz4NCiAgICA8Y2lyY2xlIGN4PSIzOTUiIGN5PSIzMjAiIHI9IjgiIC8+DQogIDwvZz4NCg0KICA8dGV4dA0KICAgIHg9IjQyIg0KICAgIHk9IjcyIg0KICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIg0KICAgIGZvbnQtc2l6ZT0iMjAiDQogICAgZm9udC13ZWlnaHQ9IjcwMCINCiAgICBsZXR0ZXItc3BhY2luZz0iNSINCiAgICBmaWxsPSIjZmZkN2E4Ig0KICA+DQogICAgRkVTVElWQUwNCiAgPC90ZXh0Pg0KDQogIDx0ZXh0DQogICAgeD0iNDIiDQogICAgeT0iMTIwIg0KICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIg0KICAgIGZvbnQtc2l6ZT0iNDIiDQogICAgZm9udC13ZWlnaHQ9IjcwMCINCiAgICBmaWxsPSIjZmZmZmZmIg0KICA+DQogICAgTUVESVRFUlLDgU5FQQ0KICA8L3RleHQ+DQo8L3N2Zz4=", "medusa": "data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLW1lZHVzYSINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tbWVkdXNhIj5NZWR1c2EgRmVzdGl2YWw8L3RpdGxlPg0KDQogIDxkZWZzPg0KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZm9uZG8tbWVkdXNhIiB4MT0iMCIgeTE9IjEiIHgyPSIxIiB5Mj0iMCI+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyMDEwNDIiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAuNSIgc3RvcC1jb2xvcj0iIzhhMmJlMiIgLz4NCiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmNWNhOCIgLz4NCiAgICA8L2xpbmVhckdyYWRpZW50Pg0KDQogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJsdXotbWVkdXNhIj4NCiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIgc3RvcC1vcGFjaXR5PSIwLjkiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4ZmY4ZmYiIHN0b3Atb3BhY2l0eT0iMCIgLz4NCiAgICA8L3JhZGlhbEdyYWRpZW50Pg0KICA8L2RlZnM+DQoNCiAgPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSI0NTAiIGZpbGw9InVybCgjZm9uZG8tbWVkdXNhKSIgLz4NCg0KICA8Y2lyY2xlIGN4PSI0MDAiIGN5PSIyMzAiIHI9IjE4MCIgZmlsbD0idXJsKCNsdXotbWVkdXNhKSIgLz4NCg0KICA8Zw0KICAgIGZpbGw9Im5vbmUiDQogICAgc3Ryb2tlPSIjOGZmOGZmIg0KICAgIHN0cm9rZS13aWR0aD0iOSINCiAgICBvcGFjaXR5PSIwLjc1Ig0KICA+DQogICAgPHBhdGggZD0iTTExMCAzNzBRMjAwIDEwMCAyOTAgMzcwIiAvPg0KICAgIDxwYXRoIGQ9Ik0yNjUgMzcwUTQwMCA0NSA1MzUgMzcwIiAvPg0KICAgIDxwYXRoIGQ9Ik01MTAgMzcwUTYxNSAxMDUgNzIwIDM3MCIgLz4NCiAgPC9nPg0KDQogIDxnIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuOSI+DQogICAgPGNpcmNsZSBjeD0iMTUwIiBjeT0iMTU1IiByPSI1IiAvPg0KICAgIDxjaXJjbGUgY3g9IjI0NSIgY3k9Ijk1IiByPSI3IiAvPg0KICAgIDxjaXJjbGUgY3g9IjU1NSIgY3k9IjEyMCIgcj0iNiIgLz4NCiAgICA8Y2lyY2xlIGN4PSI2ODAiIGN5PSIxODAiIHI9IjUiIC8+DQogICAgPGNpcmNsZSBjeD0iMzkwIiBjeT0iMTQ1IiByPSI4IiAvPg0KICA8L2c+DQoNCiAgPHRleHQNCiAgICB4PSI0MiINCiAgICB5PSI3MiINCiAgICBmb250LWZhbWlseT0iQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiINCiAgICBmb250LXNpemU9IjIwIg0KICAgIGZvbnQtd2VpZ2h0PSI3MDAiDQogICAgbGV0dGVyLXNwYWNpbmc9IjUiDQogICAgZmlsbD0iIzhmZjhmZiINCiAgPg0KICAgIEVMRUNUUk9OSUMgTVVTSUMNCiAgPC90ZXh0Pg0KDQogIDx0ZXh0DQogICAgeD0iNDIiDQogICAgeT0iMTI1Ig0KICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIg0KICAgIGZvbnQtc2l6ZT0iNDgiDQogICAgZm9udC13ZWlnaHQ9IjcwMCINCiAgICBmaWxsPSIjZmZmZmZmIg0KICA+DQogICAgTUVEVVNBDQogIDwvdGV4dD4NCjwvc3ZnPg==", "teatro": "data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLXRlYXRybyINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tdGVhdHJvIj5OaXRzIGFsIENhc3RlbGw8L3RpdGxlPg0KDQogIDxkZWZzPg0KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZm9uZG8tdGVhdHJvIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxNzMzNGMiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYjE1MjAiIC8+DQogICAgPC9saW5lYXJHcmFkaWVudD4NCiAgPC9kZWZzPg0KDQogIDxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNDUwIiBmaWxsPSJ1cmwoI2ZvbmRvLXRlYXRybykiIC8+DQoNCiAgPGNpcmNsZSBjeD0iNjUwIiBjeT0iOTUiIHI9IjUyIiBmaWxsPSIjZjdkOThjIiAvPg0KDQogIDxnIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuNyI+DQogICAgPGNpcmNsZSBjeD0iMTEwIiBjeT0iOTAiIHI9IjMiIC8+DQogICAgPGNpcmNsZSBjeD0iMTkwIiBjeT0iMTQ1IiByPSI0IiAvPg0KICAgIDxjaXJjbGUgY3g9IjMyNSIgY3k9Ijc1IiByPSIzIiAvPg0KICAgIDxjaXJjbGUgY3g9IjQ3NSIgY3k9IjEzMCIgcj0iNCIgLz4NCiAgICA8Y2lyY2xlIGN4PSI3MzUiIGN5PSIxNjAiIHI9IjMiIC8+DQogIDwvZz4NCg0KICA8cGF0aA0KICAgIGQ9Ik03MCAzODBWMjIwaDgwdi01NWg3NXY1NWg5NXYxNjBaIg0KICAgIGZpbGw9IiMxMjEwMGYiDQogIC8+DQoNCiAgPHBhdGgNCiAgICBkPSJNNDU1IDM4MFYyNDVoNjB2LTc1aDgwdjc1aDEwMHYxMzVaIg0KICAgIGZpbGw9IiMxMjEwMGYiDQogIC8+DQoNCiAgPGcgZmlsbD0iI2Y0YWE1MiI+DQogICAgPHJlY3QgeD0iMTA1IiB5PSIyNjAiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogICAgPHJlY3QgeD0iMTgwIiB5PSIyNjAiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogICAgPHJlY3QgeD0iNDk1IiB5PSIyODUiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogICAgPHJlY3QgeD0iNjEwIiB5PSIyODUiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogIDwvZz4NCg0KICA8cGF0aA0KICAgIGQ9Ik0wIDM4MFExNjAgMzQwIDMwMCAzODBUNTYwIDM4MFQ4MDAgMzcwVjQ1MEgwWiINCiAgICBmaWxsPSIjMDgwZDEyIg0KICAvPg0KDQogIDx0ZXh0DQogICAgeD0iNDIiDQogICAgeT0iNzIiDQogICAgZm9udC1mYW1pbHk9IkFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiDQogICAgZm9udC1zaXplPSIyMCINCiAgICBmb250LXdlaWdodD0iNzAwIg0KICAgIGxldHRlci1zcGFjaW5nPSI1Ig0KICAgIGZpbGw9IiNmN2Q5OGMiDQogID4NCiAgICBURUFUUkUgQSBMQSBGUkVTQ0ENCiAgPC90ZXh0Pg0KDQogIDx0ZXh0DQogICAgeD0iNDIiDQogICAgeT0iMTIyIg0KICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIg0KICAgIGZvbnQtc2l6ZT0iNDIiDQogICAgZm9udC13ZWlnaHQ9IjcwMCINCiAgICBmaWxsPSIjZmZmZmZmIg0KICA+DQogICAgTklUUyBBTCBDQVNURUxMDQogIDwvdGV4dD4NCjwvc3ZnPg=="}</script>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+/* ================= Estado y almacenamiento ================= */
+const KEY="dwec-a0404-lab-v1";
+let stoOk=true, mem=null;
+function cargar(){
+  let o=null;
+  try{const s=localStorage.getItem(KEY); if(s)o=JSON.parse(s);}catch(e){stoOk=false;}
+  if(!o)o=mem||{};
+  o.alumno=o.alumno||""; o.retos=o.retos||{}; o.libre=o.libre||0;
+  return o;
+}
+function guardar(o){mem=o; try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){stoOk=false; $("avisoSto").hidden=false;}}
+function upd(fn){const o=cargar(); fn(o); guardar(o); return o;}
+function ahora(){const d=new Date(),z=n=>(n<10?"0":"")+n; return z(d.getDate())+"/"+z(d.getMonth()+1)+"/"+d.getFullYear()+" "+z(d.getHours())+":"+z(d.getMinutes());}
+function estado(o,id){return o.retos[id]||{n:0,ok:false,resp:"",ultima:"",pista:false};}
+function tocar(id,fn){return upd(o=>{const e=o.retos[id]||(o.retos[id]={n:0,ok:false,resp:"",ultima:"",pista:false}); fn(e);});}
+
+/* ================= Página de FestWeb ================= */
+const frame=$("fw");
+const FW_CSS=$("fw-css").textContent, FW_BODY=$("fw-html").textContent, IMGS=JSON.parse($("fw-img").textContent);
+const cssImg=Object.keys(IMGS).map(k=>'img[src="/imagenes/'+k+'.svg"]{content:url("'+IMGS[k]+'");background:url("'+IMGS[k]+'") center/cover no-repeat;color:transparent}').join("\n");
+const win=()=>frame.contentWindow, doc=()=>frame.contentDocument;
+let cuerpo0=null, nodos=[];
+/* registro de envíos y de llamadas a reportValidity() */
+const ENV={n:0,cancelado:null,recarga:false,reportado:0};
+let enPruebas=false;
+function montarPagina(){
+  return new Promise(res=>{
+    frame.onload=()=>{
+      const d=doc(), w=win();
+      cuerpo0=d.body.cloneNode(true);
+      d.addEventListener("click",ev=>{const a=ev.target.closest&&ev.target.closest("a"); if(a)ev.preventDefault(); setTimeout(refrescar,0);},true);
+      d.addEventListener("input",()=>setTimeout(refrescar,0),true);
+      d.addEventListener("change",()=>setTimeout(refrescar,0),true);
+      /* el último en recibir el envío: si nadie lo ha cancelado, lo cancela el laboratorio (si no, la página se recargaría) */
+      /* en la fase de captura se añade un último manejador en el propio formulario: se ejecuta después de los del alumno
+         aunque estos detengan la propagación, y cancela el envío si nadie lo ha hecho (si no, la página se recargaría) */
+      w.addEventListener("submit",ev=>{
+        ev.target.addEventListener("submit",e2=>{
+          ENV.n++; ENV.cancelado=e2.defaultPrevented;
+          if(!e2.defaultPrevented){e2.preventDefault(); ENV.recarga=true; if(!enPruebas)registrar("error",["El formulario se ha enviado sin preventDefault(): la página se habría recargado y se perdería todo."]);}
+          setTimeout(refrescar,0);
+        },{once:true});
+      },true);
+      w.addEventListener("error",ev=>{registrar("error",[(ev.error&&ev.error.name?ev.error.name+": ":"")+(ev.error&&ev.error.message||ev.message)]); ev.preventDefault();});
+      const rep=w.HTMLFormElement.prototype.reportValidity, foco=w.HTMLElement.prototype.focus;
+      w.HTMLFormElement.prototype.reportValidity=function(){ENV.reportado++; return enPruebas?this.checkValidity():rep.call(this);};
+      w.HTMLElement.prototype.focus=function(){ if(!enPruebas)return foco.apply(this,arguments); };
+      ajustar(); pintarArbol(); res();
+    };
+    frame.srcdoc='<!doctype html><html lang="es"><head><meta charset="utf-8"><title>FestWeb · Próximos eventos</title><style>'+FW_CSS+'\nbody{min-height:0}\n'+cssImg+'</style></head><body>'+FW_BODY+'</body></html>';
+  });
+}
+function reiniciar(){ doc().body.replaceWith(cuerpo0.cloneNode(true)); }
+function refrescar(){ ajustar(); pintarArbol(); pintarConsola(); }
+function ajustar(){
+  const d=doc(); if(!d||!d.documentElement)return;
+  frame.style.height="300px";
+  const h=Math.max(d.documentElement.scrollHeight,d.body?d.body.scrollHeight:0);
+  frame.style.height=h+"px";
+  const s=$("vista").clientWidth/960;
+  $("lienzo").style.transform="scale("+s+")";
+  $("sizer").style.height=(h*s)+"px";
+}
+function etiqueta(el){
+  if(el===null)return "null";
+  if(el===undefined)return "undefined";
+  if(el.nodeType===3)return '#text "'+el.textContent.trim().slice(0,30)+'"';
+  if(el.nodeType!==1)return String(el);
+  let t="<"+el.tagName.toLowerCase();
+  if(el.id)t+="#"+el.id;
+  if(el.classList&&el.classList.length)t+="."+Array.from(el.classList).join(".");
+  return t+">";
+}
+function pintarArbol(){
+  const d=doc(); nodos=[]; let html="";
+  (function rec(el,niv){
+    const i=nodos.push(el)-1;
+    let linea=" ".repeat(niv*2)+'&lt;<span class="tag">'+el.tagName.toLowerCase()+'</span>';
+    if(el.id)linea+=' <span class="id">#'+esc(el.id)+'</span>';
+    if(el.classList.length)linea+=' <span class="cls">.'+esc(Array.from(el.classList).join("."))+'</span>';
+    for(const a of el.attributes){if(a.name.startsWith("data-"))linea+=' <span class="txt">'+esc(a.name)+'="'+esc(a.value)+'"</span>';}
+    if(el.willValidate&&!el.validity.valid)linea+=' <span class="inv">:invalid</span>';
+    linea+="&gt;";
+    if(!el.children.length){const tx=el.textContent.trim(); if(tx)linea+=' <span class="txt">'+esc(tx.slice(0,34))+(tx.length>34?"…":"")+'</span>';}
+    html+='<span class="n" data-i="'+i+'">'+linea+'</span>';
+    for(const h of el.children)if(h.tagName!=="SCRIPT")rec(h,niv+1);
+  })(d.body,0);
+  const a=$("arbol"), top=a.scrollTop; a.innerHTML=html; a.scrollTop=top;
+}
+function resaltar(lista,sec){
+  const capa=$("capa");
+  if(!sec){capa.innerHTML=""; document.querySelectorAll("#arbol .n.hl").forEach(n=>n.classList.remove("hl"));}
+  else capa.querySelectorAll(".sec").forEach(n=>n.remove());
+  let primero=null;
+  (lista||[]).forEach(el=>{
+    if(!el||el.nodeType!==1||!el.isConnected)return;
+    const r=el.getBoundingClientRect(), b=document.createElement("div");
+    if(sec)b.className="sec";
+    b.style.left=r.left+"px"; b.style.top=r.top+"px"; b.style.width=r.width+"px"; b.style.height=r.height+"px";
+    capa.appendChild(b);
+    if(!sec){
+      const i=nodos.indexOf(el); const ln=i>=0?document.querySelector('#arbol .n[data-i="'+i+'"]'):null;
+      if(ln){ln.classList.add("hl"); if(!primero)primero={r,ln};}
+    }
+  });
+  if(primero){
+    const s=$("vista").clientWidth/960, v=$("vista"), y=primero.r.top*s;
+    if(y<v.scrollTop||y>v.scrollTop+v.clientHeight-60)v.scrollTop=Math.max(0,y-40);
+    const a=$("arbol"), t=primero.ln.offsetTop-a.offsetTop;
+    if(t<a.scrollTop||t>a.scrollTop+a.clientHeight-20)a.scrollTop=Math.max(0,t-40);
+  }
+}
+
+/* ================= Consola ================= */
+let LOG=[], pendiente=false;
+function texto(v){
+  if(v&&v.nodeType)return etiqueta(v);
+  if(typeof v==="string")return v;
+  if(v===undefined)return "undefined";
+  try{return typeof v==="object"?JSON.stringify(v):String(v);}catch(e){return String(v);}
+}
+function registrar(tipo,args){LOG.push({t:tipo,a:args}); if(!pendiente){pendiente=true; setTimeout(()=>{pendiente=false; pintarConsola();},0);}}
+const consolaFalsa={log:(...a)=>registrar("log",a),info:(...a)=>registrar("log",a),warn:(...a)=>registrar("log",a),error:(...a)=>registrar("error",a)};
+function pintarConsola(){
+  const c=$("consola");
+  c.innerHTML=LOG.length?LOG.slice(-60).map(x=>'<div class="'+(x.t==="error"?"err":"")+'">'+(x.t==="error"?"✖ ":"")+esc(x.a.map(texto).join(" "))+'</div>').join(""):'<div class="vacia">Sin mensajes.</div>';
+  c.scrollTop=c.scrollHeight;
+}
+const erroresLog=l=>l.filter(x=>x.t==="error").map(x=>x.a.map(texto).join(" "));
+
+/* ================= Programa: proyecto de las actividades anteriores ================= */
+const PRE=`const eventos = [
+  { id: 1, nombre: "Festival Mediterránea", categoria: "Música", localidad: "Gandia, Valencia", fecha: "14 de agosto de 2027", imagen: "/imagenes/mediterranea.svg", textoAlternativo: "Escenario del Festival Mediterránea", destacado: true },
+  { id: 2, nombre: "Medusa Festival", categoria: "Música electrónica", localidad: "Cullera, Valencia", fecha: "16 de agosto de 2027", imagen: "/imagenes/medusa.svg", textoAlternativo: "Escenario del Medusa Festival", destacado: false },
+  { id: 3, nombre: "Nits al Castell", categoria: "Teatro", localidad: "Xàtiva, Valencia", fecha: "21 de agosto de 2027", imagen: "/imagenes/teatro.svg", textoAlternativo: "Representación teatral al aire libre", destacado: false }
+];
+function crearTarjetaEvento(evento) {
+  const tarjeta = document.createElement("article");
+  tarjeta.classList.add("evento");
+  tarjeta.dataset.eventoId = evento.id.toString();
+  if (evento.destacado) { tarjeta.classList.add("destacado"); }
+  const imagen = document.createElement("img");
+  imagen.src = evento.imagen; imagen.alt = evento.textoAlternativo;
+  const contenido = document.createElement("div");
+  contenido.classList.add("evento__contenido");
+  const crear = (etiqueta, clase, texto) => { const e = document.createElement(etiqueta); e.classList.add(clase); e.textContent = texto; return e; };
+  const boton = document.createElement("button");
+  boton.classList.add("boton-inscripcion"); boton.type = "button"; boton.dataset.accion = "inscribir"; boton.textContent = "Inscribirme";
+  contenido.append(crear("p", "evento__categoria", evento.categoria), crear("h3", "evento__titulo", evento.nombre), crear("p", "evento__localidad", evento.localidad), crear("p", "evento__fecha", evento.fecha), boton);
+  tarjeta.append(imagen, contenido);
+  return tarjeta;
+}
+const catalogo = document.querySelector("#catalogo");
+const mensaje = document.querySelector("#mensaje-interaccion");
+eventos.forEach((evento) => catalogo.append(crearTarjetaEvento(evento)));
+function gestionarInscripcion(tarjeta, boton) {
+  const eventoSeleccionado = eventos.find((evento) => evento.id === Number(tarjeta.dataset.eventoId));
+  if (eventoSeleccionado === undefined) { mensaje.textContent = "No se ha podido identificar el evento."; return; }
+  tarjeta.classList.add("inscrito"); boton.disabled = true; boton.textContent = "Inscrito";
+  mensaje.textContent = "Te has inscrito en " + eventoSeleccionado.nombre;
+}
+function gestionarInteraccionCatalogo(evento) {
+  if (!(evento.target instanceof Element)) { return; }
+  const boton = evento.target.closest(".boton-inscripcion");
+  if (boton !== null) {
+    const tarjeta = boton.closest(".evento");
+    if (tarjeta === null) { return; }
+    catalogo.querySelectorAll(".evento.inscrito").forEach((t) => t.classList.remove("inscrito"));
+    catalogo.querySelectorAll(".boton-inscripcion").forEach((b) => { b.disabled = false; b.textContent = "Inscribirme"; });
+    gestionarInscripcion(tarjeta, boton);
+    return;
+  }
+  const tarjeta = evento.target.closest(".evento");
+  if (tarjeta === null) { return; }
+  catalogo.querySelector(".seleccionado")?.classList.remove("seleccionado");
+  tarjeta.classList.add("seleccionado");
+  mensaje.textContent = tarjeta.querySelector(".evento__titulo").textContent;
+}
+catalogo.addEventListener("click", gestionarInteraccionCatalogo);
+`;
+const H="\u0000";
+const LINEAS_SEL=['const formulario = document.querySelector<HTMLFormElement>('+H+');','const campoNombre = document.querySelector<HTMLInputElement>('+H+');','const campoCategoria = document.querySelector<HTMLSelectElement>('+H+');','const campoLocalidad = document.querySelector<HTMLInputElement>('+H+');','const campoFecha = document.querySelector<HTMLInputElement>('+H+');','const campoDestacado = document.querySelector<HTMLInputElement>('+H+');','const resultadoFormulario = document.querySelector<HTMLParagraphElement>('+H+');'];
+const SEL_ESP=["#formulario-evento","#nombre","#categoria","#localidad","#fecha","#destacado","#resultado-formulario"];
+const SEL_VAR=["formulario","campoNombre","campoCategoria","campoLocalidad","campoFecha","campoDestacado","resultadoFormulario"];
+const LINEAS_ENV=['formulario.addEventListener('+H+', gestionarAltaEvento);','','function gestionarAltaEvento(','  evento: SubmitEvent','): void {','  evento.'+H+';','','  validarNombre();','  validarLocalidad();','  validarFecha();','','  if (!formulario.'+H+') {','    formulario.reportValidity();','    return;','  }','','  // Pasos 11 a 14: lectura de los datos y creación del evento (bloque 4).','@@DATOS@@','}'];
+const LINEAS_DAT=['const datos = new FormData('+H+');','','const nombre = String(datos.get('+H+') ?? "").trim();','const categoria = String(datos.get("categoria") ?? "");','const localidad = String(datos.get("localidad") ?? "").trim();','const fecha = String(datos.get("fecha") ?? "");','const destacado = datos.'+H+';'];
+const LINEAS_OBJ=['const nuevoEvento: IEvento = {','  id: Date.now(),','  imagen: "/imagenes/mediterranea.svg",','  textoAlternativo: `Imagen de ${nombre}`,','  nombre: '+H+',','  categoria: '+H+',','  localidad: '+H+',','  fecha: '+H+',','  destacado: '+H+',','};','','eventos.push(nuevoEvento);','catalogo.append(crearTarjetaEvento(nuevoEvento));','','resultadoFormulario.textContent =','  `El evento "${nuevoEvento.nombre}" se ha añadido correctamente.`;','','formulario.reset();','campoNombre.focus();'];
+const REF={
+  sel:SEL_ESP.map(s=>'"'+s+'"'),
+  vn:`const valor = campoNombre.value.trim();
+if (valor.length < 3) {
+  campoNombre.setCustomValidity("El nombre debe tener al menos 3 caracteres.");
+} else {
+  campoNombre.setCustomValidity("");
+}`,
+  vl:`const valor = campoLocalidad.value.trim();
+if (valor.length < 3) {
+  campoLocalidad.setCustomValidity("La localidad debe tener al menos 3 caracteres.");
+} else {
+  campoLocalidad.setCustomValidity("");
+}`,
+  vf:`if (campoFecha.value === "") {
+  campoFecha.setCustomValidity("Selecciona una fecha.");
+} else if (campoFecha.value < hoy) {
+  campoFecha.setCustomValidity("La fecha no puede ser anterior a hoy.");
+} else {
+  campoFecha.setCustomValidity("");
+}`,
+  env:['"submit"','preventDefault()','checkValidity()'],
+  dat:['formulario','"nombre"','has("destacado")'],
+  obj:['nombre','categoria','localidad','fecha.split("-").reverse().join("/")','destacado']
+};
+const ESQ={
+  vn:"// Elimina los espacios del inicio y del final.\n\n// El nombre debe tener 3 o más caracteres.\n\n// Escribe el mensaje de validación con setCustomValidity().\n",
+  vl:"// Elimina los espacios del inicio y del final.\n\n// La localidad debe tener 3 o más caracteres.\n\n// Escribe el mensaje de validación con setCustomValidity().\n",
+  vf:"// Debe tener valor.\n\n// Debe ser igual o posterior a hoy.\n"
+};
+/* quita las anotaciones de TypeScript más habituales */
+function sinTipos(c){
+  return c.replace(/<HTML\w*Element>/g,"")
+          .replace(/\b(const|let)\s+(\w+)\s*:\s*[\w.<>\[\]| ]+?(?=\s*=)/g,"$1 $2")
+          .replace(/\(\)\s*:\s*void\s*=>/g,"() =>")
+          .replace(/\)\s*:\s*(void|boolean|string|number)\s*\{/g,") {")
+          .replace(/\b(evento|tarjeta|boton|valor)\s*:\s*(SubmitEvent|MouseEvent|Event|HTMLElement|HTMLButtonElement|string)\b/g,"$1")
+          .replace(/([\w)\]])!(?!=)/g,"$1");
+}
+function rellenarHuecos(lineas,vals){let k=0; return sinTipos(lineas.join("\n")).replace(new RegExp(H,"g"),()=>vals[k++]);}
+function bloqueVal(id,cuerpo){
+  const c=sinTipos(cuerpo);
+  if(id==="vn")return "function validarNombre() {\n"+c+"\n}\ncampoNombre.addEventListener(\"input\", validarNombre);\n";
+  if(id==="vl")return "function validarLocalidad() {\n"+c+"\n}\ncampoLocalidad.addEventListener(\"input\", validarLocalidad);\n";
+  return "const hoy = new Date().toLocaleDateString(\"sv-SE\");\ncampoFecha.min = hoy;\nconst validarFecha = () => {\n"+c+"\n};\ncampoFecha.addEventListener(\"change\", validarFecha);\n";
+}
+function leerGuardado(r,s){ if(!s)return null; if(r.tipo==="editor")return s; try{const a=JSON.parse(s); return Array.isArray(a)?a:null;}catch(x){return null;} }
+/* valor de cada parte: el indicado, el resuelto por el alumno o, si no, el de referencia */
+function valorDe(o,id,sobre){
+  if(sobre&&sobre[id]!==undefined)return sobre[id];
+  const r=porId[id], e=estado(o,id), v=e.ok?leerGuardado(r,e.resp):null;
+  return v||REF[id];
+}
+function programa(o,sobre){
+  const v=id=>valorDe(o,id,sobre);
+  const datos=rellenarHuecos(LINEAS_DAT,v("dat"))+"\n"+rellenarHuecos(LINEAS_OBJ,v("obj"));
+  return PRE+rellenarHuecos(LINEAS_SEL,v("sel"))+"\n"+bloqueVal("vn",v("vn"))+bloqueVal("vl",v("vl"))+bloqueVal("vf",v("vf"))+
+    rellenarHuecos(LINEAS_ENV,v("env")).replace("@@DATOS@@",datos)+"\n";
+}
+function ejecutar(codigo){
+  reiniciar(); LOG=[];
+  try{ new (win().Function)("console",'"use strict";\n'+codigo)(consolaFalsa); return {ok:true}; }
+  catch(e){ return {ok:false,err:e}; }
+  finally{ ajustar(); pintarArbol(); }
+}
+function mensajeError(e){
+  const n=e&&e.name||"Error", m=e&&e.message||String(e);
+  let ayuda="";
+  if(n==="ReferenceError")ayuda=" Estás usando un nombre que no existe: revisa los nombres de las variables y si faltan comillas.";
+  else if(n==="SyntaxError")ayuda=" Revisa comillas, paréntesis y llaves.";
+  else if(n==="TypeError")ayuda=" Estás usando una propiedad o un método sobre algo que no lo tiene (quizá null).";
+  return "<b>"+esc(n)+":</b> "+esc(m)+"."+ayuda;
+}
+
+/* ================= Acciones sobre el formulario ================= */
+function fechaLocal(desp){const d=new Date(); d.setDate(d.getDate()+desp); return d.toLocaleDateString("sv-SE");}
+const aDMA=f=>f.split("-").reverse().join("/");
+const campo=id=>doc().querySelector("#"+id);
+function teclear(id,valor){const c=campo(id); c.value=valor; c.dispatchEvent(new (win().Event)(id==="fecha"?"change":"input",{bubbles:true}));}
+function rellenar(dat){
+  const c=Object.assign({nombre:"",categoria:"",localidad:"",fecha:"",destacado:false},dat);
+  ["nombre","localidad","fecha"].forEach(k=>{campo(k).value=c[k];});
+  campo("categoria").value=c.categoria; campo("destacado").checked=!!c.destacado;
+}
+function enviar(){ENV.n=0; ENV.cancelado=null; ENV.recarga=false; ENV.reportado=0; doc().querySelector("#formulario-evento").requestSubmit();}
+const VALIDOS={nombre:"  Feria de Cullera ",categoria:"Música",localidad:"Cullera",fecha:fechaLocal(30)};
+const nTarjetas=()=>doc().querySelectorAll("#catalogo .evento").length;
+const ultima=()=>{const t=doc().querySelectorAll("#catalogo .evento"); return t[t.length-1];};
+function estadoCampo(id){const c=campo(id); return (c.validity.valid?"válido":"no válido")+(c.validationMessage?" («"+c.validationMessage+"»)":"");}
+function resumenTarjeta(t){
+  if(!t)return "(ninguna)";
+  const q=s=>{const e=t.querySelector(s); return e?e.textContent:"—";};
+  return "«"+q(".evento__titulo")+"» · "+q(".evento__categoria")+" · "+q(".evento__localidad")+" · "+q(".evento__fecha")+(t.classList.contains("destacado")?" · destacado":"");
+}
+
+/* ejecuta el programa en varias situaciones, cada una desde la página inicial */
+function correrCasos(codigo,casos){
+  const lista=[];
+  enPruebas=true;
+  try{
+    for(const c of casos){
+      const r=ejecutar(codigo);
+      if(!r.ok)return {error:r.err};
+      LOG=[];
+      try{ c.hacer(); }catch(e){ return {error:e}; }
+      const errs=erroresLog(LOG);
+      const v=errs.length?{ok:false,obt:"Error: "+errs[0]}:c.ver();
+      lista.push({desc:c.desc,ok:v.ok,obt:v.obt});
+    }
+  }finally{ enPruebas=false; }
+  return {lista};
+}
+function tablaCasos(lista){
+  return '<table class="casos">'+lista.map(x=>'<tr><td class="'+(x.ok?"bien":"mal")+'">'+(x.ok?"✔":"✖")+'</td><td>'+esc(x.desc)+(x.ok||!x.obt?"":'<span class="obt">obtenido: '+esc(x.obt)+'</span>')+'</td></tr>').join("")+'</table>';
+}
+/* casos de validación de un campo de texto */
+function casosTexto(id,nombre){
+  const v=()=>campo(id).validity.valid, okMsg=()=>campo(id).validity.valid&&campo(id).validationMessage==="";
+  return [
+    {desc:"Escribir «ab»: debe ser no válido y tener un mensaje",hacer:()=>teclear(id,"ab"),ver:()=>({ok:!v()&&campo(id).validity.customError&&campo(id).validationMessage!=="",obt:estadoCampo(id)})},
+    {desc:"Escribir solo espacios («   »): debe ser no válido",hacer:()=>teclear(id,"   "),ver:()=>({ok:!v(),obt:estadoCampo(id)})},
+    {desc:"Escribir «abc» (3 caracteres): debe ser válido",hacer:()=>teclear(id,"abc"),ver:()=>({ok:okMsg(),obt:estadoCampo(id)})},
+    {desc:"Escribir «  "+nombre+"  » con espacios alrededor: debe ser válido",hacer:()=>teclear(id,"  "+nombre+"  "),ver:()=>({ok:okMsg(),obt:estadoCampo(id)})},
+    {desc:"Escribir «ab» y corregirlo a «"+nombre+"»: el error debe desaparecer",hacer:()=>{teclear(id,"ab"); teclear(id,nombre);},ver:()=>({ok:okMsg(),obt:estadoCampo(id)})},
+    {desc:"Dejar el campo vacío: debe ser no válido",hacer:()=>teclear(id,""),ver:()=>({ok:!v(),obt:estadoCampo(id)})}
+  ];
+}
+function pistaTexto(lista){
+  if(!lista[1].ok&&lista[0].ok)return "«   » tiene tres caracteres, pero ninguno es útil: recorta el valor con <code>trim()</code> antes de medirlo.";
+  if(!lista[0].ok&&!lista[2].ok)return "";
+  if(!lista[0].ok)return "<code>minlength</code> no se comprueba cuando el valor lo asigna el código, y además «   » lo cumpliría: por eso hace falta <code>setCustomValidity()</code> con un mensaje.";
+  if(!lista[4].ok)return "Cuando el dato vuelve a ser correcto hay que borrar el mensaje con <code>setCustomValidity(\"\")</code>: si no, el campo sigue siendo no válido para siempre.";
+  if(!lista[3].ok)return "Los espacios del principio y del final no deben contar: compara la longitud del valor recortado.";
+  return "";
+}
+
+/* ================= Retos ================= */
+const BLOQUES=[
+ {id:"seleccion",titulo:"1. Seleccionar el formulario",intro:"Escribe el selector de cada control. Vale cualquier selector que localice el elemento correcto: ayúdate del árbol DOM. (Paso 6.)"},
+ {id:"validacion",titulo:"2. Validaciones",intro:"Escribe el cuerpo de las tres funciones de validación. Se comprueban escribiendo valores en los campos y lanzando su evento. Observa el borde rojo de <code>:invalid</code> en la página. (Pasos 7 a 9.)"},
+ {id:"envio",titulo:"3. Gestionar el envío",intro:"Registra el envío del formulario, cancela la recarga y detén el proceso si hay errores. Se comprueba enviando el formulario con y sin datos válidos. (Paso 10.)"},
+ {id:"datos",titulo:"4. Datos y nuevo evento",intro:"Lee los datos con <code>FormData</code> y construye el <code>IEvento</code>. Se comprueba rellenando el formulario, enviándolo y revisando la tarjeta nueva. (Pasos 11 a 14.)"},
+ {id:"pruebas",titulo:"5. Pruebas finales",intro:"Ejecuta las pruebas del paso 16 sobre <b>tu</b> código completo. Después, el formulario queda funcionando para que lo pruebes a mano."}
+];
+const RETOS=[
+ {id:"sel",b:"seleccion",tipo:"huecos",t:"Seleccionar el formulario y sus controles",lineas:LINEAS_SEL,anchos:[],
+  pista:"Todos los controles tienen un atributo <code>id</code>. Un selector de identificador empieza por <code>#</code> y va entre comillas.",
+  chk(v){
+    const d=doc(), filas=[], hl=[];
+    v.forEach((s,i)=>{
+      let el=null, err=null;
+      try{el=new (win().Function)("document",'"use strict"; return document.querySelector('+s+');')(d);}catch(e){err=e;}
+      const esp=d.querySelector(SEL_ESP[i]), ok=!err&&el===esp;
+      if(el&&el.nodeType===1)hl.push(el);
+      filas.push({desc:SEL_VAR[i],ok,obt:err?(err.name==="ReferenceError"?"el selector debe ir entre comillas":err.name+": "+err.message):etiqueta(el)});
+    });
+    const ok=filas.every(f=>f.ok);
+    return {ok,html:(ok?"Correcto: los siete controles están seleccionados.":"Algún selector no localiza el control correcto.")+tablaCasos(filas.map(f=>({desc:f.desc+" → "+(f.ok?f.obt:"")+(f.ok?"":""),ok:f.ok,obt:f.obt})) ),hl};
+  }},
+ {id:"vn",b:"validacion",tipo:"editor",t:"validarNombre()",cab:"function validarNombre(): void {",pie:["}","","campoNombre.addEventListener(\"input\", validarNombre);"],
+  pista:"Guarda en una constante <code>campoNombre.value.trim()</code>. Si su longitud es menor que 3, llama a <code>campoNombre.setCustomValidity()</code> con un mensaje; si no, con una cadena vacía.",
+  casos:()=>casosTexto("nombre","Feria de Cullera"),extra:pistaTexto},
+ {id:"vl",b:"validacion",tipo:"editor",t:"validarLocalidad()",cab:"function validarLocalidad(): void {",pie:["}","","campoLocalidad.addEventListener(\"input\", validarLocalidad);"],
+  pista:"Es igual que <code>validarNombre()</code>, pero con <code>campoLocalidad</code>.",
+  casos:()=>casosTexto("localidad","Cullera"),extra:pistaTexto},
+ {id:"vf",b:"validacion",tipo:"editor",t:"validarFecha()",cab:"const validarFecha = (): void => {",pie:["};","","campoFecha.addEventListener(\"change\", validarFecha);"],
+  antes:['const hoy = new Date().toLocaleDateString("sv-SE");','campoFecha.min = hoy;'],
+  pista:"Las fechas en formato <code>AAAA-MM-DD</code> se pueden comparar como texto: <code>campoFecha.value &lt; hoy</code> indica que es anterior. Usa <code>setCustomValidity()</code> igual que en las otras funciones.",
+  casos:()=>{
+    const okMsg=()=>campo("fecha").validity.valid&&campo("fecha").validationMessage==="";
+    return [
+      {desc:"Elegir la fecha de ayer: debe ser no válida, con tu mensaje",hacer:()=>teclear("fecha",fechaLocal(-1)),ver:()=>({ok:campo("fecha").validity.customError&&campo("fecha").validationMessage!=="",obt:estadoCampo("fecha")+(campo("fecha").validity.customError?"":" · sin mensaje propio")})},
+      {desc:"Elegir la fecha de hoy: debe ser válida",hacer:()=>teclear("fecha",fechaLocal(0)),ver:()=>({ok:okMsg(),obt:estadoCampo("fecha")})},
+      {desc:"Elegir una fecha dentro de un mes: debe ser válida",hacer:()=>teclear("fecha",fechaLocal(30)),ver:()=>({ok:okMsg(),obt:estadoCampo("fecha")})},
+      {desc:"Elegir ayer y corregirlo a dentro de un mes: el error debe desaparecer",hacer:()=>{teclear("fecha",fechaLocal(-1)); teclear("fecha",fechaLocal(30));},ver:()=>({ok:okMsg(),obt:estadoCampo("fecha")})},
+      {desc:"Borrar la fecha: debe ser no válida",hacer:()=>teclear("fecha",""),ver:()=>({ok:!campo("fecha").validity.valid,obt:estadoCampo("fecha")})}
+    ];
+  },
+  extra(lista){
+    if(!lista[0].ok&&/no válido/.test(lista[0].obt||""))return "El campo ya es no válido por el atributo <code>min</code>, pero sin mensaje propio: la actividad pide comprobarlo también desde el código con <code>setCustomValidity()</code>.";
+    if(!lista[1].ok)return "La fecha de hoy debe aceptarse: la condición es «anterior a hoy», no «igual o anterior».";
+    if(!lista[3].ok)return "Cuando la fecha vuelve a ser correcta hay que borrar el mensaje con <code>setCustomValidity(\"\")</code>.";
+    return "";
+  }},
+ {id:"env",b:"envio",tipo:"huecos",t:"Registrar y controlar el envío",lineas:LINEAS_ENV.filter(l=>l!=="@@DATOS@@"),anchos:[],
+  pista:"El evento que se produce al enviar un formulario es <code>submit</code>. El método que cancela la acción del navegador y el que comprueba todas las restricciones del formulario aparecen en el paso 10.",
+  casos:()=>[
+    {desc:"Enviar el formulario vacío: no se añade ninguna tarjeta y no se recarga la página",hacer:enviar,ver:()=>({ok:ENV.n===1&&ENV.cancelado===true&&nTarjetas()===3,obt:(ENV.n===0?"no se ha producido ningún envío":(ENV.cancelado?"envío cancelado":"la página se habría recargado"))+" · "+nTarjetas()+" tarjetas"})},
+    {desc:"Enviar con un nombre de dos letras: no se añade ninguna tarjeta",hacer:()=>{rellenar(Object.assign({},VALIDOS,{nombre:"ab"})); enviar();},ver:()=>({ok:ENV.cancelado===true&&nTarjetas()===3,obt:(ENV.cancelado?"envío cancelado":"la página se habría recargado")+" · "+nTarjetas()+" tarjetas"})},
+    {desc:"Enviar con datos válidos: se añade la tarjeta y no se recarga la página",hacer:()=>{rellenar(VALIDOS); enviar();},ver:()=>({ok:ENV.cancelado===true&&nTarjetas()===4,obt:(ENV.cancelado?"envío cancelado":"la página se habría recargado")+" · "+nTarjetas()+" tarjetas"})},
+    {desc:"Si hay errores, se muestran con reportValidity()",hacer:enviar,ver:()=>({ok:ENV.reportado>0,obt:"reportValidity() no se ha llamado"})}
+  ],
+  extra(lista,v){
+    if(!/^["'`]submit["'`]$/.test(v[0]))return "El evento que se produce al enviar un formulario es <code>submit</code>. Un manejador de <code>click</code> no se ejecuta, por ejemplo, cuando se envía pulsando Intro en un campo.";
+    if(/recargado/.test(lista[0].obt||"")||/recargado/.test(lista[2].obt||""))return "Falta cancelar la acción predeterminada: sin <code>preventDefault()</code>, el navegador enviaría el formulario y recargaría la página.";
+    if(/ningún envío/.test(lista[0].obt||""))return "El manejador no se ejecuta al enviar: revisa el nombre del evento.";
+    if(lista[0].ok&&!lista[2].ok)return "Con datos válidos tampoco se añade la tarjeta: revisa la condición del <code>if</code>.";
+    return "";
+  }},
+ {id:"dat",b:"datos",tipo:"huecos",t:"Leer los datos con FormData",lineas:LINEAS_DAT,anchos:[0,0,1],
+  pista:"<code>FormData</code> recibe el formulario. <code>get()</code> recibe el atributo <code>name</code> del control. Para un checkbox, el método que indica si aparece en los datos es <code>has()</code>.",
+  casos:()=>casosDatos(),
+  previo(v){ if(/\bget\s*\(/.test(v[2]))return "<code>datos.get(\"destacado\")</code> devuelve <code>\"on\"</code> o <code>null</code>, no un booleano: <b>TypeScript lo rechazaría</b> al construir el <code>IEvento</code>. Usa el método que indica si el dato existe."; return ""; },
+  extra(lista){ if(!lista[0].ok&&/« |  »/.test(lista[0].obt||""))return "El nombre conserva los espacios: <code>trim()</code> debe aplicarse al valor leído."; return ""; }},
+ {id:"obj",b:"datos",tipo:"huecos",t:"Construir el nuevo IEvento",lineas:LINEAS_OBJ,anchos:[0,0,0,1,0],
+  pista:"Usa las constantes leídas en el reto anterior. Para la fecha: <code>split(\"-\")</code> la separa en año, mes y día; <code>reverse()</code> invierte el orden y <code>join(\"/\")</code> la vuelve a unir.",
+  casos:()=>casosDatos(),
+  extra(lista){ if(!lista[0].ok&&/\d{4}-\d{2}-\d{2}/.test(lista[0].obt||""))return "La fecha se muestra con el formato del formulario (<code>AAAA-MM-DD</code>). En la tarjeta debe aparecer como <code>dd/mm/aaaa</code>."; return ""; }},
+ {id:"fin",b:"pruebas",tipo:"auto",t:"Pruebas del paso 16",
+  pista:"Revisa qué prueba falla y vuelve al bloque correspondiente.",
+  casos:()=>[
+    {desc:"Formulario vacío: no se añade el evento",hacer:enviar,ver:()=>({ok:nTarjetas()===3&&!ENV.recarga,obt:nTarjetas()+" tarjetas"+(ENV.recarga?" · la página se habría recargado":"")})},
+    {desc:"Nombre con dos caracteres: se muestra un error",hacer:()=>{teclear("nombre","ab"); rellenar(Object.assign({},VALIDOS,{nombre:"ab"})); enviar();},ver:()=>({ok:!campo("nombre").validity.valid&&nTarjetas()===3,obt:"nombre "+estadoCampo("nombre")+" · "+nTarjetas()+" tarjetas"})},
+    {desc:"Nombre formado por espacios: se muestra un error",hacer:()=>{rellenar(Object.assign({},VALIDOS,{nombre:"     "})); enviar();},ver:()=>({ok:!campo("nombre").validity.valid&&nTarjetas()===3,obt:"nombre "+estadoCampo("nombre")+" · "+nTarjetas()+" tarjetas"})},
+    {desc:"Categoría sin seleccionar: se muestra un error",hacer:()=>{rellenar(Object.assign({},VALIDOS,{categoria:""})); enviar();},ver:()=>({ok:!campo("categoria").validity.valid&&nTarjetas()===3,obt:"categoría "+estadoCampo("categoria")+" · "+nTarjetas()+" tarjetas"})},
+    {desc:"Localidad vacía: se muestra un error",hacer:()=>{rellenar(Object.assign({},VALIDOS,{localidad:""})); enviar();},ver:()=>({ok:!campo("localidad").validity.valid&&nTarjetas()===3,obt:"localidad "+estadoCampo("localidad")+" · "+nTarjetas()+" tarjetas"})},
+    {desc:"Fecha anterior a hoy: se muestra un error",hacer:()=>{rellenar(Object.assign({},VALIDOS,{fecha:fechaLocal(-3)})); enviar();},ver:()=>({ok:!campo("fecha").validity.valid&&nTarjetas()===3,obt:"fecha "+estadoCampo("fecha")+" · "+nTarjetas()+" tarjetas"})},
+    {desc:"Datos válidos: se genera una nueva tarjeta y se reinicia el formulario",hacer:()=>{rellenar(VALIDOS); enviar();},ver:()=>({ok:nTarjetas()===4&&campo("nombre").value===""&&doc().querySelector("#resultado-formulario").textContent.includes("Feria de Cullera"),obt:nTarjetas()+" tarjetas · nombre «"+campo("nombre").value+"» · resultado «"+doc().querySelector("#resultado-formulario").textContent+"»"})},
+    {desc:"Evento destacado: la tarjeta recibe .destacado",hacer:()=>{rellenar(Object.assign({},VALIDOS,{destacado:true})); enviar();},ver:()=>({ok:nTarjetas()===4&&ultima().classList.contains("destacado"),obt:resumenTarjeta(ultima())})},
+    {desc:"Pulsación en el botón de la tarjeta nueva: se gestiona la inscripción",hacer:()=>{rellenar(VALIDOS); enviar(); const b=ultima().querySelector(".boton-inscripcion"); b.dispatchEvent(new (win().MouseEvent)("click",{bubbles:true}));},ver:()=>({ok:nTarjetas()===4&&ultima().classList.contains("inscrito"),obt:resumenTarjeta(ultima())+(ultima().classList.contains("inscrito")?" · inscrito":" · no inscrito")})}
+  ]}
+];
+function casosDatos(){
+  const f=VALIDOS.fecha, dma=aDMA(f);
+  return [
+    {desc:"Enviar «  Feria de Cullera », Música, Cullera y "+dma+": la tarjeta nueva muestra esos datos",hacer:()=>{rellenar(VALIDOS); enviar();},
+     ver:()=>{const t=ultima(), q=s=>t&&t.querySelector(s)?t.querySelector(s).textContent:null;
+       return {ok:nTarjetas()===4&&q(".evento__titulo")==="Feria de Cullera"&&q(".evento__categoria")==="Música"&&q(".evento__localidad")==="Cullera"&&q(".evento__fecha")===dma&&!t.classList.contains("destacado"),obt:nTarjetas()===4?resumenTarjeta(t):nTarjetas()+" tarjetas"};}},
+    {desc:"Enviar el mismo evento marcado como destacado: la tarjeta recibe .destacado",hacer:()=>{rellenar(Object.assign({},VALIDOS,{destacado:true})); enviar();},
+     ver:()=>({ok:nTarjetas()===4&&ultima().classList.contains("destacado"),obt:nTarjetas()===4?resumenTarjeta(ultima()):nTarjetas()+" tarjetas"})},
+    {desc:"Tras añadirlo, se confirma la operación y el formulario se reinicia",hacer:()=>{rellenar(VALIDOS); enviar();},
+     ver:()=>{const r=doc().querySelector("#resultado-formulario").textContent; return {ok:r.includes("Feria de Cullera")&&campo("nombre").value==="",obt:"resultado «"+r+"» · nombre «"+campo("nombre").value+"»"};}}
+  ];
+}
+const porId=Object.fromEntries(RETOS.map(r=>[r.id,r]));
+const PREVIOS=RETOS.filter(r=>r.id!=="fin").map(r=>r.id);
+
+/* ================= Página según el bloque ================= */
+let pestana="seleccion";
+function idsBloque(b){return RETOS.filter(r=>r.b===b).map(r=>r.id);}
+function prepararPagina(){
+  const o=cargar(), sobre={};
+  if(pestana==="pruebas"){ if(PREVIOS.every(id=>estado(o,id).ok))ejecutar(programa(o)); else ejecutar(PRE); }
+  else{
+    let hay=false;
+    idsBloque(pestana).forEach(id=>{const e=estado(o,id), v=leerGuardado(porId[id],e.ok?e.resp:e.ultima); if(v){sobre[id]=v; hay=true;}});
+    const r=hay?ejecutar(programa(o,sobre)):ejecutar(PRE);
+    if(!r.ok)ejecutar(PRE);
+  }
+  LOG=[]; pintarConsola(); pintarArbol(); resaltar([]);
+}
+
+/* ================= Interfaz ================= */
+function progreso(){
+  const o=cargar(), hechos=RETOS.filter(r=>estado(o,r.id).ok).length;
+  $("progTxt").textContent=hechos+" de "+RETOS.length+" retos";
+  $("progBar").style.width=(hechos/RETOS.length*100)+"%";
+  return o;
+}
+function pintarTabs(o){
+  let h=BLOQUES.map(b=>{
+    const rs=RETOS.filter(r=>r.b===b.id), ok=rs.filter(r=>estado(o,r.id).ok).length;
+    return '<button role="tab" data-tab="'+b.id+'" aria-selected="'+(pestana===b.id)+'">'+b.titulo+' <span class="c">'+ok+'/'+rs.length+'</span></button>';
+  }).join("");
+  h+='<button role="tab" data-tab="libre" aria-selected="'+(pestana==="libre")+'">Consola libre</button>';
+  h+='<button role="tab" data-tab="informe" aria-selected="'+(pestana==="informe")+'">Informe</button>';
+  $("tabs").innerHTML=h;
+}
+const colorTS=s=>esc(s).replace(/(: (?:SubmitEvent|MouseEvent|void|IEvento|HTMLElement))/g,'<span class="k">$1</span>').replace(/(&lt;HTML\w*Element&gt;)/g,'<span class="k">$1</span>');
+function botones(r,e,txt){
+  let h='<div class="acc">'+(txt||'<button class="btn pri" data-probar="'+r.id+'">Probar</button>');
+  if(!e.ok&&e.n>=2&&!e.pista)h+='<button class="btn" data-pista="'+r.id+'">Ver una pista</button>';
+  h+='</div><div id="fb-'+r.id+'"></div>';
+  if(e.pista&&!e.ok)h+='<div class="pista">💡 '+r.pista+'</div>';
+  return h;
+}
+function htmlReto(r,o){
+  const e=estado(o,r.id), guardado=leerGuardado(r,e.ok?e.resp:e.ultima);
+  let h='<div class="reto'+(e.ok?" ok":"")+'" id="reto-'+r.id+'"><h3><span>'+(e.ok?"✔ ":"")+esc(r.t)+'</span><small>'+(e.n?e.n+" intento"+(e.n===1?"":"s"):"sin intentar")+'</small></h3>';
+  if(r.tipo==="huecos"){
+    const vals=guardado||[]; let k=0;
+    h+='<div class="codigo">'+r.lineas.map(l=>{
+      const p=l.split(H); let s=colorTS(p[0]);
+      for(let i=1;i<p.length;i++){const n=k++; s+='<input type="text" spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+r.id+'" data-n="'+n+'" class="'+(r.anchos[n]?"ancho":"")+'" value="'+esc(vals[n]||"")+'" aria-label="Hueco '+(n+1)+'">'+colorTS(p[i]);}
+      return '<span class="l'+(/^\s*\/\//.test(l)?" atenuada":"")+'">'+(s||" ")+'</span>';
+    }).join("")+'</div>';
+    h+=botones(r,e);
+  }else if(r.tipo==="editor"){
+    h+='<div class="codigo">'+(r.antes?r.antes.map(l=>'<span class="l atenuada">'+colorTS(l)+'</span>').join("")+'<span class="l"> </span>':"")+
+      '<span class="l">'+colorTS(r.cab)+'</span><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+r.id+'" aria-label="Cuerpo de '+esc(r.t)+'">'+esc(guardado||ESQ[r.id])+'</textarea>'+
+      r.pie.map((l,i)=>'<span class="l'+(i?" atenuada":"")+'">'+(colorTS(l)||" ")+'</span>').join("")+'</div>';
+    h+=botones(r,e);
+  }else if(r.tipo==="auto"){
+    const faltan=PREVIOS.filter(id=>!estado(o,id).ok);
+    h+='<p>Se ejecutan las nueve pruebas del paso 16 sobre el código que has escrito en los bloques 1 a 4, sin ninguna parte de referencia.</p>';
+    if(faltan.length)h+='<div class="fb neutro">Resuelve antes todos los retos de los bloques 1 a 4. Pendientes: '+faltan.map(id=>esc(porId[id].t)).join(", ")+'.</div>';
+    h+=botones(r,e,'<button class="btn pri" data-probar="fin"'+(faltan.length?" disabled":"")+'>Ejecutar las pruebas</button>');
+  }
+  return h+'</div>';
+}
+function pintar(){
+  const o=progreso(); pintarTabs(o); const c=$("contenido");
+  if(pestana==="libre"){
+    c.innerHTML='<p class="intro">Prueba aquí cualquier expresión sobre la página actual. Tienes <code>document</code>. Por ejemplo: <code>document.querySelector("#nombre").validationMessage</code>. No cuenta para el informe.</p>'+
+      '<div class="reto"><div class="codigo"><span class="l"><span class="k">&gt;</span> <input type="text" id="inLibre" class="ancho" style="width:80%" spellcheck="false" autocomplete="off" placeholder=\'document.querySelector("#formulario-evento").checkValidity()\' aria-label="Expresión libre"></span></div>'+
+      '<div class="acc"><button class="btn pri" id="btnLibre">Ejecutar</button></div><div id="fbLibre"></div></div>';
+    return;
+  }
+  if(pestana==="informe"){pintarInforme(); return;}
+  const b=BLOQUES.find(x=>x.id===pestana);
+  let h='<p class="intro">'+b.intro+'</p>';
+  if(pestana!=="seleccion"&&pestana!=="pruebas")h+='<p class="nota">Los retos de otros bloques que aún no hayas resuelto se completan por dentro con una versión de referencia, para que puedas probar este bloque por separado. En el bloque 5 solo se usa tu código.</p>';
+  h+=RETOS.filter(r=>r.b===b.id).map(r=>htmlReto(r,o)).join("");
+  c.innerHTML=h;
+}
+function leer(r){
+  if(r.tipo==="editor")return document.querySelector('textarea[data-reto="'+r.id+'"]').value;
+  if(r.tipo==="auto")return null;
+  return Array.from(document.querySelectorAll('input[data-reto="'+r.id+'"]')).sort((a,b)=>a.dataset.n-b.dataset.n).map(i=>i.value.trim());
+}
+function probar(id){
+  const r=porId[id], v=leer(r), fb=$("fb-"+id), o=cargar();
+  if(r.tipo==="editor"&&!v.replace(/\/\/.*$/gm,"").trim()){fb.innerHTML='<div class="fb neutro">Escribe el código de la función antes de probar.</div>'; return;}
+  if(r.tipo==="huecos"&&v.some(x=>!x)){fb.innerHTML='<div class="fb neutro">Completa todos los huecos antes de probar.</div>'; return;}
+  let ok=false, html="", hl=[];
+  const sobre={}; if(v!==null)sobre[id]=v;
+  const prog=r.tipo==="auto"?programa(o):programa(o,sobre);
+  if(r.chk){ ejecutar(PRE); const c=r.chk(v); ok=c.ok; html=c.html; hl=c.hl||[]; }
+  else{
+    const previo=r.previo?r.previo(v):"";
+    const res=correrCasos(prog,r.casos());
+    if(res.error)html=mensajeError(res.error);
+    else{
+      ok=res.lista.every(x=>x.ok)&&!previo;
+      const extra=r.extra?r.extra(res.lista,v):"";
+      html=(ok?"Correcto: supera todas las pruebas.":(previo?"<p>"+previo+"</p>":"Todavía no supera todas las pruebas.")+(extra?"<p>"+extra+"</p>":""))+tablaCasos(res.lista);
+      if(id==="fin"){const n=res.lista.filter(x=>x.ok).length; v===null; sobre.fin=n+" de "+res.lista.length+" pruebas superadas"+(n<res.lista.length?": fallan «"+res.lista.filter(x=>!x.ok).map(x=>x.desc).join("», «")+"»":"");}
+    }
+  }
+  const texto=id==="fin"?(sobre.fin||"Error al ejecutar el código"):(r.tipo==="editor"?v:JSON.stringify(v));
+  const antes=estado(o,id).ok;
+  tocar(id,e=>{ if(!e.ok){e.n++; e.ultima=texto; if(ok){e.ok=true; e.resp=texto; e.t=ahora();}} });
+  /* la página queda funcionando con el código que se acaba de probar */
+  const vivo=ejecutar(prog); if(!vivo.ok)ejecutar(PRE);
+  LOG=[]; pintarConsola(); pintarArbol(); resaltar(hl);
+  pintar();
+  if(antes&&!ok&&v!==null){
+    if(r.tipo==="editor")document.querySelector('textarea[data-reto="'+id+'"]').value=v;
+    else document.querySelectorAll('input[data-reto="'+id+'"]').forEach(i=>{i.value=v[+i.dataset.n];});
+  }
+  $("fb-"+id).innerHTML='<div class="fb '+(ok?"ok":"ko")+'">'+html+(r.chk?"":'<p style="margin-top:6px">El formulario funciona ahora con este código: pruébalo en la página.</p>')+'</div>';
+}
+function describir(v){
+  if(v===null)return "null";
+  if(v===undefined)return "undefined";
+  if(typeof v==="string")return JSON.stringify(v);
+  if(typeof v==="number"||typeof v==="boolean")return String(v);
+  if(typeof v==="object"&&typeof v.length==="number"&&(typeof v.item==="function"||Array.isArray(v))){const a=Array.from(v); return (Array.isArray(v)?"Array":"NodeList")+"("+a.length+") [ "+a.slice(0,6).map(x=>x&&x.nodeType?etiqueta(x):JSON.stringify(x)).join(", ")+(a.length>6?", …":"")+" ]";}
+  if(v&&v.nodeType)return etiqueta(v);
+  if(v&&typeof v==="object"&&"valid" in v&&"customError" in v){const k=[]; for(const p in v)if(v[p]===true)k.push(p); return "ValidityState { "+k.join(", ")+" }";}
+  if(typeof v==="function")return "ƒ "+(v.name||"función")+"()";
+  try{return JSON.stringify(v);}catch(e){return String(v);}
+}
+function libre(){
+  const entrada=$("inLibre").value.trim(); if(!entrada)return;
+  upd(o=>{o.libre++;});
+  let v;
+  try{v=new (win().Function)("document",'"use strict"; return ('+entrada+'\n);')(doc());}
+  catch(e){resaltar([]); $("fbLibre").innerHTML='<div class="fb ko">'+mensajeError(e)+'</div>'; return;}
+  pintarArbol();
+  const lista=v&&typeof v==="object"&&typeof v.length==="number"&&typeof v.item==="function"?Array.from(v):(v&&v.nodeType===1?[v]:[]);
+  resaltar(lista);
+  $("fbLibre").innerHTML='<div class="fb neutro"><span class="res">→ '+esc(describir(v))+'</span></div>';
+}
+
+/* ================= Informe en PDF ================= */
+function norm(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]/g,"");}
+function nombrePDF(a){const p=a.trim().split(/\s+/).filter(Boolean); return p.length<2?null:"A04.04_Laboratorio_"+norm(p[0])+"_"+norm(p.slice(1).join(""))+".pdf";}
+function pintarInforme(){
+  const o=cargar(), f=nombrePDF(o.alumno);
+  const hechos=RETOS.filter(r=>estado(o,r.id).ok).length, intentos=RETOS.reduce((s,r)=>s+estado(o,r.id).n,0), pistas=RETOS.filter(r=>estado(o,r.id).pista).length;
+  let h='<div class="informe"><p class="intro">El informe recoge <b>qué has escrito en cada reto</b>, los intentos y las pistas usadas. Puedes descargarlo aunque no hayas terminado: los retos pendientes aparecerán como tales.</p>';
+  h+='<table class="res"><tr><th>Bloque</th><th>Resueltos</th><th>Intentos</th></tr>'+BLOQUES.map(b=>{
+    const rs=RETOS.filter(r=>r.b===b.id); return '<tr><td>'+b.titulo+'</td><td>'+rs.filter(r=>estado(o,r.id).ok).length+' de '+rs.length+'</td><td>'+rs.reduce((s,r)=>s+estado(o,r.id).n,0)+'</td></tr>';}).join("")+
+    '<tr><th>Total</th><th>'+hechos+' de '+RETOS.length+'</th><th>'+intentos+'</th></tr></table><p>Pistas utilizadas: <b>'+pistas+'</b></p>';
+  h+='<label for="inAlumno">Nombre y apellidos</label><input type="text" id="inAlumno" value="'+esc(o.alumno)+'" autocomplete="name" placeholder="Nombre Apellido1 Apellido2">';
+  h+='<div class="nombre-pdf" id="nomPdf">'+esc(f||"A04.04_Laboratorio_Nombre_Apellido.pdf")+'</div>';
+  h+='<div class="acc"><button class="btn pri" id="btnPdf"'+(f?"":" disabled")+'>Descargar informe (PDF)</button> <button class="btn" id="btnReiniciar">Borrar mi progreso</button></div><div id="fbInf"></div></div>';
+  $("contenido").innerHTML=h;
+}
+function cp1252(s){
+  const map={"—":"\x97","–":"\x96","“":"\x93","”":"\x94","‘":"\x91","’":"\x92","•":"\x95","…":"\x85","€":"\x80","→":"->","✔":"[x]","«":"\xab","»":"\xbb"};
+  s=String(s).normalize("NFC"); let out="";
+  for(const ch of s){
+    const c=ch.codePointAt(0);
+    if(Object.prototype.hasOwnProperty.call(map,ch))out+=map[ch];
+    else if(c<32)out+=" ";
+    else if(c<127||(c>=160&&c<256))out+=ch;
+    else out+="?";
+  }
+  return out;
+}
+function pdfEsc(s){return s.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");}
+function envolver(texto,size,sangria,mono){
+  const max=Math.floor(495/((mono?0.6:0.53)*size))-(sangria||0);
+  if(mono){const t=cp1252(texto), l=[]; for(let i=0;i<Math.max(1,t.length);i+=max)l.push(t.slice(i,i+max)); return l;}
+  const pal=cp1252(texto).split(" "), l=[]; let act="";
+  pal.forEach(w=>{
+    while(w.length>max){if(act){l.push(act);act="";} l.push(w.slice(0,max)); w=w.slice(max);}
+    if((act+" "+w).trim().length>max){l.push(act);act=w;} else act=(act?act+" ":"")+w;
+  });
+  l.push(act); return l;
+}
+function construyePDF(lineas){
+  const pags=[[]]; let y=792; const M=50;
+  lineas.forEach(L=>{
+    const size=L.s||10, lh=size*1.45, sang=L.i||0, fuente=L.m?"F3":(L.b?"F2":"F1");
+    const partes=L.t===""?[""]:envolver(L.t,size,sang,L.m);
+    partes.forEach(txt=>{
+      if(y-lh<M){pags.push([]); y=792;}
+      y-=lh;
+      pags[pags.length-1].push("BT /"+fuente+" "+size+" Tf "+(M+sang*size*0.53).toFixed(1)+" "+y.toFixed(1)+" Td ("+pdfEsc(txt)+") Tj ET");
+    });
+  });
+  const n=pags.length, total=5+n*2;
+  const lista=[null,"<< /Type /Catalog /Pages 2 0 R >>",null,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>"];
+  const kids=[];
+  pags.forEach((p,i)=>{
+    const idc=6+i*2, idp=7+i*2, cont=p.join("\n");
+    lista[idc]="<< /Length "+cont.length+" >>\nstream\n"+cont+"\nendstream";
+    lista[idp]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents "+idc+" 0 R >>";
+    kids.push(idp+" 0 R");
+  });
+  lista[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+n+" >>";
+  let pdf="%PDF-1.4\n"; const offs=[];
+  for(let k=1;k<=total;k++){offs[k]=pdf.length; pdf+=k+" 0 obj\n"+lista[k]+"\nendobj\n";}
+  const xref=pdf.length;
+  pdf+="xref\n0 "+(total+1)+"\n0000000000 65535 f \n";
+  for(let q=1;q<=total;q++)pdf+=("0000000000"+offs[q]).slice(-10)+" 00000 n \n";
+  pdf+="trailer\n<< /Size "+(total+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+  const bytes=new Uint8Array(pdf.length);
+  for(let b=0;b<pdf.length;b++)bytes[b]=pdf.charCodeAt(b)&255;
+  return bytes;
+}
+function hash(s){let h=2166136261; for(let i=0;i<s.length;i++){h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return ("00000000"+(h>>>0).toString(16)).slice(-8).toUpperCase();}
+function informe(o){
+  const L=[], canon=[];
+  const t=(x,s,b,i,m)=>{L.push({t:x,s:s,b:b,i:i,m:m}); canon.push(x);};
+  const hechos=RETOS.filter(r=>estado(o,r.id).ok).length, intentos=RETOS.reduce((s,r)=>s+estado(o,r.id).n,0), pistas=RETOS.filter(r=>estado(o,r.id).pista).length;
+  t("A04.04 · Laboratorio del DOM · Alta de eventos",14,true);
+  t("Desarrollo Web en Entorno Cliente · UP04",10); t("");
+  t("Alumno/a: "+o.alumno.trim(),11,true);
+  t("Fecha del informe: "+ahora(),10);
+  t("Retos resueltos: "+hechos+" de "+RETOS.length+"   ·   Intentos totales: "+intentos+"   ·   Pistas usadas: "+pistas+"   ·   Pruebas en consola libre: "+o.libre,10);
+  t("");
+  BLOQUES.forEach(b=>{
+    const rs=RETOS.filter(r=>r.b===b.id);
+    t(b.titulo+" ("+rs.filter(r=>estado(o,r.id).ok).length+"/"+rs.length+")",11,true);
+    rs.forEach(r=>{
+      const e=estado(o,r.id);
+      t((e.ok?"[x] ":"[ ] ")+r.t+" — "+(e.ok?"resuelto":"pendiente")+", "+e.n+" intento"+(e.n===1?"":"s")+(e.pista?", con pista":""),10,false,1);
+      const resp=e.ok?e.resp:e.ultima;
+      if(!resp){t("(sin respuesta)",9,false,4,true); return;}
+      if(!e.ok)t("último intento:",9,false,4);
+      if(r.tipo==="huecos"){let a=[]; try{a=JSON.parse(resp);}catch(x){} a.forEach((v,k)=>t((r.id==="sel"?SEL_VAR[k]:"hueco "+(k+1))+": "+v,9,false,4,true));}
+      else if(r.tipo==="editor")resp.split("\n").forEach(l=>t(l||" ",9,false,4,true));
+      else t(resp,9,false,4);
+    });
+    t("");
+  });
+  t("Código de comprobación: "+hash(canon.join("|")),9,true);
+  return L;
+}
+function descargar(){
+  const o=cargar(), f=nombrePDF(o.alumno); if(!f)return;
+  const blob=new Blob([construyePDF(informe(o))],{type:"application/pdf"}), url=URL.createObjectURL(blob);
+  const a=document.createElement("a"); a.href=url; a.download=f; document.body.appendChild(a); a.click();
+  setTimeout(()=>{document.body.removeChild(a); URL.revokeObjectURL(url);},500);
+  $("fbInf").innerHTML='<div class="fb ok">Informe descargado como <code>'+esc(f)+'</code>. Súbelo a Aules.</div>';
+}
+
+/* ================= Eventos ================= */
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("button"); if(!b)return;
+  if(b.dataset.tab){pestana=b.dataset.tab; pintar(); if(pestana!=="libre"&&pestana!=="informe")prepararPagina(); return;}
+  if(b.dataset.probar){probar(b.dataset.probar); return;}
+  if(b.dataset.pista){const id=b.dataset.pista, r=porId[id], v=leer(r);
+    tocar(id,e=>{e.pista=true;}); pintar();
+    if(v&&r.tipo==="editor")document.querySelector('textarea[data-reto="'+id+'"]').value=v;
+    else if(v)document.querySelectorAll('input[data-reto="'+id+'"]').forEach(i=>{i.value=v[+i.dataset.n];});
+    return;}
+  if(b.id==="btnLibre"){libre(); return;}
+  if(b.id==="btnPdf"){descargar(); return;}
+  if(b.id==="btnLimpiar"){resaltar([]); return;}
+  if(b.id==="btnConsola"){ev.preventDefault(); LOG=[]; pintarConsola(); return;}
+  if(b.id==="btnRestaurar"){prepararPagina(); return;}
+  if(b.id==="btnReiniciar"){
+    if(b.dataset.seguro){guardar({alumno:cargar().alumno,retos:{},libre:0}); pintar();}
+    else{b.dataset.seguro="1"; b.textContent="Pulsa otra vez para confirmar";}
+  }
+});
+document.addEventListener("keydown",ev=>{
+  const t=ev.target;
+  if(t.tagName==="TEXTAREA"&&ev.key==="Tab"){ev.preventDefault(); const s=t.selectionStart; t.value=t.value.slice(0,s)+"  "+t.value.slice(t.selectionEnd); t.selectionStart=t.selectionEnd=s+2; return;}
+  if(ev.key!=="Enter")return;
+  if(t.tagName==="TEXTAREA"){ if(ev.ctrlKey||ev.metaKey){ev.preventDefault(); probar(t.dataset.reto);} return; }
+  if(t.dataset&&t.dataset.reto){ev.preventDefault(); probar(t.dataset.reto);}
+  else if(t.id==="inLibre"){ev.preventDefault(); libre();}
+});
+document.addEventListener("input",ev=>{
+  if(ev.target.id!=="inAlumno")return;
+  const v=ev.target.value; upd(o=>{o.alumno=v;});
+  const f=nombrePDF(v); $("nomPdf").textContent=f||"A04.04_Laboratorio_Nombre_Apellido.pdf"; $("btnPdf").disabled=!f;
+});
+$("arbol").addEventListener("mouseover",ev=>{const n=ev.target.closest(".n"); if(n)resaltar([nodos[+n.dataset.i]],true);});
+$("arbol").addEventListener("mouseleave",()=>resaltar([],true));
+window.addEventListener("resize",ajustar);
+
+montarPagina().then(()=>{ if(!stoOk)$("avisoSto").hidden=false; pintar(); prepararPagina(); setTimeout(ajustar,300); });
+})();
+
+</script>
+</body>
+</html>

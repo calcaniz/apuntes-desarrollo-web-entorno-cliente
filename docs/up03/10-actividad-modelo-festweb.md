@@ -4,7 +4,7 @@ title: A03.04 · Modelo de objetos de FestWeb
 
 ---
 
-## 10. Actividad guiada: modelo de objetos de FestWeb
+## A03.04. Modelo de objetos de FestWeb
 
 En esta actividad construiremos un modelo simplificado de FestWeb mediante varias clases relacionadas. Las operaciones se ejecutarán secuencialmente desde `main.ts` y se comprobarán mediante la consola.
 
@@ -17,7 +17,7 @@ La actividad se realizará mediante **live coding** y no será calificable.
 | **Duración** | 50 minutos |
 | **Criterios relacionados** | CE04-f · CE04-g · CE04-h · CE04-i |
 
-### 10.1. Clases del modelo
+### 1. Clases del modelo
 
 Crearemos las siguientes clases:
 
@@ -29,7 +29,7 @@ Crearemos las siguientes clases:
 | `Entrada` | Código, evento y precio | Representar un acceso individual. |
 | `Reserva` | Código, evento y cantidad | Gestionar una reserva de entradas. |
 
-### 10.2. Relaciones
+### 2. Relaciones
 
 El modelo deberá respetar las siguientes relaciones:
 
@@ -39,7 +39,7 @@ El modelo deberá respetar las siguientes relaciones:
 - Una `Reserva` corresponde a un `Evento`.
 - Al confirmar una reserva, deben actualizarse las entradas vendidas del evento.
 
-### 10.3. Tareas
+### 3. Tareas
 
 Durante el desarrollo guiado realizaremos los siguientes pasos:
 
@@ -74,7 +74,7 @@ Durante el desarrollo guiado realizaremos los siguientes pasos:
 
 8. Crear diferentes instancias y comprobar su funcionamiento desde `main.ts`.
 
-### 10.4. Reglas del modelo
+### 4. Reglas del modelo
 
 El programa deberá respetar estas condiciones:
 
@@ -85,7 +85,7 @@ El programa deberá respetar estas condiciones:
 - No podrá cancelarse una reserva que no haya sido confirmada.
 - Las propiedades internas se modificarán mediante métodos controlados.
 
-### 10.5. Secuencia de prueba
+### 5. Secuencia de prueba
 
 En `main.ts` ejecutaremos las siguientes operaciones:
 
@@ -112,7 +112,7 @@ Reserva R-001 cancelada
 Entradas disponibles: 100
 ```
 
-### 10.6. Preguntas de revisión
+### 6. Preguntas de revisión
 
 1. ¿Qué clases pueden existir de manera independiente?
 2. ¿Qué objetos contienen referencias a otros objetos?
@@ -121,7 +121,7 @@ Entradas disponibles: 100
 5. ¿Qué diferencia existe entre crear una entrada y confirmar una reserva?
 6. ¿Qué ventajas aporta dividir el programa en varias clases?
 
-### 10.7. Resultado esperado
+### 7. Resultado esperado
 
 Al finalizar la actividad tendremos un modelo formado por varios objetos que colaboran entre sí, manteniendo sus responsabilidades separadas y protegiendo su estado interno.
 

@@ -10,6 +10,8 @@ En esta actividad crearemos un proyecto Vite con TypeScript, incorporaremos una 
 
 La actividad se realizará mediante **programación guiada** durante la sesión síncrona.
 
+Antes de escribir el código en el proyecto, ensayaremos los selectores en el **Laboratorio del DOM**, que comprueba cada respuesta al momento y genera un informe en PDF.
+
 ### 1. Información de la actividad
 
 | Elemento { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Descripción { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
@@ -17,8 +19,9 @@ La actividad se realizará mediante **programación guiada** durante la sesión 
 | Tipo | Actividad formativa guiada |
 | Duración | 1 hora |
 | Agrupamiento | Grupo-clase |
-| Herramientas | Vite, TypeScript y DevTools |
+| Herramientas | Vite, TypeScript, DevTools y Laboratorio del DOM |
 | Resultado | Creación del proyecto y selección de elementos de FestWeb |
+| Entrega | Informe PDF del laboratorio, en Aules |
 
 ### 2. Crear el proyecto
 
@@ -131,9 +134,48 @@ Para cada elemento, identifica qué selector permitiría localizarlo:
 | Botones de inscripción |  |
 | Pie de página |  |
 
-### 5. Consultar información del navegador
+### 5. Ensayar en el laboratorio del DOM
 
-Completa las instrucciones para mostrar en la consola:
+Antes de completar el código en tu proyecto, practica en el laboratorio. Trabaja sobre la misma página de FestWeb y te indica al momento qué devuelve cada instrucción.
+
+[Abrir el laboratorio en una pestaña nueva](../assets/up04/laboratorio-dom.html){ .md-button .md-button--primary target="_blank" }
+
+<iframe src="../../assets/up04/laboratorio-dom.html"
+        title="Laboratorio del DOM"
+        style="width:100%;height:860px;border:1px solid #d9c9b6;border-radius:8px"
+        loading="lazy"></iframe>
+
+El laboratorio tiene cinco bloques, que coinciden con los apartados siguientes de la actividad:
+
+| Bloque { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Qué debes escribir { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+|---|---|
+| 1. BOM | La expresión que devuelve cada dato del navegador. |
+| 2. Elementos únicos | El selector de `querySelector()`. |
+| 3. Colecciones | El selector de `querySelectorAll()`. |
+| 4. Dentro de una tarjeta | El selector de una búsqueda contextualizada. |
+| 5. Relaciones | Las expresiones que recorren el árbol DOM. |
+
+Funcionamiento:
+
+1. Escribe tu respuesta en el hueco y pulsa **Probar** o la tecla **Intro**.
+2. Los elementos seleccionados se resaltan sobre la página y en el árbol DOM.
+3. Si el resultado no es el esperado, el laboratorio explica qué ha devuelto tu código.
+4. Tras dos intentos fallidos podrás pedir una pista.
+5. En la **Consola libre** puedes probar cualquier expresión sin que cuente para el informe.
+
+!!! nota "TypeScript y JavaScript"
+
+    El laboratorio ejecuta JavaScript. Verás el tipo de TypeScript en el código de cada reto, pero tú solo debes escribir el contenido del hueco. En tu proyecto sí escribirás los tipos.
+
+Cuando termines, abre la pestaña **Informe**, escribe tu nombre y apellidos y descarga el PDF:
+
+`A04.01_Laboratorio_Nombre_Apellido.pdf`
+
+Súbelo a la tarea correspondiente de Aules.
+
+### 6. Consultar información del navegador
+
+Ahora traslada a tu proyecto lo que has ensayado. Completa las instrucciones para mostrar en la consola:
 
 1. La dirección completa de la página.
 2. El protocolo utilizado.
@@ -154,7 +196,7 @@ console.log("Altura:", /* TODO */);
 
     ¿Qué objetos del BOM hemos utilizado para obtener esta información?
 
-### 6. Seleccionar elementos únicos
+### 7. Seleccionar elementos únicos
 
 Completa los selectores necesarios:
 
@@ -187,7 +229,7 @@ console.log("Pie:", piePagina);
 
 Si alguno muestra `null`, revisa el selector mediante el panel **Elementos**.
 
-### 7. Seleccionar colecciones
+### 8. Seleccionar colecciones
 
 Selecciona todos los elementos de cada grupo:
 
@@ -221,7 +263,7 @@ titulosEventos.forEach((titulo) => {
 
     ¿Qué diferencia existe entre el resultado de `querySelector()` y el de `querySelectorAll()`?
 
-### 8. Realizar una búsqueda contextualizada
+### 9. Realizar una búsqueda contextualizada
 
 Selecciona la primera tarjeta y busca únicamente dentro de ella:
 
@@ -251,7 +293,7 @@ if (primeraTarjeta !== null) {
 
 Esta búsqueda evita seleccionar elementos pertenecientes a otras tarjetas.
 
-### 9. Recorrer las relaciones del DOM
+### 10. Recorrer las relaciones del DOM
 
 Partiendo del primer botón de inscripción:
 
@@ -273,7 +315,7 @@ console.log("Siguiente:", /* TODO */);
 console.log("Es destacada:", /* TODO */);
 ```
 
-### 10. Resultado esperado
+### 11. Resultado esperado
 
 Al finalizar la actividad deberás ser capaz de:
 
@@ -286,7 +328,7 @@ Al finalizar la actividad deberás ser capaz de:
 - Recorrer relaciones entre elementos del DOM.
 - Detectar y corregir selectores que devuelven `null`.
 
-### 11. Cierre de la actividad
+### 12. Cierre de la actividad
 
 Responde oralmente:
 
@@ -300,6 +342,6 @@ Responde oralmente:
 
 !!! nota "Actividad formativa"
 
-    Esta actividad no se califica. Su finalidad es preparar la modificación y creación dinámica de elementos del siguiente apartado.
+    Esta actividad no se califica. Su finalidad es preparar la modificación y creación dinámica de elementos del siguiente apartado. El informe del laboratorio permite comprobar el trabajo realizado.
 
 !!! salto-pagina-pdf ""

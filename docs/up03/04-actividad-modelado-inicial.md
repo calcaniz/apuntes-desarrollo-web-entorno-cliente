@@ -4,7 +4,7 @@ title: A03.01 · Modelado inicial de FestWeb
 
 ---
 
-## 4. Actividad guiada: modelado inicial de FestWeb
+## A03.01. Modelado inicial de FestWeb
 
 En esta actividad transformaremos un conjunto de variables independientes en un modelo de datos tipado con TypeScript.
 
@@ -17,7 +17,7 @@ La actividad se realizará mediante **live coding** y no será calificable.
 | **Duración** | 45 minutos |
 | **Criterios relacionados** | CE04-f · CE04-g |
 
-### 4.1. Situación inicial
+### 1. Situación inicial
 
 FestWeb utiliza las siguientes variables para almacenar la información de un evento:
 
@@ -34,7 +34,7 @@ const ubicacion = "Cullera";
 
 El objetivo es sustituir estas variables por un único objeto cuya estructura esté controlada por TypeScript.
 
-### 4.2. Tareas
+### 2. Tareas
 
 Durante el desarrollo guiado realizaremos los siguientes pasos:
 
@@ -63,7 +63,7 @@ Durante el desarrollo guiado realizaremos los siguientes pasos:
 
 10. Intentar realizar asignaciones incorrectas y observar los mensajes mostrados por TypeScript.
 
-### 4.3. Comprobaciones
+### 3. Comprobaciones
 
 Probaremos qué sucede al intentar:
 
@@ -86,7 +86,7 @@ Después responderemos:
 3. ¿Qué ventaja aporta la interfaz frente al uso de variables independientes?
 4. ¿Qué información desaparece cuando TypeScript transpila el código a JavaScript?
 
-### 4.4. Resultado esperado
+### 4. Resultado esperado
 
 Al finalizar la actividad tendremos:
 

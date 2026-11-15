@@ -4,7 +4,7 @@ title: A03.03 · Comportamiento y gestión de reservas
 
 ---
 
-## 8. Actividad guiada: comportamiento y gestión de reservas
+## A03.03. Comportamiento y gestión de reservas
 
 En esta actividad ampliaremos la clase `Evento` para que pueda gestionar la venta y cancelación de entradas de forma controlada.
 
@@ -17,7 +17,7 @@ La actividad se realizará mediante **live coding** y no será calificable.
 | **Duración** | 45 minutos |
 | **Criterios relacionados** | CE04-h |
 
-### 8.1. Punto de partida
+### 1. Punto de partida
 
 Utilizaremos la clase `Evento` creada en la actividad anterior:
 
@@ -34,7 +34,7 @@ class Evento {
 }
 ```
 
-### 8.2. Tareas
+### 2. Tareas
 
 Añadiremos progresivamente los siguientes métodos:
 
@@ -72,7 +72,7 @@ Añadiremos progresivamente los siguientes métodos:
 
 8. Impedir que se asigne un precio negativo.
 
-### 8.3. Pruebas de funcionamiento
+### 3. Pruebas de funcionamiento
 
 Crearemos un evento con un aforo de `100` personas y comprobaremos las siguientes operaciones:
 
@@ -87,7 +87,7 @@ Crearemos un evento con un aforo de `100` personas y comprobaremos las siguiente
 | Cambiar el precio a −10 € | Cambio rechazado |
 | Calcular el importe de 4 entradas | 100 € |
 
-### 8.4. Preguntas de revisión
+### 4. Preguntas de revisión
 
 1. ¿Por qué `entradasVendidas` debe permanecer privada?
 2. ¿Qué diferencia existe entre consultar una propiedad mediante `get` y ejecutar un método convencional?
@@ -95,7 +95,7 @@ Crearemos un evento con un aforo de `100` personas y comprobaremos las siguiente
 4. ¿Qué validaciones evitan que el objeto alcance un estado incorrecto?
 5. ¿Qué métodos modifican el objeto y cuáles únicamente consultan información?
 
-### 8.5. Resultado esperado
+### 5. Resultado esperado
 
 Al finalizar la actividad, la clase `Evento` será capaz de:
 

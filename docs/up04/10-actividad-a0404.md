@@ -10,6 +10,8 @@ En esta actividad añadiremos a FestWeb un formulario para crear nuevos eventos.
 
 La actividad se realizará mediante **programación guiada** durante la sesión síncrona.
 
+Antes de escribir el código en el proyecto, ensayaremos la validación y el envío del formulario en el **Laboratorio del DOM**, que prueba tu código escribiendo en los campos y enviando el formulario, y genera un informe en PDF.
+
 ### 1. Información de la actividad
 
 | Elemento { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Descripción { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
@@ -17,9 +19,10 @@ La actividad se realizará mediante **programación guiada** durante la sesión 
 | Tipo | Actividad formativa guiada |
 | Duración | 1 hora |
 | Agrupamiento | Grupo-clase |
-| Herramientas | Vite, TypeScript y DevTools |
+| Herramientas | Vite, TypeScript, DevTools y Laboratorio del DOM |
 | Punto de partida | Proyecto utilizado en A04.03 |
 | Resultado | Formulario validado conectado con el catálogo |
+| Entrega | Informe PDF del laboratorio, en Aules |
 
 ### 2. Preparar el proyecto
 
@@ -94,7 +97,7 @@ En `index.html`, añade esta sección antes del catálogo:
         id="localidad"
         name="localidad"
         type="text"
-        minlength="2"
+        minlength="3"
         maxlength="60"
         required
       />
@@ -210,9 +213,49 @@ Añade a `style.css`:
 }
 ```
 
-### 5. Seleccionar el formulario y sus controles
+### 5. Ensayar en el laboratorio del DOM
 
-En `main.ts`, selecciona los elementos:
+Antes de programar el formulario en tu proyecto, practica en el laboratorio. Trabaja sobre FestWeb con el formulario y los estilos de los pasos anteriores, el catálogo generado y la delegación de eventos de la A04.03.
+
+[Abrir el laboratorio en una pestaña nueva](../assets/up04/laboratorio-formulario.html){ .md-button .md-button--primary target="_blank" }
+
+<iframe src="../../assets/up04/laboratorio-formulario.html"
+        title="Laboratorio del DOM: alta de eventos"
+        style="width:100%;height:900px;border:1px solid #d9c9b6;border-radius:8px"
+        loading="lazy"></iframe>
+
+El laboratorio tiene cinco bloques, que coinciden con los apartados siguientes de la actividad:
+
+| Bloque { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Qué debes hacer { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+|---|---|
+| 1. Seleccionar el formulario | Escribir el selector de cada control. |
+| 2. Validaciones | Escribir el cuerpo de `validarNombre()`, `validarLocalidad()` y `validarFecha()`. |
+| 3. Gestionar el envío | Registrar `submit`, cancelar la recarga y detener el proceso si hay errores. |
+| 4. Datos y nuevo evento | Leer los datos con `FormData` y construir el `IEvento`. |
+| 5. Pruebas finales | Ejecutar las pruebas del paso 16 sobre tu código completo. |
+
+Funcionamiento:
+
+1. Las validaciones se comprueban **escribiendo valores en los campos** y lanzando su evento. Verás una lista con cada prueba y el estado del campo: válido o no válido, y su mensaje.
+2. El envío se comprueba **enviando el formulario** vacío, con errores y con datos válidos. Si falta `preventDefault()`, el laboratorio lo detecta y evita la recarga.
+3. Después de cada prueba, el formulario queda funcionando con tu código: escribe y envía en la página para comprobarlo a mano.
+4. En los editores, ejecuta con **Ctrl + Intro**. Puedes escribir los tipos de TypeScript: el laboratorio los quita antes de ejecutar.
+5. El bloque 5 solo se activa cuando has resuelto los cuatro anteriores, y utiliza únicamente tu código.
+6. Tras dos intentos fallidos podrás pedir una pista.
+
+!!! nota "`minlength` y el código"
+
+    Las restricciones `minlength` y `maxlength` solo se comprueban cuando el usuario escribe. Cuando el valor lo asigna el código, el navegador no las aplica, y además un nombre formado por espacios las cumpliría. Por eso las validaciones deben usar `setCustomValidity()`.
+
+Cuando termines, abre la pestaña **Informe**, escribe tu nombre y apellidos y descarga el PDF:
+
+`A04.04_Laboratorio_Nombre_Apellido.pdf`
+
+Súbelo a la tarea correspondiente de Aules.
+
+### 6. Seleccionar el formulario y sus controles
+
+Ahora traslada a tu proyecto lo que has ensayado. En `main.ts`, selecciona los elementos:
 
 ```ts
 const formulario = document.querySelector<HTMLFormElement>(/*TO DO*/);
@@ -248,7 +291,7 @@ if (
 }
 ```
 
-### 6. Validar el nombre
+### 7. Validar el nombre
 
 El nombre no puede estar compuesto únicamente por espacios.
 
@@ -256,9 +299,9 @@ Crea una función de validación:
 
 ```ts
 function validarNombre(): void {
-    // Eliminar espacios al inicio y al fin...
-    // El nombre debe de tener 3 o más carácteres...
-    // Debes escribir el mensaje de validación...
+  // Elimina los espacios del inicio y del final.
+  // El nombre debe tener 3 o más caracteres.
+  // Escribe el mensaje de validación con setCustomValidity().
 }
 ```
 
@@ -271,15 +314,15 @@ campoNombre.addEventListener(
 );
 ```
 
-### 7. Validar la localidad
+### 8. Validar la localidad
 
 Crea una validación semejante para la localidad:
 
 ```ts
 function validarLocalidad(): void {
-    // Eliminar espacios al inicio y al fin...
-    // El nombre debe de tener 3 o más carácteres...
-    // Debes escribir el mensaje de validación...
+  // Elimina los espacios del inicio y del final.
+  // La localidad debe tener 3 o más caracteres.
+  // Escribe el mensaje de validación con setCustomValidity().
 }
 ```
 
@@ -292,7 +335,7 @@ campoLocalidad.addEventListener(
 );
 ```
 
-### 8. Validar la fecha
+### 9. Validar la fecha
 
 No permitiremos seleccionar una fecha anterior al día actual.
 
@@ -300,18 +343,20 @@ Asigna la fecha mínima cuando se cargue la aplicación:
 
 ```ts
 const hoy =
-  new Date().toISOString().split("T")[0];
+  new Date().toLocaleDateString("sv-SE");
 
 campoFecha.min = hoy;
 ```
 
+`toLocaleDateString("sv-SE")` devuelve la fecha local con el formato `AAAA-MM-DD`, el mismo que utiliza `<input type="date">`. No utilizamos `toISOString()` porque devuelve la fecha en UTC y, de madrugada, puede indicar el día anterior.
+
 También podemos comprobarla desde TypeScript:
 
 ```ts
-const validarFecha = () : void => {
-    // Debe tener valor
-    // Debe ser posterior a hoy
-}
+const validarFecha = (): void => {
+  // Debe tener valor.
+  // Debe ser igual o posterior a hoy.
+};
 ```
 
 Registra el evento:
@@ -323,7 +368,7 @@ campoFecha.addEventListener(
 );
 ```
 
-### 9. Gestionar el envío
+### 10. Gestionar el envío
 
 Registra el evento `submit`:
 
@@ -365,7 +410,7 @@ function gestionarAltaEvento(
 
 `preventDefault()` evita que el navegador recargue la página.
 
-### 10. Obtener los datos
+### 11. Obtener los datos
 
 Dentro del manejador, crea un objeto `FormData`:
 
@@ -395,7 +440,7 @@ const destacado =
 
 Los controles de tipo `checkbox` solo aparecen en `FormData` cuando están marcados.
 
-### 11. Construir el nuevo evento
+### 12. Construir el nuevo evento
 
 Crea un objeto que cumpla la interfaz `IEvento`:
 
@@ -410,7 +455,9 @@ const nuevoEvento: IEvento = {
 
 En esta actividad utilizaremos una imagen predeterminada para los nuevos eventos.
 
-### 12. Actualizar el catálogo
+La fecha del formulario llega con el formato `AAAA-MM-DD` (por ejemplo, `2027-08-14`). En la tarjeta debe mostrarse como `dd/mm/aaaa` (`14/08/2027`), así que conviértela al construir el objeto.
+
+### 13. Actualizar el catálogo
 
 Añade el objeto a la colección:
 
@@ -429,7 +476,7 @@ catalogo.append(tarjeta);
 
 Gracias a la delegación de eventos, el botón de la nueva tarjeta funcionará sin registrar un nuevo manejador.
 
-### 13. Confirmar la operación
+### 14. Confirmar la operación
 
 Muestra un mensaje:
 
@@ -447,7 +494,7 @@ campoNombre.focus();
 
 No reinicies el formulario cuando existan errores.
 
-### 14. Comportamiento esperado
+### 15. Comportamiento esperado
 
 La aplicación debe funcionar de la siguiente manera:
 
@@ -462,7 +509,7 @@ La aplicación debe funcionar de la siguiente manera:
 9. Se muestra una confirmación.
 10. El botón de la nueva tarjeta funciona mediante delegación.
 
-### 15. Pruebas que debes realizar
+### 16. Pruebas que debes realizar
 
 Comprueba los siguientes casos:
 
@@ -478,7 +525,7 @@ Comprueba los siguientes casos:
 | Evento destacado | La tarjeta recibe `.destacado`. |
 | Pulsación en el nuevo botón | Se gestiona la inscripción. |
 
-### 16. Resultado esperado
+### 17. Resultado esperado
 
 Al finalizar la actividad deberás ser capaz de:
 
@@ -493,7 +540,7 @@ Al finalizar la actividad deberás ser capaz de:
 - Añadir dinámicamente una tarjeta al catálogo.
 - Comunicar errores y confirmaciones al usuario.
 
-### 17. Cierre de la actividad
+### 18. Cierre de la actividad
 
 Responde oralmente:
 
@@ -509,6 +556,6 @@ Responde oralmente:
 
 !!! nota "Actividad formativa"
 
-    Esta actividad no se califica. Su finalidad es integrar formularios, validación, creación dinámica del DOM y delegación de eventos.
+    Esta actividad no se califica. Su finalidad es integrar formularios, validación, creación dinámica del DOM y delegación de eventos. El informe del laboratorio permite comprobar el trabajo realizado.
 
 !!! salto-pagina-pdf ""

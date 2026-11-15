@@ -17,7 +17,7 @@ En FestWeb utilizaremos un formulario para añadir nuevos eventos al catálogo.
 
 !!! salto-pagina-pdf ""
 
-### 6.9.1. Estructura básica del formulario
+### 6.1. Estructura básica del formulario
 
 Un formulario agrupa controles relacionados:
 
@@ -72,7 +72,7 @@ El atributo `name` identifica cada dato durante el procesamiento del formulario.
 
     Cada control debe disponer de una etiqueta `<label>` relacionada mediante los atributos `for` e `id`.
 
-### 6.9.2. Tipos de controles
+### 6.2. Tipos de controles
 
 HTML proporciona diferentes controles según el dato solicitado:
 
@@ -91,7 +91,7 @@ Debemos utilizar el control que represente mejor el tipo de información solicit
 
 !!! salto-pagina-pdf ""
 
-### 6.9.3. Seleccionar el formulario
+### 6.3. Seleccionar el formulario
 
 Podemos seleccionar el formulario y sus controles con sus tipos específicos:
 
@@ -140,7 +140,7 @@ if (
 
 !!! salto-pagina-pdf ""
 
-### 6.9.4. Eventos de los controles
+### 6.4. Eventos de los controles
 
 Los eventos más habituales en formularios son:
 
@@ -162,7 +162,7 @@ campoNombre.addEventListener("input", () => {
 
 Los valores obtenidos desde los controles son normalmente cadenas de texto.
 
-### 6.9.5. El evento `submit`
+### 6.5. El evento `submit`
 
 El formulario debe procesarse mediante su evento `submit`, no mediante el `click` del botón:
 
@@ -181,7 +181,7 @@ function gestionarEnvio(evento: SubmitEvent): void {
 
     El formulario puede enviarse pulsando el botón o presionando Intro. Escuchar `submit` permite gestionar correctamente ambas posibilidades.
 
-### 6.9.6. Validación mediante HTML
+### 6.6. Validación mediante HTML
 
 HTML permite definir restricciones directamente en los controles:
 
@@ -209,7 +209,7 @@ Por ejemplo:
 
 El navegador comprobará estas restricciones antes de producir un envío válido.
 
-### 6.9.7. API de validación
+### 6.7. API de validación
 
 La propiedad `validity` contiene información sobre el estado del control:
 
@@ -233,7 +233,7 @@ if (!formulario.checkValidity()) {
 }
 ```
 
-### 6.9.8. Validación personalizada
+### 6.8. Validación personalizada
 
 Podemos añadir reglas que no se expresan directamente mediante atributos HTML.
 
@@ -305,7 +305,7 @@ const fecha =
 
 `FormData` utiliza el atributo `name` de cada control.
 
-### 6.9.10. Crear el nuevo evento
+### 6.10. Crear el nuevo evento
 
 Una vez validados los datos, podemos construir un objeto:
 
@@ -335,7 +335,7 @@ catalogo.append(tarjeta);
 
 Como el catálogo utiliza delegación de eventos, el botón de la nueva tarjeta funcionará sin registrar un manejador adicional.
 
-### 6.9.11. Reiniciar el formulario
+### 6.11. Reiniciar el formulario
 
 Después de procesar correctamente los datos podemos limpiar el formulario:
 
@@ -348,7 +348,7 @@ campoNombre.focus();
 
 No debemos reiniciar el formulario cuando contiene errores, porque el usuario perdería la información introducida.
 
-### 6.9.12. Mostrar errores
+### 6.12. Mostrar errores
 
 Los errores deben indicarse de forma clara y cercana al control correspondiente.
 
@@ -393,7 +393,7 @@ if (errorNombre !== null) {
 
     La validación debe ayudar al usuario a corregir los datos. Los mensajes deben explicar el problema y cómo resolverlo.
 
-### 6.9.13. Flujo completo
+### 6.13. Flujo completo
 
 El procesamiento del formulario seguirá este orden:
 

@@ -76,7 +76,7 @@ Cuando se visita una dirección web, el navegador no suele recibir toda la infor
 
 
 !!! actividad-opcional "Actividad opcional"
-    Abre el navegador que utilices habitualmente, selecciona las herramientas de desarrollo, abre la pestaña de red y accede a la [página](www.amazon.es).
+    Abre el navegador que utilices habitualmente, selecciona las herramientas de desarrollo, abre la pestaña de red y accede a la [página](https://www.amazon.es).
 
     Verifica cuantas peticiones se realizan hasta que la página se muestre completamente.
 
