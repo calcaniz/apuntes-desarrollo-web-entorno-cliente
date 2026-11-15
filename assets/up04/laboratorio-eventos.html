@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio del DOM · A04.03</title>
+<style>
+:root{
+  --principal:#ff9944; --secundario:#81501c; --claro:#fdf4e9; --borde:#d9c9b6;
+  --ok:#2e7d32; --okbg:#e8f5e9; --ko:#b3261e; --kobg:#fdecea; --texto:#2b2118; --gris:#6b6258;
+  --azul:#1565c0; --mono:Consolas,"Cascadia Code",Menlo,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--texto);background:#fff;font-size:15px;line-height:1.45}
+header{background:var(--secundario);color:#fff;padding:8px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;font-weight:600}
+header .prog{font-size:14px;display:flex;gap:10px;align-items:center}
+.barra{width:140px;height:8px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--principal);width:0;transition:width .3s}
+.aviso{background:#fff3cd;border-bottom:1px solid #e0b100;color:#5a4300;padding:5px 14px;font-size:13px}
+.senal{background:#e3f2fd;border-bottom:2px solid var(--azul);color:#0d3c6e;padding:6px 14px;font-size:14px;font-weight:600}
+main{display:grid;grid-template-columns:minmax(320px,44%) 1fr;gap:12px;padding:12px;align-items:start}
+@media (max-width:860px){main{grid-template-columns:1fr}}
+.col-izq{position:sticky;top:8px;display:flex;flex-direction:column;gap:10px}
+@media (max-width:860px){.col-izq{position:static}}
+.panel{border:1px solid var(--borde);border-radius:8px;background:#fff;overflow:hidden}
+.panel>h2,.panel>summary{margin:0;padding:6px 10px;font-size:13px;font-weight:600;background:var(--claro);color:var(--secundario);border-bottom:1px solid var(--borde);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.panel>summary{cursor:pointer;list-style:none}
+.panel>summary::-webkit-details-marker{display:none}
+.vista{overflow:auto;max-height:42vh;background:#eee}
+.vista.senalando{outline:3px solid var(--azul);outline-offset:-3px}
+.sizer{position:relative;width:100%}
+.lienzo{position:absolute;top:0;left:0;width:960px;transform-origin:0 0}
+.lienzo iframe{display:block;width:960px;border:0;background:#fff}
+.capa{position:absolute;inset:0;pointer-events:none}
+.capa div{position:absolute;border:3px solid var(--azul);background:rgba(21,101,192,.16);border-radius:4px}
+.capa div.sec{border:2px dashed #7b1fa2;background:rgba(123,31,162,.10)}
+.arbol{max-height:24vh;overflow:auto;font-family:var(--mono);font-size:12.5px;padding:6px 8px;line-height:1.5;white-space:pre}
+.arbol .n{display:block;cursor:default;border-radius:3px}
+.arbol.senalando .n{cursor:pointer}
+.arbol .n:hover{background:#f1e7fb}
+.arbol .n.hl{background:#d6e6fb;font-weight:700}
+.arbol .tag{color:#7a3e00}.arbol .id{color:#0b5cad}.arbol .cls{color:#2e7d32}.arbol .txt{color:#777}
+.consola{max-height:18vh;overflow:auto;font-family:var(--mono);font-size:12.5px;padding:4px 8px;background:#fbfbfb}
+.consola div{padding:2px 0;border-bottom:1px solid #eee;white-space:pre-wrap;word-break:break-word}
+.consola .err{color:#b3261e;background:#fff5f5}
+.consola .vacia{color:#999;border:0}
+.btn{font:inherit;border:1px solid #b9ad9f;background:#fff;border-radius:6px;padding:5px 12px;cursor:pointer;color:var(--texto)}
+.btn:hover{background:#f8f1e8}
+.btn.pri{background:var(--principal);border-color:var(--secundario);font-weight:700;color:#2b1a05}
+.btn.azul{background:#e3f2fd;border-color:var(--azul);color:#0d3c6e;font-weight:600}
+.btn.mini{font-size:12px;padding:2px 8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.tabs button{font:inherit;font-size:13.5px;border:1px solid var(--borde);background:#f6eee2;color:var(--secundario);padding:6px 10px;border-radius:6px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--secundario);color:#fff;border-color:var(--secundario);font-weight:600}
+.tabs button .c{font-size:12px;opacity:.85}
+.intro{background:var(--claro);border-left:4px solid var(--principal);padding:8px 12px;border-radius:4px;margin:0 0 10px;font-size:14px}
+.intro code,.fb code,.pista code,.reto p code,.experimento code{font-family:var(--mono);background:#f1e9dd;padding:0 4px;border-radius:3px}
+.reto{border:1px solid var(--borde);border-radius:8px;padding:10px;margin-bottom:10px}
+.reto.ok{border-color:var(--ok);background:#fafdf9}
+.reto h3{margin:0 0 6px;font-size:14.5px;display:flex;justify-content:space-between;gap:8px}
+.reto h3 small{font-weight:400;color:var(--gris);font-size:12.5px;white-space:nowrap}
+.reto p{margin:4px 0 8px;font-size:14px}
+.codigo{font-family:var(--mono);font-size:13.5px;background:#1f1b16;color:#e8dfd2;border-radius:6px;padding:8px 10px;line-height:1.75;overflow-x:auto}
+.codigo .l{display:block;white-space:pre}
+.codigo .l.atenuada{color:#9c9184}
+.codigo .k{color:#f0a868}
+.codigo input{font-family:var(--mono);font-size:13.5px;background:#fff;color:#1f1b16;border:2px solid var(--principal);border-radius:4px;padding:1px 6px;width:16ch;min-width:9ch}
+.codigo input.ancho{width:34ch}
+.codigo textarea{font-family:var(--mono);font-size:13.5px;background:#fff;color:#1f1b16;border:2px solid var(--principal);border-radius:4px;padding:6px 8px;width:100%;min-height:360px;resize:vertical;line-height:1.5;tab-size:2;white-space:pre}
+.codigo input:focus,.codigo textarea:focus{outline:2px solid #ffd4a8}
+.acc{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap}
+.fb{margin-top:8px;font-size:13.5px;border-radius:6px;padding:7px 10px}
+.fb.ok{background:var(--okbg);color:#1b5e20;border:1px solid var(--ok)}
+.fb.ko{background:var(--kobg);color:#7a1a14;border:1px solid var(--ko)}
+.fb.neutro{background:#f4f4f4;border:1px solid #ccc}
+.fb .res{font-family:var(--mono);display:block;margin-top:3px;word-break:break-word}
+.fb p{margin:4px 0}
+table.casos{border-collapse:collapse;width:100%;margin-top:6px;font-size:13px;background:#fff;color:var(--texto)}
+table.casos td{border-top:1px solid #e8e2da;padding:4px 6px;vertical-align:top}
+table.casos td:first-child{width:1.6em;font-weight:700}
+table.casos .bien{color:var(--ok)} table.casos .mal{color:var(--ko)}
+table.casos .obt{display:block;font-family:var(--mono);font-size:12.5px;color:#5c4f43;margin-top:2px;word-break:break-word}
+.pista{margin-top:8px;font-size:13.5px;background:#fff8e1;border:1px solid #e0b100;border-radius:6px;padding:7px 10px}
+.marcas{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.marcas span{border:1px solid #ccc;border-radius:99px;padding:3px 12px;font-size:13.5px;background:#fff}
+.marcas span.si{border-color:var(--ok);background:var(--okbg);color:#1b5e20;font-weight:600}
+.recorrido{border:1px solid #c9d3de;border-radius:8px;margin-bottom:10px;overflow:hidden}
+.recorrido b.cab{display:block;font-size:13px;background:#eef3f8;color:#2f4a63;padding:5px 10px;border-bottom:1px solid #c9d3de}
+.recorrido ol{margin:0;padding:8px 10px 8px 34px;font-family:var(--mono);font-size:13px}
+.recorrido li{padding:2px 4px;border-radius:4px;transition:background .2s}
+.recorrido li.act{background:#d6e6fb}
+.recorrido .et{font-family:system-ui,sans-serif;font-size:12.5px;font-weight:700;color:var(--azul);margin-left:6px}
+.recorrido .et.stop{color:var(--ko)}
+.recorrido .nota{padding:6px 10px;font-size:13.5px;border-top:1px solid #e3e8ee}
+.recorrido .vacio{padding:8px 10px;color:var(--gris);font-size:13.5px}
+.experimento{border:1px dashed #9aa5b1;border-radius:8px;padding:10px;margin:14px 0 10px;background:#fafbfc}
+.experimento h3{margin:0 0 6px;font-size:14.5px}
+.experimento label{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.experimento pre{font-family:var(--mono);font-size:12.5px;background:#1f1b16;color:#e8dfd2;border-radius:6px;padding:6px 8px;margin:8px 0 0;overflow-x:auto}
+.informe label{display:block;font-weight:600;margin:8px 0 4px}
+.informe input[type=text]{font:inherit;padding:6px 8px;border:1px solid #b9ad9f;border-radius:6px;width:100%;max-width:420px}
+table.res{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0}
+table.res th,table.res td{border-bottom:1px solid #eee;padding:4px 6px;text-align:left}
+table.res th{color:var(--secundario)}
+.nombre-pdf{font-family:var(--mono);background:#f4f4f4;border:1px solid #ccc;border-radius:6px;padding:6px 10px;margin:6px 0;word-break:break-all;font-size:13.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔬 Laboratorio del DOM · A04.03 · Catálogo interactivo</h1>
+  <div class="prog"><span id="progTxt">0 de 0 retos</span><div class="barra"><i id="progBar"></i></div></div>
+</header>
+<div class="aviso" id="avisoSto" hidden>El navegador no permite guardar el progreso. No cierres esta página hasta descargar el informe.</div>
+<div class="senal" id="avisoSenal" hidden>👆 Modo señalar: pulsa en la página o en el árbol DOM el elemento que crees. <button class="btn mini" id="btnCancelarSenal">Cancelar</button></div>
+
+<main>
+  <div class="col-izq">
+    <div class="panel">
+      <h2>FestWeb <span><button class="btn mini" id="btnLimpiar">Quitar resaltado</button> <button class="btn mini" id="btnRestaurar" title="Vuelve al estado inicial y registra de nuevo el código del bloque">Reiniciar página</button></span></h2>
+      <div class="vista" id="vista"><div class="sizer" id="sizer"><div class="lienzo" id="lienzo"><iframe id="fw" title="Página de FestWeb"></iframe><div class="capa" id="capa"></div></div></div></div>
+    </div>
+    <details class="panel" open>
+      <summary>Árbol DOM del documento <span style="font-weight:400">▾</span></summary>
+      <div class="arbol" id="arbol"></div>
+    </details>
+    <details class="panel" open>
+      <summary>Consola <span><button class="btn mini" id="btnConsola">Limpiar</button></span></summary>
+      <div class="consola" id="consola"></div>
+    </details>
+  </div>
+
+  <div class="col-der">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div id="contenido"></div>
+  </div>
+</main>
+
+<script type="text/plain" id="fw-css">:root {
+  font-family:
+    Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  color: #2d241d;
+  background-color: #fffaf5;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+}
+
+/* Cabecera y navegación */
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 1rem clamp(1rem, 5vw, 4rem);
+  border-bottom: 1px solid #ecd9c5;
+  background-color: #ffffff;
+}
+
+.marca__logo {
+  display: block;
+  width: 150px;
+  height: auto;
+}
+
+.navegacion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.navegacion a,
+.seccion-eventos__cabecera a {
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.navegacion a:hover,
+.seccion-eventos__cabecera a:hover {
+  color: #c85a16;
+}
+
+/* Presentación */
+
+.presentacion {
+  padding:
+    clamp(3rem, 8vw, 6rem)
+    clamp(1rem, 8vw, 7rem);
+  color: #ffffff;
+  background: linear-gradient(130deg, #4c2b1a, #d76a20);
+}
+
+.presentacion h1 {
+  max-width: 760px;
+  margin: 0.35rem 0 0.75rem;
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  line-height: 1;
+}
+
+.presentacion__etiqueta,
+.seccion-eventos__etiqueta,
+.evento__categoria {
+  color: #d2611c;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12rem;
+  text-transform: uppercase;
+}
+
+.presentacion__etiqueta {
+  color: #ffd4b3;
+}
+
+/* Sección de eventos */
+
+.seccion-eventos {
+  width: min(1180px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 3rem 0 5rem;
+}
+
+.seccion-eventos__cabecera {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.seccion-eventos__cabecera h2 {
+  margin-top: 0.25rem;
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+}
+
+/* Catálogo */
+
+.catalogo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+}
+
+.evento {
+  overflow: hidden;
+  border: 1px solid #ead9cb;
+  border-radius: 1rem;
+  background-color: #ffffff;
+  box-shadow: 0 12px 30px rgb(78 44 25 / 8%);
+}
+
+.evento.destacado {
+  border-color: #d76a20;
+}
+
+.evento img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.evento__contenido {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1.25rem;
+}
+
+.evento__titulo {
+  font-size: 1.35rem;
+}
+
+.evento__localidad,
+.evento__fecha {
+  color: #6b5a4d;
+}
+
+/* Botones */
+
+.boton-inscripcion {
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 0.55rem;
+  color: #ffffff;
+  background-color: #c85a16;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.boton-inscripcion:hover {
+  background-color: #9d4310;
+}
+
+.boton-inscripcion:focus-visible {
+  outline: 3px solid #f4a261;
+  outline-offset: 3px;
+}
+
+/* Pie de página */
+
+.pie-pagina {
+  padding: 1.5rem;
+  color: #ffffff;
+  background-color: #2d241d;
+  text-align: center;
+}
+
+/* Adaptación para pantallas pequeñas */
+
+@media (max-width: 620px) {
+  .cabecera,
+  .seccion-eventos__cabecera {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+/* Estilos añadidos en el paso 3 de la A04.03 */
+.evento {
+  transition:
+    transform 0.2s ease,
+    outline 0.2s ease;
+}
+.evento.seleccionado {
+  outline: 3px solid #d76a20;
+  transform: translateY(-4px);
+}
+.evento.inscrito {
+  border-color: #248a54;
+}
+.mensaje-interaccion {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border-left: 4px solid #d76a20;
+  background-color: #ffffff;
+}
+.boton-inscripcion:disabled {
+  color: #ffffff;
+  background-color: #248a54;
+  cursor: not-allowed;
+}
+</script>
+<script type="text/plain" id="fw-html">
+        <header class="cabecera">
+            <a class="marca" href="#inicio" aria-label="Ir al inicio de FestWeb">
+                <img class="marca__logo" src="data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA0MjAgMTAwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLWxvZ28iDQo+DQogIDx0aXRsZSBpZD0idGl0dWxvLWxvZ28iPkZlc3RXZWI8L3RpdGxlPg0KDQogIDxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiByeD0iMjQiIGZpbGw9IiNkNzZhMjAiIC8+DQoNCiAgPHBhdGgNCiAgICBkPSJNMjggMjJoNTJ2MTRINDR2MTVoMzB2MTRINDR2MjdIMjh6Ig0KICAgIGZpbGw9IiNmZmZmZmYiDQogIC8+DQoNCiAgPGNpcmNsZSBjeD0iNzYiIGN5PSI3NiIgcj0iOSIgZmlsbD0iI2ZmZDRiMyIgLz4NCg0KICA8dGV4dA0KICAgIHg9IjEyMiINCiAgICB5PSI2NiINCiAgICBmb250LWZhbWlseT0iQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiINCiAgICBmb250LXNpemU9IjUwIg0KICAgIGZvbnQtd2VpZ2h0PSI3MDAiDQogICAgZmlsbD0iIzJkMjQxZCINCiAgPg0KICAgIEZlc3RXZWINCiAgPC90ZXh0Pg0KPC9zdmc+" alt="FestWeb"/>
+            </a>
+            <nav class="navegacion" aria-label="Navegación principal">
+                <a href="#inicio">Inicio</a>
+                <a href="#eventos">Eventos</a>
+                <a href="#contacto">Contacto</a>
+            </nav>
+        </header>
+        <main id="inicio">
+            <section class="presentacion">
+                <p class="presentacion__etiqueta">Festivales y experiencias</p>
+                <h1>Encuentra tu próximo evento</h1>
+                <p>Consulta la selección semanal de FestWeb.</p>
+            </section>
+            <section id="eventos" class="seccion-eventos" aria-labelledby="titulo-eventos">
+            <header class="seccion-eventos__cabecera">
+                <div>
+                    <p class="seccion-eventos__etiqueta">Selección de la semana</p>
+                    <h2 id="titulo-eventos">Próximos eventos</h2>
+                </div>
+                <a href="#catalogo">Ver todos</a>
+            </header>
+            <div id="catalogo" class="catalogo">
+                <article class="evento destacado" data-evento-id="1">
+                    <img src="data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLW1lZGl0ZXJyYW5lYSINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tbWVkaXRlcnJhbmVhIj5GZXN0aXZhbCBNZWRpdGVycsOhbmVhPC90aXRsZT4NCg0KICA8ZGVmcz4NCiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZvbmRvLW1lZGl0ZXJyYW5lYSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPg0KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWQ4YjQ1IiAvPg0KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNjczNTFmIiAvPg0KICAgIDwvbGluZWFyR3JhZGllbnQ+DQogIDwvZGVmcz4NCg0KICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjQ1MCIgZmlsbD0idXJsKCNmb25kby1tZWRpdGVycmFuZWEpIiAvPg0KDQogIDxjaXJjbGUNCiAgICBjeD0iNjQwIg0KICAgIGN5PSIxMDUiDQogICAgcj0iNTgiDQogICAgZmlsbD0iI2ZmZDdhOCINCiAgICBvcGFjaXR5PSIwLjkiDQogIC8+DQoNCiAgPHBhdGgNCiAgICBkPSJNMCAzNjUgMTIwIDI5NSAyMTAgMzQwIDM2MCAyMzAgNTMwIDM1MCA2NTAgMjg1IDgwMCAzNjVWNDUwSDBaIg0KICAgIGZpbGw9IiMzNDI1MWYiDQogICAgb3BhY2l0eT0iMC44NSINCiAgLz4NCg0KICA8cGF0aA0KICAgIGQ9Ik0yOTAgMzY1VjI2NWgxNDB2MTAwTTI3NSAyNjVoMTcwTTMxNSAyNjV2LTM1aDkwdjM1Ig0KICAgIGZpbGw9Im5vbmUiDQogICAgc3Ryb2tlPSIjZjhjNDhjIg0KICAgIHN0cm9rZS13aWR0aD0iMTAiDQogIC8+DQoNCiAgPGcgZmlsbD0iI2ZmZDdhOCI+DQogICAgPGNpcmNsZSBjeD0iMzI1IiBjeT0iMzIwIiByPSI4IiAvPg0KICAgIDxjaXJjbGUgY3g9IjM2MCIgY3k9IjMxMCIgcj0iOCIgLz4NCiAgICA8Y2lyY2xlIGN4PSIzOTUiIGN5PSIzMjAiIHI9IjgiIC8+DQogIDwvZz4NCg0KICA8dGV4dA0KICAgIHg9IjQyIg0KICAgIHk9IjcyIg0KICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIg0KICAgIGZvbnQtc2l6ZT0iMjAiDQogICAgZm9udC13ZWlnaHQ9IjcwMCINCiAgICBsZXR0ZXItc3BhY2luZz0iNSINCiAgICBmaWxsPSIjZmZkN2E4Ig0KICA+DQogICAgRkVTVElWQUwNCiAgPC90ZXh0Pg0KDQogIDx0ZXh0DQogICAgeD0iNDIiDQogICAgeT0iMTIwIg0KICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIg0KICAgIGZvbnQtc2l6ZT0iNDIiDQogICAgZm9udC13ZWlnaHQ9IjcwMCINCiAgICBmaWxsPSIjZmZmZmZmIg0KICA+DQogICAgTUVESVRFUlLDgU5FQQ0KICA8L3RleHQ+DQo8L3N2Zz4=" alt="Escenario del Festival Mediterránea"/>
+                    <div class="evento__contenido">
+                        <p class="evento__categoria">Música</p>
+                        <h3 class="evento__titulo">Festival Mediterránea</h3>
+                        <p class="evento__localidad">Gandia, Valencia</p>
+                        <p class="evento__fecha">14 de agosto de 2027</p>
+                        <button class="boton-inscripcion" type="button" data-accion="inscribir">Inscribirme</button>
+                    </div>
+                </article>
+                <article class="evento" data-evento-id="2">
+                    <img src="data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLW1lZHVzYSINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tbWVkdXNhIj5NZWR1c2EgRmVzdGl2YWw8L3RpdGxlPg0KDQogIDxkZWZzPg0KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZm9uZG8tbWVkdXNhIiB4MT0iMCIgeTE9IjEiIHgyPSIxIiB5Mj0iMCI+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyMDEwNDIiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAuNSIgc3RvcC1jb2xvcj0iIzhhMmJlMiIgLz4NCiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmNWNhOCIgLz4NCiAgICA8L2xpbmVhckdyYWRpZW50Pg0KDQogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJsdXotbWVkdXNhIj4NCiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIgc3RvcC1vcGFjaXR5PSIwLjkiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4ZmY4ZmYiIHN0b3Atb3BhY2l0eT0iMCIgLz4NCiAgICA8L3JhZGlhbEdyYWRpZW50Pg0KICA8L2RlZnM+DQoNCiAgPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSI0NTAiIGZpbGw9InVybCgjZm9uZG8tbWVkdXNhKSIgLz4NCg0KICA8Y2lyY2xlIGN4PSI0MDAiIGN5PSIyMzAiIHI9IjE4MCIgZmlsbD0idXJsKCNsdXotbWVkdXNhKSIgLz4NCg0KICA8Zw0KICAgIGZpbGw9Im5vbmUiDQogICAgc3Ryb2tlPSIjOGZmOGZmIg0KICAgIHN0cm9rZS13aWR0aD0iOSINCiAgICBvcGFjaXR5PSIwLjc1Ig0KICA+DQogICAgPHBhdGggZD0iTTExMCAzNzBRMjAwIDEwMCAyOTAgMzcwIiAvPg0KICAgIDxwYXRoIGQ9Ik0yNjUgMzcwUTQwMCA0NSA1MzUgMzcwIiAvPg0KICAgIDxwYXRoIGQ9Ik01MTAgMzcwUTYxNSAxMDUgNzIwIDM3MCIgLz4NCiAgPC9nPg0KDQogIDxnIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuOSI+DQogICAgPGNpcmNsZSBjeD0iMTUwIiBjeT0iMTU1IiByPSI1IiAvPg0KICAgIDxjaXJjbGUgY3g9IjI0NSIgY3k9Ijk1IiByPSI3IiAvPg0KICAgIDxjaXJjbGUgY3g9IjU1NSIgY3k9IjEyMCIgcj0iNiIgLz4NCiAgICA8Y2lyY2xlIGN4PSI2ODAiIGN5PSIxODAiIHI9IjUiIC8+DQogICAgPGNpcmNsZSBjeD0iMzkwIiBjeT0iMTQ1IiByPSI4IiAvPg0KICA8L2c+DQoNCiAgPHRleHQNCiAgICB4PSI0MiINCiAgICB5PSI3MiINCiAgICBmb250LWZhbWlseT0iQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiINCiAgICBmb250LXNpemU9IjIwIg0KICAgIGZvbnQtd2VpZ2h0PSI3MDAiDQogICAgbGV0dGVyLXNwYWNpbmc9IjUiDQogICAgZmlsbD0iIzhmZjhmZiINCiAgPg0KICAgIEVMRUNUUk9OSUMgTVVTSUMNCiAgPC90ZXh0Pg0KDQogIDx0ZXh0DQogICAgeD0iNDIiDQogICAgeT0iMTI1Ig0KICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIg0KICAgIGZvbnQtc2l6ZT0iNDgiDQogICAgZm9udC13ZWlnaHQ9IjcwMCINCiAgICBmaWxsPSIjZmZmZmZmIg0KICA+DQogICAgTUVEVVNBDQogIDwvdGV4dD4NCjwvc3ZnPg==" alt="Escenario del Medusa Festival"/>
+                    <div class="evento__contenido">
+                        <p class="evento__categoria">Música electrónica</p>
+                        <h3 class="evento__titulo">Medusa Festival</h3>
+                        <p class="evento__localidad">Cullera, Valencia</p>
+                        <p class="evento__fecha">16 de agosto de 2027</p>
+                        <button class="boton-inscripcion" type="button" data-accion="inscribir">Inscribirme</button>
+                    </div>
+                </article>
+                <article class="evento" data-evento-id="3">
+                    <img src="data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLXRlYXRybyINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tdGVhdHJvIj5OaXRzIGFsIENhc3RlbGw8L3RpdGxlPg0KDQogIDxkZWZzPg0KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZm9uZG8tdGVhdHJvIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxNzMzNGMiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYjE1MjAiIC8+DQogICAgPC9saW5lYXJHcmFkaWVudD4NCiAgPC9kZWZzPg0KDQogIDxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNDUwIiBmaWxsPSJ1cmwoI2ZvbmRvLXRlYXRybykiIC8+DQoNCiAgPGNpcmNsZSBjeD0iNjUwIiBjeT0iOTUiIHI9IjUyIiBmaWxsPSIjZjdkOThjIiAvPg0KDQogIDxnIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuNyI+DQogICAgPGNpcmNsZSBjeD0iMTEwIiBjeT0iOTAiIHI9IjMiIC8+DQogICAgPGNpcmNsZSBjeD0iMTkwIiBjeT0iMTQ1IiByPSI0IiAvPg0KICAgIDxjaXJjbGUgY3g9IjMyNSIgY3k9Ijc1IiByPSIzIiAvPg0KICAgIDxjaXJjbGUgY3g9IjQ3NSIgY3k9IjEzMCIgcj0iNCIgLz4NCiAgICA8Y2lyY2xlIGN4PSI3MzUiIGN5PSIxNjAiIHI9IjMiIC8+DQogIDwvZz4NCg0KICA8cGF0aA0KICAgIGQ9Ik03MCAzODBWMjIwaDgwdi01NWg3NXY1NWg5NXYxNjBaIg0KICAgIGZpbGw9IiMxMjEwMGYiDQogIC8+DQoNCiAgPHBhdGgNCiAgICBkPSJNNDU1IDM4MFYyNDVoNjB2LTc1aDgwdjc1aDEwMHYxMzVaIg0KICAgIGZpbGw9IiMxMjEwMGYiDQogIC8+DQoNCiAgPGcgZmlsbD0iI2Y0YWE1MiI+DQogICAgPHJlY3QgeD0iMTA1IiB5PSIyNjAiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogICAgPHJlY3QgeD0iMTgwIiB5PSIyNjAiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogICAgPHJlY3QgeD0iNDk1IiB5PSIyODUiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogICAgPHJlY3QgeD0iNjEwIiB5PSIyODUiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogIDwvZz4NCg0KICA8cGF0aA0KICAgIGQ9Ik0wIDM4MFExNjAgMzQwIDMwMCAzODBUNTYwIDM4MFQ4MDAgMzcwVjQ1MEgwWiINCiAgICBmaWxsPSIjMDgwZDEyIg0KICAvPg0KDQogIDx0ZXh0DQogICAgeD0iNDIiDQogICAgeT0iNzIiDQogICAgZm9udC1mYW1pbHk9IkFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiDQogICAgZm9udC1zaXplPSIyMCINCiAgICBmb250LXdlaWdodD0iNzAwIg0KICAgIGxldHRlci1zcGFjaW5nPSI1Ig0KICAgIGZpbGw9IiNmN2Q5OGMiDQogID4NCiAgICBURUFUUkUgQSBMQSBGUkVTQ0ENCiAgPC90ZXh0Pg0KDQogIDx0ZXh0DQogICAgeD0iNDIiDQogICAgeT0iMTIyIg0KICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIg0KICAgIGZvbnQtc2l6ZT0iNDIiDQogICAgZm9udC13ZWlnaHQ9IjcwMCINCiAgICBmaWxsPSIjZmZmZmZmIg0KICA+DQogICAgTklUUyBBTCBDQVNURUxMDQogIDwvdGV4dD4NCjwvc3ZnPg==" alt="Representación teatral al aire libre" />
+                    <div class="evento__contenido">
+                        <p class="evento__categoria">Teatro</p>
+                        <h3 class="evento__titulo">Nits al Castell</h3>
+                        <p class="evento__localidad">Xàtiva, Valencia</p>
+                        <p class="evento__fecha">21 de agosto de 2027</p>
+                        <button class="boton-inscripcion" type="button" data-accion="inscribir">Inscribirme</button>
+                    </div>
+                </article>
+            </div>
+            <p id="mensaje-interaccion" class="mensaje-interaccion" aria-live="polite">Selecciona un evento para consultar sus datos.</p>
+        </section>
+    </main>
+    <footer id="contacto" class="pie-pagina">
+      <p>FestWeb · Desarrollo Web en Entorno Cliente</p>
+    </footer>
+  </script>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+/* ================= Estado y almacenamiento ================= */
+const KEY="dwec-a0403-lab-v1";
+let stoOk=true, mem=null;
+function cargar(){
+  let o=null;
+  try{const s=localStorage.getItem(KEY); if(s)o=JSON.parse(s);}catch(e){stoOk=false;}
+  if(!o)o=mem||{};
+  o.alumno=o.alumno||""; o.retos=o.retos||{}; o.libre=o.libre||0;
+  return o;
+}
+function guardar(o){mem=o; try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){stoOk=false; $("avisoSto").hidden=false;}}
+function upd(fn){const o=cargar(); fn(o); guardar(o); return o;}
+function ahora(){const d=new Date(),z=n=>(n<10?"0":"")+n; return z(d.getDate())+"/"+z(d.getMonth()+1)+"/"+d.getFullYear()+" "+z(d.getHours())+":"+z(d.getMinutes());}
+function estado(o,id){return o.retos[id]||{n:0,ok:false,resp:"",ultima:"",pista:false,extra:{}};}
+function tocar(id,fn){return upd(o=>{const e=o.retos[id]||(o.retos[id]={n:0,ok:false,resp:"",ultima:"",pista:false,extra:{}}); if(!e.extra)e.extra={}; fn(e);});}
+
+/* ================= Página de FestWeb ================= */
+const frame=$("fw");
+const FW_CSS=$("fw-css").textContent, FW_BODY=$("fw-html").textContent;
+const win=()=>frame.contentWindow, doc=()=>frame.contentDocument;
+let cuerpo0=null, nodos=[];
+function montarPagina(){
+  return new Promise(res=>{
+    frame.onload=()=>{
+      const d=doc(), w=win();
+      cuerpo0=d.body.cloneNode(true);
+      d.addEventListener("click",capturaClic,true);
+      w.addEventListener("error",ev=>{registrar("error",[(ev.error&&ev.error.name?ev.error.name+": ":"")+(ev.error&&ev.error.message||ev.message)]); ev.preventDefault();});
+      ajustar(); pintarArbol(); res();
+    };
+    frame.srcdoc='<!doctype html><html lang="es"><head><meta charset="utf-8"><title>FestWeb · Próximos eventos</title><style>'+FW_CSS+'\nbody{min-height:0}</style></head><body>'+FW_BODY+'</body></html>';
+  });
+}
+/* vuelve al estado inicial: el body nuevo no conserva ningún manejador */
+function reiniciar(){
+  const d=doc(); d.body.replaceWith(cuerpo0.cloneNode(true));
+  ajustar(); pintarArbol(); resaltar([]);
+}
+function ajustar(){
+  const d=doc(); if(!d||!d.documentElement)return;
+  frame.style.height="300px";
+  const h=Math.max(d.documentElement.scrollHeight,d.body?d.body.scrollHeight:0);
+  frame.style.height=h+"px";
+  const s=$("vista").clientWidth/960;
+  $("lienzo").style.transform="scale("+s+")";
+  $("sizer").style.height=(h*s)+"px";
+}
+function etiqueta(el){
+  if(el===null)return "null";
+  if(el===undefined)return "undefined";
+  if(el.nodeType===3)return '#text "'+el.textContent.trim().slice(0,30)+'"';
+  if(el.nodeType!==1)return String(el);
+  let t="<"+el.tagName.toLowerCase();
+  if(el.id)t+="#"+el.id;
+  if(el.classList&&el.classList.length)t+="."+Array.from(el.classList).join(".");
+  return t+">";
+}
+function enTarjeta(el){
+  const e=el&&el.nodeType===1?el:(el&&el.parentElement);
+  const t=e&&e.closest?e.closest(".evento"):null;
+  return t?" de la tarjeta "+t.dataset.eventoId:"";
+}
+function pintarArbol(){
+  const d=doc(); nodos=[]; let html="";
+  (function rec(el,niv){
+    const i=nodos.push(el)-1;
+    let linea=" ".repeat(niv*2)+'&lt;<span class="tag">'+el.tagName.toLowerCase()+'</span>';
+    if(el.id)linea+=' <span class="id">#'+esc(el.id)+'</span>';
+    if(el.classList.length)linea+=' <span class="cls">.'+esc(Array.from(el.classList).join("."))+'</span>';
+    for(const a of el.attributes){if(a.name.startsWith("data-"))linea+=' <span class="txt">'+esc(a.name)+'="'+esc(a.value)+'"</span>';}
+    if(el.disabled)linea+=' <span class="txt">disabled</span>';
+    linea+="&gt;";
+    if(!el.children.length){const tx=el.textContent.trim(); if(tx)linea+=' <span class="txt">'+esc(tx.slice(0,34))+(tx.length>34?"…":"")+'</span>';}
+    html+='<span class="n" data-i="'+i+'">'+linea+'</span>';
+    for(const h of el.children)if(h.tagName!=="SCRIPT")rec(h,niv+1);
+  })(d.body,0);
+  const a=$("arbol"), top=a.scrollTop; a.innerHTML=html; a.scrollTop=top;
+}
+function resaltar(lista,sec){
+  const capa=$("capa");
+  if(!sec){capa.innerHTML=""; document.querySelectorAll("#arbol .n.hl").forEach(n=>n.classList.remove("hl"));}
+  else capa.querySelectorAll(".sec").forEach(n=>n.remove());
+  let primero=null;
+  (lista||[]).forEach(el=>{
+    if(!el||el.nodeType!==1||!el.isConnected)return;
+    const r=el.getBoundingClientRect(), b=document.createElement("div");
+    if(sec)b.className="sec";
+    b.style.left=r.left+"px"; b.style.top=r.top+"px"; b.style.width=r.width+"px"; b.style.height=r.height+"px";
+    capa.appendChild(b);
+    if(!sec){
+      const i=nodos.indexOf(el); const ln=i>=0?document.querySelector('#arbol .n[data-i="'+i+'"]'):null;
+      if(ln){ln.classList.add("hl"); if(!primero)primero={r,ln};}
+    }
+  });
+  if(primero){
+    const a=$("arbol"), t=primero.ln.offsetTop-a.offsetTop;
+    if(t<a.scrollTop||t>a.scrollTop+a.clientHeight-20)a.scrollTop=Math.max(0,t-40);
+  }
+}
+
+/* ================= Consola ================= */
+let LOG=[];
+function texto(v){
+  if(v&&v.nodeType)return etiqueta(v);
+  if(typeof v==="string")return v;
+  if(v===undefined)return "undefined";
+  try{return typeof v==="object"?JSON.stringify(v):String(v);}catch(e){return String(v);}
+}
+let pendiente=false;
+function registrar(tipo,args){LOG.push({t:tipo,a:args}); if(!pendiente){pendiente=true; setTimeout(()=>{pendiente=false; pintarConsola();},0);}}
+const consolaFalsa={log:(...a)=>registrar("log",a),info:(...a)=>registrar("log",a),warn:(...a)=>registrar("log",a),error:(...a)=>registrar("error",a)};
+function pintarConsola(){
+  const c=$("consola");
+  c.innerHTML=LOG.length?LOG.slice(-60).map(x=>'<div class="'+(x.t==="error"?"err":"")+'">'+(x.t==="error"?"✖ ":"")+esc(x.a.map(texto).join(" "))+'</div>').join(""):'<div class="vacia">Sin mensajes. Pulsa en la página para generar eventos.</div>';
+  c.scrollTop=c.scrollHeight;
+}
+const lineasLog=l=>l.filter(x=>x.t==="log").map(x=>x.a.map(texto).join(" "));
+const erroresLog=l=>l.filter(x=>x.t==="error").map(x=>x.a.map(texto).join(" "));
+
+/* ================= Ejecución del código ================= */
+const PRELUDIO=`const eventos = [
+  { id: 1, nombre: "Festival Mediterránea", categoria: "Música", localidad: "Gandia, Valencia", fecha: "14 de agosto de 2027", destacado: true },
+  { id: 2, nombre: "Medusa Festival", categoria: "Música electrónica", localidad: "Cullera, Valencia", fecha: "16 de agosto de 2027", destacado: false },
+  { id: 3, nombre: "Nits al Castell", categoria: "Teatro", localidad: "Xàtiva, Valencia", fecha: "21 de agosto de 2027", destacado: false }
+];
+const catalogo = document.querySelector("#catalogo");
+const mensaje = document.querySelector("#mensaje-interaccion");
+`;
+/* quita las anotaciones de TypeScript más habituales para poder ejecutar como JavaScript */
+function sinTipos(c){
+  return c.replace(/<HTML\w*Element>/g,"")
+          .replace(/\b(const|let)\s+(\w+)\s*:\s*[\w.<>\[\]| ]+?(?=\s*=)/g,"$1 $2")
+          .replace(/\)\s*:\s*(void|boolean|string|number|HTMLElement)\s*\{/g,") {")
+          .replace(/\(\s*(\w+)\s*:\s*(MouseEvent|Event|HTMLElement|HTMLButtonElement)\s*\)/g,"($1)")
+          .replace(/\b(evento|tarjeta|boton)\s*:\s*(MouseEvent|Event|HTMLElement|HTMLButtonElement)\b/g,"$1")
+          .replace(/([\w)\]])!(?!=)/g,"$1");
+}
+function ejecutar(codigo){
+  reiniciar(); LOG=[];
+  try{ new (win().Function)("console",'"use strict";\n'+PRELUDIO+codigo)(consolaFalsa); return {ok:true}; }
+  catch(e){ return {ok:false,err:e}; }
+  finally{ pintarArbol(); }
+}
+function mensajeError(e){
+  const n=e&&e.name||"Error", m=e&&e.message||String(e);
+  let ayuda="";
+  if(n==="ReferenceError")ayuda=" Estás usando un nombre que no existe: revisa los nombres y si faltan comillas.";
+  else if(n==="SyntaxError")ayuda=" Revisa comillas, paréntesis y llaves.";
+  else if(n==="TypeError")ayuda=" Estás usando una propiedad o un método sobre algo que no lo tiene.";
+  return "<b>"+esc(n)+":</b> "+esc(m)+"."+ayuda;
+}
+const MouseEv=()=>win().MouseEvent;
+function clic(nodo){ if(nodo)nodo.dispatchEvent(new (MouseEv())("click",{bubbles:true,cancelable:true})); }
+/* localiza una parte de una tarjeta en el documento actual */
+function parte(n,p){
+  const t=doc().querySelectorAll(".evento")[n-1]; if(!t)return null;
+  const q=s=>t.querySelector(s);
+  return {tarjeta:t,img:q("img"),titulo:q(".evento__titulo"),fecha:q(".evento__fecha"),localidad:q(".evento__localidad"),categoria:q(".evento__categoria"),boton:q(".boton-inscripcion"),
+    textoBoton:q(".boton-inscripcion")?q(".boton-inscripcion").firstChild:null}[p];
+}
+const NOMBRES={1:"Festival Mediterránea",2:"Medusa Festival",3:"Nits al Castell"};
+const NOM_PARTE={img:"la imagen",titulo:"el título",fecha:"la fecha",localidad:"la localidad",boton:"el botón «Inscribirme»",textoBoton:"el texto del botón (un nodo de texto)",tarjeta:"el fondo"};
+/* ejecuta un programa en varias situaciones: cada caso parte de la página inicial */
+function correrCasos(codigo,casos){
+  const lista=[];
+  for(const c of casos){
+    const r=ejecutar(codigo);
+    if(!r.ok)return {error:r.err};
+    LOG=[];
+    for(const p of c.pasos)clic(parte(p[0],p[1]));
+    const errs=erroresLog(LOG);
+    const v=errs.length?{ok:false,obt:"Error: "+errs[0]}:c.ver(doc(),lineasLog(LOG));
+    lista.push({desc:c.desc,ok:v.ok,obt:v.obt});
+  }
+  return {lista};
+}
+function tablaCasos(lista){
+  return '<table class="casos">'+lista.map(x=>'<tr><td class="'+(x.ok?"bien":"mal")+'">'+(x.ok?"✔":"✖")+'</td><td>'+esc(x.desc)+(x.ok||!x.obt?"":'<span class="obt">obtenido: '+esc(x.obt)+'</span>')+'</td></tr>').join("")+'</table>';
+}
+function estadoTarjetas(d){
+  return Array.from(d.querySelectorAll(".evento")).map(t=>{
+    const b=t.querySelector(".boton-inscripcion"), cl=Array.from(t.classList).filter(c=>c!=="evento"&&c!=="destacado");
+    return t.dataset.eventoId+": "+(cl.join(" ")||"—")+" · botón "+(b.disabled?"desactivado":"activo")+" «"+b.textContent+"»";
+  }).join(" | ")+" · mensaje: «"+(d.querySelector("#mensaje-interaccion").textContent.trim())+"»";
+}
+
+/* ================= Retos ================= */
+const H="\u0000";
+const BLOQUES=[
+ {id:"registro",titulo:"1. Registrar el manejador",intro:"Registra <b>un único manejador</b> en el catálogo. Después comprueba en la página que recibe las pulsaciones que se producen dentro de las tarjetas. (Paso 6.)"},
+ {id:"burbujeo",titulo:"2. Burbujeo",intro:"Antes de pulsar, <b>predice</b>. Pulsa <b>Señalar</b> y elige el elemento en la página o en el árbol. Al acertar verás el recorrido real del evento. También puedes pulsar libremente en la página para ver cualquier recorrido. (Pasos 7 y 11.)"},
+ {id:"identificar",titulo:"3. Identificar lo pulsado",intro:"Completa los huecos del manejador. Se comprueba simulando pulsaciones en distintas partes de las tarjetas. (Pasos 7 y 8.)"},
+ {id:"inscripcion",titulo:"4. Gestionar la inscripción",intro:"Completa <code>gestionarInscripcion()</code>. El manejador del bloque anterior ya la llama al pulsar un botón. (Paso 9.)"},
+ {id:"manejador",titulo:"5. Completar el manejador",intro:"Escribe la lógica de las dos reglas del paso 10: <b>selección única</b> e <b>inscripción única</b>. Se comprueba con secuencias de pulsaciones. Al terminar, la página queda funcionando con tu código. (Paso 10.)"}
+];
+const LINEAS_R1=['function gestionarInteraccionCatalogo(evento: MouseEvent): void {','  console.log("Pulsación recibida desde", evento.target);','}','','catalogo.addEventListener('+H+');'];
+const LINEAS_I=['function gestionarInteraccionCatalogo(','  evento: MouseEvent','): void {','  if (!(evento.target '+H+')) {','    return;','  }','','  const elementoPulsado = evento.target;','','  const boton =','    elementoPulsado.closest<HTMLButtonElement>('+H+');','','  if (boton !== null) {','    const tarjeta =','      boton.closest<HTMLElement>('+H+');','','    if (tarjeta === null) {','      return;','    }','','    console.log("Botón de la tarjeta", tarjeta.dataset.eventoId);','    return;','  }','','  console.log("Tarjeta", elementoPulsado.closest(".evento")?.dataset.eventoId);','}','','catalogo.addEventListener("click", gestionarInteraccionCatalogo);'];
+const LINEAS_J=['function gestionarInscripcion(','  tarjeta: HTMLElement,','  boton: HTMLButtonElement','): void {','  const eventoId = tarjeta.dataset.eventoId;','','  const eventoSeleccionado = eventos.find(','    (evento) => evento.id === '+H,'  );','','  if (eventoSeleccionado === undefined) {','    mensaje.textContent = "No se ha podido identificar el evento.";','    return;','  }','','  tarjeta.classList.add('+H+');','  boton.disabled = '+H+';','  boton.textContent = '+H+';','  mensaje.textContent = '+H+';','}'];
+const MANEJADOR_B4=`
+function gestionarInteraccionCatalogo(evento) {
+  if (!(evento.target instanceof Element)) { return; }
+  const boton = evento.target.closest(".boton-inscripcion");
+  if (boton !== null) {
+    const tarjeta = boton.closest(".evento");
+    if (tarjeta === null) { return; }
+    gestionarInscripcion(tarjeta, boton);
+    return;
+  }
+}
+catalogo.addEventListener("click", gestionarInteraccionCatalogo);`;
+const REF_J=['Number(eventoId)','"inscrito"','true','"Inscrito"','`Te has inscrito en ${eventoSeleccionado.nombre}`'];
+const ESQ_M=`if (!(evento.target instanceof Element)) {
+  return;
+}
+
+const elementoPulsado = evento.target;
+const boton = elementoPulsado.closest<HTMLButtonElement>(".boton-inscripcion");
+
+if (boton !== null) {
+  const tarjeta = boton.closest<HTMLElement>(".evento");
+
+  if (tarjeta === null) {
+    return;
+  }
+
+  // TODO: inscripción única. Las demás tarjetas pierden "inscrito"
+  // y sus botones vuelven a estar activos con el texto "Inscribirme".
+
+  gestionarInscripcion(tarjeta, boton);
+  return;
+}
+
+const tarjeta = elementoPulsado.closest<HTMLElement>(".evento");
+
+if (tarjeta === null) {
+  return;
+}
+
+// TODO: selección única. Quita "seleccionado" a la tarjeta que la tenga.
+
+// TODO: añade "seleccionado" a la tarjeta pulsada.
+
+// TODO: muestra en el mensaje solo el nombre del evento.`;
+const REF_M=`if (!(evento.target instanceof Element)) { return; }
+const elementoPulsado = evento.target;
+const boton = elementoPulsado.closest(".boton-inscripcion");
+if (boton !== null) {
+  const tarjeta = boton.closest(".evento");
+  if (tarjeta === null) { return; }
+  catalogo.querySelectorAll(".evento.inscrito").forEach((t) => t.classList.remove("inscrito"));
+  catalogo.querySelectorAll(".boton-inscripcion").forEach((b) => { b.disabled = false; b.textContent = "Inscribirme"; });
+  gestionarInscripcion(tarjeta, boton);
+  return;
+}
+const tarjeta = elementoPulsado.closest(".evento");
+if (tarjeta === null) { return; }
+catalogo.querySelector(".seleccionado")?.classList.remove("seleccionado");
+tarjeta.classList.add("seleccionado");
+const eventoSeleccionado = eventos.find((e) => e.id === Number(tarjeta.dataset.eventoId));
+mensaje.textContent = eventoSeleccionado ? eventoSeleccionado.nombre : "";`;
+
+function programaHuecos(lineas,vals){let k=0; return sinTipos(lineas.join("\n")).replace(new RegExp(H,"g"),()=>vals[k++]);}
+function gestionarInscripcionDe(o){
+  const e=estado(o,"j"); let v=REF_J;
+  if(e.ok){try{const a=JSON.parse(e.resp); if(Array.isArray(a))v=a;}catch(x){}}
+  return programaHuecos(LINEAS_J,v);
+}
+const programaM=(cuerpo,o)=>gestionarInscripcionDe(o)+"\nfunction gestionarInteraccionCatalogo(evento) {\n"+sinTipos(cuerpo)+"\n}\ncatalogo.addEventListener(\"click\", gestionarInteraccionCatalogo);";
+
+const RETOS=[
+ {id:"r1",b:"registro",tipo:"huecos",t:"Registrar el manejador en el catálogo",lineas:LINEAS_R1,ref:['"click", gestionarInteraccionCatalogo'],anchos:[1],
+  programa:v=>programaHuecos(LINEAS_R1,v),
+  pista:"<code>addEventListener()</code> recibe dos argumentos: el nombre del evento entre comillas y la función que lo gestionará, <b>sin paréntesis</b>.",
+  chk(v){
+    const inp=v[0];
+    if(/gestionarInteraccionCatalogo\s*\(/.test(inp)&&!/=>|function/.test(inp))return {ok:false,html:"Has escrito <code>gestionarInteraccionCatalogo()</code> con paréntesis: así <b>ejecutas</b> la función al registrarla y le pasas a <code>addEventListener()</code> lo que devuelve. Pasa la función sin paréntesis."};
+    const r=ejecutar(this.programa(v));
+    if(!r.ok)return {ok:false,html:mensajeError(r.err)};
+    if(lineasLog(LOG).length)return {ok:false,html:"La función se ha ejecutado al registrarla, sin que nadie pulsara."};
+    LOG=[]; const tit=parte(2,"titulo"); clic(tit);
+    const l=LOG.filter(x=>x.t==="log"), errs=erroresLog(LOG);
+    if(errs.length)return {ok:false,html:"Al pulsar se produce un error: <code>"+esc(errs[0])+"</code>"};
+    if(l.length===1&&l[0].a[1]===tit)return {ok:true,html:"Correcto: al simular una pulsación sobre el título de «Medusa Festival», el manejador del catálogo la ha recibido."};
+    if(l.length>1)return {ok:false,html:"El manejador se ha ejecutado "+l.length+" veces con una sola pulsación."};
+    const ev=(inp.match(/^\s*["'`]([^"'`]*)["'`]/)||[])[1];
+    if(ev!==undefined&&/^on/i.test(ev))return {ok:false,html:"Con <code>addEventListener()</code> el evento se escribe <b>sin</b> el prefijo <code>on</code>: <code>\"onclick\"</code> es el nombre del atributo HTML."};
+    if(ev!==undefined&&ev!=="click")return {ok:false,html:"Se ha simulado una pulsación, pero el manejador no se ha ejecutado: el evento <code>"+esc(JSON.stringify(ev))+"</code> no es el de una pulsación (los nombres van en minúsculas)."};
+    return {ok:false,html:"Se ha simulado una pulsación, pero el manejador no se ha ejecutado. Revisa los dos argumentos."};
+  }},
+ {id:"r2",b:"registro",tipo:"accion",t:"Comprobar que el catálogo recibe las pulsaciones",partes:[["img","Imagen"],["titulo","Título"],["boton","Botón"]],
+  txt:"Pulsa en la página, dentro de cualquier tarjeta: <b>la imagen</b>, <b>el título</b> y <b>el botón</b>. El manejador está en el catálogo, pero recibirá las tres pulsaciones. Mira la consola.",
+  pista:"Pulsa directamente sobre la página de FestWeb, en la columna izquierda."},
+ {id:"p1",b:"burbujeo",tipo:"senalar",t:"¿Qué elemento será evento.target?",preg:"Vas a pulsar sobre <b>el título de «Medusa Festival»</b>. Dentro de <code>gestionarInteraccionCatalogo()</code>, ¿qué elemento contendrá <code>evento.target</code>?",
+  esperado:()=>parte(2,"titulo"),origen:()=>parte(2,"titulo"),
+  mal:"<code>target</code> es el elemento exacto en el que se produce la pulsación: el más interno, donde empieza el recorrido.",
+  pista:"El recorrido empieza en el elemento más interno que hay bajo el puntero."},
+ {id:"p2",b:"burbujeo",tipo:"senalar",t:"¿Qué elemento será evento.currentTarget?",preg:"En esa misma pulsación, dentro de <code>gestionarInteraccionCatalogo()</code>, ¿qué elemento contendrá <code>evento.currentTarget</code>?",
+  esperado:()=>doc().querySelector("#catalogo"),origen:()=>parte(2,"titulo"),
+  mal:"<code>currentTarget</code> es el elemento cuyo manejador se está ejecutando: aquel sobre el que se llamó a <code>addEventListener()</code>.",
+  pista:"¿Sobre qué elemento registraste el manejador en el bloque 1?"},
+ {id:"p3",b:"burbujeo",tipo:"senalar",t:"¿Qué devolverá closest(\".evento\")?",preg:"Vas a pulsar sobre <b>la fecha de «Nits al Castell»</b>. ¿Qué devolverá <code>evento.target.closest(\".evento\")</code>?",
+  esperado:()=>parte(3,"tarjeta"),origen:()=>parte(3,"fecha"),
+  mal:"<code>closest()</code> parte del propio elemento y sube por sus antecesores hasta encontrar el primero que cumple el selector.",
+  pista:"Empieza en la fecha y sube: ¿cuál es el primer antecesor con la clase <code>evento</code>?"},
+ {id:"i",b:"identificar",tipo:"huecos",t:"Identificar el elemento pulsado",lineas:LINEAS_I,ref:['instanceof Element','".boton-inscripcion"','".evento"'],anchos:[1,0,0],
+  programa:v=>programaHuecos(LINEAS_I,v),
+  pista:"El primer hueco comprueba el <b>tipo</b> del objeto con un operador. Los otros dos son selectores CSS entre comillas: el del botón y el de la tarjeta.",
+  casos:[
+   {desc:"Pulsar la imagen de la tarjeta 1",pasos:[[1,"img"]],ver:(d,l)=>({ok:l.join("|")==="Tarjeta 1",obt:l.join(" · ")||"(nada)"})},
+   {desc:"Pulsar el título de la tarjeta 2",pasos:[[2,"titulo"]],ver:(d,l)=>({ok:l.join("|")==="Tarjeta 2",obt:l.join(" · ")||"(nada)"})},
+   {desc:"Pulsar la fecha de la tarjeta 3",pasos:[[3,"fecha"]],ver:(d,l)=>({ok:l.join("|")==="Tarjeta 3",obt:l.join(" · ")||"(nada)"})},
+   {desc:"Pulsar el botón de la tarjeta 2",pasos:[[2,"boton"]],ver:(d,l)=>({ok:l.join("|")==="Botón de la tarjeta 2",obt:l.join(" · ")||"(nada)"})},
+   {desc:"Un evento cuyo target es un nodo de texto: no debe producir errores",pasos:[[1,"textoBoton"]],ver:(d,l)=>({ok:l.length===0,obt:l.join(" · ")})}
+  ],
+  extra(v,lista){
+    if(!lista[4].ok&&/Error/.test(lista[4].obt||""))return "Un nodo de texto no tiene el método <code>closest()</code>: por eso se comprueba antes que <code>target</code> es un <code>Element</code>.";
+    if(lista[3].ok&&!lista[0].ok)return "Las pulsaciones fuera del botón también se tratan como botón: revisa el selector del segundo hueco.";
+    return "";
+  }},
+ {id:"j",b:"inscripcion",tipo:"huecos",t:"Completar gestionarInscripcion()",lineas:LINEAS_J,ref:REF_J,anchos:[0,0,0,0,1],
+  programa:v=>programaHuecos(LINEAS_J,v)+MANEJADOR_B4,
+  pista:"<code>dataset</code> siempre devuelve texto y <code>evento.id</code> es un número: conviértelo antes de comparar. <code>disabled</code> es un booleano. El mensaje debe usar <code>eventoSeleccionado.nombre</code>.",
+  casos:[
+   {desc:"Pulsar «Inscribirme» en la tarjeta 2",pasos:[[2,"boton"]],ver:d=>{
+     const t=parte(2,"tarjeta"), b=parte(2,"boton"), m=d.querySelector("#mensaje-interaccion").textContent;
+     return {ok:t.classList.contains("inscrito")&&b.disabled===true&&b.textContent==="Inscrito"&&m.includes(NOMBRES[2])&&d.querySelectorAll(".evento.inscrito").length===1,obt:estadoTarjetas(d)};}},
+   {desc:"Pulsar «Inscribirme» en la tarjeta 3",pasos:[[3,"boton"]],ver:d=>{
+     const t=parte(3,"tarjeta"), m=d.querySelector("#mensaje-interaccion").textContent;
+     return {ok:t.classList.contains("inscrito")&&m.includes(NOMBRES[3]),obt:estadoTarjetas(d)};}}
+  ],
+  previo(v){
+    if(/^\s*["'`]true["'`]\s*$/.test(v[2]))return "En JavaScript funcionaría, pero <b>TypeScript lo rechaza</b>: <code>disabled</code> es un <code>boolean</code>, no un texto.";
+    if(/^\s*["'`]\.inscrito["'`]\s*$/.test(v[1]))return "El nombre de la clase no lleva punto: el punto pertenece al selector CSS.";
+    if(!/eventoSeleccionado/.test(v[4]))return "El mensaje debe construirse a partir de <code>eventoSeleccionado</code>: así sirve para cualquier evento.";
+    return "";
+  },
+  extra(v,lista){
+    if(/No se ha podido identificar/.test(lista[0].obt||"")&&!/Number|parseInt|parseFloat|\+/.test(v[0]))return "<code>eventoId</code> es un texto (<code>\"2\"</code>) y <code>evento.id</code> un número: <code>===</code> compara también el tipo, así que nunca coinciden. Convierte <code>eventoId</code> a número.";
+    return "";
+  }},
+ {id:"m",b:"manejador",tipo:"editor",t:"Selección única e inscripción única",ref:REF_M,
+  pista:"Para la selección única: localiza la tarjeta con <code>.seleccionado</code> dentro del catálogo y quítale la clase antes de añadirla a la pulsada. Para la inscripción única: recorre las tarjetas y los botones del catálogo y devuélvelos a su estado inicial antes de llamar a <code>gestionarInscripcion()</code>.",
+  casos:[
+   {desc:"Pulsar el título de la tarjeta 1: queda seleccionada y el mensaje muestra su nombre",pasos:[[1,"titulo"]],ver:d=>{
+     const m=d.querySelector("#mensaje-interaccion").textContent.trim();
+     return {ok:parte(1,"tarjeta").classList.contains("seleccionado")&&d.querySelectorAll(".evento.seleccionado").length===1&&m===NOMBRES[1],obt:estadoTarjetas(d)};}},
+   {desc:"Pulsar la tarjeta 1 y después la fecha de la tarjeta 3: solo queda seleccionada la 3",pasos:[[1,"img"],[3,"fecha"]],ver:d=>{
+     const m=d.querySelector("#mensaje-interaccion").textContent.trim();
+     return {ok:parte(3,"tarjeta").classList.contains("seleccionado")&&d.querySelectorAll(".evento.seleccionado").length===1&&m===NOMBRES[3],obt:estadoTarjetas(d)};}},
+   {desc:"Pulsar dos veces la misma tarjeta: sigue seleccionada",pasos:[[2,"titulo"],[2,"localidad"]],ver:d=>({ok:parte(2,"tarjeta").classList.contains("seleccionado")&&d.querySelectorAll(".evento.seleccionado").length===1,obt:estadoTarjetas(d)})},
+   {desc:"Pulsar «Inscribirme» en la tarjeta 2: queda inscrita, pero no seleccionada",pasos:[[2,"boton"]],ver:d=>{
+     const b=parte(2,"boton");
+     return {ok:parte(2,"tarjeta").classList.contains("inscrito")&&b.disabled&&b.textContent==="Inscrito"&&!parte(2,"tarjeta").classList.contains("seleccionado"),obt:estadoTarjetas(d)};}},
+   {desc:"Inscribirse en la tarjeta 2 y después en la 1: solo queda la inscripción de la 1",pasos:[[2,"boton"],[1,"boton"]],ver:d=>{
+     const b2=parte(2,"boton");
+     return {ok:parte(1,"tarjeta").classList.contains("inscrito")&&!parte(2,"tarjeta").classList.contains("inscrito")&&!b2.disabled&&b2.textContent==="Inscribirme"&&d.querySelectorAll(".evento.inscrito").length===1&&d.querySelectorAll(".boton-inscripcion:disabled").length===1,obt:estadoTarjetas(d)};}},
+   {desc:"Seleccionar la tarjeta 3 y pulsar «Inscribirme» en la 1: la 1 no se selecciona",pasos:[[3,"titulo"],[1,"boton"]],ver:d=>({ok:!parte(1,"tarjeta").classList.contains("seleccionado")&&parte(1,"tarjeta").classList.contains("inscrito"),obt:estadoTarjetas(d)})}
+  ],
+  extra(v,lista){
+    if(!lista[2].ok&&/toggle/.test(v))return "<code>classList.toggle()</code> quita la clase si ya existe: al pulsar dos veces la misma tarjeta se deselecciona. Usa <code>add()</code>.";
+    const msj=((lista[0].obt||"").match(/mensaje: «(.*)»$/)||[])[1];
+    if(!lista[0].ok&&msj&&msj!==NOMBRES[1]&&msj.includes(NOMBRES[1]))return "El mensaje debe mostrar <b>solo</b> el nombre del evento, sin más texto.";
+    return "";
+  }}
+];
+const porId=Object.fromEntries(RETOS.map(r=>[r.id,r]));
+
+/* ================= Modo de la página según el bloque ================= */
+let pestana="registro", modoSenalar=null, vizPath=null, vizLlego=false, vizParada=null, detener=false, vizTimers=[];
+function valoresGuardados(r,o){
+  const e=estado(o,r.id), s=e.ok?e.resp:e.ultima;
+  if(!s)return null;
+  if(r.tipo==="editor")return s;
+  try{const a=JSON.parse(s); return Array.isArray(a)?a:null;}catch(x){return null;}
+}
+function prepararPagina(){
+  const o=cargar(); cancelarSenal(false); vizTimers.forEach(clearTimeout); vizTimers=[];
+  if(pestana==="registro"){
+    const v=valoresGuardados(porId.r1,o);
+    if(v&&estado(o,"r1").ok)ejecutar(porId.r1.programa(v)); else reiniciar();
+  }else if(pestana==="burbujeo"){
+    reiniciar();
+    const d=doc(), cat=d.querySelector("#catalogo");
+    cat.addEventListener("click",()=>{vizLlego=true;});
+    if(detener)d.querySelectorAll(".evento").forEach(t=>t.addEventListener("click",ev=>{ev.stopPropagation(); vizParada=ev.currentTarget;}));
+  }else if(pestana==="identificar"||pestana==="inscripcion"){
+    const r=pestana==="identificar"?porId.i:porId.j, v=valoresGuardados(r,o);
+    if(v)ejecutar(r.programa(v)); else reiniciar();
+  }else if(pestana==="manejador"){
+    const v=valoresGuardados(porId.m,o);
+    if(v)ejecutar(programaM(v,o)); else reiniciar();
+  }
+  LOG=[]; pintarConsola(); pintarArbol(); resaltar([]);
+}
+
+/* clics en la página: modo señalar, recorrido del evento y comprobación del bloque 1 */
+function capturaClic(e){
+  const t=e.target, el=t.nodeType===1?t:t.parentElement;
+  if(el&&el.closest&&el.closest("a"))e.preventDefault();
+  if(modoSenalar){ e.preventDefault(); e.stopImmediatePropagation(); if(e.isTrusted||e.__senal)responderSenal(el); return; }
+  if(pestana==="burbujeo"){ vizPath=e.composedPath(); vizLlego=false; vizParada=null; setTimeout(vizFin,0); return; }
+  if(!e.isTrusted)return;
+  const n0=LOG.length;
+  setTimeout(()=>{
+    pintarArbol(); pintarConsola();
+    if(pestana==="registro"&&LOG.length>n0)marcarAccion(el);
+  },0);
+}
+function marcarAccion(el){
+  const o=cargar(); if(estado(o,"r2").ok)return;
+  const k=el.closest("img")&&el.closest(".evento")?"img":el.closest(".evento__titulo")?"titulo":el.closest(".boton-inscripcion")?"boton":null;
+  tocar("r2",e=>{e.n++; if(k)e.extra[k]=true;
+    const hechas=porId.r2.partes.filter(p=>e.extra[p[0]]);
+    e.ultima=hechas.map(p=>p[1].toLowerCase()).join(", ");
+    if(hechas.length===porId.r2.partes.length){e.ok=true; e.resp="Pulsaciones recibidas por el catálogo desde: imagen, título y botón"; e.t=ahora();}
+  });
+  pintar();
+}
+function vizFin(){
+  const caja=$("recorrido"); if(!caja||!vizPath)return;
+  const d=doc(), cat=d.querySelector("#catalogo"), pasos=[];
+  for(const n of vizPath){ if(n===d||n===win())break; pasos.push(n); if(n===cat||n===vizParada)break; }
+  vizTimers.forEach(clearTimeout); vizTimers=[];
+  let h='<b class="cab">Recorrido del último clic</b><ol>'+pasos.map((n,i)=>{
+    let et="";
+    if(i===0)et+='<span class="et">← target</span>';
+    if(n===vizParada)et+='<span class="et stop">⛔ stopPropagation()</span>';
+    if(n===cat&&vizLlego)et+='<span class="et">← currentTarget: aquí se ejecuta el manejador</span>';
+    return '<li data-k="'+i+'">'+esc(etiqueta(n))+et+'</li>';
+  }).join("")+'</ol>';
+  h+=vizLlego?'<div class="nota">El evento ha subido desde '+esc(etiqueta(pasos[0]))+' hasta el catálogo, que es quien lo gestiona.</div>':'<div class="nota">⛔ El evento <b>no ha llegado al catálogo</b>: su manejador no se ha ejecutado.</div>';
+  caja.innerHTML=h;
+  pasos.forEach((n,i)=>vizTimers.push(setTimeout(()=>{
+    caja.querySelectorAll("li").forEach(x=>x.classList.toggle("act",x.dataset.k===String(i)));
+    resaltar([n.nodeType===1?n:n.parentElement]);
+  },i*450)));
+  vizTimers.push(setTimeout(()=>{resaltar([pasos[0].nodeType===1?pasos[0]:pasos[0].parentElement]); if(vizLlego)resaltar([cat],true);},pasos.length*450+150));
+}
+
+/* ================= Modo señalar ================= */
+function empezarSenal(id){
+  modoSenalar=id; $("avisoSenal").hidden=false; $("vista").classList.add("senalando"); $("arbol").classList.add("senalando");
+}
+function cancelarSenal(repintar){
+  modoSenalar=null; $("avisoSenal").hidden=true; $("vista").classList.remove("senalando"); $("arbol").classList.remove("senalando");
+  if(repintar!==false)pintar();
+}
+function responderSenal(el){
+  const id=modoSenalar; if(!id||!el)return;
+  cancelarSenal(false);
+  const r=porId[id], esp=r.esperado(), ok=el===esp, desc=etiqueta(el)+enTarjeta(el);
+  tocar(id,e=>{ if(!e.ok){e.n++; e.ultima=desc; if(ok){e.ok=true; e.resp=desc; e.t=ahora();}} });
+  pintar();
+  const fb=$("fb-"+id);
+  if(ok){
+    fb.innerHTML='<div class="fb ok">Correcto: '+esc(desc)+'. Mira el recorrido real del evento.</div>';
+    setTimeout(()=>clic(r.origen()),250);
+  }else{
+    fb.innerHTML='<div class="fb ko">Has señalado <code>'+esc(desc)+'</code>. '+r.mal+'</div>';
+    resaltar([el]);
+  }
+}
+
+/* ================= Interfaz ================= */
+function progreso(){
+  const o=cargar(), hechos=RETOS.filter(r=>estado(o,r.id).ok).length;
+  $("progTxt").textContent=hechos+" de "+RETOS.length+" retos";
+  $("progBar").style.width=(hechos/RETOS.length*100)+"%";
+  return o;
+}
+function pintarTabs(o){
+  let h=BLOQUES.map(b=>{
+    const rs=RETOS.filter(r=>r.b===b.id), ok=rs.filter(r=>estado(o,r.id).ok).length;
+    return '<button role="tab" data-tab="'+b.id+'" aria-selected="'+(pestana===b.id)+'">'+b.titulo+' <span class="c">'+ok+'/'+rs.length+'</span></button>';
+  }).join("");
+  h+='<button role="tab" data-tab="libre" aria-selected="'+(pestana==="libre")+'">Consola libre</button>';
+  h+='<button role="tab" data-tab="informe" aria-selected="'+(pestana==="informe")+'">Informe</button>';
+  $("tabs").innerHTML=h;
+}
+const colorTS=s=>esc(s).replace(/(: (?:MouseEvent|void|HTMLElement|HTMLButtonElement))/g,'<span class="k">$1</span>').replace(/(&lt;HTML\w*Element&gt;)/g,'<span class="k">$1</span>');
+function cabeza(r,e){return '<h3><span>'+(e.ok?"✔ ":"")+esc(r.t)+'</span><small>'+(e.n?e.n+" intento"+(e.n===1?"":"s"):"sin intentar")+'</small></h3>';}
+function botones(r,e,txt){
+  let h='<div class="acc">'+(txt||'<button class="btn pri" data-probar="'+r.id+'">Probar</button>');
+  if(!e.ok&&e.n>=2&&!e.pista)h+='<button class="btn" data-pista="'+r.id+'">Ver una pista</button>';
+  h+='</div><div id="fb-'+r.id+'"></div>';
+  if(e.pista&&!e.ok)h+='<div class="pista">💡 '+r.pista+'</div>';
+  return h;
+}
+function htmlReto(r,o){
+  const e=estado(o,r.id);
+  let h='<div class="reto'+(e.ok?" ok":"")+'" id="reto-'+r.id+'">'+cabeza(r,e);
+  if(r.tipo==="huecos"){
+    let vals=valoresGuardados(r,o)||[], k=0;
+    h+='<div class="codigo">'+r.lineas.map(l=>{
+      const p=l.split(H); let s=colorTS(p[0]);
+      for(let i=1;i<p.length;i++){const n=k++; s+='<input type="text" spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+r.id+'" data-n="'+n+'" class="'+(r.anchos[n]?"ancho":"")+'" value="'+esc(vals[n]||"")+'" aria-label="Hueco '+(n+1)+'">'+colorTS(p[i]);}
+      return '<span class="l">'+(s||" ")+'</span>';
+    }).join("")+'</div>';
+    if(r.id==="j")h+='<p style="font-size:13px;color:#6b6258;margin-top:6px">El manejador del bloque 3 llama a <code>gestionarInscripcion(tarjeta, boton)</code> al pulsar un botón.</p>';
+    h+=botones(r,e);
+  }else if(r.tipo==="accion"){
+    h+='<p>'+r.txt+'</p><div class="marcas">'+r.partes.map(p=>'<span class="'+(e.extra&&e.extra[p[0]]?"si":"")+'">'+(e.extra&&e.extra[p[0]]?"✔ ":"")+p[1]+'</span>').join("")+'</div>';
+    if(!estado(o,"r1").ok)h+='<div class="fb neutro">Resuelve primero el reto anterior: sin manejador, el catálogo no recibe nada.</div>';
+    h+=botones(r,e,' ');
+  }else if(r.tipo==="senalar"){
+    h+='<p>'+r.preg+'</p>';
+    h+=botones(r,e,'<button class="btn azul" data-senalar="'+r.id+'">'+(e.ok?"Volver a señalar":"Señalar")+'</button>'+(e.ok?'<button class="btn" data-ver="'+r.id+'">Ver el recorrido</button>':''));
+  }else if(r.tipo==="editor"){
+    const v=valoresGuardados(r,o);
+    h+='<div class="codigo"><span class="l">'+colorTS('function gestionarInteraccionCatalogo(evento: MouseEvent): void {')+'</span><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="m" aria-label="Cuerpo del manejador">'+esc(v||ESQ_M)+'</textarea><span class="l">}</span><span class="l atenuada"> </span><span class="l atenuada">catalogo.addEventListener("click", gestionarInteraccionCatalogo);</span></div>';
+    h+='<p style="font-size:13px;color:#6b6258;margin-top:6px">Tienes disponibles <code>eventos</code>, <code>catalogo</code>, <code>mensaje</code> y <code>gestionarInscripcion()</code> (la del bloque 4). Puedes escribir los tipos de TypeScript: se quitan antes de ejecutar. En el editor, ejecuta con <b>Ctrl + Intro</b>.</p>';
+    h+=botones(r,e);
+  }
+  return h+'</div>';
+}
+function pintar(){
+  const o=progreso(); pintarTabs(o); const c=$("contenido");
+  if(pestana==="libre"){
+    c.innerHTML='<p class="intro">Prueba aquí cualquier expresión sobre la página actual. Tienes <code>document</code>, <code>eventos</code>, <code>catalogo</code> y <code>mensaje</code>. No cuenta para el informe.</p>'+
+      '<div class="reto"><div class="codigo"><span class="l"><span class="k">&gt;</span> <input type="text" id="inLibre" class="ancho" style="width:80%" spellcheck="false" autocomplete="off" placeholder=\'document.querySelectorAll(".seleccionado").length\' aria-label="Expresión libre"></span></div>'+
+      '<div class="acc"><button class="btn pri" id="btnLibre">Ejecutar</button></div><div id="fbLibre"></div></div>';
+    return;
+  }
+  if(pestana==="informe"){pintarInforme(); return;}
+  const b=BLOQUES.find(x=>x.id===pestana);
+  let h='<p class="intro">'+b.intro+'</p>';
+  if(pestana==="burbujeo")h+='<div class="recorrido" id="recorrido"><div class="vacio">Pulsa en cualquier parte de una tarjeta para ver por dónde sube el evento.</div></div>';
+  h+=RETOS.filter(r=>r.b===b.id).map(r=>htmlReto(r,o)).join("");
+  if(pestana==="burbujeo")h+='<div class="experimento"><h3>Experimenta: detener el burbujeo</h3><p style="margin:0 0 6px;font-size:14px">No cuenta para el informe. Añade a cada tarjeta un manejador que detiene el burbujeo y pulsa después dentro de una tarjeta.</p>'+
+    '<label><input type="checkbox" id="chkDetener"'+(detener?" checked":"")+'> Registrar en cada tarjeta este manejador</label><pre>tarjeta.addEventListener("click", (evento) =&gt; {\n  evento.stopPropagation();\n});</pre></div>';
+  c.innerHTML=h;
+}
+function leer(r){
+  if(r.tipo==="editor")return document.querySelector('textarea[data-reto="m"]').value;
+  return Array.from(document.querySelectorAll('input[data-reto="'+r.id+'"]')).sort((a,b)=>a.dataset.n-b.dataset.n).map(i=>i.value.trim());
+}
+function probar(id){
+  const r=porId[id], v=leer(r), fb=$("fb-"+id);
+  if(r.tipo==="editor"?!v.trim():v.some(x=>!x)){fb.innerHTML='<div class="fb neutro">Completa tu código antes de probar.</div>'; return;}
+  let ok=false, html="";
+  if(r.chk){const c=r.chk(v); ok=c.ok; html=c.html;}
+  else{
+    const previo=r.previo?r.previo(v):"";
+    const prog=r.tipo==="editor"?programaM(v,cargar()):r.programa(v);
+    const res=correrCasos(prog,r.casos);
+    if(res.error)html=mensajeError(res.error);
+    else{
+      ok=res.lista.every(x=>x.ok)&&!previo;
+      const extra=r.extra?r.extra(v,res.lista):"";
+      html=(ok?"Correcto: supera todas las pruebas.":(previo?"<p>"+previo+"</p>":"Todavía no supera todas las pruebas.")+(extra?"<p>"+extra+"</p>":""))+tablaCasos(res.lista);
+    }
+  }
+  const texto=r.tipo==="editor"?v:JSON.stringify(v);
+  const antes=estado(cargar(),id).ok;
+  tocar(id,e=>{ if(!e.ok){e.n++; e.ultima=texto; if(ok){e.ok=true; e.resp=texto; e.t=ahora();}} });
+  /* la página queda funcionando con el código que se acaba de probar */
+  ejecutar(r.tipo==="editor"?programaM(v,cargar()):r.programa(v));
+  LOG=[]; pintarConsola(); pintarArbol(); resaltar([]);
+  pintar();
+  if(antes&&!ok){ /* ya resuelto: se conserva lo que acaba de escribir */
+    if(r.tipo==="editor")document.querySelector('textarea[data-reto="m"]').value=v;
+    else document.querySelectorAll('input[data-reto="'+id+'"]').forEach(i=>{i.value=v[+i.dataset.n];});
+  }
+  $("fb-"+id).innerHTML='<div class="fb '+(ok?"ok":"ko")+'">'+html+'<p style="margin-top:6px">La página funciona ahora con este código: pulsa en ella y mira la consola.</p>'+'</div>';
+}
+function describir(v){
+  if(v===null)return "null";
+  if(v===undefined)return "undefined";
+  if(typeof v==="string")return JSON.stringify(v);
+  if(typeof v==="number"||typeof v==="boolean")return String(v);
+  if(typeof v==="object"&&typeof v.length==="number"&&(typeof v.item==="function"||Array.isArray(v))){const a=Array.from(v); return (Array.isArray(v)?"Array":"NodeList")+"("+a.length+") [ "+a.slice(0,6).map(x=>x&&x.nodeType?etiqueta(x):JSON.stringify(x)).join(", ")+(a.length>6?", …":"")+" ]";}
+  if(v&&v.nodeType)return etiqueta(v);
+  if(typeof v==="function")return "ƒ "+(v.name||"función")+"()";
+  try{return JSON.stringify(v);}catch(e){return String(v);}
+}
+function libre(){
+  const entrada=$("inLibre").value.trim(); if(!entrada)return;
+  upd(o=>{o.libre++;});
+  const d=doc(); let v;
+  try{v=new (win().Function)("document","catalogo","mensaje","eventos",'"use strict"; return ('+entrada+'\n);')(d,d.querySelector("#catalogo"),d.querySelector("#mensaje-interaccion"),[{id:1,nombre:NOMBRES[1]},{id:2,nombre:NOMBRES[2]},{id:3,nombre:NOMBRES[3]}]);}
+  catch(e){resaltar([]); $("fbLibre").innerHTML='<div class="fb ko">'+mensajeError(e)+'</div>'; return;}
+  pintarArbol();
+  const lista=v&&typeof v==="object"&&typeof v.length==="number"&&typeof v.item==="function"?Array.from(v):(v&&v.nodeType===1?[v]:[]);
+  resaltar(lista);
+  $("fbLibre").innerHTML='<div class="fb neutro"><span class="res">→ '+esc(describir(v))+'</span></div>';
+}
+
+/* ================= Informe en PDF ================= */
+function norm(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]/g,"");}
+function nombrePDF(a){const p=a.trim().split(/\s+/).filter(Boolean); return p.length<2?null:"A04.03_Laboratorio_"+norm(p[0])+"_"+norm(p.slice(1).join(""))+".pdf";}
+function pintarInforme(){
+  const o=cargar(), f=nombrePDF(o.alumno);
+  const hechos=RETOS.filter(r=>estado(o,r.id).ok).length, intentos=RETOS.reduce((s,r)=>s+estado(o,r.id).n,0), pistas=RETOS.filter(r=>estado(o,r.id).pista).length;
+  let h='<div class="informe"><p class="intro">El informe recoge <b>qué has escrito o señalado en cada reto</b>, los intentos y las pistas usadas. Puedes descargarlo aunque no hayas terminado: los retos pendientes aparecerán como tales.</p>';
+  h+='<table class="res"><tr><th>Bloque</th><th>Resueltos</th><th>Intentos</th></tr>'+BLOQUES.map(b=>{
+    const rs=RETOS.filter(r=>r.b===b.id); return '<tr><td>'+b.titulo+'</td><td>'+rs.filter(r=>estado(o,r.id).ok).length+' de '+rs.length+'</td><td>'+rs.reduce((s,r)=>s+estado(o,r.id).n,0)+'</td></tr>';}).join("")+
+    '<tr><th>Total</th><th>'+hechos+' de '+RETOS.length+'</th><th>'+intentos+'</th></tr></table><p>Pistas utilizadas: <b>'+pistas+'</b></p>';
+  h+='<label for="inAlumno">Nombre y apellidos</label><input type="text" id="inAlumno" value="'+esc(o.alumno)+'" autocomplete="name" placeholder="Nombre Apellido1 Apellido2">';
+  h+='<div class="nombre-pdf" id="nomPdf">'+esc(f||"A04.03_Laboratorio_Nombre_Apellido.pdf")+'</div>';
+  h+='<div class="acc"><button class="btn pri" id="btnPdf"'+(f?"":" disabled")+'>Descargar informe (PDF)</button> <button class="btn" id="btnReiniciar">Borrar mi progreso</button></div><div id="fbInf"></div></div>';
+  $("contenido").innerHTML=h;
+}
+function cp1252(s){
+  const map={"—":"\x97","–":"\x96","“":"\x93","”":"\x94","‘":"\x91","’":"\x92","•":"\x95","…":"\x85","€":"\x80","→":"->","✔":"[x]","«":"\xab","»":"\xbb"};
+  s=String(s).normalize("NFC"); let out="";
+  for(const ch of s){
+    const c=ch.codePointAt(0);
+    if(Object.prototype.hasOwnProperty.call(map,ch))out+=map[ch];
+    else if(c<32)out+=" ";
+    else if(c<127||(c>=160&&c<256))out+=ch;
+    else out+="?";
+  }
+  return out;
+}
+function pdfEsc(s){return s.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");}
+function envolver(texto,size,sangria,mono){
+  const max=Math.floor(495/((mono?0.6:0.53)*size))-(sangria||0);
+  if(mono){const t=cp1252(texto), l=[]; for(let i=0;i<Math.max(1,t.length);i+=max)l.push(t.slice(i,i+max)); return l;}
+  const pal=cp1252(texto).split(" "), l=[]; let act="";
+  pal.forEach(w=>{
+    while(w.length>max){if(act){l.push(act);act="";} l.push(w.slice(0,max)); w=w.slice(max);}
+    if((act+" "+w).trim().length>max){l.push(act);act=w;} else act=(act?act+" ":"")+w;
+  });
+  l.push(act); return l;
+}
+function construyePDF(lineas){
+  const pags=[[]]; let y=792; const M=50;
+  lineas.forEach(L=>{
+    const size=L.s||10, lh=size*1.45, sang=L.i||0, fuente=L.m?"F3":(L.b?"F2":"F1");
+    const partes=L.t===""?[""]:envolver(L.t,size,sang,L.m);
+    partes.forEach(txt=>{
+      if(y-lh<M){pags.push([]); y=792;}
+      y-=lh;
+      pags[pags.length-1].push("BT /"+fuente+" "+size+" Tf "+(M+sang*size*0.53).toFixed(1)+" "+y.toFixed(1)+" Td ("+pdfEsc(txt)+") Tj ET");
+    });
+  });
+  const n=pags.length, total=5+n*2;
+  const lista=[null,"<< /Type /Catalog /Pages 2 0 R >>",null,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>"];
+  const kids=[];
+  pags.forEach((p,i)=>{
+    const idc=6+i*2, idp=7+i*2, cont=p.join("\n");
+    lista[idc]="<< /Length "+cont.length+" >>\nstream\n"+cont+"\nendstream";
+    lista[idp]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents "+idc+" 0 R >>";
+    kids.push(idp+" 0 R");
+  });
+  lista[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+n+" >>";
+  let pdf="%PDF-1.4\n"; const offs=[];
+  for(let k=1;k<=total;k++){offs[k]=pdf.length; pdf+=k+" 0 obj\n"+lista[k]+"\nendobj\n";}
+  const xref=pdf.length;
+  pdf+="xref\n0 "+(total+1)+"\n0000000000 65535 f \n";
+  for(let q=1;q<=total;q++)pdf+=("0000000000"+offs[q]).slice(-10)+" 00000 n \n";
+  pdf+="trailer\n<< /Size "+(total+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+  const bytes=new Uint8Array(pdf.length);
+  for(let b=0;b<pdf.length;b++)bytes[b]=pdf.charCodeAt(b)&255;
+  return bytes;
+}
+function hash(s){let h=2166136261; for(let i=0;i<s.length;i++){h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return ("00000000"+(h>>>0).toString(16)).slice(-8).toUpperCase();}
+function informe(o){
+  const L=[], canon=[];
+  const t=(x,s,b,i,m)=>{L.push({t:x,s:s,b:b,i:i,m:m}); canon.push(x);};
+  const hechos=RETOS.filter(r=>estado(o,r.id).ok).length, intentos=RETOS.reduce((s,r)=>s+estado(o,r.id).n,0), pistas=RETOS.filter(r=>estado(o,r.id).pista).length;
+  t("A04.03 · Laboratorio del DOM · Catálogo interactivo",14,true);
+  t("Desarrollo Web en Entorno Cliente · UP04",10); t("");
+  t("Alumno/a: "+o.alumno.trim(),11,true);
+  t("Fecha del informe: "+ahora(),10);
+  t("Retos resueltos: "+hechos+" de "+RETOS.length+"   ·   Intentos totales: "+intentos+"   ·   Pistas usadas: "+pistas+"   ·   Pruebas en consola libre: "+o.libre,10);
+  t("");
+  BLOQUES.forEach(b=>{
+    const rs=RETOS.filter(r=>r.b===b.id);
+    t(b.titulo+" ("+rs.filter(r=>estado(o,r.id).ok).length+"/"+rs.length+")",11,true);
+    rs.forEach(r=>{
+      const e=estado(o,r.id);
+      t((e.ok?"[x] ":"[ ] ")+r.t+" — "+(e.ok?"resuelto":"pendiente")+", "+e.n+" intento"+(e.n===1?"":"s")+(e.pista?", con pista":""),10,false,1);
+      const resp=e.ok?e.resp:e.ultima;
+      if(!resp){t("(sin respuesta)",9,false,4,true); return;}
+      if(!e.ok)t(r.tipo==="accion"?"pulsaciones detectadas hasta ahora:":"último intento:",9,false,4);
+      if(r.tipo==="huecos"){let a=[]; try{a=JSON.parse(resp);}catch(x){} a.forEach((v,k)=>t("hueco "+(k+1)+": "+v,9,false,4,true));}
+      else if(r.tipo==="editor")resp.split("\n").forEach(l=>t(l||" ",9,false,4,true));
+      else t((r.tipo==="senalar"?"señalado: ":"")+resp,9,false,4,true);
+    });
+    t("");
+  });
+  t("Código de comprobación: "+hash(canon.join("|")),9,true);
+  return L;
+}
+function descargar(){
+  const o=cargar(), f=nombrePDF(o.alumno); if(!f)return;
+  const blob=new Blob([construyePDF(informe(o))],{type:"application/pdf"}), url=URL.createObjectURL(blob);
+  const a=document.createElement("a"); a.href=url; a.download=f; document.body.appendChild(a); a.click();
+  setTimeout(()=>{document.body.removeChild(a); URL.revokeObjectURL(url);},500);
+  $("fbInf").innerHTML='<div class="fb ok">Informe descargado como <code>'+esc(f)+'</code>. Súbelo a Aules.</div>';
+}
+
+/* ================= Eventos ================= */
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("button"); if(!b)return;
+  if(b.dataset.tab){pestana=b.dataset.tab; pintar(); if(pestana!=="libre"&&pestana!=="informe")prepararPagina(); return;}
+  if(b.dataset.probar){probar(b.dataset.probar); return;}
+  if(b.dataset.senalar){empezarSenal(b.dataset.senalar); return;}
+  if(b.dataset.ver){clic(porId[b.dataset.ver].origen()); return;}
+  if(b.dataset.pista){const id=b.dataset.pista, r=porId[id], v=r.tipo==="huecos"||r.tipo==="editor"?leer(r):null;
+    tocar(id,e=>{e.pista=true;}); pintar();
+    if(v&&r.tipo==="editor")document.querySelector('textarea[data-reto="m"]').value=v;
+    else if(v)document.querySelectorAll('input[data-reto="'+id+'"]').forEach(i=>{i.value=v[+i.dataset.n];});
+    return;}
+  if(b.id==="btnCancelarSenal"){cancelarSenal(); return;}
+  if(b.id==="btnLibre"){libre(); return;}
+  if(b.id==="btnPdf"){descargar(); return;}
+  if(b.id==="btnLimpiar"){resaltar([]); return;}
+  if(b.id==="btnConsola"){ev.preventDefault(); LOG=[]; pintarConsola(); return;}
+  if(b.id==="btnRestaurar"){prepararPagina(); return;}
+  if(b.id==="btnReiniciar"){
+    if(b.dataset.seguro){guardar({alumno:cargar().alumno,retos:{},libre:0}); pintar();}
+    else{b.dataset.seguro="1"; b.textContent="Pulsa otra vez para confirmar";}
+  }
+});
+document.addEventListener("change",ev=>{ if(ev.target.id==="chkDetener"){detener=ev.target.checked; prepararPagina(); const c=$("recorrido"); if(c)c.innerHTML='<div class="vacio">'+(detener?"Ahora cada tarjeta detiene el burbujeo. Pulsa dentro de una tarjeta.":"El burbujeo vuelve a funcionar con normalidad.")+'</div>';} });
+document.addEventListener("keydown",ev=>{
+  const t=ev.target;
+  if(ev.key==="Escape"&&modoSenalar){cancelarSenal(); return;}
+  if(t.tagName==="TEXTAREA"&&ev.key==="Tab"){ev.preventDefault(); const s=t.selectionStart; t.value=t.value.slice(0,s)+"  "+t.value.slice(t.selectionEnd); t.selectionStart=t.selectionEnd=s+2; return;}
+  if(ev.key!=="Enter")return;
+  if(t.tagName==="TEXTAREA"){ if(ev.ctrlKey||ev.metaKey){ev.preventDefault(); probar(t.dataset.reto);} return; }
+  if(t.dataset&&t.dataset.reto){ev.preventDefault(); probar(t.dataset.reto);}
+  else if(t.id==="inLibre"){ev.preventDefault(); libre();}
+});
+document.addEventListener("input",ev=>{
+  if(ev.target.id!=="inAlumno")return;
+  const v=ev.target.value; upd(o=>{o.alumno=v;});
+  const f=nombrePDF(v); $("nomPdf").textContent=f||"A04.03_Laboratorio_Nombre_Apellido.pdf"; $("btnPdf").disabled=!f;
+});
+$("arbol").addEventListener("mouseover",ev=>{const n=ev.target.closest(".n"); if(n)resaltar([nodos[+n.dataset.i]],true);});
+$("arbol").addEventListener("mouseleave",()=>resaltar([],true));
+$("arbol").addEventListener("click",ev=>{const n=ev.target.closest(".n"); if(n&&modoSenalar)responderSenal(nodos[+n.dataset.i]);});
+window.addEventListener("resize",ajustar);
+
+montarPagina().then(()=>{ if(!stoOk)$("avisoSto").hidden=false; pintar(); prepararPagina(); setTimeout(ajustar,300); });
+})();
+</script>
+</body>
+</html>
