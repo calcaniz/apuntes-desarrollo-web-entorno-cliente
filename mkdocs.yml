@@ -1,20 +1,22 @@
-site_name: Desarrollo Web en Entorno Cliente
+site_name: AlcaProfe - Desarrollo Web en Entorno Cliente
 site_description: Apuntes del módulo de Desarrollo Web en Entorno Cliente de 2.º DAW
 site_author: Carlos Alcañiz Carbonell
 
 theme:
   name: material
   language: es
+  logo: assets/images/logo-ap.svg
+  favicon: assets/images/favicon-ap.svg
   palette:
     - scheme: default
-      primary: orange
-      accent: light green
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-night
         name: Activar modo oscuro
     - scheme: slate
-      primary: orange
-      accent: light green
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-sunny
         name: Activar modo claro
@@ -54,6 +56,7 @@ extra:
   generator: false
   
 extra_css:
+  - https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap
   - assets/stylesheets/extra.css
 
 nav:
@@ -112,3 +115,15 @@ nav:
       - A04.04. Alta de eventos: up04/10-actividad-a0404.md
       - 7. Del DOM imperativo a los componentes de Vue: up04/11-componentes-vue-composition-api.md
       - A04.05. FestWeb con componentes Vue: up04/12-actividad-a0405.md
+  - UP05:
+      - 1. Relación Curricular: up05/01-index.md
+      - 2. Introducción. Organizar y reutilizar el código: up05/02-introduccion.md
+      - 3. Objetos predefinidos de JavaScript: up05/03-objetos-predefinidos.md
+      - 4. Funciones predefinidas y funciones propias: up05/04-funciones.md
+      - 5. Parámetros, retorno y funciones flecha: up05/05-parametros-retorno-funciones-flecha.md
+      - A05.01. Utilidades de formato: up05/a0501-utilidades-formato.md
+      - 6. Callbacks y funciones de orden superior: up05/06-callbacks-funciones-orden-superior.md
+      - 7. Arrays y colecciones: up05/07-arrays-colecciones.md
+      - 8. Procesamiento de colecciones: up05/08-procesamiento-colecciones.md
+      - 9. JSON y almacenamiento web: up05/09-json-almacenamiento-web.md
+      - 10. Módulos, depuración y documentación: up05/10-modulos-depuracion-documentacion.md

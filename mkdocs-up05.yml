@@ -1,0 +1,46 @@
+INHERIT: mkdocs.yml
+
+plugins:
+  - search:
+      lang: es
+
+  - print-site:
+      add_to_navigation: true
+      print_page_title: "Versión imprimible de la UP05"
+      print_page_basename: "imprimir-up05"
+
+      add_table_of_contents: true
+      toc_title: "Índice"
+      toc_depth: 2
+
+      enumerate_headings: false
+      enumerate_figures: false
+
+      add_cover_page: true
+      cover_page_template: "docs/assets/templates/portada-pdf.tpl"
+
+      add_print_site_banner: false
+      add_full_urls: false
+      include_css: true
+
+nav:
+  - UP05:
+      - 1. Relación Curricular: up05/01-index.md
+      - 2. Introducción. Organizar y reutilizar el código: up05/02-introduccion.md
+      - 3. Objetos predefinidos de JavaScript: up05/03-objetos-predefinidos.md
+      - 4. Funciones predefinidas y funciones propias: up05/04-funciones.md
+      - 5. Parámetros, retorno y funciones flecha: up05/05-parametros-retorno-funciones-flecha.md
+      - 6. Callbacks y funciones de orden superior: up05/06-callbacks-funciones-orden-superior.md
+      - 7. Arrays y colecciones: up05/07-arrays-colecciones.md
+      - 8. Procesamiento de colecciones: up05/08-procesamiento-colecciones.md
+      - 9. JSON y almacenamiento web: up05/09-json-almacenamiento-web.md
+      - 10. Módulos, depuración y documentación: up05/10-modulos-depuracion-documentacion.md
+
+extra:
+  generator: false
+
+  pdf:
+    modulo: "Desarrollo Web en Entorno Cliente"
+    codigo_up: "UP05"
+    titulo_up: "Funciones, colecciones, objetos y módulos"
+    curso: "2026-2027"
