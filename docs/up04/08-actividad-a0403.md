@@ -279,7 +279,12 @@ boton.textContent = /* TODO */;
 mensaje.textContent = /* TODO */;
 ```
 
-El mensaje debe incluir el nombre del evento seleccionado.
+Al terminar, la inscripción debe cumplir estos requisitos:
+
+- La tarjeta recibe la clase `inscrito`.
+- El botón queda desactivado: `disabled` vale `true`, un booleano.
+- El texto del botón pasa a ser `Inscrito`.
+- El mensaje incluye el nombre del evento seleccionado, por ejemplo: `Te has inscrito en Medusa Festival`.
 
 
 ### 10. Completar el manejador
