@@ -60,6 +60,10 @@ main{display:grid;grid-template-columns:minmax(320px,44%) 1fr;gap:12px;padding:1
 .intro{background:var(--claro);border-left:4px solid var(--principal);padding:8px 12px;border-radius:4px;margin:0 0 10px;font-size:14px}
 .intro code,.fb code,.pista code,.reto p code,.experimento code{font-family:var(--mono);background:#f1e9dd;padding:0 4px;border-radius:3px}
 .reto{border:1px solid var(--borde);border-radius:8px;padding:10px;margin-bottom:10px}
+.req{background:#eef6ee;border:1px solid #9ccc9f;border-left:4px solid var(--ok);border-radius:6px;padding:6px 10px;margin:0 0 8px;font-size:13.5px}
+.req ul,.req ol{margin:4px 0 2px;padding-left:20px}.req li{margin:2px 0}
+.req code{font-family:var(--mono);background:#dcebdc;padding:0 4px;border-radius:3px}
+.req details{margin-top:4px}.req summary{cursor:pointer;color:#1b5e20;font-weight:600}
 .reto.ok{border-color:var(--ok);background:#fafdf9}
 .reto h3{margin:0 0 6px;font-size:14.5px;display:flex;justify-content:space-between;gap:8px}
 .reto h3 small{font-weight:400;color:var(--gris);font-size:12.5px;white-space:nowrap}
@@ -1074,23 +1078,23 @@ const BLOQUES=[
  {id:"integracion",titulo:"5. Integración",intro:"Utiliza las funciones en la tarjeta y en el mensaje de selección, y ejecuta las pruebas del paso 13 sobre <b>tu</b> código completo. (Pasos 11 a 13.)"}
 ];
 const RETOS=[
- {id:"ff",b:"fechas",tipo:"editor",t:"formatearFecha()",cab:FUNCS[0].cab,pie:["};"],
+ {id:"ff",req:["Convierte <code>\"AAAA-MM-DD\"</code> en <code>\"dd/mm/aaaa\"</code>, con los ceros: <code>\"2027-01-05\"</code> → <code>\"05/01/2027\"</code>.", "Si recibe una cadena vacía, devuelve <code>\"Fecha por confirmar\"</code>.", "Devuelve siempre un <code>string</code>."],b:"fechas",tipo:"editor",t:"formatearFecha()",cab:FUNCS[0].cab,pie:["};"],
   pista:"<code>fecha.split(\"-\")</code> devuelve <code>[\"2027\", \"08\", \"14\"]</code>. Los arrays tienen un método que invierte el orden de sus elementos y otro que los une en una cadena con el separador indicado.",
   chk:chkFuncion("ff")},
- {id:"fp",b:"precios",tipo:"editor",t:"formatearPrecio()",cab:FUNCS[1].cab,pie:["};"],
+ {id:"fp",req:["Dos decimales, <b>coma</b> decimal, un espacio y el símbolo €: <code>35</code> → <code>\"35,00 €\"</code>.", "Si el precio es <code>0</code>, devuelve <code>\"Gratuito\"</code>.", "Devuelve siempre un <code>string</code>."],b:"precios",tipo:"editor",t:"formatearPrecio()",cab:FUNCS[1].cab,pie:["};"],
   pista:"<code>precio.toFixed(2)</code> devuelve <code>\"35.00\"</code>. Cambia el punto por una coma con <code>replace()</code> y añade <code>\" €\"</code> con una plantilla de texto.",
   chk:chkFuncion("fp")},
- {id:"cd",b:"disponibilidad",tipo:"editor",t:"calcularDisponibles()",cab:FUNCS[2].cab,pie:["};"],
+ {id:"cd",req:["Devuelve <code>aforoTotal − entradasVendidas</code>.", "Nunca devuelve un número negativo: si hay más vendidas que aforo, devuelve <code>0</code>.", "Devuelve un <code>number</code>."],b:"disponibilidad",tipo:"editor",t:"calcularDisponibles()",cab:FUNCS[2].cab,pie:["};"],
   pista:"Resta <code>evento.entradasVendidas</code> a <code>evento.aforoTotal</code>. <code>Math.max(0, resultado)</code> evita los valores negativos.",
   chk:chkFuncion("cd")},
- {id:"td",b:"disponibilidad",tipo:"editor",t:"textoDisponibilidad()",cab:FUNCS[3].cab,pie:["};"],
+ {id:"td",req:["Obtén las entradas con <code>calcularDisponibles(evento)</code>.", "0 → <code>\"Agotado\"</code>.", "De 1 a 49 → <code>\"¡Últimas N entradas!\"</code>, con los dos signos de exclamación.", "50 o más → <code>\"N entradas disponibles\"</code>."],b:"disponibilidad",tipo:"editor",t:"textoDisponibilidad()",cab:FUNCS[3].cab,pie:["};"],
   pista:"Guarda en una constante el resultado de <code>calcularDisponibles(evento)</code>. Después, tres casos: <code>=== 0</code>, <code>&lt; 50</code> y el resto. Cada uno termina con su propio <code>return</code>.",
   chk:chkFuncion("td")},
- {id:"ge",b:"etiqueta",tipo:"editor",t:"generarEtiqueta()",cab:FUNCS[4].cab,pie:["};"],
+ {id:"ge",req:["Siempre empieza por el nombre y la fecha formateada con <code>formatearFecha()</code>.", "Valores por defecto: <code>mostrarLocalidad</code> <code>false</code>, <code>mostrarPrecio</code> <code>true</code> y <code>separador</code> <code>\" · \"</code>.", "Orden de las partes: nombre, fecha, localidad y precio (con <code>formatearPrecio()</code>).", "Usa <code>??</code> para los valores por defecto: con <code>||</code>, <code>mostrarPrecio: false</code> no funcionaría."],b:"etiqueta",tipo:"editor",t:"generarEtiqueta()",cab:FUNCS[4].cab,pie:["};"],
   antes:["export interface OpcionesEtiqueta {","  mostrarLocalidad?: boolean;   // si no se indica: false","  mostrarPrecio?: boolean;      // si no se indica: true","  separador?: string;           // si no se indica: \" · \"","}"],
   pista:"Crea un array <code>partes</code> con el nombre y <code>formatearFecha(evento.fecha)</code>. Añade con <code>push()</code> la localidad y el precio formateado si corresponde, y termina con <code>partes.join(separador)</code>. Para los valores predeterminados: <code>opciones.mostrarPrecio ?? true</code>.",
   chk:chkFuncion("ge")},
- {id:"tar",b:"integracion",tipo:"huecos",t:"Utilizar las funciones en la tarjeta",lineas:LINEAS_TAR,anchos:[1,1,1,1,1],
+ {id:"tar",req:["La fecha se muestra con <code>formatearFecha(evento.fecha)</code>.", "El precio, con <code>formatearPrecio(evento.precioEntrada)</code>.", "La disponibilidad, con <code>textoDisponibilidad(evento)</code>.", "La tarjeta recibe la clase <code>agotado</code> solo cuando no quedan entradas.", "Al seleccionar una tarjeta, el mensaje es su etiqueta <b>con la localidad</b>."],b:"integracion",tipo:"huecos",t:"Utilizar las funciones en la tarjeta",lineas:LINEAS_TAR,anchos:[1,1,1,1,1],
   pista:"Cada hueco es una llamada a una de las funciones de <code>formato.ts</code> con el dato adecuado: <code>evento.fecha</code>, <code>evento.precioEntrada</code> o el propio <code>evento</code>. La tarjeta está agotada cuando <code>calcularDisponibles(evento)</code> vale 0.",
   casos:()=>CASOS_TARJETA,
   extra(lista,v){
@@ -1099,7 +1103,7 @@ const RETOS=[
     if(!lista[4].ok&&/mostrarLocalidad\s*:\s*false|^\s*generarEtiqueta\(\s*eventoSeleccionado\s*\)\s*$/.test(v[4]))return "El mensaje debe incluir la localidad: pasa la opción <code>{ mostrarLocalidad: true }</code>.";
     return "";
   }},
- {id:"fin",b:"integracion",tipo:"auto",t:"Pruebas del paso 13",
+ {id:"fin",req:["Se ejecutan las pruebas del paso 13 sobre <b>tu</b> código de todos los retos, sin ninguna parte de referencia."],b:"integracion",tipo:"auto",t:"Pruebas del paso 13",
   pista:"Revisa qué prueba falla y vuelve al bloque correspondiente.",
   casos:()=>CASOS_TARJETA.concat([CASO_ALTA])}
 ];
@@ -1166,9 +1170,17 @@ function botones(r,e,txt){
   if(e.pista&&!e.ok)h+='<div class="pista">💡 '+r.pista+'</div>';
   return h;
 }
+/* recuadro con los requisitos y las pruebas de cada reto */
+function cajaReq(r){
+  if(!r.req)return "";
+  let pr=[]; try{pr=PRUEBAS_DE(r)||[];}catch(x){pr=[];}
+  return '<div class="req"><b>✅ Para superar este reto</b><ul>'+r.req.map(x=>'<li>'+x+'</li>').join("")+'</ul>'+
+    (pr.length?'<details><summary>Ver las pruebas que se harán ('+pr.length+')</summary><ol>'+pr.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol></details>':'')+'</div>';
+}
+function PRUEBAS_DE(r){if(CASOS[r.id])return CASOS[r.id].map(c=>c[0]+" → "+describir(c[2]));if(typeof r.casos==="function")return r.casos().map(c=>c.desc);return [];}
 function htmlReto(r,o){
   const e=estado(o,r.id), guardado=leerGuardado(r,e.ok?e.resp:e.ultima);
-  let h='<div class="reto'+(e.ok?" ok":"")+'" id="reto-'+r.id+'"><h3><span>'+(e.ok?"✔ ":"")+esc(r.t)+'</span><small>'+(e.n?e.n+" intento"+(e.n===1?"":"s"):"sin intentar")+'</small></h3>';
+  let h='<div class="reto'+(e.ok?" ok":"")+'" id="reto-'+r.id+'"><h3><span>'+(e.ok?"✔ ":"")+esc(r.t)+'</span><small>'+(e.n?e.n+" intento"+(e.n===1?"":"s"):"sin intentar")+'</small></h3>'+cajaReq(r);
   if(r.tipo==="huecos"){
     const vals=guardado||[]; let k=0;
     h+='<div class="codigo">'+r.lineas.map(l=>{

@@ -52,6 +52,10 @@ main{display:grid;grid-template-columns:minmax(320px,44%) 1fr;gap:12px;padding:1
 .intro{background:var(--claro);border-left:4px solid var(--principal);padding:8px 12px;border-radius:4px;margin:0 0 10px;font-size:14px}
 .intro code,.fb code,.pista code{font-family:var(--mono);background:#f1e9dd;padding:0 4px;border-radius:3px}
 .reto{border:1px solid var(--borde);border-radius:8px;padding:10px;margin-bottom:10px}
+.req{background:#eef6ee;border:1px solid #9ccc9f;border-left:4px solid var(--ok);border-radius:6px;padding:6px 10px;margin:0 0 8px;font-size:13.5px}
+.req ul,.req ol{margin:4px 0 2px;padding-left:20px}.req li{margin:2px 0}
+.req code{font-family:var(--mono);background:#dcebdc;padding:0 4px;border-radius:3px}
+.req details{margin-top:4px}.req summary{cursor:pointer;color:#1b5e20;font-weight:600}
 .reto.ok{border-color:var(--ok);background:#fafdf9}
 .reto h3{margin:0 0 6px;font-size:14.5px;display:flex;justify-content:space-between;gap:8px}
 .reto h3 small{font-weight:400;color:var(--gris);font-size:12.5px;white-space:nowrap}
@@ -534,71 +538,71 @@ const dato=(prop,nombre)=>(v,inp,ev)=>{
   return {ok:true,html:"Correcto."};
 };
 const RETOS=[
- {id:"a1",b:"crear",t:"Crear el elemento principal de la tarjeta",lin:'const tarjeta = document.createElement('+H+');',ref:'"article"',
+ {id:"a1",req:["Crea un elemento <code>&lt;article&gt;</code>, como las tarjetas originales."],b:"crear",t:"Crear el elemento principal de la tarjeta",lin:'const tarjeta = document.createElement('+H+');',ref:'"article"',
   chk:v=>{const t=v.tarjeta;
     if(!t||t.nodeType!==1)return {ok:false,html:"<code>tarjeta</code> no contiene un elemento. <code>createElement()</code> recibe el nombre de la etiqueta entre comillas."};
     if(t.tagName!=="ARTICLE")return {ok:false,html:"Has creado un <code>&lt;"+t.tagName.toLowerCase()+"&gt;</code>. Las tarjetas originales eran elementos <code>&lt;article&gt;</code>."};
     return {ok:true,html:"Correcto. El elemento existe en memoria, pero todavía no está en el documento."};},
   pista:"Recuerda cómo eran las tarjetas en el HTML original: <code>&lt;article class=\"evento\"&gt;</code>. El argumento es el nombre de la etiqueta."},
- {id:"a2",b:"crear",t:"Añadir la clase «evento»",lin:'tarjeta.classList.'+H+';',ref:'add("evento")',
+ {id:"a2",req:["La tarjeta tiene la clase <code>evento</code> (sin punto: el punto es del selector CSS)."],b:"crear",t:"Añadir la clase «evento»",lin:'tarjeta.classList.'+H+';',ref:'add("evento")',
   chk:v=>{const c=v.tarjeta.classList;
     if(c.contains("evento"))return {ok:true,html:"Correcto."};
     if(c.contains(".evento"))return {ok:false,html:"Has añadido la clase <code>.evento</code>, con el punto incluido. El punto pertenece al selector CSS, no al nombre de la clase."};
     return {ok:false,html:"La tarjeta no tiene la clase <code>evento</code>. Sus clases ahora son: <code>"+esc(Array.from(c).join(" ")||"(ninguna)")+"</code>."};},
   pista:"<code>classList</code> tiene un método para añadir una clase. Escribe la llamada completa, con su argumento."},
- {id:"a3",b:"crear",t:"Guardar el identificador en data-evento-id",lin:'tarjeta.dataset.eventoId = '+H+';',ref:'primerEvento.id.toString()',
+ {id:"a3",req:["El valor sale de <code>primerEvento.id</code>; no lo escribas a mano.", "<code>dataset</code> solo guarda texto: convierte el número a texto. Debe quedar <code>data-evento-id=\"1\"</code>."],b:"crear",t:"Guardar el identificador en data-evento-id",lin:'tarjeta.dataset.eventoId = '+H+';',ref:'primerEvento.id.toString()',
   chk:(v,inp)=>{
     if(v.tarjeta.dataset.eventoId!=="1")return {ok:false,html:"El atributo <code>data-evento-id</code> vale <code>"+esc(JSON.stringify(v.tarjeta.dataset.eventoId))+"</code> y debería valer <code>\"1\"</code>."};
     if(!/primerEvento\s*\.\s*id\b/.test(inp))return {ok:false,html:"El valor coincide, pero debes tomarlo de <code>primerEvento</code>, no escribirlo a mano."};
     if(!/toString\s*\(|String\s*\(|`/.test(inp))return {ok:false,html:"En JavaScript funciona, pero <b>TypeScript lo rechazaría</b>: <code>id</code> es un <code>number</code> y <code>dataset</code> solo admite <code>string</code>. Conviértelo a texto."};
     return {ok:true,html:"Correcto: en el HTML quedará como <code>data-evento-id=\"1\"</code>."};},
   pista:"El identificador está en <code>primerEvento.id</code>, pero es un número. Los números tienen un método que los convierte a texto."},
- {id:"a4",b:"crear",t:"Añadir «destacado» solo si el evento lo es",lin:'if ('+H+') { tarjeta.classList.add("destacado"); }',ref:'primerEvento.destacado',
+ {id:"a4",req:["La condición usa la propiedad de <code>primerEvento</code> que indica si es destacado.", "Como el primer evento es destacado, la tarjeta recibe la clase <code>destacado</code>."],b:"crear",t:"Añadir «destacado» solo si el evento lo es",lin:'if ('+H+') { tarjeta.classList.add("destacado"); }',ref:'primerEvento.destacado',
   chk:(v,inp)=>{
     if(!/primerEvento\s*\.\s*destacado\b/.test(inp))return {ok:false,html:"La condición debe depender del evento: usa la propiedad de <code>primerEvento</code> que indica si es destacado."};
     if(!v.tarjeta.classList.contains("destacado"))return {ok:false,html:"El primer evento es destacado, pero la tarjeta no ha recibido la clase. Revisa la condición."};
     return {ok:true,html:"Correcto. Con otro evento no destacado, la clase no se añadiría."};},
   pista:"El objeto ya tiene una propiedad booleana para esto. Un booleano se puede usar directamente como condición."},
 
- {id:"b1",b:"contenido",t:"La dirección de la imagen",lin:'imagen.src = '+H+';',ref:'primerEvento.imagen',chk:dato("imagen",["imagen","src"]),
+ {id:"b1",req:["La ruta sale de la propiedad de <code>primerEvento</code> que guarda la imagen; no la escribas a mano."],b:"contenido",t:"La dirección de la imagen",lin:'imagen.src = '+H+';',ref:'primerEvento.imagen',chk:dato("imagen",["imagen","src"]),
   pista:"Mira la interfaz <code>IEvento</code>: ¿qué propiedad guarda la ruta de la imagen?"},
- {id:"b2",b:"contenido",t:"El texto alternativo de la imagen",lin:'imagen.alt = '+H+';',ref:'primerEvento.textoAlternativo',chk:dato("textoAlternativo",["imagen","alt"]),
+ {id:"b2",req:["El texto sale de la propiedad de <code>primerEvento</code> pensada para el atributo <code>alt</code>."],b:"contenido",t:"El texto alternativo de la imagen",lin:'imagen.alt = '+H+';',ref:'primerEvento.textoAlternativo',chk:dato("textoAlternativo",["imagen","alt"]),
   pista:"La interfaz <code>IEvento</code> tiene una propiedad pensada para el atributo <code>alt</code>."},
- {id:"b3",b:"contenido",t:"El texto de la categoría",lin:'categoria.textContent = '+H+';',ref:'primerEvento.categoria',chk:dato("categoria",["categoria","txt"]),
+ {id:"b3",req:["El texto sale de <code>primerEvento</code>, con el nombre exacto de la propiedad de <code>IEvento</code>."],b:"contenido",t:"El texto de la categoría",lin:'categoria.textContent = '+H+';',ref:'primerEvento.categoria',chk:dato("categoria",["categoria","txt"]),
   pista:"El nombre de la propiedad coincide con el de la variable."},
- {id:"b4",b:"contenido",t:"El texto del título",lin:'titulo.textContent = '+H+';',ref:'primerEvento.nombre',chk:dato("nombre",["titulo","txt"]),
+ {id:"b4",req:["El texto sale de <code>primerEvento</code>. Ojo: <code>IEvento</code> no tiene una propiedad <code>titulo</code>."],b:"contenido",t:"El texto del título",lin:'titulo.textContent = '+H+';',ref:'primerEvento.nombre',chk:dato("nombre",["titulo","txt"]),
   pista:"Cuidado: la interfaz no tiene una propiedad <code>titulo</code>. ¿Cómo se llama la que guarda el nombre del evento?"},
- {id:"b5",b:"contenido",t:"El texto de la localidad",lin:'localidad.textContent = '+H+';',ref:'primerEvento.localidad',chk:dato("localidad",["localidad","txt"]),
+ {id:"b5",req:["El texto sale de <code>primerEvento</code>, con el nombre exacto de la propiedad de <code>IEvento</code>."],b:"contenido",t:"El texto de la localidad",lin:'localidad.textContent = '+H+';',ref:'primerEvento.localidad',chk:dato("localidad",["localidad","txt"]),
   pista:"El nombre de la propiedad coincide con el de la variable."},
- {id:"b6",b:"contenido",t:"El texto de la fecha",lin:'fecha.textContent = '+H+';',ref:'primerEvento.fecha',chk:dato("fecha",["fecha","txt"]),
+ {id:"b6",req:["El texto sale de <code>primerEvento</code>, con el nombre exacto de la propiedad de <code>IEvento</code>."],b:"contenido",t:"El texto de la fecha",lin:'fecha.textContent = '+H+';',ref:'primerEvento.fecha',chk:dato("fecha",["fecha","txt"]),
   pista:"El nombre de la propiedad coincide con el de la variable."},
- {id:"b7",b:"contenido",t:"El texto del botón",lin:'boton.textContent = '+H+';',ref:'"Inscribirme"',
+ {id:"b7",req:["El botón muestra exactamente <code>Inscribirme</code>: es un texto fijo, entre comillas, igual para todas las tarjetas."],b:"contenido",t:"El texto del botón",lin:'boton.textContent = '+H+';',ref:'"Inscribirme"',
   chk:v=>v.boton.textContent==="Inscribirme"?{ok:true,html:"Correcto."}:{ok:false,html:"El botón muestra <code>"+esc(JSON.stringify(v.boton.textContent))+"</code>. Debe mostrar exactamente <code>\"Inscribirme\"</code>, como en las tarjetas originales."},
   pista:"Este texto no viene de los datos: es un literal, igual para todas las tarjetas. Va entre comillas."},
 
- {id:"c1",b:"montar",t:"Añadir los textos y el botón al contenedor",lin:'contenido.append('+H+');',ref:'categoria, titulo, localidad, fecha, boton',
+ {id:"c1",req:["El contenedor tiene <b>cinco hijos en este orden</b>: categoría, título, localidad, fecha y botón."],b:"montar",t:"Añadir los textos y el botón al contenedor",lin:'contenido.append('+H+');',ref:'categoria, titulo, localidad, fecha, boton',
   chk:v=>{const e=[v.categoria,v.titulo,v.localidad,v.fecha,v.boton], a=Array.from(v.contenido.children);
     if(a.length===5&&a.every((x,i)=>x===e[i]))return {ok:true,html:"Correcto: cinco hijos, en el orden de las tarjetas originales."};
     if(a.length===5&&e.every(x=>a.includes(x)))return {ok:false,html:"Están los cinco elementos, pero en otro orden. Hijos actuales: <code>"+esc(hijos(v.contenido))+"</code>."};
     return {ok:false,html:"El contenedor debe tener cinco hijos: categoría, título, localidad, fecha y botón. Hijos actuales: <code>"+esc(hijos(v.contenido))+"</code>."};},
   pista:"<code>append()</code> admite varios elementos separados por comas. Escríbelos en el orden en que deben aparecer."},
- {id:"c2",b:"montar",t:"Añadir la imagen y el contenedor a la tarjeta",lin:'tarjeta.append('+H+');',ref:'imagen, contenido',
+ {id:"c2",req:["La tarjeta tiene <b>dos hijos en este orden</b>: primero la imagen y después el contenedor."],b:"montar",t:"Añadir la imagen y el contenedor a la tarjeta",lin:'tarjeta.append('+H+');',ref:'imagen, contenido',
   chk:v=>{const a=Array.from(v.tarjeta.children);
     if(a.length===2&&a[0]===v.imagen&&a[1]===v.contenido)return {ok:true,html:"Correcto. La tarjeta está completa, pero sigue sin estar en el documento."};
     if(a.length===2&&a.includes(v.imagen)&&a.includes(v.contenido))return {ok:false,html:"Están los dos, pero la imagen debe ir primero."};
     return {ok:false,html:"La tarjeta debe tener dos hijos: la imagen y el contenedor. Hijos actuales: <code>"+esc(hijos(v.tarjeta))+"</code>."};},
   pista:"Dos elementos, separados por coma: primero el que se ve arriba en la tarjeta."},
- {id:"c3",b:"montar",t:"Incorporar la tarjeta al catálogo",lin:'catalogo.'+H+';',ref:'append(tarjeta)',
+ {id:"c3",req:["La tarjeta pasa a ser <b>hija directa</b> del catálogo."],b:"montar",t:"Incorporar la tarjeta al catálogo",lin:'catalogo.'+H+';',ref:'append(tarjeta)',
   chk:v=>{
     if(v.tarjeta.parentElement===v.catalogo)return {ok:true,html:"Correcto. Ahora la tarjeta forma parte del documento: mírala en la página y en el árbol DOM."};
     if(v.tarjeta.isConnected)return {ok:false,html:"La tarjeta está en el documento, pero no es hija directa del catálogo."};
     return {ok:false,html:"La tarjeta sigue sin estar en el documento: el catálogo no la contiene."};},
   pista:"Es el mismo método que has usado en los dos retos anteriores, aplicado ahora al catálogo."},
 
- {id:"d1",b:"funcion",t:"Escribir la función crearTarjetaEvento()",multi:true,ref:CUERPO_REF,
+ {id:"d1",req:["Repite el código de los bloques 1 a 3 cambiando <code>primerEvento</code> por el parámetro <code>evento</code>.", "La función <b>devuelve</b> la tarjeta con <code>return</code>.", "La función <b>no</b> la añade al catálogo: no llama a <code>catalogo.append()</code>."],b:"funcion",t:"Escribir la función crearTarjetaEvento()",multi:true,ref:CUERPO_REF,
   cab:'function crearTarjetaEvento(evento'+K(": IEvento")+')'+K(": HTMLElement")+' {',pie:'}',
   pista:"Reutiliza el código de los bloques 1 a 3 cambiando <code>primerEvento</code> por el parámetro <code>evento</code>. La función <b>no</b> debe llamar a <code>catalogo.append()</code>: solo devuelve la tarjeta."},
- {id:"d2",b:"funcion",t:"Generar todas las tarjetas del listado",doble:true,
+ {id:"d2",req:["En cada vuelta se crea la tarjeta del <code>evento</code> de esa vuelta y se añade al catálogo.", "Al terminar, el catálogo tiene <b>3 tarjetas</b>, con los identificadores 1, 2 y 3, en ese orden."],b:"funcion",t:"Generar todas las tarjetas del listado",doble:true,
   ctx:'eventos.forEach((evento) => {',lin:['  const tarjetaEvento = '+H+';','  catalogo.'+H+';'],pie:'});',ref:['crearTarjetaEvento(evento)','append(tarjetaEvento)'],
   chk:v=>{const a=Array.from(v.catalogo.children), ids=a.map(x=>x.dataset?x.dataset.eventoId:"?").join(",");
     if(a.length===3&&ids==="1,2,3")return {ok:true,html:"Correcto: tres tarjetas, una por cada evento del listado."};
@@ -607,13 +611,13 @@ const RETOS=[
     return {ok:false,html:"El catálogo tiene "+a.length+" elemento"+(a.length===1?"":"s")+" y debería tener 3 (identificadores: <code>"+esc(ids)+"</code>)."};},
   pista:"En cada vuelta, <code>evento</code> es un elemento del listado. Pásalo a la función y añade al catálogo lo que devuelve."},
 
- {id:"e1",b:"final",t:"Contar las tarjetas generadas",expr:true,lin:'console.log("Tarjetas generadas:", '+H+');',ref:'document.querySelectorAll(".evento").length',
+ {id:"e1",req:["El resultado es <code>3</code>, obtenido contando las tarjetas del documento con <code>querySelectorAll()</code> y <code>length</code> (no escribas el número)."],b:"final",t:"Contar las tarjetas generadas",expr:true,lin:'console.log("Tarjetas generadas:", '+H+');',ref:'document.querySelectorAll(".evento").length',
   chk:(v,inp,ev,val)=>{
     if(val!==3)return {ok:false,html:"El resultado debería ser <code>3</code>."};
     if(!/querySelectorAll/.test(inp)||!/length/.test(inp))return {ok:false,html:"El valor coincide, pero debes obtenerlo contando los elementos del documento con <code>querySelectorAll()</code>."};
     return {ok:true,html:"Correcto."};},
   pista:"Selecciona todas las tarjetas y consulta cuántos elementos tiene la colección."},
- {id:"e2",b:"final",t:"Contar los eventos destacados",expr:true,lin:'console.log("Eventos destacados:", '+H+');',ref:'document.querySelectorAll(".evento.destacado").length',
+ {id:"e2",req:["El resultado es <code>1</code>, obtenido seleccionando las tarjetas que tienen <b>a la vez</b> las clases <code>evento</code> y <code>destacado</code>."],b:"final",t:"Contar los eventos destacados",expr:true,lin:'console.log("Eventos destacados:", '+H+');',ref:'document.querySelectorAll(".evento.destacado").length',
   chk:(v,inp,ev,val)=>{
     if(val!==1)return {ok:false,html:"El resultado debería ser <code>1</code>."};
     if(!/querySelectorAll/.test(inp)||!/destacado/.test(inp))return {ok:false,html:"El valor coincide, pero debes obtenerlo seleccionando las tarjetas que tienen la clase <code>destacado</code>."};
@@ -741,9 +745,17 @@ function contexto(r){
   return out.join("\n");
 }
 const campo=(id,i,val,ph)=>'<input type="text" spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+id+'" data-n="'+i+'" value="'+esc(val)+'"'+(ph?' placeholder="'+ph+'"':'')+' aria-label="Tu código">';
+/* recuadro con los requisitos y las pruebas de cada reto */
+function cajaReq(r){
+  if(!r.req)return "";
+  let pr=[]; try{pr=PRUEBAS_DE(r)||[];}catch(x){pr=[];}
+  return '<div class="req"><b>✅ Para superar este reto</b><ul>'+r.req.map(x=>'<li>'+x+'</li>').join("")+'</ul>'+
+    (pr.length?'<details><summary>Ver las pruebas que se harán ('+pr.length+')</summary><ol>'+pr.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol></details>':'')+'</div>';
+}
+function PRUEBAS_DE(r){return [];}
 function htmlReto(r,o){
   const e=estado(o,r.id); const guardado=e.ok?e.resp:e.ultima;
-  let h='<div class="reto'+(e.ok?" ok":"")+'" id="reto-'+r.id+'"><h3><span>'+(e.ok?"✔ ":"")+esc(r.t)+'</span><small>'+(e.n?e.n+" intento"+(e.n===1?"":"s"):"sin intentar")+'</small></h3><div class="codigo">';
+  let h='<div class="reto'+(e.ok?" ok":"")+'" id="reto-'+r.id+'"><h3><span>'+(e.ok?"✔ ":"")+esc(r.t)+'</span><small>'+(e.n?e.n+" intento"+(e.n===1?"":"s"):"sin intentar")+'</small></h3>'+cajaReq(r)+'<div class="codigo">';
   if(r.multi){
     h+='<span class="ctx" style="color:#e8dfd2">'+r.cab+'</span><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+r.id+'" aria-label="Cuerpo de la función">'+esc(guardado||ESQUELETO)+'</textarea><span class="ctx" style="color:#e8dfd2">'+r.pie+'</span>';
   }else if(r.doble){
