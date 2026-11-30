@@ -60,6 +60,10 @@ main{display:grid;grid-template-columns:minmax(320px,44%) 1fr;gap:12px;padding:1
 .intro{background:var(--claro);border-left:4px solid var(--principal);padding:8px 12px;border-radius:4px;margin:0 0 10px;font-size:14px}
 .intro code,.fb code,.pista code,.reto p code,.experimento code{font-family:var(--mono);background:#f1e9dd;padding:0 4px;border-radius:3px}
 .reto{border:1px solid var(--borde);border-radius:8px;padding:10px;margin-bottom:10px}
+.req{background:#eef6ee;border:1px solid #9ccc9f;border-left:4px solid var(--ok);border-radius:6px;padding:6px 10px;margin:0 0 8px;font-size:13.5px}
+.req ul,.req ol{margin:4px 0 2px;padding-left:20px}.req li{margin:2px 0}
+.req code{font-family:var(--mono);background:#dcebdc;padding:0 4px;border-radius:3px}
+.req details{margin-top:4px}.req summary{cursor:pointer;color:#1b5e20;font-weight:600}
 .reto.ok{border-color:var(--ok);background:#fafdf9}
 .reto h3{margin:0 0 6px;font-size:14.5px;display:flex;justify-content:space-between;gap:8px}
 .reto h3 small{font-weight:400;color:var(--gris);font-size:12.5px;white-space:nowrap}
@@ -878,7 +882,7 @@ const BLOQUES=[
  {id:"pruebas",titulo:"5. Pruebas finales",intro:"Ejecuta las pruebas del paso 16 sobre <b>tu</b> código completo. Después, el formulario queda funcionando para que lo pruebes a mano."}
 ];
 const RETOS=[
- {id:"sel",b:"seleccion",tipo:"huecos",t:"Seleccionar el formulario y sus controles",lineas:LINEAS_SEL,anchos:[],
+ {id:"sel",req:["Cada hueco es un selector CSS entre comillas que localiza su control.", "Vale cualquier selector que encuentre el elemento correcto; lo más sencillo es su <code>id</code> (<code>#nombre</code>, <code>#categoria</code>…)."],b:"seleccion",tipo:"huecos",t:"Seleccionar el formulario y sus controles",lineas:LINEAS_SEL,anchos:[],
   pista:"Todos los controles tienen un atributo <code>id</code>. Un selector de identificador empieza por <code>#</code> y va entre comillas.",
   chk(v){
     const d=doc(), filas=[], hl=[];
@@ -892,13 +896,13 @@ const RETOS=[
     const ok=filas.every(f=>f.ok);
     return {ok,html:(ok?"Correcto: los siete controles están seleccionados.":"Algún selector no localiza el control correcto.")+tablaCasos(filas.map(f=>({desc:f.desc+" → "+(f.ok?f.obt:"")+(f.ok?"":""),ok:f.ok,obt:f.obt})) ),hl};
   }},
- {id:"vn",b:"validacion",tipo:"editor",t:"validarNombre()",cab:"function validarNombre(): void {",pie:["}","","campoNombre.addEventListener(\"input\", validarNombre);"],
+ {id:"vn",req:["Los espacios del principio y del final no cuentan: mide el valor recortado con <code>trim()</code>.", "Con menos de 3 caracteres útiles, el campo es <b>no válido</b> y tiene un mensaje propio: <code>setCustomValidity(\"…\")</code> con un texto.", "Con 3 o más, el mensaje se borra con <code>setCustomValidity(\"\")</code> y el campo vuelve a ser válido.", "Vacío: no válido."],b:"validacion",tipo:"editor",t:"validarNombre()",cab:"function validarNombre(): void {",pie:["}","","campoNombre.addEventListener(\"input\", validarNombre);"],
   pista:"Guarda en una constante <code>campoNombre.value.trim()</code>. Si su longitud es menor que 3, llama a <code>campoNombre.setCustomValidity()</code> con un mensaje; si no, con una cadena vacía.",
   casos:()=>casosTexto("nombre","Feria de Cullera"),extra:pistaTexto},
- {id:"vl",b:"validacion",tipo:"editor",t:"validarLocalidad()",cab:"function validarLocalidad(): void {",pie:["}","","campoLocalidad.addEventListener(\"input\", validarLocalidad);"],
+ {id:"vl",req:["Las mismas reglas que <code>validarNombre()</code>, pero con <code>campoLocalidad</code>."],b:"validacion",tipo:"editor",t:"validarLocalidad()",cab:"function validarLocalidad(): void {",pie:["}","","campoLocalidad.addEventListener(\"input\", validarLocalidad);"],
   pista:"Es igual que <code>validarNombre()</code>, pero con <code>campoLocalidad</code>.",
   casos:()=>casosTexto("localidad","Cullera"),extra:pistaTexto},
- {id:"vf",b:"validacion",tipo:"editor",t:"validarFecha()",cab:"const validarFecha = (): void => {",pie:["};","","campoFecha.addEventListener(\"change\", validarFecha);"],
+ {id:"vf",req:["Sin fecha: no válida, con mensaje propio.", "Fecha anterior a hoy: no válida, con mensaje propio (no basta con el atributo <code>min</code>).", "Hoy o una fecha posterior: válida, con el mensaje borrado con <code>setCustomValidity(\"\")</code>."],b:"validacion",tipo:"editor",t:"validarFecha()",cab:"const validarFecha = (): void => {",pie:["};","","campoFecha.addEventListener(\"change\", validarFecha);"],
   antes:['const hoy = new Date().toLocaleDateString("sv-SE");','campoFecha.min = hoy;'],
   pista:"Las fechas en formato <code>AAAA-MM-DD</code> se pueden comparar como texto: <code>campoFecha.value &lt; hoy</code> indica que es anterior. Usa <code>setCustomValidity()</code> igual que en las otras funciones.",
   casos:()=>{
@@ -917,7 +921,7 @@ const RETOS=[
     if(!lista[3].ok)return "Cuando la fecha vuelve a ser correcta hay que borrar el mensaje con <code>setCustomValidity(\"\")</code>.";
     return "";
   }},
- {id:"env",b:"envio",tipo:"huecos",t:"Registrar y controlar el envío",lineas:LINEAS_ENV.filter(l=>l!=="@@DATOS@@"),anchos:[],
+ {id:"env",req:["El evento que se registra es <code>submit</code> (no <code>click</code>).", "Se cancela la recarga de la página con <code>preventDefault()</code>.", "Si el formulario tiene errores (<code>checkValidity()</code> es <code>false</code>), se muestran con <code>reportValidity()</code> y no se añade ninguna tarjeta.", "Con datos válidos se añade la tarjeta y la página no se recarga."],b:"envio",tipo:"huecos",t:"Registrar y controlar el envío",lineas:LINEAS_ENV.filter(l=>l!=="@@DATOS@@"),anchos:[],
   pista:"El evento que se produce al enviar un formulario es <code>submit</code>. El método que cancela la acción del navegador y el que comprueba todas las restricciones del formulario aparecen en el paso 10.",
   casos:()=>[
     {desc:"Enviar el formulario vacío: no se añade ninguna tarjeta y no se recarga la página",hacer:enviar,ver:()=>({ok:ENV.n===1&&ENV.cancelado===true&&nTarjetas()===3,obt:(ENV.n===0?"no se ha producido ningún envío":(ENV.cancelado?"envío cancelado":"la página se habría recargado"))+" · "+nTarjetas()+" tarjetas"})},
@@ -932,16 +936,16 @@ const RETOS=[
     if(lista[0].ok&&!lista[2].ok)return "Con datos válidos tampoco se añade la tarjeta: revisa la condición del <code>if</code>.";
     return "";
   }},
- {id:"dat",b:"datos",tipo:"huecos",t:"Leer los datos con FormData",lineas:LINEAS_DAT,anchos:[0,0,1],
+ {id:"dat",req:["<code>FormData</code> recibe el formulario.", "<code>get()</code> recibe el atributo <code>name</code> del control; el nombre se recorta con <code>trim()</code>.", "El valor de la casilla <code>destacado</code> tiene que ser un <b>booleano</b>: usa el método que indica si el dato está."],b:"datos",tipo:"huecos",t:"Leer los datos con FormData",lineas:LINEAS_DAT,anchos:[0,0,1],
   pista:"<code>FormData</code> recibe el formulario. <code>get()</code> recibe el atributo <code>name</code> del control. Para un checkbox, el método que indica si aparece en los datos es <code>has()</code>.",
   casos:()=>casosDatos(),
   previo(v){ if(/\bget\s*\(/.test(v[2]))return "<code>datos.get(\"destacado\")</code> devuelve <code>\"on\"</code> o <code>null</code>, no un booleano: <b>TypeScript lo rechazaría</b> al construir el <code>IEvento</code>. Usa el método que indica si el dato existe."; return ""; },
   extra(lista){ if(!lista[0].ok&&/« |  »/.test(lista[0].obt||""))return "El nombre conserva los espacios: <code>trim()</code> debe aplicarse al valor leído."; return ""; }},
- {id:"obj",b:"datos",tipo:"huecos",t:"Construir el nuevo IEvento",lineas:LINEAS_OBJ,anchos:[0,0,0,1,0],
+ {id:"obj",req:["Cada propiedad del <code>IEvento</code> toma la constante leída en el reto anterior.", "La fecha llega como <code>AAAA-MM-DD</code> y en la tarjeta debe verse como <code>dd/mm/aaaa</code>.", "<code>destacado</code> es un booleano."],b:"datos",tipo:"huecos",t:"Construir el nuevo IEvento",lineas:LINEAS_OBJ,anchos:[0,0,0,1,0],
   pista:"Usa las constantes leídas en el reto anterior. Para la fecha: <code>split(\"-\")</code> la separa en año, mes y día; <code>reverse()</code> invierte el orden y <code>join(\"/\")</code> la vuelve a unir.",
   casos:()=>casosDatos(),
   extra(lista){ if(!lista[0].ok&&/\d{4}-\d{2}-\d{2}/.test(lista[0].obt||""))return "La fecha se muestra con el formato del formulario (<code>AAAA-MM-DD</code>). En la tarjeta debe aparecer como <code>dd/mm/aaaa</code>."; return ""; }},
- {id:"fin",b:"pruebas",tipo:"auto",t:"Pruebas del paso 16",
+ {id:"fin",req:["Se ejecutan las pruebas del paso 16 sobre <b>tu</b> código de los bloques 1 a 4, sin ninguna parte de referencia."],b:"pruebas",tipo:"auto",t:"Pruebas del paso 16",
   pista:"Revisa qué prueba falla y vuelve al bloque correspondiente.",
   casos:()=>[
     {desc:"Formulario vacío: no se añade el evento",hacer:enviar,ver:()=>({ok:nTarjetas()===3&&!ENV.recarga,obt:nTarjetas()+" tarjetas"+(ENV.recarga?" · la página se habría recargado":"")})},
@@ -1009,9 +1013,17 @@ function botones(r,e,txt){
   if(e.pista&&!e.ok)h+='<div class="pista">💡 '+r.pista+'</div>';
   return h;
 }
+/* recuadro con los requisitos y las pruebas de cada reto */
+function cajaReq(r){
+  if(!r.req)return "";
+  let pr=[]; try{pr=PRUEBAS_DE(r)||[];}catch(x){pr=[];}
+  return '<div class="req"><b>✅ Para superar este reto</b><ul>'+r.req.map(x=>'<li>'+x+'</li>').join("")+'</ul>'+
+    (pr.length?'<details><summary>Ver las pruebas que se harán ('+pr.length+')</summary><ol>'+pr.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol></details>':'')+'</div>';
+}
+function PRUEBAS_DE(r){if(typeof r.casos==="function")return r.casos().map(c=>c.desc);return [];}
 function htmlReto(r,o){
   const e=estado(o,r.id), guardado=leerGuardado(r,e.ok?e.resp:e.ultima);
-  let h='<div class="reto'+(e.ok?" ok":"")+'" id="reto-'+r.id+'"><h3><span>'+(e.ok?"✔ ":"")+esc(r.t)+'</span><small>'+(e.n?e.n+" intento"+(e.n===1?"":"s"):"sin intentar")+'</small></h3>';
+  let h='<div class="reto'+(e.ok?" ok":"")+'" id="reto-'+r.id+'"><h3><span>'+(e.ok?"✔ ":"")+esc(r.t)+'</span><small>'+(e.n?e.n+" intento"+(e.n===1?"":"s"):"sin intentar")+'</small></h3>'+cajaReq(r);
   if(r.tipo==="huecos"){
     const vals=guardado||[]; let k=0;
     h+='<div class="codigo">'+r.lineas.map(l=>{
