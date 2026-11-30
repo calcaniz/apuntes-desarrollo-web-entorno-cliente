@@ -60,6 +60,10 @@ main{display:grid;grid-template-columns:minmax(320px,44%) 1fr;gap:12px;padding:1
 .intro{background:var(--claro);border-left:4px solid var(--principal);padding:8px 12px;border-radius:4px;margin:0 0 10px;font-size:14px}
 .intro code,.fb code,.pista code,.reto p code,.experimento code{font-family:var(--mono);background:#f1e9dd;padding:0 4px;border-radius:3px}
 .reto{border:1px solid var(--borde);border-radius:8px;padding:10px;margin-bottom:10px}
+.req{background:#eef6ee;border:1px solid #9ccc9f;border-left:4px solid var(--ok);border-radius:6px;padding:6px 10px;margin:0 0 8px;font-size:13.5px}
+.req ul,.req ol{margin:4px 0 2px;padding-left:20px}.req li{margin:2px 0}
+.req code{font-family:var(--mono);background:#dcebdc;padding:0 4px;border-radius:3px}
+.req details{margin-top:4px}.req summary{cursor:pointer;color:#1b5e20;font-weight:600}
 .reto.ok{border-color:var(--ok);background:#fafdf9}
 .reto h3{margin:0 0 6px;font-size:14.5px;display:flex;justify-content:space-between;gap:8px}
 .reto h3 small{font-weight:400;color:var(--gris);font-size:12.5px;white-space:nowrap}
@@ -703,7 +707,7 @@ function gestionarInscripcionDe(o){
 const programaM=(cuerpo,o)=>gestionarInscripcionDe(o)+"\nfunction gestionarInteraccionCatalogo(evento) {\n"+sinTipos(cuerpo)+"\n}\ncatalogo.addEventListener(\"click\", gestionarInteraccionCatalogo);";
 
 const RETOS=[
- {id:"r1",b:"registro",tipo:"huecos",t:"Registrar el manejador en el catálogo",lineas:LINEAS_R1,ref:['"click", gestionarInteraccionCatalogo'],anchos:[1],
+ {id:"r1",req:["Registra el evento <code>\"click\"</code> en <code>catalogo</code>.","El manejador es <code>gestionarInteraccionCatalogo</code>, escrito <b>sin paréntesis</b>: se pasa la función, no se ejecuta.","Al registrarlo no debe aparecer nada en la consola; los mensajes solo salen al pulsar en una tarjeta."],b:"registro",tipo:"huecos",t:"Registrar el manejador en el catálogo",lineas:LINEAS_R1,ref:['"click", gestionarInteraccionCatalogo'],anchos:[1],
   programa:v=>programaHuecos(LINEAS_R1,v),
   pista:"<code>addEventListener()</code> recibe dos argumentos: el nombre del evento entre comillas y la función que lo gestionará, <b>sin paréntesis</b>.",
   chk(v){
@@ -737,29 +741,29 @@ const RETOS=[
   esperado:()=>parte(3,"tarjeta"),origen:()=>parte(3,"fecha"),
   mal:"<code>closest()</code> parte del propio elemento y sube por sus antecesores hasta encontrar el primero que cumple el selector.",
   pista:"Empieza en la fecha y sube: ¿cuál es el primer antecesor con la clase <code>evento</code>?"},
- {id:"i",b:"identificar",tipo:"huecos",t:"Identificar el elemento pulsado",lineas:LINEAS_I,ref:['instanceof Element','".boton-inscripcion"','".evento"'],anchos:[1,0,0],
+ {id:"i",req:["Hueco 1: si <code>evento.target</code> no es un <b>elemento</b> (por ejemplo, un nodo de texto), la función termina sin hacer nada y sin errores.","Hueco 2: al pulsar el botón «Inscribirme», <code>boton</code> es ese botón. Al pulsar cualquier otra parte de la tarjeta, <code>boton</code> es <code>null</code>.","Hueco 3: desde el botón se llega a su tarjeta, el <code>&lt;article class=\"evento\"&gt;</code>.","Resultado en la consola: «Tarjeta N» al pulsar la imagen, el título o la fecha, y «Botón de la tarjeta N» al pulsar el botón."],b:"identificar",tipo:"huecos",t:"Identificar el elemento pulsado",lineas:LINEAS_I,ref:['instanceof Element','".boton-inscripcion"','".evento"'],anchos:[1,0,0],
   programa:v=>programaHuecos(LINEAS_I,v),
   pista:"El primer hueco comprueba el <b>tipo</b> del objeto con un operador. Los otros dos son selectores CSS entre comillas: el del botón y el de la tarjeta.",
   casos:[
-   {desc:"Pulsar la imagen de la tarjeta 1",pasos:[[1,"img"]],ver:(d,l)=>({ok:l.join("|")==="Tarjeta 1",obt:l.join(" · ")||"(nada)"})},
-   {desc:"Pulsar el título de la tarjeta 2",pasos:[[2,"titulo"]],ver:(d,l)=>({ok:l.join("|")==="Tarjeta 2",obt:l.join(" · ")||"(nada)"})},
-   {desc:"Pulsar la fecha de la tarjeta 3",pasos:[[3,"fecha"]],ver:(d,l)=>({ok:l.join("|")==="Tarjeta 3",obt:l.join(" · ")||"(nada)"})},
-   {desc:"Pulsar el botón de la tarjeta 2",pasos:[[2,"boton"]],ver:(d,l)=>({ok:l.join("|")==="Botón de la tarjeta 2",obt:l.join(" · ")||"(nada)"})},
-   {desc:"Un evento cuyo target es un nodo de texto: no debe producir errores",pasos:[[1,"textoBoton"]],ver:(d,l)=>({ok:l.length===0,obt:l.join(" · ")})}
+   {desc:"Pulsar la imagen de la tarjeta 1 → la consola muestra «Tarjeta 1»",pasos:[[1,"img"]],ver:(d,l)=>({ok:l.join("|")==="Tarjeta 1",obt:l.join(" · ")||"(nada)"})},
+   {desc:"Pulsar el título de la tarjeta 2 → la consola muestra «Tarjeta 2»",pasos:[[2,"titulo"]],ver:(d,l)=>({ok:l.join("|")==="Tarjeta 2",obt:l.join(" · ")||"(nada)"})},
+   {desc:"Pulsar la fecha de la tarjeta 3 → la consola muestra «Tarjeta 3»",pasos:[[3,"fecha"]],ver:(d,l)=>({ok:l.join("|")==="Tarjeta 3",obt:l.join(" · ")||"(nada)"})},
+   {desc:"Pulsar el botón de la tarjeta 2 → la consola muestra «Botón de la tarjeta 2»",pasos:[[2,"boton"]],ver:(d,l)=>({ok:l.join("|")==="Botón de la tarjeta 2",obt:l.join(" · ")||"(nada)"})},
+   {desc:"Un evento cuyo target es un nodo de texto → no se muestra nada y no hay errores",pasos:[[1,"textoBoton"]],ver:(d,l)=>({ok:l.length===0,obt:l.join(" · ")})}
   ],
   extra(v,lista){
     if(!lista[4].ok&&/Error/.test(lista[4].obt||""))return "Un nodo de texto no tiene el método <code>closest()</code>: por eso se comprueba antes que <code>target</code> es un <code>Element</code>.";
     if(lista[3].ok&&!lista[0].ok)return "Las pulsaciones fuera del botón también se tratan como botón: revisa el selector del segundo hueco.";
     return "";
   }},
- {id:"j",b:"inscripcion",tipo:"huecos",t:"Completar gestionarInscripcion()",lineas:LINEAS_J,ref:REF_J,anchos:[0,0,0,0,1],
+ {id:"j",req:["La tarjeta recibe la clase <code>inscrito</code> (sin punto).","El botón queda desactivado: <code>disabled</code> vale <code>true</code>, un booleano, no un texto.","El texto del botón pasa a ser exactamente <code>Inscrito</code>.","El mensaje incluye el <b>nombre del evento</b>, por ejemplo «Te has inscrito en Medusa Festival». Constrúyelo con <code>eventoSeleccionado.nombre</code>.","Para encontrar el evento, recuerda que <code>eventoId</code> es un texto y <code>evento.id</code> un número.","Solo cambia la tarjeta en la que se ha pulsado."],b:"inscripcion",tipo:"huecos",t:"Completar gestionarInscripcion()",lineas:LINEAS_J,ref:REF_J,anchos:[0,0,0,0,1],
   programa:v=>programaHuecos(LINEAS_J,v)+MANEJADOR_B4,
   pista:"<code>dataset</code> siempre devuelve texto y <code>evento.id</code> es un número: conviértelo antes de comparar. <code>disabled</code> es un booleano. El mensaje debe usar <code>eventoSeleccionado.nombre</code>.",
   casos:[
-   {desc:"Pulsar «Inscribirme» en la tarjeta 2",pasos:[[2,"boton"]],ver:d=>{
+   {desc:"Pulsar «Inscribirme» en la tarjeta 2 → tarjeta con .inscrito, botón desactivado con el texto «Inscrito» y mensaje con «Medusa Festival»; ninguna otra tarjeta inscrita",pasos:[[2,"boton"]],ver:d=>{
      const t=parte(2,"tarjeta"), b=parte(2,"boton"), m=d.querySelector("#mensaje-interaccion").textContent;
      return {ok:t.classList.contains("inscrito")&&b.disabled===true&&b.textContent==="Inscrito"&&m.includes(NOMBRES[2])&&d.querySelectorAll(".evento.inscrito").length===1,obt:estadoTarjetas(d)};}},
-   {desc:"Pulsar «Inscribirme» en la tarjeta 3",pasos:[[3,"boton"]],ver:d=>{
+   {desc:"Pulsar «Inscribirme» en la tarjeta 3 → tarjeta con .inscrito y mensaje con «Nits al Castell»",pasos:[[3,"boton"]],ver:d=>{
      const t=parte(3,"tarjeta"), m=d.querySelector("#mensaje-interaccion").textContent;
      return {ok:t.classList.contains("inscrito")&&m.includes(NOMBRES[3]),obt:estadoTarjetas(d)};}}
   ],
@@ -773,7 +777,7 @@ const RETOS=[
     if(/No se ha podido identificar/.test(lista[0].obt||"")&&!/Number|parseInt|parseFloat|\+/.test(v[0]))return "<code>eventoId</code> es un texto (<code>\"2\"</code>) y <code>evento.id</code> un número: <code>===</code> compara también el tipo, así que nunca coinciden. Convierte <code>eventoId</code> a número.";
     return "";
   }},
- {id:"m",b:"manejador",tipo:"editor",t:"Selección única e inscripción única",ref:REF_M,
+ {id:"m",req:["<b>Selección única.</b> Al pulsar una parte de una tarjeta que no sea el botón, esa tarjeta recibe la clase <code>seleccionado</code>, la que la tuviera antes la pierde, y el mensaje muestra solo el nombre del evento.","Pulsar dos veces la misma tarjeta la deja seleccionada.","<b>Inscripción única.</b> Al pulsar «Inscribirme», antes de llamar a <code>gestionarInscripcion()</code>, todas las tarjetas pierden la clase <code>inscrito</code> y todos los botones vuelven a estar activos con el texto <code>Inscribirme</code>.","Pulsar el botón <b>no cambia</b> la tarjeta seleccionada."],b:"manejador",tipo:"editor",t:"Selección única e inscripción única",ref:REF_M,
   pista:"Para la selección única: localiza la tarjeta con <code>.seleccionado</code> dentro del catálogo y quítale la clase antes de añadirla a la pulsada. Para la inscripción única: recorre las tarjetas y los botones del catálogo y devuélvelos a su estado inicial antes de llamar a <code>gestionarInscripcion()</code>.",
   casos:[
    {desc:"Pulsar el título de la tarjeta 1: queda seleccionada y el mensaje muestra su nombre",pasos:[[1,"titulo"]],ver:d=>{
@@ -923,7 +927,7 @@ function botones(r,e,txt){
 }
 function htmlReto(r,o){
   const e=estado(o,r.id);
-  let h='<div class="reto'+(e.ok?" ok":"")+'" id="reto-'+r.id+'">'+cabeza(r,e);
+  let h='<div class="reto'+(e.ok?" ok":"")+'" id="reto-'+r.id+'">'+cabeza(r,e)+(r.req?'<div class="req"><b>✅ Para superar este reto</b><ul>'+r.req.map(x=>'<li>'+x+'</li>').join("")+'</ul>'+(r.casos?'<details><summary>Ver las pruebas que se harán ('+r.casos.length+')</summary><ol>'+r.casos.map(c=>'<li>'+esc(c.desc)+'</li>').join("")+'</ol></details>':'')+'</div>':'');
   if(r.tipo==="huecos"){
     let vals=valoresGuardados(r,o)||[], k=0;
     h+='<div class="codigo">'+r.lineas.map(l=>{
