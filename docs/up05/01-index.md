@@ -30,15 +30,15 @@ title: UP05 · Funciones, colecciones, objetos y módulos · Relación curricula
 | CE { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Descripción { .table-full-container .table-content .table-bg-principal .table-cl-secundario } | Dónde se trabaja { .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|---|
 | CE03-a { .table-cl-secundario .table-text-bold } | Se han identificado los objetos predefinidos del lenguaje. | Apartado 2 · A05.01 |
-| CE03-g { .table-cl-secundario .table-text-bold } | Se han utilizado mecanismos de almacenamiento y recuperación de información. | Apartados 8 y 9 · A05.03 |
-| CE03-h { .table-cl-secundario .table-text-bold } | Se han depurado y documentado los programas. | Apartado 11 · A05.04 |
+| CE03-g { .table-cl-secundario .table-text-bold } | Se han utilizado mecanismos de almacenamiento y recuperación de información. | Apartados 8 y 9 · A05.03 y A05.05 |
+| CE03-h { .table-cl-secundario .table-text-bold } | Se han depurado y documentado los programas. | Apartado 11 · A05.04 y A05.05 |
 | CE04-a { .table-cl-secundario .table-text-bold } | Se han clasificado y utilizado las funciones predefinidas del lenguaje. | Apartado 3 · A05.01 |
 | CE04-b { .table-cl-secundario .table-text-bold } | Se han creado y utilizado funciones definidas por el usuario. | Apartados 3, 4 y 5 · A05.01 y A05.02 |
 | CE04-c { .table-cl-secundario .table-text-bold } | Se han reconocido las características del lenguaje relativas a la creación y uso de arrays. | Apartados 6 y 7 · A05.02 |
 | CE04-d { .table-cl-secundario .table-text-bold } | Se han creado y utilizado arrays. | Apartados 6 y 7 · A05.02 y A05.03 |
-| CE04-e { .table-cl-secundario .table-text-bold } | Se han reconocido las características de orientación a objetos del lenguaje. | Apartados 2 y 8 · A05.03 |
-| CE04-j { .table-cl-secundario .table-text-bold } | Se han identificado y aplicado mecanismos y patrones de reutilización de código. | Apartados 5 y 10 · todas las actividades |
-| CE04-k { .table-cl-secundario .table-text-bold } | Se han depurado y documentado los programas. | Apartado 11 · A05.04 |
+| CE04-e { .table-cl-secundario .table-text-bold } | Se han reconocido las características de orientación a objetos del lenguaje. | Apartados 2 y 8 · A05.03 y A05.05 |
+| CE04-j { .table-cl-secundario .table-text-bold } | Se han identificado y aplicado mecanismos y patrones de reutilización de código. | Apartados 5 y 10 · todas las actividades, A05.05 |
+| CE04-k { .table-cl-secundario .table-text-bold } | Se han depurado y documentado los programas. | Apartado 11 · A05.04 y A05.05 |
 
 !!! salto-pagina-pdf ""
 
@@ -111,6 +111,11 @@ La unidad se trabaja en **cuatro sesiones**. Cada sesión empieza con sus objeti
 | **S2. Callbacks y colecciones** | 5. Callbacks y funciones de orden superior · 6. Arrays · 7. Procesamiento de colecciones | A05.02. Buscador del catálogo | CE04-b, CE04-c, CE04-d, CE04-j |
 | **S3. Persistencia** | 8. JSON · 9. Almacenamiento web | A05.03. Favoritos y datos guardados | CE03-g, CE04-d, CE04-e |
 | **S4. Módulos y calidad** | 10. Módulos · 11. Depuración y documentación | A05.04. Módulos, depuración y documentación | CE03-h, CE04-j, CE04-k |
+| **Trabajo autónomo** | Toda la unidad | A05.05. Cesta de entradas (**calificable**) | CE03-g, CE03-h, CE04-e, CE04-j, CE04-k |
+
+!!! info "Evaluación de la unidad"
+
+    Las actividades A05.01 a A05.04 son **formativas**: se trabajan en clase con su laboratorio y sirven para practicar y recibir corrección inmediata. La **A05.05. Cesta de entradas** es la actividad **calificable**: individual, de unas dos horas de trabajo autónomo, y evalúa los criterios CE03-g, CE03-h, CE04-e, CE04-j y CE04-k. El resto de criterios de la unidad se evalúa en el examen.
 
 !!! info "Actividades encadenadas"
 
@@ -120,7 +125,7 @@ La unidad se trabaja en **cuatro sesiones**. Cada sesión empieza con sus objeti
 
 !!! info "Ramas de la unidad"
 
-    Como en las unidades anteriores, cada actividad se desarrolla en su rama de Git Flow: `feature/a05-01-utilidades-formato`, `feature/a05-02-buscador-catalogo`, `feature/a05-03-favoritos-persistencia` y `feature/a05-04-modulos-calidad`. Al terminar la A05.04 se cierra la versión de la unidad con la rama `release/up05` y la etiqueta `v0.5.0`.
+    Como en las unidades anteriores, cada actividad se desarrolla en su rama de Git Flow: `feature/a05-01-utilidades-formato`, `feature/a05-02-buscador-catalogo`, `feature/a05-03-favoritos-persistencia` y `feature/a05-04-modulos-calidad`. Al terminar la A05.04 se cierra la versión de la unidad con la rama `release/up05` y la etiqueta `v0.5.0`. La A05.05 se desarrolla en `feature/a05-05-cesta-entradas` y se publica como `v0.5.1`.
 
 !!! tip "Cómo trabajar cada sesión"
 
