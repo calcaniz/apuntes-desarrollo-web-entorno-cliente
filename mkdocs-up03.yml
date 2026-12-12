@@ -26,11 +26,15 @@ plugins:
 nav:
   - UP03:
       - 1. Relación Curricular: up03/01-index.md
-      - 2. Introducción a TypeScript: up03/02-introduccion-typescript.md
-      - 3. Objetos, tipos e interfaces: up03/03-objetos-tipos-interfaces.md
-      - 4. Clases, propiedades y constructores: up03/05-clases-propiedades-constructores.md
-      - 5. Métodos y encapsulación: up03/07-metodos-encapsulacion.md
-      - 6. Relación entre objetos: up03/09-relacion-entre-objetos.md
+      - "Sesión 1 · TypeScript e interfaces":
+          - 2. Introducción a TypeScript: up03/02-introduccion-typescript.md
+          - 3. Objetos, tipos e interfaces: up03/03-objetos-tipos-interfaces.md
+      - "Sesión 2 · Clases":
+          - 4. Clases, propiedades y constructores: up03/04-clases-propiedades-constructores.md
+      - "Sesión 3 · Métodos y encapsulación":
+          - 5. Métodos y encapsulación: up03/05-metodos-encapsulacion.md
+      - "Sesión 4 · Relaciones entre objetos":
+          - 6. Relación entre objetos: up03/06-relacion-entre-objetos.md
 
 extra:
   generator: false

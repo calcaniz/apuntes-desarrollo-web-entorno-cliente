@@ -6,125 +6,162 @@ title: A03.04 · Modelo de objetos de FestWeb
 
 ## A03.04. Modelo de objetos de FestWeb
 
-En esta actividad construiremos un modelo simplificado de FestWeb mediante varias clases relacionadas. Las operaciones se ejecutarán secuencialmente desde `main.ts` y se comprobarán mediante la consola.
+En esta actividad completaremos el modelo de FestWeb con varias clases que colaboran: cada evento tendrá su **ubicación** y su **organizador**, y las compras se representarán con **reservas** que se confirman y se cancelan contra el evento. Terminaremos publicando la versión `v0.3.0`.
 
-La actividad se realizará mediante **live coding** y no será calificable.
+Es la actividad de la **sesión 4** y pone en práctica el apartado 6. Primero ensayaremos en el **Laboratorio del modelo** y después trabajaremos en el proyecto.
 
-| Actividad { .table-main-column .table-bg-principal .table-cl-secundario } | Información |
+### 1. Información de la actividad
+
+| Elemento { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Descripción { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|
-| **Código** | A03.04 |
-| **Modalidad** | Guiada y formativa |
-| **Duración** | 50 minutos |
-| **Criterios relacionados** | CE04-f · CE04-g · CE04-h · CE04-i |
+| Tipo | Actividad formativa guiada |
+| Sesión | Sesión 4 · Relaciones entre objetos (apartado 6) |
+| Criterios | CE04-f, CE04-i |
+| Duración | 2 horas |
+| Agrupamiento | Grupo-clase |
+| Herramientas | Vite, TypeScript, VS Code, Git (Git Flow) y Laboratorio del modelo |
+| Punto de partida | Proyecto de la A03.03 y su archivo del proyecto |
+| Resultado | Clases `Ubicacion`, `Organizador` y `Reserva` relacionadas con `Evento`, y versión `v0.3.0` publicada |
+| Entrega | Informe PDF del laboratorio, archivo del proyecto actualizado y captura del historial del repositorio, en Aules |
 
-### 1. Clases del modelo
+### 2. Preparar el proyecto
 
-Crearemos las siguientes clases:
+Desde `develop`, inicia con Git Flow la funcionalidad `a03-04-modelo-festweb`. Confirma los cambios al terminar cada paso que modifique el proyecto.
 
-| Clase | Propiedades principales | Responsabilidad |
+### 3. Ensayar en el laboratorio
+
+[Abrir el laboratorio en una pestaña nueva](../assets/up03/laboratorio-modelo.html){ .md-button .md-button--primary target="_blank" }
+
+<iframe src="../../assets/up03/laboratorio-modelo.html"
+        title="Laboratorio del modelo: modelo de objetos de FestWeb"
+        style="width:100%;height:900px;border:1px solid #d9c9b6;border-radius:8px"
+        loading="lazy"></iframe>
+
+| Bloque { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Qué debes hacer { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+|---|---|
+| 1. Relaciones | Distinguir asociación, composición y herencia. |
+| 2. Referencias | Predecir qué ocurre cuando varios objetos comparten otro. |
+| 3. El modelo | Escribir `Ubicacion`, `Organizador` y `Reserva`, que el laboratorio prueba con la secuencia de esta actividad. |
+| 4. Herencia | Crear `EventoOnline` a partir de `Evento`. |
+
+Cuando termines, descarga el informe y el archivo del proyecto actualizado desde la pestaña **Informe**.
+
+### 4. Las clases del modelo
+
+| Clase { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Propiedades { .table-content .table-bg-principal .table-cl-secundario } | Responsabilidad { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|---|
-| `Ubicacion` | Recinto y localidad | Representar el lugar del evento. |
-| `Organizador` | Nombre y correo | Representar a la entidad organizadora. |
-| `Evento` | Identificador, nombre, precio, aforo y ventas | Gestionar la información y disponibilidad. |
-| `Entrada` | Código, evento y precio | Representar un acceso individual. |
-| `Reserva` | Código, evento y cantidad | Gestionar una reserva de entradas. |
+| `Ubicacion` | `recinto`, `localidad` | Representar el lugar del evento. |
+| `Organizador` | `nombre`, `correo` | Representar a la entidad organizadora. |
+| `Evento` | Datos del evento, su ubicación y su organizador | Gestionar la información y la disponibilidad. |
+| `Reserva` | `codigo` (solo lectura), `evento`, `cantidad` y `confirmada` (privada) | Confirmar o cancelar una compra de entradas. |
 
-### 2. Relaciones
+Relaciones:
 
-El modelo deberá respetar las siguientes relaciones:
+- Cada `Evento` **tiene** una `Ubicacion` (composición): se crea con el evento.
+- Un `Organizador` se **asigna** a un `Evento` (asociación): existe por su cuenta.
+- Una `Reserva` **corresponde** a un `Evento` y, al confirmarse, le pide las entradas.
 
-- Un `Evento` contiene una `Ubicacion`.
-- Un `Evento` está asociado a un `Organizador`.
-- Una `Entrada` corresponde a un `Evento`.
-- Una `Reserva` corresponde a un `Evento`.
-- Al confirmar una reserva, deben actualizarse las entradas vendidas del evento.
+### 5. Crear `Ubicacion` y `Organizador`
 
-### 3. Tareas
+Crea `src/domain/Ubicacion.ts` y `src/domain/Organizador.ts`, cada uno con su clase exportada y la declaración abreviada en el constructor.
 
-Durante el desarrollo guiado realizaremos los siguientes pasos:
+### 6. Adaptar `Evento`
 
-1. Crear la clase `Ubicacion`.
+1. Sustituye en el constructor los parámetros `localidad` y `recinto` por `public ubicacion: Ubicacion`, y colócalo después de `aforoTotal`.
+2. Para que la clase siga cumpliendo `IEvento`, añade dos `get` que lean los datos de la ubicación:
 
-2. Crear la clase `Organizador`.
+    ```ts
+    get localidad(): string {
+      return this.ubicacion.localidad;
+    }
 
-3. Adaptar la clase `Evento` para que reciba:
+    get recinto(): string {
+      return this.ubicacion.recinto;
+    }
+    ```
 
-    - Una ubicación.
-    - Un organizador.
-    - El precio de la entrada.
-    - El aforo total.
+3. Añade una propiedad privada opcional `organizador?: Organizador`, el método `asignarOrganizador(organizador: Organizador): void` y un `get nombreOrganizador` que devuelva su nombre o «Sin organizador».
+4. Importa `Ubicacion` y `Organizador` con `import type`: en `Evento.ts` solo se usan como tipos.
+5. Actualiza los `new Evento(…)` de `main.ts`: ahora reciben una ubicación.
 
-4. Mantener las entradas vendidas como propiedad privada.
+### 7. Crear `Reserva`
 
-5. Incorporar a `Evento` los métodos necesarios para:
+Crea `src/domain/Reserva.ts` con los métodos del laboratorio:
 
-    - Calcular las entradas disponibles.
-    - Comprobar si está agotado.
-    - Registrar una reserva.
-    - Cancelar una reserva.
-    - Mostrar un resumen.
+| Método { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Qué hace { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+|---|---|
+| `confirmar(): boolean` | Pide las entradas al evento con `reservarEntradas()`. Una reserva ya confirmada no se vuelve a confirmar. |
+| `cancelar(): boolean` | Si está confirmada, devuelve las entradas al evento con `cancelarReserva()` y deja de estar confirmada. |
+| `calcularImporte(): number` | Devuelve la cantidad por el precio de la entrada del evento. |
 
-6. Crear la clase `Entrada` y relacionarla con un evento.
+La reserva nunca toca las entradas vendidas del evento: se lo pide a él, que es quien las valida.
 
-7. Crear la clase `Reserva` con los siguientes métodos:
+### 8. Probar el modelo
 
-    - Confirmar la reserva.
-    - Cancelar la reserva.
-    - Calcular su importe.
-
-8. Crear diferentes instancias y comprobar su funcionamiento desde `main.ts`.
-
-### 4. Reglas del modelo
-
-El programa deberá respetar estas condiciones:
-
-- Los identificadores y códigos serán de solo lectura.
-- El precio de una entrada no podrá ser negativo.
-- Una reserva deberá incluir al menos una entrada.
-- No podrán reservarse más entradas de las disponibles.
-- No podrá cancelarse una reserva que no haya sido confirmada.
-- Las propiedades internas se modificarán mediante métodos controlados.
-
-### 5. Secuencia de prueba
-
-En `main.ts` ejecutaremos las siguientes operaciones:
-
-1. Crear una ubicación.
-2. Crear un organizador.
-3. Crear un evento con aforo para 100 personas.
-4. Mostrar su estado inicial.
-5. Crear una reserva de 20 entradas.
-6. Confirmar la reserva.
-7. Mostrar las entradas disponibles.
-8. Intentar confirmar una reserva de 90 entradas.
-9. Cancelar la primera reserva.
-10. Comprobar que el aforo disponible vuelve a actualizarse.
-
-La consola debería mostrar una secuencia similar a esta:
+En `main.ts`, crea una ubicación, un organizador y un evento con aforo para 100 personas, y ejecuta la secuencia del laboratorio: confirmar una reserva de 20 entradas, intentar otra de 90, cancelar la primera dos veces y, por último, cambiar el recinto **en la ubicación** y mostrarlo **desde el evento**. La consola debe mostrar:
 
 ```text
-Evento creado: Festival Mediterránea
+Evento creado: Festival Mediterránea (Parc Central, Tavernes de la Valldigna)
+Organiza: FestWeb Producciones
 Entradas disponibles: 100
-Reserva R-001 confirmada
+Reserva R-001 confirmada: 20 entradas, 700 €
 Entradas disponibles: 80
 No hay suficientes entradas para R-002
 Reserva R-001 cancelada
 Entradas disponibles: 100
+No se puede cancelar R-001: no está confirmada
+Recinto actualizado: Parc Central (zona norte)
 ```
 
-### 6. Preguntas de revisión
+### 9. Pruebas que debes realizar
 
-1. ¿Qué clases pueden existir de manera independiente?
-2. ¿Qué objetos contienen referencias a otros objetos?
-3. ¿Qué propiedades deben permanecer privadas?
-4. ¿Qué clase debe validar la disponibilidad?
-5. ¿Qué diferencia existe entre crear una entrada y confirmar una reserva?
-6. ¿Qué ventajas aporta dividir el programa en varias clases?
+| Prueba { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Resultado esperado { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+|---|---|
+| `npx tsc` | No muestra errores. |
+| Consola del navegador | La secuencia del paso 8. |
+| Dos eventos con la misma ubicación; cambiar la localidad desde uno | El cambio se ve en los dos: comparten la referencia. |
+| `reserva.codigo = "R-999";` | Error de TypeScript: es de solo lectura. |
+| `new Reserva("R-003", evento, "2");` | Error de TypeScript: la cantidad es un número. |
 
-### 7. Resultado esperado
+### 10. Finalizar la funcionalidad y publicar la versión
 
-Al finalizar la actividad tendremos un modelo formado por varios objetos que colaboran entre sí, manteniendo sus responsabilidades separadas y protegiendo su estado interno.
+Con `git status` limpio, finaliza la funcionalidad con Git Flow.
 
-!!! reto "Ampliación opcional"
+Después publica la versión de la unidad: inicia con Git Flow la versión `up03` (rama `release/up03`) y comprueba que el proyecto se construye. Recuerda que ahora `npm run build` comprueba antes los tipos:
 
-    Crea una clase `EventoOnline` que herede de `Evento`, incorpore el nombre de la plataforma y adapte el método que muestra el resumen.
+```bash
+npm run build
+npm run preview
+```
+
+Si todo funciona, finaliza la versión con la etiqueta `v0.3.0`. Comprueba el historial y haz una captura para la entrega:
+
+```bash
+git log --oneline --graph --all
+```
+
+Deben verse las cuatro ramas `feature/a03-…` integradas en `develop`, y `main` con las etiquetas `v0.1.0`, `v0.2.0` y `v0.3.0`.
+
+!!! tip "Para practicar más (opcional)"
+
+    Lleva al proyecto la clase `EventoOnline` del laboratorio: hereda de `Evento`, añade la plataforma y adapta el resumen. ¿Qué ubicación le darías a un evento en línea?
+
+### 11. Resultado esperado
+
+Al finalizar la actividad:
+
+- `src/domain` contiene `IEvento.ts`, `Evento.ts`, `Ubicacion.ts`, `Organizador.ts` y `Reserva.ts`.
+- `Evento` tiene una `Ubicacion`, se le puede asignar un `Organizador` y sigue cumpliendo `IEvento`.
+- `Reserva` confirma y cancela a través del evento, sin tocar su estado interno.
+- La secuencia de prueba produce la salida esperada y `npm run build` termina sin errores.
+- `main` tiene la versión `v0.3.0` etiquetada.
+- El informe del laboratorio, el archivo del proyecto y la captura del historial están entregados en Aules.
+
+### 12. Cierre de la actividad
+
+Responde brevemente:
+
+1. ¿Qué clases de tu modelo pueden existir de manera independiente y cuáles no tienen sentido sin otra?
+2. ¿Qué clase valida la disponibilidad al confirmar una reserva? ¿Por qué no lo hace la propia reserva?
+3. ¿Qué ventaja tienen los `get localidad` y `get recinto` frente a guardar la localidad dos veces (en el evento y en la ubicación)?
+4. ¿Qué ventajas aporta dividir el modelo en varias clases?

@@ -1,105 +1,143 @@
 ---
 
-title: A03.02 · Construcción de la clase Evento
+title: A03.02 · La clase Evento
 
 ---
 
-## A03.02. Construcción de la clase `Evento`
+## A03.02. La clase Evento
 
-En esta actividad sustituiremos el objeto literal anterior por una clase que permita crear diferentes eventos con una estructura común.
+En la actividad anterior describimos los eventos con una interfaz y los creamos como objetos literales. Ahora crearemos la clase `Evento`: una plantilla que construye eventos con una estructura común y que protege sus entradas vendidas para que nadie pueda modificarlas desde fuera.
 
-La actividad se realizará mediante **live coding** y no será calificable.
+Es la actividad de la **sesión 2** y pone en práctica el apartado 4. Primero ensayaremos en el **Laboratorio de clases** y después trabajaremos en el proyecto.
 
-| Actividad { .table-main-column .table-bg-principal .table-cl-secundario } | Información { .table-full-container .table-bg-principal .table-cl-secundario }|
+### 1. Información de la actividad
+
+| Elemento { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Descripción { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|
-| **Código** | A03.02 |
-| **Modalidad** | Guiada y formativa |
-| **Duración** | 45 minutos |
-| **Criterios relacionados** | CE04-g · CE04-h |
+| Tipo | Actividad formativa guiada |
+| Sesión | Sesión 2 · Clases (apartado 4) |
+| Criterios | CE04-f, CE04-g, CE04-h |
+| Duración | 1,5 horas |
+| Agrupamiento | Grupo-clase |
+| Herramientas | Vite, TypeScript, VS Code, Git (Git Flow) y Laboratorio de clases |
+| Punto de partida | Proyecto de la A03.01 y su archivo del proyecto |
+| Resultado | Clase `src/domain/Evento.ts` que implementa `IEvento` |
+| Entrega | Informe PDF del laboratorio y archivo del proyecto actualizado, en Aules |
 
-### 1. Punto de partida
+### 2. Preparar el proyecto
 
-Partiremos de la siguiente interfaz:
+Desde `develop`, inicia con Git Flow la funcionalidad `a03-02-clase-evento`. Confirma los cambios al terminar cada paso que modifique el proyecto.
+
+### 3. Ensayar en el laboratorio
+
+[Abrir el laboratorio en una pestaña nueva](../assets/up03/laboratorio-clases.html){ .md-button .md-button--primary target="_blank" }
+
+<iframe src="../../assets/up03/laboratorio-clases.html"
+        title="Laboratorio de clases: la clase Evento"
+        style="width:100%;height:900px;border:1px solid #d9c9b6;border-radius:8px"
+        loading="lazy"></iframe>
+
+| Bloque { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Qué debes hacer { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+|---|---|
+| 1. Clases e instancias | Completar la sintaxis de una clase y responder sobre clases, instancias y constructores. |
+| 2. Modificadores | Decidir qué permite TypeScript con propiedades públicas, privadas, protegidas y de solo lectura. |
+| 3. La clase Evento | Escribir la clase, que el laboratorio prueba con siete usos correctos e incorrectos. |
+| 4. Instancias | Crear tres eventos independientes con la clase. |
+
+Cuando termines, descarga el informe y el archivo del proyecto actualizado desde la pestaña **Informe**.
+
+### 4. Ajustar la interfaz
+
+Las entradas vendidas van a ser un dato **privado** de la clase: solo podrán cambiar mediante sus métodos (lo haremos en la A03.03). Una interfaz describe lo que se ve desde fuera, así que quita `entradasVendidas` de `IEvento`.
+
+!!! pregunta "Piensa"
+
+    Si la interfaz exigiera `entradasVendidas`, ¿podría la clase declararla `private`? Pruébalo después de crear la clase y lee el mensaje de TypeScript.
+
+### 5. Crear la clase `Evento`
+
+Crea `src/domain/Evento.ts`:
 
 ```ts
-type CategoriaEvento =
-  | "Música"
-  | "Tecnología"
-  | "Gastronomía"
-  | "Deporte";
+import type { CategoriaEvento, IEvento } from "./IEvento";
 
-interface EventoBase {
-  readonly id: number;
-  nombre: string;
-  categoria: CategoriaEvento;
-  precioEntrada: number;
-  aforoTotal: number;
-  ubicacion?: string;
+export class Evento implements IEvento {
+  private entradasVendidas = 0;
+
+  constructor(
+    public readonly id: number,
+    public nombre: string,
+    // … categoria, localidad, fecha, precioEntrada y aforoTotal
+    public destacado: boolean = false,
+    public recinto?: string
+  ) {}
 }
 ```
 
-### 2. Tareas
+Completa el constructor con la declaración abreviada, en el mismo orden que en el laboratorio. Los parámetros con valor por defecto y los opcionales van al final.
 
-Durante el desarrollo guiado realizaremos los siguientes pasos:
+### 6. Crear los eventos con la clase
 
-1. Crear una clase llamada `Evento`.
+En `main.ts`, importa la clase y sustituye los objetos literales por instancias. Crea los tres eventos:
 
-2. Indicar que la clase implementa la interfaz `EventoBase`.
+| Id { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Evento { .table-content .table-bg-principal .table-cl-secundario } | Categoría { .table-content .table-bg-principal .table-cl-secundario } | Localidad y fecha { .table-content .table-bg-principal .table-cl-secundario } | Precio { .table-content .table-bg-principal .table-cl-secundario } | Aforo { .table-content .table-bg-principal .table-cl-secundario } | Recinto { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+|---|---|---|---|---:|---:|---|
+| 1 | Festival Mediterránea | Música | Tavernes de la Valldigna · 2027-07-18 | 35 € | 5000 | Parc Central (destacado) |
+| 2 | La función inesperada | Teatro | València · 2027-09-25 | 18 € | 400 | Teatre Principal |
+| 3 | Carrera nocturna | Deporte | València · 2027-10-03 | 12 € | 1500 | — |
 
-3. Definir mediante el constructor las siguientes propiedades:
+```ts
+import { Evento } from "./domain/Evento";
 
-    - `id`.
-    - `nombre`.
-    - `categoria`.
-    - `precioEntrada`.
-    - `aforoTotal`.
-    - `ubicacion`.
-    - `entradasVendidas`.
+const festival = new Evento(1, "Festival Mediterránea", "Música", /* … */);
+```
 
-4. Establecer `id` como propiedad pública y de solo lectura.
+Muestra el nombre, la localidad y el precio de cada uno. Después cambia el precio de la carrera a 15 € y comprueba que los otros dos no cambian.
 
-5. Establecer `entradasVendidas` como propiedad privada.
+### 7. Comprobar lo que protege la clase
 
-6. Asignar a `entradasVendidas` el valor inicial `0`.
+Añade, una a una, estas instrucciones y lee el mensaje de VS Code. Después bórralas:
 
-7. Utilizar la declaración abreviada de propiedades en el constructor.
+```ts
+festival.id = 20;
+console.log(festival.entradasVendidas);
+const cine = new Evento(4, "Cine de verano", "Cine", "Sueca", "2027-08-01", 5, 200);
+const gratis = new Evento(5, "Charla", "Tecnología", "Cullera", "2027-11-12", "gratis", 100);
+```
 
-8. Crear al menos tres instancias diferentes de la clase.
+### 8. Pruebas que debes realizar
 
-9. Consultar desde el exterior las propiedades públicas.
+| Prueba { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Resultado esperado { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+|---|---|
+| `npx tsc` | No muestra errores. |
+| Consola del navegador | Los tres eventos con sus datos. |
+| Cambiar el precio de la carrera | Solo cambia el de la carrera. |
+| Quitar `localidad` de la clase | TypeScript indica que `Evento` no implementa correctamente `IEvento`. |
 
-10. Intentar acceder directamente a la propiedad privada y analizar el error.
+### 9. Finalizar la funcionalidad
 
-### 3. Eventos que debemos crear
+Con `git status` limpio, finaliza la funcionalidad con Git Flow y comprueba que se ha integrado en `develop`.
 
-Utilizaremos los siguientes datos:
+!!! tip "Para practicar más (opcional)"
 
-| Evento | Categoría | Precio | Aforo | Ubicación |
-|---|---|---:|---:|---|
-| Festival Mediterránea | Música | 35 € | 5000 | Cullera |
-| Valencia Tech Meeting | Tecnología | 15 € | 800 | València |
-| Carrera FestWeb | Deporte | 10 € | 1200 | Sueca |
+    Si hiciste el tipo `EstadoEvento` en la A03.01, añade a la clase una propiedad `estado` que empiece siempre en `"programado"`, sin pasarla al constructor.
 
-### 4. Comprobaciones
+### 10. Resultado esperado
 
-Una vez creada la clase, comprobaremos:
+Al finalizar la actividad:
 
-1. Si pueden crearse objetos con propiedades de tipos incorrectos.
-2. Si puede modificarse el identificador después de crear la instancia.
-3. Si puede accederse directamente a `entradasVendidas`.
-4. Si cada instancia conserva sus propios datos.
-5. Si la clase cumple completamente la interfaz `EventoBase`.
+- `src/domain/Evento.ts` exporta la clase `Evento`, que implementa `IEvento`.
+- El constructor usa la declaración abreviada; `id` es de solo lectura, `destacado` vale `false` por defecto y `recinto` es opcional.
+- `entradasVendidas` es privada, empieza en 0 y ya no forma parte de la interfaz.
+- `main.ts` crea los tres eventos con `new` y los muestra en la consola.
+- La rama `feature/a03-02-clase-evento` está integrada en `develop`.
+- El informe del laboratorio y el archivo del proyecto actualizado están entregados en Aules.
 
-### 5. Resultado esperado
+### 11. Cierre de la actividad
 
-Al finalizar la actividad tendremos:
+Responde brevemente:
 
-- Una interfaz que defina la estructura mínima de un evento.
-- Una clase que implemente dicha interfaz.
-- Propiedades públicas, privadas y de solo lectura.
-- Un constructor con parámetros tipados.
-- Tres instancias independientes de la clase `Evento`.
-
-!!! reto "Ampliación opcional"
-
-    Añade una propiedad `estado` cuyos únicos valores posibles sean `programado`, `agotado` o `cancelado`, y establece `programado` como valor inicial.
+1. ¿Qué ventaja tiene crear los eventos con una clase frente a escribir los objetos literales?
+2. ¿Por qué has tenido que quitar `entradasVendidas` de la interfaz?
+3. ¿Qué queda de `public`, `private` y `readonly` en el JavaScript que ejecuta el navegador? Entonces, ¿quién protege las propiedades?
+4. ¿Por qué `recinto` tiene que ser el último parámetro del constructor?

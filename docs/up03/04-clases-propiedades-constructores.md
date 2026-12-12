@@ -1,10 +1,21 @@
 ---
 
-title: UP03 · Clases, propiedades y constructores
+title: UP03 · Programación con TypeScript · Clases, propiedades y constructores
 
 ---
 
-## 4. Clases, propiedades y constructores
+!!! abstract "Sesión 2 · Clases"
+
+    **Apartados:** 4. Clases, propiedades y constructores
+
+    **Al terminar la sesión serás capaz de:**
+
+    - Distinguir una clase de sus instancias.
+    - Escribir el constructor e inicializar las propiedades, también con la declaración abreviada.
+    - Proteger las propiedades con `private`, `protected` y `readonly`.
+    - Hacer que una clase cumpla una interfaz con `implements`.
+
+    **Actividad de la sesión:** A03.02. La clase Evento.
 
 Una **clase** define la estructura y el comportamiento de un tipo de objeto. A partir de ella podemos crear diferentes objetos que compartan las mismas propiedades y métodos.
 
@@ -101,7 +112,7 @@ Esta versión equivale a declarar las propiedades por separado y asignarlas medi
 
 !!! salto-pagina-pdf ""
 
-### 4.4. Modificadores de acceso
+### 4.5. Modificadores de acceso
 
 Los modificadores de acceso determinan desde dónde puede utilizarse una propiedad.
 
@@ -176,9 +187,51 @@ class Evento implements EventoBase {
 
 TypeScript mostrará un error si la clase no incorpora alguna de las propiedades obligatorias de la interfaz.
 
-!!! pregunta "Comprueba tu comprensión"
+!!! example "Práctica guiada · Tu primera clase"
 
-    ¿Qué diferencia existe entre una clase y una instancia creada a partir de ella?
+    En el Playground de TypeScript:
 
-    
+    1. Escribe una clase `Ubicacion` con `recinto` y `localidad`, primero con las propiedades declaradas por separado y `this` en el constructor, y después con la declaración abreviada.
+    2. Crea dos ubicaciones y muestra el recinto de cada una con `console.log()`.
+    3. Haz `localidad` de solo lectura y comprueba qué marca TypeScript al cambiarla.
+    4. Pulsa **Run** y mira la pestaña **.JS**: ¿cómo queda la clase en JavaScript? ¿Siguen ahí `public` y `readonly`?
+
+### Resumen de la sesión 2
+
+- Una **clase** es la plantilla de un tipo de objeto; cada objeto creado con `new` es una **instancia** con sus propios valores.
+- El **constructor** se ejecuta al crear cada instancia y asigna los valores iniciales con `this`.
+- La **declaración abreviada** (`constructor(public nombre: string) {}`) declara la propiedad y le asigna el parámetro en un solo paso.
+- Los **modificadores de acceso** controlan desde dónde se usa una propiedad: `public` (desde cualquier parte, por defecto), `private` (solo desde la clase) y `protected` (desde la clase y sus subclases).
+- `readonly` permite leer la propiedad pero no reasignarla después de crear el objeto.
+- Con `implements`, TypeScript comprueba que la clase tiene todas las propiedades de una interfaz.
+- Los modificadores son comprobaciones de TypeScript: desaparecen al transpilar.
+
+### Autoevaluación de la sesión 2
+
+Responde cada pregunta antes de abrir su solución.
+
+??? question "1. ¿Qué diferencia hay entre una clase y una instancia creada a partir de ella?"
+
+    La clase define qué propiedades y métodos tienen los objetos de ese tipo; la instancia es un objeto concreto, creado con `new`, que guarda sus propios valores. De una clase se crean tantas instancias como se necesiten (apartados 4.1 y 4.3).
+
+??? question "2. ¿Qué hace `this.nombre = nombre;` dentro del constructor?"
+
+    Asigna el valor del parámetro `nombre` a la propiedad `nombre` de la instancia que se está creando. `this` es esa instancia (apartado 4.2).
+
+??? question "3. Reescribe con la declaración abreviada: una clase con `nombre: string` y `aforo: number` asignados en el constructor."
+
+    `class Evento { constructor(public nombre: string, public aforo: number) {} }`. El modificador delante del parámetro declara la propiedad y la inicializa (apartado 4.4).
+
+??? question "4. `entradasVendidas` es `private`. ¿Puede un método de la propia clase modificarla? ¿Y el código de `main.ts`?"
+
+    Los métodos de la clase, sí; el código externo, no: TypeScript marca un error. Así la clase controla cómo cambia su estado (apartado 4.5).
+
+??? question "5. ¿Qué diferencia hay entre `private` y `readonly`?"
+
+    `private` limita **desde dónde** se puede usar la propiedad (solo dentro de la clase). `readonly` limita **qué** se puede hacer con ella: leerla, pero no reasignarla. Se pueden combinar (apartados 4.5 y 4.6).
+
+??? question "6. La clase `Evento implements IEvento` y le falta la propiedad `localidad`. ¿Qué ocurre?"
+
+    TypeScript marca un error en la declaración de la clase: no cumple el contrato de la interfaz (apartado 4.7).
+
 !!! salto-pagina-pdf ""
