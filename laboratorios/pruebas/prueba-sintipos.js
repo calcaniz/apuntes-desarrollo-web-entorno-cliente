@@ -1,4 +1,4 @@
-const fs=require("fs"),path=require("path"),R=n=>fs.readFileSync(path.join(__dirname,"..",n),"utf8"); eval(R("funciones.js")+R("sintipos.js")+";global.FN=FN;global.sinTipos=sinTipos;global.CONSTANTES=CONSTANTES;");
+const fs=require("fs"),path=require("path"),R=n=>fs.readFileSync(path.join(__dirname,"..",n),"utf8"); eval(R("up05/funciones.js")+R("motor/sintipos.js")+";global.FN=FN;global.sinTipos=sinTipos;global.CONSTANTES=CONSTANTES;");
 let ok=0, mal=0;
 for(const [id,f] of Object.entries(FN)){
   const js=sinTipos(f.ref);

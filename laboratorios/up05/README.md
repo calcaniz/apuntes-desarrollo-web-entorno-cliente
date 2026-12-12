@@ -1,6 +1,6 @@
 # Laboratorios de la UP05 · fuentes
 
-Fuentes de los cuatro laboratorios interactivos de la UP05. Cada laboratorio es un único HTML autocontenido que se publica en `docs/assets/up05/`.
+Fuentes de los cuatro laboratorios interactivos de la UP05. El motor común y las pruebas se describen en `../README.md`. Cada laboratorio es un único HTML autocontenido que se publica en `docs/assets/up05/`.
 
 | Actividad | Fuente propia | HTML generado |
 |---|---|---|
@@ -24,14 +24,14 @@ python3 build.py ../../docs/assets/up05
 | Archivo | Contenido |
 |---|---|
 | `funciones.js` | Catálogo `FN` con las 17 funciones de la cadena (enunciado, referencia y pruebas) y `CONSTANTES` |
-| `sintipos.js` | Quita las anotaciones de TypeScript para ejecutar el código del alumnado |
-| `core.js` | Motor común: pestañas, retos, punto de partida, guardado, informe. Incluye `pdf.js` en el marcador `/*PDF*/` |
-| `pdf.js` | Generación del informe en PDF |
+| `motor/sintipos.js` | Quita las anotaciones de TypeScript para ejecutar el código del alumnado |
+| `motor/core.js` | Motor común: pestañas, retos, punto de partida, guardado, informe. Incluye `pdf.js` en el marcador `/*PDF*/` |
+| `motor/pdf.js` | Generación del informe en PDF |
 | `comun.js` | Datos y casos compartidos por A05.02–A05.04 (8 eventos, buscador) |
 | `persistencia.js` | Aplicación con almacenamiento compartida por A05.03 y A05.04 |
 | `a0501.js` … `a0504.js` | Bloques y retos de cada laboratorio (`LAB`) |
-| `arranque.js` | Arranque del laboratorio; rota las opciones de los tests |
-| `base.css`, `extra.css` | Estilos del laboratorio |
+| `motor/arranque.js` | Arranque del laboratorio; rota las opciones de los tests |
+| `motor/base.css`, `motor/extra.css` | Estilos del laboratorio |
 | `fw-css.txt`, `fw-html.txt`, `fw-img.txt` | Página de FestWeb que se muestra en el laboratorio |
 | `imgs.py` | Variantes de las imágenes para los eventos nuevos (A05.02 en adelante) |
 
@@ -43,21 +43,6 @@ Orden de montaje del JavaScript: `funciones` + `sintipos` + `core` (con `pdf`) +
 - Cada uno exporta `FestWeb_UP05_Nombre_Apellido.json` (formato `festweb-up05`).
 - `LAB.necesita` indica qué actividades previas hacen falta y `LAB.cadena` qué funciones se heredan. El bloque «0. Punto de partida» permite partir del navegador, del archivo JSON o de la versión del profesorado.
 
-## Pruebas (`pruebas/`)
+## Pruebas
 
-Necesitan Google Chrome en la ruta de macOS. `runtest.sh` inyecta un script en el laboratorio, lo ejecuta en Chrome sin ventana e imprime el resultado:
-
-```bash
-pruebas/runtest.sh <laboratorio.html> <prueba.js>
-```
-
-| Prueba | Qué comprueba |
-|---|---|
-| `t-todo.js` | Resuelve todos los retos con la respuesta de referencia y genera informe y JSON |
-| `t-mal2.js` | Primero una respuesta incorrecta (debe fallar) y después la correcta |
-| `t-nav.js` | Partida desde el navegador. Con `PROF=<carpeta>` se comparte el perfil y se prueba la cadena completa |
-| `t-arch.js` | Carga del archivo JSON y rechazo de un archivo incompleto. Ejecutar con `VT=20000` |
-| `t-variantes-a0503.js`, `t-variantes-a0504.js` | Errores verosímiles que deben fallar con una pista |
-| `prueba-sintipos.js` | `node pruebas/prueba-sintipos.js`: la eliminación de tipos funciona con todas las referencias |
-
-`shot.sh <laboratorio.html> <script.js> <salida.png> [alto]` hace una captura de pantalla.
+Las pruebas están en `laboratorios/pruebas/` y se describen en el README general (`../README.md`).

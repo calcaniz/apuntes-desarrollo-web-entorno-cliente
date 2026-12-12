@@ -1,0 +1,85 @@
+<header class="cabecera">
+    <div class="contenedor cabecera__contenido">
+      <a class="marca" href="#inicio">FestWeb</a>
+      <p class="marca__lema">Encuentra tu próximo plan</p>
+      <nav class="navegacion" aria-label="Navegación principal">
+        <a href="#inicio">Inicio</a>
+        <a href="#eventos">Eventos</a>
+        <a href="#destacados">Destacados</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+    </div>
+  </header>
+  <main id="inicio">
+    <section id="eventos" class="seccion contenedor">
+      <header class="seccion__cabecera">
+        <div>
+          <p class="texto-secundario seccion__antetitulo">Selección de la semana</p>
+          <h2>Próximos eventos</h2>
+        </div>
+        <a class="enlace-secundario" href="#">Ver todos los eventos</a>
+      </header>
+      <div class="listado-eventos">
+        <article class="tarjeta tarjeta--destacada">
+          <img class="tarjeta__imagen" src="/imagenes/festival-mediterranea.svg"
+               alt="Escenario de un festival al atardecer">
+          <div class="tarjeta__contenido">
+            <p class="etiqueta etiqueta--musica">Música</p>
+            <h3>Festival Mediterránea</h3>
+            <p class="texto-secundario">18 de septiembre de 2026 · Parc Central</p>
+            <p>
+              Una jornada de música en directo con artistas emergentes y bandas
+              nacionales.
+            </p>
+            <div class="tarjeta__acciones">
+              <a class="boton boton--principal" href="#">Comprar entrada</a>
+              <a class="boton boton--secundario" href="#">Más información</a>
+            </div>
+          </div>
+        </article>
+        <article class="tarjeta">
+          <img class="tarjeta__imagen" src="/imagenes/funcion-inesperada.svg"
+               alt="Telón y focos de un escenario teatral">
+          <div class="tarjeta__contenido">
+            <p class="etiqueta etiqueta--teatro">Teatro</p>
+            <h3>La función inesperada</h3>
+            <p class="texto-secundario">25 de septiembre de 2026 · Teatre Principal</p>
+            <p>
+              Una comedia contemporánea en la que nada sucede como estaba
+              previsto.
+            </p>
+            <div class="tarjeta__acciones">
+              <a class="boton boton--principal" href="#">Comprar entrada</a>
+              <a class="boton boton--secundario" href="#">Más información</a>
+            </div>
+          </div>
+        </article>
+        <article class="tarjeta tarjeta--agotada">
+          <img class="tarjeta__imagen" src="/imagenes/carrera-nocturna.svg"
+               alt="Corredores participando en una carrera urbana nocturna">
+          <div class="tarjeta__contenido">
+            <p class="etiqueta etiqueta--deporte">Deporte</p>
+            <h3>Carrera nocturna</h3>
+            <p class="texto-secundario">3 de octubre de 2026 · Paseo de la Alameda</p>
+            <p>
+              Una carrera urbana de diez kilómetros por las principales avenidas
+              de València.
+            </p>
+            <p class="estado estado--agotado" role="status">Entradas agotadas</p>
+            <div class="tarjeta__acciones">
+              <button class="boton boton--desactivado" type="button" disabled>
+                No disponible
+              </button>
+              <a class="boton boton--secundario" href="#">Más información</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer class="pie">
+    <div class="contenedor pie__contenido">
+      <p><strong>FestWeb</strong> · Encuentra tu próximo plan</p>
+      <p class="pie__legal">Proyecto educativo de Desarrollo Web en Entorno Cliente.</p>
+    </div>
+  </footer>

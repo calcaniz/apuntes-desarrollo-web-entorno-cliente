@@ -1,4 +1,5 @@
 /* ================= Arranque ================= */
+fijarUnidad(LAB.unidad);
 /* las opciones de los tests se rotan para que la correcta no esté siempre en el mismo sitio */
 RETOS.forEach(r=>{if(r.tipo==="test"&&!r.fijo)r.preguntas=r.preguntas.map((q,i)=>{const n=q[1].length,k=(i*2+1)%n; return [q[0],q[1].map((x,j)=>q[1][(j+k)%n]),(q[2]-k+n)%n,q[3]];});});
 const porId=Object.fromEntries(RETOS.map(r=>[r.id,r]));
