@@ -1,0 +1,50 @@
+INHERIT: mkdocs.yml
+
+plugins:
+  - search:
+      lang: es
+
+  - print-site:
+      add_to_navigation: true
+      print_page_title: "Versión imprimible de la UP01"
+      print_page_basename: "imprimir-up01"
+
+      add_table_of_contents: true
+      toc_title: "Índice"
+      toc_depth: 2
+
+      enumerate_headings: false
+      enumerate_figures: false
+
+      add_cover_page: true
+      cover_page_template: "docs/assets/templates/portada-pdf.tpl"
+
+      add_print_site_banner: false
+      add_full_urls: false
+      include_css: true
+
+nav:
+  - UP01:
+      - 1. Relación Curricular: up01/01-index.md
+      - "Sesión 1 · Aplicaciones web y arquitectura":
+          - 2. Aplicaciones web: up01/02-aplicaciones-web.md
+          - 3. Arquitectura de una aplicación web: up01/03-arquitectura-aplicacion-web.md
+          - 4. Ejecución en cliente y en servidor: up01/04-ejecucion-cliente-servidor.md
+      - "Sesión 2 · El navegador y las tecnologías del cliente":
+          - 5. El navegador como entorno de ejecución: up01/05-navegador.md
+          - 6. Tecnologías del desarrollo en cliente: up01/06-tecnologias-cliente.md
+          - 7. Programación mediante guiones: up01/07-programacion-guiones.md
+      - "Sesión 3 · Integración y herramientas":
+          - 8. Integración de JavaScript en HTML: up01/08-integracion-javascript-html.md
+          - 9. Herramientas de desarrollo y prueba: up01/09-herramientas-desarrollo-prueba.md
+          - 10. Control de versiones con Git Flow: up01/10-git-flow.md
+
+
+extra:
+  generator: false
+
+  pdf:
+    modulo: "Desarrollo Web en Entorno Cliente"
+    codigo_up: "UP01"
+    titulo_up: "Arquitecturas y tecnologías de programación web en cliente"
+    curso: "2026-2027"

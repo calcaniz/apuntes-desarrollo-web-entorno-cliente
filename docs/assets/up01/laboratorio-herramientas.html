@@ -1,0 +1,1303 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio de herramientas · A01.03</title>
+<style>
+:root{
+  --principal:#ff9944; --secundario:#81501c; --claro:#fdf4e9; --borde:#d9c9b6;
+  --ok:#2e7d32; --okbg:#e8f5e9; --ko:#b3261e; --kobg:#fdecea; --texto:#2b2118; --gris:#6b6258;
+  --azul:#1565c0; --mono:Consolas,"Cascadia Code",Menlo,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--texto);background:#fff;font-size:15px;line-height:1.45}
+header{background:var(--secundario);color:#fff;padding:8px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;font-weight:600}
+header .prog{font-size:14px;display:flex;gap:10px;align-items:center}
+.barra{width:140px;height:8px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--principal);width:0;transition:width .3s}
+.aviso{background:#fff3cd;border-bottom:1px solid #e0b100;color:#5a4300;padding:5px 14px;font-size:13px}
+.senal{background:#e3f2fd;border-bottom:2px solid var(--azul);color:#0d3c6e;padding:6px 14px;font-size:14px;font-weight:600}
+main{display:grid;grid-template-columns:minmax(320px,44%) 1fr;gap:12px;padding:12px;align-items:start}
+@media (max-width:860px){main{grid-template-columns:1fr}}
+.col-izq{position:sticky;top:8px;display:flex;flex-direction:column;gap:10px}
+@media (max-width:860px){.col-izq{position:static}}
+.panel{border:1px solid var(--borde);border-radius:8px;background:#fff;overflow:hidden}
+.panel>h2,.panel>summary{margin:0;padding:6px 10px;font-size:13px;font-weight:600;background:var(--claro);color:var(--secundario);border-bottom:1px solid var(--borde);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.panel>summary{cursor:pointer;list-style:none}
+.panel>summary::-webkit-details-marker{display:none}
+.vista{overflow:auto;max-height:42vh;background:#eee}
+.vista.senalando{outline:3px solid var(--azul);outline-offset:-3px}
+.sizer{position:relative;width:100%}
+.lienzo{position:absolute;top:0;left:0;width:960px;transform-origin:0 0}
+.lienzo iframe{display:block;width:960px;border:0;background:#fff}
+.capa{position:absolute;inset:0;pointer-events:none}
+.capa div{position:absolute;border:3px solid var(--azul);background:rgba(21,101,192,.16);border-radius:4px}
+.capa div.sec{border:2px dashed #7b1fa2;background:rgba(123,31,162,.10)}
+.arbol{max-height:24vh;overflow:auto;font-family:var(--mono);font-size:12.5px;padding:6px 8px;line-height:1.5;white-space:pre}
+.arbol .n{display:block;cursor:default;border-radius:3px}
+.arbol.senalando .n{cursor:pointer}
+.arbol .n:hover{background:#f1e7fb}
+.arbol .n.hl{background:#d6e6fb;font-weight:700}
+.arbol .tag{color:#7a3e00}.arbol .id{color:#0b5cad}.arbol .cls{color:#2e7d32}.arbol .txt{color:#777}
+.consola{max-height:18vh;overflow:auto;font-family:var(--mono);font-size:12.5px;padding:4px 8px;background:#fbfbfb}
+.consola div{padding:2px 0;border-bottom:1px solid #eee;white-space:pre-wrap;word-break:break-word}
+.consola .err{color:#b3261e;background:#fff5f5}
+.consola .vacia{color:#999;border:0}
+.btn{font:inherit;border:1px solid #b9ad9f;background:#fff;border-radius:6px;padding:5px 12px;cursor:pointer;color:var(--texto)}
+.btn:hover{background:#f8f1e8}
+.btn.pri{background:var(--principal);border-color:var(--secundario);font-weight:700;color:#2b1a05}
+.btn.azul{background:#e3f2fd;border-color:var(--azul);color:#0d3c6e;font-weight:600}
+.btn.mini{font-size:12px;padding:2px 8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.tabs button{font:inherit;font-size:13.5px;border:1px solid var(--borde);background:#f6eee2;color:var(--secundario);padding:6px 10px;border-radius:6px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--secundario);color:#fff;border-color:var(--secundario);font-weight:600}
+.tabs button .c{font-size:12px;opacity:.85}
+.intro{background:var(--claro);border-left:4px solid var(--principal);padding:8px 12px;border-radius:4px;margin:0 0 10px;font-size:14px}
+.intro code,.fb code,.pista code,.reto p code,.experimento code{font-family:var(--mono);background:#f1e9dd;padding:0 4px;border-radius:3px}
+.reto{border:1px solid var(--borde);border-radius:8px;padding:10px;margin-bottom:10px}
+.req{background:#eef6ee;border:1px solid #9ccc9f;border-left:4px solid var(--ok);border-radius:6px;padding:6px 10px;margin:0 0 8px;font-size:13.5px}
+.req ul,.req ol{margin:4px 0 2px;padding-left:20px}.req li{margin:2px 0}
+.req code{font-family:var(--mono);background:#dcebdc;padding:0 4px;border-radius:3px}
+.req details{margin-top:4px}.req summary{cursor:pointer;color:#1b5e20;font-weight:600}
+.reto.ok{border-color:var(--ok);background:#fafdf9}
+.reto h3{margin:0 0 6px;font-size:14.5px;display:flex;justify-content:space-between;gap:8px}
+.reto h3 small{font-weight:400;color:var(--gris);font-size:12.5px;white-space:nowrap}
+.reto p{margin:4px 0 8px;font-size:14px}
+.codigo{font-family:var(--mono);font-size:13.5px;background:#1f1b16;color:#e8dfd2;border-radius:6px;padding:8px 10px;line-height:1.75;overflow-x:auto}
+.codigo .l{display:block;white-space:pre}
+.codigo .l.atenuada{color:#9c9184}
+.codigo .k{color:#f0a868}
+.codigo input{font-family:var(--mono);font-size:13.5px;background:#fff;color:#1f1b16;border:2px solid var(--principal);border-radius:4px;padding:1px 6px;width:16ch;min-width:9ch}
+.codigo input.ancho{width:46ch;max-width:100%}
+.codigo textarea{font-family:var(--mono);font-size:13.5px;background:#fff;color:#1f1b16;border:2px solid var(--principal);border-radius:4px;padding:6px 8px;width:100%;min-height:200px;resize:vertical;line-height:1.5;tab-size:2;white-space:pre}
+.codigo input:focus,.codigo textarea:focus{outline:2px solid #ffd4a8}
+.acc{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap}
+.fb{margin-top:8px;font-size:13.5px;border-radius:6px;padding:7px 10px}
+.fb.ok{background:var(--okbg);color:#1b5e20;border:1px solid var(--ok)}
+.fb.ko{background:var(--kobg);color:#7a1a14;border:1px solid var(--ko)}
+.fb.neutro{background:#f4f4f4;border:1px solid #ccc}
+.fb .res{font-family:var(--mono);display:block;margin-top:3px;word-break:break-word}
+.fb p{margin:4px 0}
+table.casos{border-collapse:collapse;width:100%;margin-top:6px;font-size:13px;background:#fff;color:var(--texto)}
+table.casos td{border-top:1px solid #e8e2da;padding:4px 6px;vertical-align:top}
+table.casos td:first-child{width:1.6em;font-weight:700}
+table.casos .bien{color:var(--ok)} table.casos .mal{color:var(--ko)}
+table.casos .obt{display:block;font-family:var(--mono);font-size:12.5px;color:#5c4f43;margin-top:2px;word-break:break-word}
+.pista{margin-top:8px;font-size:13.5px;background:#fff8e1;border:1px solid #e0b100;border-radius:6px;padding:7px 10px}
+.marcas{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.marcas span{border:1px solid #ccc;border-radius:99px;padding:3px 12px;font-size:13.5px;background:#fff}
+.marcas span.si{border-color:var(--ok);background:var(--okbg);color:#1b5e20;font-weight:600}
+.recorrido{border:1px solid #c9d3de;border-radius:8px;margin-bottom:10px;overflow:hidden}
+.recorrido b.cab{display:block;font-size:13px;background:#eef3f8;color:#2f4a63;padding:5px 10px;border-bottom:1px solid #c9d3de}
+.recorrido ol{margin:0;padding:8px 10px 8px 34px;font-family:var(--mono);font-size:13px}
+.recorrido li{padding:2px 4px;border-radius:4px;transition:background .2s}
+.recorrido li.act{background:#d6e6fb}
+.recorrido .et{font-family:system-ui,sans-serif;font-size:12.5px;font-weight:700;color:var(--azul);margin-left:6px}
+.recorrido .et.stop{color:var(--ko)}
+.recorrido .nota{padding:6px 10px;font-size:13.5px;border-top:1px solid #e3e8ee}
+.recorrido .vacio{padding:8px 10px;color:var(--gris);font-size:13.5px}
+.experimento{border:1px dashed #9aa5b1;border-radius:8px;padding:10px;margin:14px 0 10px;background:#fafbfc}
+.experimento h3{margin:0 0 6px;font-size:14.5px}
+.experimento label{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.experimento pre{font-family:var(--mono);font-size:12.5px;background:#1f1b16;color:#e8dfd2;border-radius:6px;padding:6px 8px;margin:8px 0 0;overflow-x:auto}
+.informe label{display:block;font-weight:600;margin:8px 0 4px}
+.informe input[type=text]{font:inherit;padding:6px 8px;border:1px solid #b9ad9f;border-radius:6px;width:100%;max-width:420px}
+table.res{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0}
+table.res th,table.res td{border-bottom:1px solid #eee;padding:4px 6px;text-align:left}
+table.res th{color:var(--secundario)}
+.arbol .inv{color:#b3261e;font-weight:700}
+.nota{font-size:13px;color:#6b6258;margin:0 0 10px}
+.ayuda{border:1px solid #c9d3de;border-radius:8px;margin:0 0 10px;background:#f7fafd}
+.ayuda summary{cursor:pointer;padding:6px 10px;font-size:13.5px;font-weight:600;color:#2f4a63}
+.ayuda .codigo{margin:0 10px 8px}
+.ayuda p{margin:0 10px 8px;font-size:13px}
+.nombre-pdf{font-family:var(--mono);background:#f4f4f4;border:1px solid #ccc;border-radius:6px;padding:6px 10px;margin:6px 0;word-break:break-all;font-size:13.5px}
+.consola .warn{color:#7a5200;background:#fff8e1}
+.panel-cadena{border:2px solid var(--principal);border-radius:8px;padding:10px 12px;background:#fffaf3;margin-bottom:10px;font-size:14px}
+.panel-cadena h2{margin:0 0 6px;font-size:15px;color:var(--secundario)}
+.panel-cadena ol{margin:6px 0 0;padding-left:20px}.panel-cadena li{margin-bottom:8px}
+.panel-cadena code{font-family:var(--mono);background:#f1e9dd;padding:0 4px;border-radius:3px}
+fieldset.preg{border:1px solid var(--borde);border-radius:6px;margin:0 0 8px;padding:6px 10px;font-size:14px}
+fieldset.preg legend{font-weight:600;padding:0 4px}
+fieldset.preg label{display:block;margin:3px 0;cursor:pointer}
+fieldset.preg code,table.clasif code{font-family:var(--mono);background:#f1e9dd;padding:0 4px;border-radius:3px}
+.explica{margin:4px 0 0;font-size:13px;color:#1b5e20}
+table.clasif{border-collapse:collapse;width:100%;font-size:13.5px;margin-bottom:6px}
+table.clasif td{border-top:1px solid #eee;padding:4px 6px;vertical-align:middle}
+table.clasif td:last-child{width:15em}
+table.clasif select{font:inherit;font-size:13px;width:100%;padding:2px}
+.almacen{max-height:16vh;overflow:auto;font-family:var(--mono);font-size:12px;padding:4px 8px;background:#fbfbfb}
+.almacen div{padding:2px 0;border-bottom:1px solid #eee;word-break:break-all}
+.almacen .clave{color:#0b5cad;font-weight:700}.almacen .valor{color:#333}.almacen .vacia{color:#999}
+.sintoma{display:block;background:#fdecea;border:1px solid #e6a49f;border-left:4px solid var(--ko);border-radius:6px;padding:6px 10px;margin:0 0 8px;font-size:13.5px}
+.sintoma code{font-family:var(--mono);background:#f8d7d4;padding:0 4px;border-radius:3px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔬 Laboratorio de herramientas · A01.03 · El repositorio de FestWeb</h1>
+  <div class="prog"><span id="progTxt">0 de 0 retos</span><div class="barra"><i id="progBar"></i></div></div>
+</header>
+<div class="aviso" id="avisoSto" hidden>El navegador no permite guardar el progreso. No cierres esta página hasta descargar el informe y el archivo del proyecto.</div>
+
+<main>
+  <div class="col-izq">
+    <div class="panel">
+      <h2>FestWeb <span><button class="btn mini" id="btnLimpiar">Quitar resaltado</button> <button class="btn mini" id="btnRestaurar" title="Vuelve al estado inicial y registra de nuevo el código del bloque">Reiniciar página</button></span></h2>
+      <div class="vista" id="vista"><div class="sizer" id="sizer"><div class="lienzo" id="lienzo"><iframe id="fw" title="Página de FestWeb"></iframe><div class="capa" id="capa"></div></div></div></div>
+    </div>
+    <details class="panel">
+      <summary>Árbol DOM del documento <span style="font-weight:400">▾</span></summary>
+      <div class="arbol" id="arbol"></div>
+    </details>
+    <details class="panel" open>
+      <summary>Consola <span><button class="btn mini" id="btnConsola">Limpiar</button></span></summary>
+      <div class="consola" id="consola"></div>
+    </details>
+  </div>
+
+  <div class="col-der">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div id="contenido"></div>
+  </div>
+</main>
+
+<script type="text/plain" id="fw-css">*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,"Times New Roman",serif;color:#2a2421;background:#f7f3ee;width:960px}
+a{color:inherit}
+.contenedor{width:100%;padding:0 28px}
+.cabecera{background:#2f2a4a;color:#fff}
+.cabecera__contenido{display:flex;align-items:center;gap:18px;padding-top:16px;padding-bottom:16px}
+.marca{font-size:26px;font-weight:700;text-decoration:none;letter-spacing:.5px;color:#ffd27a}
+.marca__lema{font-size:13px;text-transform:uppercase;letter-spacing:2px;opacity:.85;flex:1}
+.navegacion{display:flex;gap:18px}
+.navegacion a{text-decoration:none;font-size:15px}
+.seccion{padding-top:22px;padding-bottom:28px}
+.seccion__cabecera{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid #e2d8cc;padding-bottom:10px;margin-bottom:18px}
+.seccion__antetitulo{font-size:13px;text-transform:uppercase;letter-spacing:1.5px}
+.seccion__cabecera h2{font-size:26px;margin-top:4px}
+.texto-secundario{color:#7a6d62;font-size:14px}
+.enlace-secundario{font-size:14px;color:#9a3d1d}
+.listado-eventos{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tarjeta{background:#fff;border:1px solid #e2d8cc;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.tarjeta--destacada{border:2px solid #e0a33a;box-shadow:0 4px 14px rgba(224,163,58,.25)}
+.tarjeta--agotada{opacity:.75}
+.tarjeta__imagen{display:block;width:100%;height:150px;object-fit:cover;background:#ddd}
+.tarjeta__contenido{padding:14px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tarjeta__contenido h3{font-size:19px}
+.tarjeta__contenido p{font-size:14px;line-height:1.4}
+.etiqueta{display:inline-block;align-self:flex-start;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:3px 9px;border-radius:99px}
+.etiqueta--musica{background:#ffe7c2;color:#8a4b00}
+.etiqueta--teatro{background:#ead9ff;color:#5b2a91}
+.etiqueta--deporte{background:#d6f2df;color:#1d6b38}
+.estado{font-weight:700;color:#a21c1c}
+.tarjeta__acciones{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.boton{display:inline-block;font:inherit;font-size:13px;padding:7px 12px;border-radius:8px;text-decoration:none;border:1px solid transparent;cursor:pointer}
+.boton--principal{background:#9a3d1d;color:#fff}
+.boton--secundario{background:#fff;color:#9a3d1d;border-color:#9a3d1d}
+.boton--desactivado{background:#e6e0da;color:#8b8178;cursor:not-allowed}
+.mensaje{margin:0 28px 18px;padding:10px 14px;border-radius:8px;background:#fff8e6;border:1px solid #f0d9a0;font-size:14px;min-height:20px}
+.mensaje:empty{display:none}
+.pie{background:#2f2a4a;color:#ddd;padding:14px 0;font-size:13px}
+.pie__contenido{display:flex;justify-content:space-between}
+</script>
+<script type="text/plain" id="fw-html"><header class="cabecera">
+    <div class="contenedor cabecera__contenido">
+      <a class="marca" href="#inicio">FestWeb</a>
+      <p class="marca__lema">Encuentra tu próximo plan</p>
+      <nav class="navegacion" aria-label="Navegación principal">
+        <a href="#inicio">Inicio</a>
+        <a href="#eventos">Eventos</a>
+        <a href="#destacados">Destacados</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+    </div>
+  </header>
+  <main id="inicio">
+    <section id="eventos" class="seccion contenedor">
+      <header class="seccion__cabecera">
+        <div>
+          <p class="texto-secundario seccion__antetitulo">Selección de la semana</p>
+          <h2>Próximos eventos</h2>
+        </div>
+        <a class="enlace-secundario" href="#">Ver todos los eventos</a>
+      </header>
+      <div class="listado-eventos">
+        <article class="tarjeta tarjeta--destacada">
+          <img class="tarjeta__imagen" src="/imagenes/festival-mediterranea.svg"
+               alt="Escenario de un festival al atardecer">
+          <div class="tarjeta__contenido">
+            <p class="etiqueta etiqueta--musica">Música</p>
+            <h3>Festival Mediterránea</h3>
+            <p class="texto-secundario">18 de septiembre de 2026 · Parc Central</p>
+            <p>
+              Una jornada de música en directo con artistas emergentes y bandas
+              nacionales.
+            </p>
+            <div class="tarjeta__acciones">
+              <a class="boton boton--principal" href="#">Comprar entrada</a>
+              <a class="boton boton--secundario" href="#">Más información</a>
+            </div>
+          </div>
+        </article>
+        <article class="tarjeta">
+          <img class="tarjeta__imagen" src="/imagenes/funcion-inesperada.svg"
+               alt="Telón y focos de un escenario teatral">
+          <div class="tarjeta__contenido">
+            <p class="etiqueta etiqueta--teatro">Teatro</p>
+            <h3>La función inesperada</h3>
+            <p class="texto-secundario">25 de septiembre de 2026 · Teatre Principal</p>
+            <p>
+              Una comedia contemporánea en la que nada sucede como estaba
+              previsto.
+            </p>
+            <div class="tarjeta__acciones">
+              <a class="boton boton--principal" href="#">Comprar entrada</a>
+              <a class="boton boton--secundario" href="#">Más información</a>
+            </div>
+          </div>
+        </article>
+        <article class="tarjeta tarjeta--agotada">
+          <img class="tarjeta__imagen" src="/imagenes/carrera-nocturna.svg"
+               alt="Corredores participando en una carrera urbana nocturna">
+          <div class="tarjeta__contenido">
+            <p class="etiqueta etiqueta--deporte">Deporte</p>
+            <h3>Carrera nocturna</h3>
+            <p class="texto-secundario">3 de octubre de 2026 · Paseo de la Alameda</p>
+            <p>
+              Una carrera urbana de diez kilómetros por las principales avenidas
+              de València.
+            </p>
+            <p class="estado estado--agotado" role="status">Entradas agotadas</p>
+            <div class="tarjeta__acciones">
+              <button class="boton boton--desactivado" type="button" disabled>
+                No disponible
+              </button>
+              <a class="boton boton--secundario" href="#">Más información</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer class="pie">
+    <div class="contenedor pie__contenido">
+      <p><strong>FestWeb</strong> · Encuentra tu próximo plan</p>
+      <p class="pie__legal">Proyecto educativo de Desarrollo Web en Entorno Cliente.</p>
+    </div>
+  </footer>
+</script>
+<script type="application/json" id="fw-img">{"festival-mediterranea": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNDQwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+CiAgPHRpdGxlIGlkPSJ0aXRsZSI+RmVzdGl2YWwgTWVkaXRlcnLDoW5lYTwvdGl0bGU+CiAgPGRlc2MgaWQ9ImRlc2MiPkVzY2VuYXJpbyBkZSBtw7pzaWNhIGZyZW50ZSBhIHVuIGNpZWxvIGPDoWxpZG8gYWwgYXRhcmRlY2VyLjwvZGVzYz4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY2llbG8iIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMTgzMTUzIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC42MiIgc3RvcC1jb2xvcj0iI2UyNmQ1YSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmNjNjYiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNDQwIiBmaWxsPSJ1cmwoI2NpZWxvKSIvPgogIDxjaXJjbGUgY3g9IjY1MCIgY3k9IjEwNSIgcj0iNDYiIGZpbGw9IiNmZmRkOGEiIG9wYWNpdHk9Ii45Ii8+CiAgPHBhdGggZD0iTTAgMzQ1TDExNSAzMDBsMTEwIDQwIDEyMC03MiAxMjggNjQgMTE1LTQ1IDEzMiA2MCAxMDAtMjZ2MTE5SDB6IiBmaWxsPSIjMTAyNDNmIiBvcGFjaXR5PSIuNzIiLz4KICA8cmVjdCB4PSIyMTAiIHk9IjE4NSIgd2lkdGg9IjM4MCIgaGVpZ2h0PSIxNzAiIHJ4PSI4IiBmaWxsPSIjMTAyNDNmIi8+CiAgPHBhdGggZD0iTTE5MCAxODVoNDIwbC01NS01NUgyNDV6IiBmaWxsPSIjMjYzNDQyIi8+CiAgPHJlY3QgeD0iMjY1IiB5PSIyMjUiIHdpZHRoPSIyNzAiIGhlaWdodD0iMTAwIiBmaWxsPSIjZTI2ZDVhIi8+CiAgPGNpcmNsZSBjeD0iMzMwIiBjeT0iMjcwIiByPSIyMyIgZmlsbD0iI2ZmY2M2NiIvPgogIDxjaXJjbGUgY3g9IjQwMCIgY3k9IjI3MCIgcj0iMjMiIGZpbGw9IiNmNWYyZWQiLz4KICA8Y2lyY2xlIGN4PSI0NzAiIGN5PSIyNzAiIHI9IjIzIiBmaWxsPSIjZmZjYzY2Ii8+CiAgPGcgZmlsbD0iIzE4MzE1MyI+CiAgICA8Y2lyY2xlIGN4PSI3MCIgY3k9IjM4MCIgcj0iMjAiLz48Y2lyY2xlIGN4PSIxMjAiIGN5PSIzNzQiIHI9IjI0Ii8+PGNpcmNsZSBjeD0iMTc1IiBjeT0iMzg2IiByPSIxOCIvPgogICAgPGNpcmNsZSBjeD0iNjM1IiBjeT0iMzgwIiByPSIyMiIvPjxjaXJjbGUgY3g9IjY5MCIgY3k9IjM3MyIgcj0iMjUiLz48Y2lyY2xlIGN4PSI3NDYiIGN5PSIzODQiIHI9IjE4Ii8+CiAgPC9nPgo8L3N2Zz4K", "funcion-inesperada": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNDQwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+CiAgPHRpdGxlIGlkPSJ0aXRsZSI+TGEgZnVuY2nDs24gaW5lc3BlcmFkYTwvdGl0bGU+CiAgPGRlc2MgaWQ9ImRlc2MiPlRlbG9uZXMgcm9qaXpvcyB5IGZvY29zIGlsdW1pbmFuZG8gdW4gZXNjZW5hcmlvIGRlIHRlYXRyby48L2Rlc2M+CiAgPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSI0NDAiIGZpbGw9IiMxODMxNTMiLz4KICA8cGF0aCBkPSJNMCAwaDI0NWMtMTYgMTI4LTI2IDI2NyAxNSA0NDBIMHoiIGZpbGw9IiM5ZTQwMzIiLz4KICA8cGF0aCBkPSJNODAwIDBINTU1YzE2IDEyOCAyNiAyNjctMTUgNDQwaDI2MHoiIGZpbGw9IiM5ZTQwMzIiLz4KICA8cGF0aCBkPSJNMCAwaDgwMHY4NWMtMTcwIDQyLTI3NSAzNy00MDAtNkMyNzUgMTIyIDE3MCAxMjcgMCA4NXoiIGZpbGw9IiNiOTRkM2MiLz4KICA8cGF0aCBkPSJNMjg1IDBsMTA1IDI4NWgyMEw1MTUgMHoiIGZpbGw9IiNmZmRmOWIiIG9wYWNpdHk9Ii4yOCIvPgogIDxlbGxpcHNlIGN4PSI0MDAiIGN5PSIzNTUiIHJ4PSIyMTAiIHJ5PSI0NSIgZmlsbD0iI2ZmY2M2NiIgb3BhY2l0eT0iLjQ4Ii8+CiAgPHJlY3QgeD0iMTgwIiB5PSIzNDgiIHdpZHRoPSI0NDAiIGhlaWdodD0iMTgiIHJ4PSI5IiBmaWxsPSIjMTAyNDNmIi8+CiAgPGcgZmlsbD0iI2Y1ZjJlZCI+CiAgICA8Y2lyY2xlIGN4PSIzNjUiIGN5PSIzMDUiIHI9IjIyIi8+PHBhdGggZD0iTTM0MiAzNDZxMjMtNTYgNDYgMHoiLz4KICAgIDxjaXJjbGUgY3g9IjQzNSIgY3k9IjMwNSIgcj0iMjIiLz48cGF0aCBkPSJNNDEyIDM0NnEyMy01NiA0NiAweiIvPgogIDwvZz4KPC9zdmc+Cg==", "carrera-nocturna": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNDQwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUgZGVzYyI+CiAgPHRpdGxlIGlkPSJ0aXRsZSI+Q2FycmVyYSBub2N0dXJuYTwvdGl0bGU+CiAgPGRlc2MgaWQ9ImRlc2MiPlNpbHVldGFzIGRlIGNvcnJlZG9yZXMgZW4gdW5hIGF2ZW5pZGEgaWx1bWluYWRhIGR1cmFudGUgbGEgbm9jaGUuPC9kZXNjPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJub2NoZSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxMDI0M2YiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMzE1NzdhIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjQ0MCIgZmlsbD0idXJsKCNub2NoZSkiLz4KICA8Y2lyY2xlIGN4PSI2NjUiIGN5PSI4MCIgcj0iMzgiIGZpbGw9IiNmZmRmOWIiLz4KICA8ZyBmaWxsPSIjZmZjYzY2IiBvcGFjaXR5PSIuNzgiPgogICAgPGNpcmNsZSBjeD0iOTUiIGN5PSIxNTAiIHI9IjciLz48Y2lyY2xlIGN4PSIxODUiIGN5PSIxMTUiIHI9IjUiLz48Y2lyY2xlIGN4PSIzMDUiIGN5PSIxNDUiIHI9IjYiLz4KICAgIDxjaXJjbGUgY3g9IjUyMCIgY3k9IjEyMCIgcj0iNSIvPjxjaXJjbGUgY3g9IjczMCIgY3k9IjE1NSIgcj0iNyIvPgogIDwvZz4KICA8cGF0aCBkPSJNMjY1IDQ0MGwxMDUtMjMwaDYwbDEwNSAyMzB6IiBmaWxsPSIjMjYzNDQyIi8+CiAgPHBhdGggZD0iTTM5MiAyMzVoMTZ2NThoLTE2em0wIDk0aDE2djUyaC0xNnptMCA4MmgxNnYyOWgtMTZ6IiBmaWxsPSIjZjVmMmVkIiBvcGFjaXR5PSIuOCIvPgogIDxnIHN0cm9rZT0iI2UyNmQ1YSIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIj4KICAgIDxjaXJjbGUgY3g9IjMwMCIgY3k9IjIyMCIgcj0iMTgiIGZpbGw9IiNlMjZkNWEiIHN0cm9rZT0ibm9uZSIvPgogICAgPHBhdGggZD0iTTMwMCAyNDVsLTE4IDcwbTE4LTUyIDQ4IDI1bS01OSAyOC0zOCA2Mm00Mi02MSA1MiA1MSIvPgogICAgPGNpcmNsZSBjeD0iNTAwIiBjeT0iMjA1IiByPSIxOCIgZmlsbD0iI2UyNmQ1YSIgc3Ryb2tlPSJub25lIi8+CiAgICA8cGF0aCBkPSJNNTAwIDIzMGwyMiA3MG0tMTQtNDgtNTMgMzBtNjcgMTggNDUgNjBtLTQ0LTU4LTQ5IDY5Ii8+CiAgPC9nPgogIDxnIGZpbGw9IiMxODMxNTMiPjxyZWN0IHg9IjAiIHk9IjMwNSIgd2lkdGg9IjIwNSIgaGVpZ2h0PSIxMzUiLz48cmVjdCB4PSI2MDAiIHk9IjI5MCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIxNTAiLz48L2c+Cjwvc3ZnPgo="}</script>
+<script>
+(function(){
+"use strict";
+/* ================= Piezas comunes de los laboratorios de la UP01 =================
+   La UP01 no programa funciones encadenadas: los retos son de clasificar, test, huecos
+   y pequeños programas o secuencias de comandos con su propio comprobador. */
+const FN={}, CONSTANTES="", CASOS={}, AYUDA={};
+const programa=()=>"";
+
+/* normaliza una respuesta corta: espacios, comillas y mayúsculas no importan */
+const normR=s=>String(s||"").trim().replace(/^["'`]|["'`]$/g,"").replace(/\s+/g," ").toLowerCase();
+
+/* comprobador de huecos: cada hueco tiene una descripción y las respuestas que se aceptan
+   (texto o función que recibe la respuesta normalizada). «ayuda» recibe la lista y devuelve un consejo. */
+function chkHuecos(defs,ayuda){
+  return function(v){
+    const lista=defs.map((d,i)=>{
+      const r=normR(v[i]);
+      const ok=typeof d.acepta==="function"?d.acepta(r):d.acepta.map(normR).includes(r);
+      return {desc:(i+1)+". "+d.desc,ok,obt:ok?"":"has escrito «"+v[i]+"»"};
+    });
+    const ok=lista.every(x=>x.ok), extra=!ok&&ayuda?ayuda(lista,v.map(normR)):"";
+    return {ok,html:(ok?"Correcto: todas las respuestas son correctas.":lista.filter(x=>x.ok).length+" de "+lista.length+" correctas. Revisa las marcadas con ✖.")+(extra?"<p>"+extra+"</p>":"")+tablaCasos(lista)};
+  };
+}
+
+/* ejecuta un programa de la persona con una consola propia y devuelve las líneas mostradas */
+function ejecutarPrograma(codigo,entradas){
+  const salida=[], cola=(entradas||[]).slice();
+  const out=t=>(...a)=>salida.push({t,txt:a.map(x=>typeof x==="string"?x:texto(x)).join(" ")});
+  const con={log:out("log"),info:out("log"),warn:out("warn"),error:out("error")};
+  const pedir=()=>cola.length?String(cola.shift()):null;
+  try{
+    new (win().Function)("console","prompt","alert",'"use strict";\n'+codigo)(con,pedir,()=>{});
+    return {ok:true,salida};
+  }catch(e){return {ok:false,err:e,salida};}
+}
+
+/* salida de un programa, para mostrarla en la respuesta del reto */
+function htmlSalida(salida){
+  return '<p style="margin-top:8px"><b>Salida del programa en la consola:</b></p><div class="codigo">'+
+    (salida.length?salida.slice(0,40).map(x=>'<span class="l'+(x.t==="error"?" err":"")+'">'+(x.t==="error"?"✖ ":x.t==="warn"?"⚠ ":"")+esc(x.txt)+'</span>').join("")+(salida.length>40?'<span class="l atenuada">… y '+(salida.length-40)+' líneas más</span>':""):'<span class="l atenuada">(no ha mostrado nada)</span>')+'</div>';
+}
+/* ================= Quitar los tipos de TypeScript =================
+   Cubre lo que se escribe en los cuerpos de las funciones de la unidad: anotaciones de variables
+   y parámetros, tipos de retorno (también predicados «x is T»), genéricos en llamadas, «as», «satisfies» y «!». */
+function quitarTipoParametros(lista){
+  /* separa por comas de primer nivel y quita «: tipo» y «?» de cada parámetro, conservando los valores por defecto */
+  const partes=[]; let prof=0, act="";
+  for(const ch of lista){
+    if("([{<".includes(ch))prof++;
+    else if(")]}>".includes(ch))prof--;
+    if(ch===","&&prof===0){partes.push(act); act="";} else act+=ch;
+  }
+  partes.push(act);
+  return partes.map(p=>{
+    const m=p.match(/^(\s*(?:\.\.\.)?\s*(?:[\w$]+|\{[^}]*\}|\[[^\]]*\]))\s*\??\s*(?::\s*([^=]+?))?(\s*=[\s\S]*)?\s*$/);
+    return m?m[1]+(m[3]||""):p;
+  }).join(",");
+}
+function sinTipos(c){
+  let s=String(c);
+  s=s.replace(/^\s*import\s+type\b[^\n]*\n?/gm,"");
+  /* genéricos en llamadas y constructores: new Set<string>(), lista.reduce<number>(), querySelector<HTMLElement>() */
+  const T="(?:[A-Z][\\w.]*|string|number|boolean|unknown|any|null|undefined)(?:\\s*\\[\\])*";
+  s=s.replace(new RegExp("([\\w$\\]\\)])\\s*<\\s*"+T+"(?:\\s*[|,]\\s*"+T+")*\\s*>(?=\\s*\\()","g"),"$1");
+  /* «as Tipo», «as const», «satisfies Tipo» */
+  s=s.replace(/\s+(?:as|satisfies)\s+(?:const\b|readonly\s+)?(?:[A-Za-z_$][\w.$]*)(?:\s*<[^<>;\n]*>)?(?:\s*\[\])*(?:\s*\|\s*[A-Za-z_$][\w.$]*(?:\[\])*)*/g,"");
+  /* parámetros tipados de funciones flecha y tipo de retorno: (a: T, b: U = 1): R => */
+  s=s.replace(/\(([^()]*)\)\s*(?::\s*([^=;{}()]+?|[\w$]+\s+is\s+[^=;{}()]+?))?\s*=>/g,(m,ps)=>"("+quitarTipoParametros(ps)+") =>");
+  /* function nombre(a: T): R { */
+  s=s.replace(/\bfunction(\s+[\w$]+)?\s*\(([^()]*)\)\s*(?::\s*[^{;]+?)?\s*\{/g,(m,n,ps)=>"function"+(n||"")+"("+quitarTipoParametros(ps)+") {");
+  /* const x: T = …   let x: T;   const [a, b]: T = … */
+  s=s.replace(/\b(const|let|var)\s+([\w$]+|\[[^\]]*\]|\{[^}]*\})\s*:\s*[^=;]+?(?=\s*[=;])/g,"$1 $2");
+  /* catch (e: unknown) */
+  s=s.replace(/catch\s*\(\s*([\w$]+)\s*:\s*[\w$]+\s*\)/g,"catch ($1)");
+  /* operador «!» de no nulo */
+  s=s.replace(/([\w$)\]])!(?=[.;,)\s\]])/g,"$1");
+  return s;
+}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const nb=s=>typeof s==="string"?s.replace(/[  ]/g," "):s;
+function ahora(){const d=new Date(),z=n=>(n<10?"0":"")+n; return z(d.getDate())+"/"+z(d.getMonth()+1)+"/"+d.getFullYear()+" "+z(d.getHours())+":"+z(d.getMinutes());}
+function norm(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]/g,"");}
+function nombreBase(a){const p=String(a||"").trim().split(/\s+/).filter(Boolean); return p.length<2?null:norm(p[0])+"_"+norm(p.slice(1).join(""));}
+
+/* ================= Estado y almacenamiento del laboratorio ================= */
+let stoOk=true, mem=null;
+function cargar(){
+  let o=null;
+  try{const s=localStorage.getItem(LAB.KEY); if(s)o=JSON.parse(s);}catch(e){stoOk=false;}
+  if(!o)o=mem||{};
+  o.alumno=o.alumno||""; o.retos=o.retos||{}; o.libre=o.libre||0;
+  if(o.proyecto===undefined)o.proyecto=null; o.origen=o.origen||"";
+  return o;
+}
+function guardar(o){
+  mem=o;
+  try{localStorage.setItem(LAB.KEY,JSON.stringify(o));}catch(e){stoOk=false; $("avisoSto").hidden=false;}
+  try{
+    const p=leerProyecto()||{};
+    if(o.proyecto)Object.keys(o.proyecto).forEach(k=>{if(!p[k])p[k]=o.proyecto[k];});
+    Object.assign(p,parteProyecto(o),{formato:FORMATO,version:1});
+    if(o.alumno.trim())p.alumno=o.alumno.trim();
+    localStorage.setItem(PROY_KEY,JSON.stringify(p));
+  }catch(e){}
+}
+function upd(fn){const o=cargar(); fn(o); guardar(o); return o;}
+function estado(o,id){return o.retos[id]||{n:0,ok:false,resp:"",ultima:"",pista:false};}
+function tocar(id,fn){return upd(o=>{const e=o.retos[id]||(o.retos[id]={n:0,ok:false,resp:"",ultima:"",pista:false}); fn(e);});}
+
+/* ================= Página de FestWeb ================= */
+const frame=$("fw");
+const IMGS=JSON.parse($("fw-img").textContent);
+const cssImg=Object.keys(IMGS).map(k=>'img[src="/imagenes/'+k+'.svg"]{content:url("'+IMGS[k]+'");background:url("'+IMGS[k]+'") center/cover no-repeat;color:transparent}').join("\n");
+const win=()=>frame.contentWindow, doc=()=>frame.contentDocument;
+let cuerpo0=null, nodos=[];
+const ENV={n:0,cancelado:null,recarga:false,reportado:0};
+let enPruebas=false;
+function montarPagina(){
+  const FW_CSS=$("fw-css").textContent+(typeof CSS_FESTWEB==="string"?CSS_FESTWEB:"");
+  const FW_BODY=typeof paginaFestWeb==="function"?paginaFestWeb($("fw-html").textContent):$("fw-html").textContent;
+  return new Promise(res=>{
+    frame.onload=()=>{
+      const d=doc(), w=win();
+      cuerpo0=d.body.cloneNode(true);
+      d.addEventListener("click",ev=>{const a=ev.target.closest&&ev.target.closest("a"); if(a)ev.preventDefault(); setTimeout(refrescar,0);},true);
+      d.addEventListener("input",()=>setTimeout(refrescar,0),true);
+      d.addEventListener("change",()=>setTimeout(refrescar,0),true);
+      /* último manejador del envío: si nadie lo ha cancelado, lo cancela el laboratorio (si no, la página se recargaría) */
+      w.addEventListener("submit",ev=>{
+        ev.target.addEventListener("submit",e2=>{
+          ENV.n++; ENV.cancelado=e2.defaultPrevented;
+          if(!e2.defaultPrevented){e2.preventDefault(); ENV.recarga=true; if(!enPruebas)registrar("error",["El formulario se ha enviado sin preventDefault(): la página se habría recargado y se perdería todo."]);}
+          setTimeout(refrescar,0);
+        },{once:true});
+      },true);
+      w.addEventListener("error",ev=>{registrar("error",[(ev.error&&ev.error.name?ev.error.name+": ":"")+(ev.error&&ev.error.message||ev.message)]); ev.preventDefault();});
+      const rep=w.HTMLFormElement.prototype.reportValidity, foco=w.HTMLElement.prototype.focus;
+      w.HTMLFormElement.prototype.reportValidity=function(){ENV.reportado++; return enPruebas?this.checkValidity():rep.call(this);};
+      w.HTMLElement.prototype.focus=function(){ if(!enPruebas)return foco.apply(this,arguments); };
+      ajustar(); pintarArbol(); res();
+    };
+    frame.srcdoc='<!doctype html><html lang="es"><head><meta charset="utf-8"><title>FestWeb · Próximos eventos</title><style>'+FW_CSS+'\nbody{min-height:0}\n'+cssImg+'</style></head><body>'+FW_BODY+'</body></html>';
+  });
+}
+function reiniciar(){ doc().body.replaceWith(cuerpo0.cloneNode(true)); }
+function refrescar(){ ajustar(); pintarArbol(); pintarConsola(); pintarAlmacen(); }
+function ajustar(){
+  const d=doc(); if(!d||!d.documentElement)return;
+  frame.style.height="300px";
+  const h=Math.max(d.documentElement.scrollHeight,d.body?d.body.scrollHeight:0);
+  frame.style.height=h+"px";
+  const s=$("vista").clientWidth/960;
+  $("lienzo").style.transform="scale("+s+")";
+  $("sizer").style.height=(h*s)+"px";
+}
+function etiqueta(el){
+  if(el===null)return "null";
+  if(el===undefined)return "undefined";
+  if(el.nodeType===3)return '#text "'+el.textContent.trim().slice(0,30)+'"';
+  if(el.nodeType!==1)return String(el);
+  let t="<"+el.tagName.toLowerCase();
+  if(el.id)t+="#"+el.id;
+  if(el.classList&&el.classList.length)t+="."+Array.from(el.classList).join(".");
+  return t+">";
+}
+function pintarArbol(){
+  const d=doc(); nodos=[]; let html="";
+  (function rec(el,niv){
+    const i=nodos.push(el)-1;
+    let linea=" ".repeat(niv*2)+'&lt;<span class="tag">'+el.tagName.toLowerCase()+'</span>';
+    if(el.id)linea+=' <span class="id">#'+esc(el.id)+'</span>';
+    if(el.classList.length)linea+=' <span class="cls">.'+esc(Array.from(el.classList).join("."))+'</span>';
+    for(const a of el.attributes){if(a.name.startsWith("data-")||a.name==="aria-pressed")linea+=' <span class="txt">'+esc(a.name)+'="'+esc(a.value)+'"</span>';}
+    if(el.willValidate&&!el.validity.valid)linea+=' <span class="inv">:invalid</span>';
+    linea+="&gt;";
+    if(!el.children.length){const tx=el.textContent.trim(); if(tx)linea+=' <span class="txt">'+esc(tx.slice(0,34))+(tx.length>34?"…":"")+'</span>';}
+    html+='<span class="n" data-i="'+i+'">'+linea+'</span>';
+    for(const h of el.children)if(h.tagName!=="SCRIPT")rec(h,niv+1);
+  })(d.body,0);
+  const a=$("arbol"), top=a.scrollTop; a.innerHTML=html; a.scrollTop=top;
+}
+function resaltar(lista,sec){
+  const capa=$("capa");
+  if(!sec){capa.innerHTML=""; document.querySelectorAll("#arbol .n.hl").forEach(n=>n.classList.remove("hl"));}
+  else capa.querySelectorAll(".sec").forEach(n=>n.remove());
+  let primero=null;
+  (lista||[]).forEach(el=>{
+    if(!el||el.nodeType!==1||!el.isConnected)return;
+    const r=el.getBoundingClientRect(), b=document.createElement("div");
+    if(sec)b.className="sec";
+    b.style.left=r.left+"px"; b.style.top=r.top+"px"; b.style.width=r.width+"px"; b.style.height=r.height+"px";
+    capa.appendChild(b);
+    if(!sec){
+      const i=nodos.indexOf(el); const ln=i>=0?document.querySelector('#arbol .n[data-i="'+i+'"]'):null;
+      if(ln){ln.classList.add("hl"); if(!primero)primero={r,ln};}
+    }
+  });
+  if(primero){
+    const s=$("vista").clientWidth/960, v=$("vista"), y=primero.r.top*s;
+    if(y<v.scrollTop||y>v.scrollTop+v.clientHeight-60)v.scrollTop=Math.max(0,y-40);
+    const a=$("arbol"), t=primero.ln.offsetTop-a.offsetTop;
+    if(t<a.scrollTop||t>a.scrollTop+a.clientHeight-20)a.scrollTop=Math.max(0,t-40);
+  }
+}
+
+/* ================= Almacenamiento simulado (localStorage y sessionStorage del programa) ================= */
+class Almacen{
+  constructor(){this.d=new Map();}
+  get length(){return this.d.size;}
+  key(i){return Array.from(this.d.keys())[i]??null;}
+  getItem(k){k=String(k); return this.d.has(k)?this.d.get(k):null;}
+  setItem(k,v){this.d.set(String(k),String(v));}
+  removeItem(k){this.d.delete(String(k));}
+  clear(){this.d.clear();}
+}
+let ALM={local:new Almacen(),sesion:new Almacen()};
+const nuevoAlm=()=>({local:new Almacen(),sesion:new Almacen()});
+function pintarAlmacen(){
+  const p=$("almacen"); if(!p)return;
+  const fila=(tipo,a)=>{const ks=Array.from(a.d.keys()); return ks.length?ks.map(k=>'<div><span class="clave">'+tipo+' · '+esc(k)+'</span> <span class="valor">'+esc(a.d.get(k))+'</span></div>').join(""):'<div class="vacia">'+tipo+': sin datos.</div>';};
+  p.innerHTML=fila("localStorage",ALM.local)+fila("sessionStorage",ALM.sesion);
+}
+
+/* ================= Consola ================= */
+let LOG=[], pendiente=false;
+function texto(v){
+  if(v&&v.nodeType)return etiqueta(v);
+  if(typeof v==="string")return v;
+  if(v===undefined)return "undefined";
+  try{return typeof v==="object"?JSON.stringify(v):String(v);}catch(e){return String(v);}
+}
+function registrar(tipo,args){LOG.push({t:tipo,a:args}); if(!pendiente){pendiente=true; setTimeout(()=>{pendiente=false; pintarConsola();},0);}}
+const consolaFalsa={log:(...a)=>registrar("log",a),info:(...a)=>registrar("log",a),warn:(...a)=>registrar("warn",a),error:(...a)=>registrar("error",a),
+  table:(t)=>registrar("log",["(tabla) "+texto(t)]),group:(...a)=>registrar("log",["▼ "+a.map(texto).join(" ")]),groupEnd:()=>{},assert:(c,...a)=>{if(!c)registrar("error",["Assertion failed: "+a.map(texto).join(" ")]);}};
+function pintarConsola(){
+  const c=$("consola");
+  c.innerHTML=LOG.length?LOG.slice(-60).map(x=>'<div class="'+(x.t==="error"?"err":x.t==="warn"?"warn":"")+'">'+(x.t==="error"?"✖ ":x.t==="warn"?"⚠ ":"")+esc(x.a.map(texto).join(" "))+'</div>').join(""):'<div class="vacia">Sin mensajes.</div>';
+  c.scrollTop=c.scrollHeight;
+}
+const erroresLog=l=>l.filter(x=>x.t==="error").map(x=>x.a.map(texto).join(" "));
+
+/* ================= Código del alumnado y de referencia ================= */
+const H="\u0000";
+function leerGuardado(r,s){ if(!s)return null; if(r.tipo==="editor"||r.tipo==="texto")return s; try{const a=JSON.parse(s); return Array.isArray(a)?a:null;}catch(x){return null;} }
+/* cuerpo de una función: la de este laboratorio (indicada, resuelta o de referencia) o la de un laboratorio anterior (del proyecto o de referencia) */
+function cuerpo(o,id,sobre){
+  if(sobre&&sobre[id]!==undefined)return sobre[id];
+  if(LAB.propias.includes(id)){const e=estado(o,id); return (e.ok&&e.resp)||FN[id].ref;}
+  const p=o&&o.proyecto&&o.proyecto[FN[id].lab];
+  return (p&&p.codigo&&p.codigo[id])||FN[id].ref;
+}
+function origenFuncion(o,id){
+  if(LAB.propias.includes(id))return estado(o,id).ok?"tuya":"de referencia";
+  const p=o&&o.proyecto&&o.proyecto[FN[id].lab];
+  return p&&p.codigo&&p.codigo[id]?"tuya ("+NOMBRE_LAB(FN[id].lab)+")":"de referencia";
+}
+function todasLasFunciones(){return LAB.cadena.concat(LAB.propias);}
+function libreria(o,sobre){
+  return CONSTANTES+todasLasFunciones().map(id=>FN[id].js+"\n"+sinTipos(cuerpo(o,id,sobre))+"\n};\n").join("");
+}
+/* valores de un reto de huecos: indicados, resueltos o de referencia */
+function huecos(o,id,sobre){
+  if(sobre&&sobre[id]!==undefined)return sobre[id];
+  const r=porId[id], e=estado(o,id), v=e.ok?leerGuardado(r,e.resp):null;
+  return v||r.ref;
+}
+const O_VACIO={retos:{},proyecto:null,alumno:"",libre:0};
+let PRE="";
+function ejecutar(codigo,alm){
+  if(alm)ALM=alm;
+  reiniciar(); LOG=[];
+  try{ new (win().Function)("console","localStorage","sessionStorage",'"use strict";\n'+codigo)(consolaFalsa,ALM.local,ALM.sesion); return {ok:true}; }
+  catch(e){ return {ok:false,err:e}; }
+  finally{ ajustar(); pintarArbol(); pintarAlmacen(); }
+}
+function mensajeError(e){
+  const n=e&&e.name||"Error", m=e&&e.message||String(e);
+  let ayuda="";
+  if(n==="ReferenceError")ayuda=" Estás usando un nombre que no existe: revisa los nombres de las variables, de los parámetros y de las funciones.";
+  else if(n==="SyntaxError")ayuda=" Revisa comillas, paréntesis y llaves. Recuerda que solo debes escribir el cuerpo de la función.";
+  else if(n==="TypeError")ayuda=" Estás usando una propiedad o un método sobre un valor que no lo tiene (quizá undefined o null).";
+  return "<b>"+esc(n)+":</b> "+esc(m)+"."+ayuda;
+}
+function describir(v){
+  if(v===null)return "null";
+  if(v===undefined)return "undefined";
+  if(typeof v==="string")return JSON.stringify(v);
+  if(typeof v==="number"||typeof v==="boolean")return String(v);
+  if(Array.isArray(v)&&v.length&&v.every(x=>x&&typeof x==="object"&&"nombre" in x))return "["+v.map(x=>x.nombre).join(", ")+"]";
+  if(typeof v==="object"&&typeof v.length==="number"&&(typeof v.item==="function"||Array.isArray(v))){const a=Array.from(v); return (Array.isArray(v)?"Array":"NodeList")+"("+a.length+") [ "+a.slice(0,8).map(x=>x&&x.nodeType?etiqueta(x):JSON.stringify(x)).join(", ")+(a.length>8?", …":"")+" ]";}
+  if(v&&v.nodeType)return etiqueta(v);
+  if(typeof v==="function")return "ƒ "+(v.name||"función")+"()";
+  try{return JSON.stringify(v);}catch(e){return String(v);}
+}
+const iguales=(a,b)=>typeof b==="object"&&b!==null?JSON.stringify(a)===JSON.stringify(b):typeof a===typeof b&&nb(a)===b;
+
+/* ================= Pruebas de las funciones ================= */
+function cargarFunciones(o,id,v,alm){
+  const sobre={}; sobre[id]=v;
+  const codigo=libreria(o,sobre)+"return { "+todasLasFunciones().map(f=>FN[f].nombre).join(", ")+" };";
+  return new (win().Function)("localStorage","sessionStorage",'"use strict";\n'+codigo)(alm.local,alm.sesion);
+}
+/* cada caso: [descripción, función que llama (F, almacenamiento), valor esperado, preparación opcional del almacenamiento] */
+function probarFuncion(id,v){
+  const o=cargar();
+  const lista=CASOS[id].map(([desc,llamar,esp,preparar])=>{
+    const alm=nuevoAlm(); if(preparar)preparar(alm);
+    let F, obt, err=null;
+    try{ F=cargarFunciones(o,id,v,alm); }catch(e){ return {desc,ok:false,obt:e.name+": "+e.message,err:e,sintaxis:true}; }
+    try{ obt=llamar(F,alm); }catch(e){ err=e; }
+    const ok=!err&&iguales(obt,esp);
+    return {desc:desc+" → "+describir(esp),ok,obt:err?(err.name+": "+err.message):describir(obt),valor:obt,err};
+  });
+  if(lista.length&&lista[0].sintaxis)return {ok:false,html:mensajeError(lista[0].err),lista:null};
+  return {ok:lista.every(x=>x.ok),lista};
+}
+function chkFuncion(id){
+  return function(v){
+    const r=probarFuncion(id,v);
+    if(!r.lista)return {ok:false,html:r.html};
+    const extra=r.ok||!AYUDA[id]?"":AYUDA[id](r.lista,v);
+    return {ok:r.ok,html:(r.ok?"Correcto: devuelve el resultado esperado en todas las llamadas.":"Todavía no devuelve el resultado esperado en todas las llamadas.")+(extra?"<p>"+extra+"</p>":"")+tablaCasos(r.lista)};
+  };
+}
+let CODIGO_ACTUAL="";
+/* vuelve a ejecutar el programa sin borrar el almacenamiento: simula recargar la página */
+function recargar(){ const r=ejecutar(CODIGO_ACTUAL); if(!r.ok)throw r.err; }
+function correrCasos(codigo,casos){
+  const lista=[];
+  enPruebas=true; CODIGO_ACTUAL=codigo;
+  try{
+    for(const c of casos){
+      const alm=nuevoAlm(); if(c.preparar)c.preparar(alm);
+      const r=ejecutar(codigo,alm);
+      if(!r.ok)return {error:r.err};
+      LOG=[];
+      try{ c.hacer(); }catch(e){ return {error:e}; }
+      const errs=erroresLog(LOG);
+      const v=errs.length?{ok:false,obt:"Error: "+errs[0]}:c.ver();
+      lista.push({desc:c.desc,ok:v.ok,obt:v.obt});
+    }
+  }finally{ enPruebas=false; }
+  return {lista};
+}
+function tablaCasos(lista){
+  return '<table class="casos">'+lista.map(x=>'<tr><td class="'+(x.ok?"bien":"mal")+'">'+(x.ok?"✔":"✖")+'</td><td>'+esc(x.desc)+(x.ok||!x.obt?"":'<span class="obt">obtenido: '+esc(x.obt)+'</span>')+'</td></tr>').join("")+'</table>';
+}
+
+/* ================= Acciones sobre la página ================= */
+function fechaLocal(desp){const d=new Date(); d.setDate(d.getDate()+desp); return d.toLocaleDateString("sv-SE");}
+const aDMA=f=>f.split("-").reverse().join("/");
+const campo=id=>doc().querySelector("#"+id);
+function rellenar(dat){
+  const c=Object.assign({nombre:"",categoria:"",localidad:"",fecha:"",precio:"0",aforo:"",destacado:false},dat);
+  ["nombre","localidad","fecha","precio","aforo"].forEach(k=>{campo(k).value=c[k];});
+  campo("categoria").value=c.categoria; campo("destacado").checked=!!c.destacado;
+}
+function enviar(){ENV.n=0; ENV.cancelado=null; ENV.recarga=false; ENV.reportado=0; doc().querySelector("#formulario-evento").requestSubmit();}
+function escribir(id,valor){const c=campo(id); c.value=valor; c.dispatchEvent(new (win().Event)("input",{bubbles:true}));}
+function elegir(id,valor){const c=campo(id); c.value=valor; c.dispatchEvent(new (win().Event)("change",{bubbles:true}));}
+function marcar(id,v){const c=campo(id); c.checked=v; c.dispatchEvent(new (win().Event)("change",{bubbles:true}));}
+const tarjetas=()=>Array.from(doc().querySelectorAll("#catalogo .evento"));
+const titulos=()=>tarjetas().map(t=>txt(t,".evento__titulo"));
+const txt=(t,s)=>{const e=t&&t.querySelector(s); return e?nb(e.textContent).trim():"—";};
+function resumenTarjeta(t){
+  if(!t)return "(ninguna)";
+  return "«"+txt(t,".evento__titulo")+"» · "+txt(t,".evento__fecha")+" · "+txt(t,".evento__precio")+" · "+txt(t,".evento__disponibilidad")+(t.classList.contains("agotado")?" · .agotado":"");
+}
+function pulsar(t,sel){ const e=(sel?t.querySelector(sel):null)||t.querySelector(".evento__titulo")||t; e.dispatchEvent(new (win().MouseEvent)("click",{bubbles:true})); }
+const mensajeTxt=()=>nb(doc().querySelector("#mensaje-interaccion").textContent);
+
+/* ================= Interfaz del laboratorio ================= */
+let pestana="";
+const idsBloque=b=>RETOS.filter(r=>r.b===b).map(r=>r.id);
+function prepararPagina(){
+  const o=cargar(), sobre={};
+  ALM=nuevoAlm();
+  if(pestana===LAB.bloqueFinal&&PREVIOS.every(id=>estado(o,id).ok)){ const r=ejecutar(programa(o)); if(!r.ok)ejecutar(PRE); }
+  else{
+    idsBloque(pestana).forEach(id=>{const r=porId[id], e=estado(o,id), v=leerGuardado(r,e.ok?e.resp:e.ultima); if(v&&(r.tipo==="editor"||r.tipo==="huecos"))sobre[id]=v;});
+    const r=ejecutar(programa(o,sobre));
+    if(!r.ok)ejecutar(PRE);
+  }
+  LOG=[]; pintarConsola(); pintarArbol(); pintarAlmacen(); resaltar([]);
+}
+function progreso(){
+  const o=cargar(), hechos=RETOS.filter(r=>estado(o,r.id).ok).length;
+  $("progTxt").textContent=hechos+" de "+RETOS.length+" retos";
+  $("progBar").style.width=(hechos/RETOS.length*100)+"%";
+  return o;
+}
+function pintarTabs(o){
+  let h=BLOQUES.map(b=>{
+    const rs=RETOS.filter(r=>r.b===b.id), ok=rs.filter(r=>estado(o,r.id).ok).length;
+    return '<button role="tab" data-tab="'+b.id+'" aria-selected="'+(pestana===b.id)+'">'+b.titulo+(rs.length?' <span class="c">'+ok+'/'+rs.length+'</span>':'')+'</button>';
+  }).join("");
+  h+='<button role="tab" data-tab="libre" aria-selected="'+(pestana==="libre")+'">Consola libre</button>';
+  h+='<button role="tab" data-tab="informe" aria-selected="'+(pestana==="informe")+'">Informe</button>';
+  $("tabs").innerHTML=h;
+}
+const TIPOS_TS="SubmitEvent|MouseEvent|Event|void|IEvento|HTMLElement|HTMLInputElement|HTMLSelectElement|string|number|boolean|unknown|OpcionesEtiqueta|FiltrosCatalogo|CriterioOrden|ResumenCatalogo|EstadoBuscador|readonly IEvento\\[\\]|readonly number\\[\\]|IEvento\\[\\]|number\\[\\]|string\\[\\]|dato is IEvento";
+const colorTS=s=>esc(s).replace(new RegExp("(: (?:"+(typeof TIPOS_EXTRA==="string"?TIPOS_EXTRA+"|":"")+TIPOS_TS+"))(?![\\w])","g"),'<span class="k">$1</span>').replace(/(&lt;HTML\w*Element&gt;)/g,'<span class="k">$1</span>');
+function botones(r,e,txt){
+  let h='<div class="acc">'+(txt||'<button class="btn pri" data-probar="'+r.id+'">'+(r.tipo==="test"||r.tipo==="clasificar"?"Comprobar":"Probar")+'</button>');
+  if(!e.ok&&e.n>=2&&!e.pista&&r.pista)h+='<button class="btn" data-pista="'+r.id+'">Ver una pista</button>';
+  h+='</div><div id="fb-'+r.id+'"></div>';
+  if(e.pista&&!e.ok)h+='<div class="pista">💡 '+r.pista+'</div>';
+  return h;
+}
+function PRUEBAS_DE(r){if(CASOS[r.id])return CASOS[r.id].map(c=>c[0]+" → "+describir(c[2]));if(typeof r.casos==="function")return r.casos().map(c=>c.desc);return [];}
+function cajaReq(r){
+  if(!r.req)return "";
+  let pr=[]; try{pr=PRUEBAS_DE(r)||[];}catch(x){pr=[];}
+  return '<div class="req"><b>✅ Para superar este reto</b><ul>'+r.req.map(x=>'<li>'+x+'</li>').join("")+'</ul>'+
+    (pr.length?'<details><summary>Ver las pruebas que se harán ('+pr.length+')</summary><ol>'+pr.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol></details>':'')+'</div>';
+}
+function lineasCodigo(ls){return (ls||[]).map(l=>'<span class="l'+(/^\s*\/\//.test(l)?" atenuada":"")+'">'+(colorTS(l)||" ")+'</span>').join("");}
+function htmlReto(r,o){
+  const e=estado(o,r.id), guardado=leerGuardado(r,e.ok?e.resp:e.ultima);
+  let h='<div class="reto'+(e.ok?" ok":"")+'" id="reto-'+r.id+'"><h3><span>'+(e.ok?"✔ ":"")+esc(r.t)+'</span><small>'+(e.n?e.n+" intento"+(e.n===1?"":"s"):"sin intentar")+'</small></h3>'+(r.texto?'<p>'+r.texto+'</p>':'')+cajaReq(r);
+  if(r.tipo==="huecos"){
+    const vals=guardado||[]; let k=0;
+    h+='<div class="codigo">'+r.lineas.map(l=>{
+      const p=l.split(H); let s=colorTS(p[0]);
+      for(let i=1;i<p.length;i++){const n=k++; s+='<input type="text" spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+r.id+'" data-n="'+n+'" class="'+(r.anchos&&r.anchos[n]?"ancho":"")+'" value="'+esc(vals[n]||"")+'" aria-label="Hueco '+(n+1)+'">'+colorTS(p[i]);}
+      return '<span class="l'+(/^\s*\/\//.test(l)?" atenuada":"")+'">'+(s||" ")+'</span>';
+    }).join("")+'</div>'+botones(r,e);
+  }else if(r.tipo==="editor"){
+    const f=FN[r.id];
+    h+='<div class="codigo">'+(r.antes?lineasCodigo(r.antes)+'<span class="l"> </span>':"")+
+      '<span class="l">'+colorTS(r.cab||f.cab)+'</span><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+r.id+'" aria-label="Cuerpo de '+esc(r.t)+'">'+esc(guardado||r.esq||"")+'</textarea>'+
+      '<span class="l">};</span></div>'+botones(r,e);
+  }else if(r.tipo==="texto"){
+    h+='<div class="codigo"><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+r.id+'" aria-label="'+esc(r.t)+'" style="min-height:'+(r.alto||160)+'px">'+esc(guardado||r.esq||"")+'</textarea>'+lineasCodigo(r.despues)+'</div>'+botones(r,e);
+  }else if(r.tipo==="test"){
+    const v=guardado||[];
+    h+=r.preguntas.map((q,i)=>'<fieldset class="preg"><legend>'+(i+1)+'. '+q[0]+'</legend>'+q[1].map((op,j)=>'<label><input type="radio" name="'+r.id+'-'+i+'" data-reto="'+r.id+'" data-n="'+i+'" value="'+j+'"'+(String(v[i])===String(j)?" checked":"")+'> '+op+'</label>').join("")+(e.ok?'<p class="explica">'+q[3]+'</p>':'')+'</fieldset>').join("")+botones(r,e);
+  }else if(r.tipo==="clasificar"){
+    const v=guardado||[];
+    h+='<table class="clasif">'+r.items.map((it,i)=>'<tr><td>'+it[0]+'</td><td><select data-reto="'+r.id+'" data-n="'+i+'" aria-label="Clasificación del elemento '+(i+1)+'"><option value="">—</option>'+r.opciones.map((op,j)=>'<option value="'+j+'"'+(String(v[i])===String(j)?" selected":"")+'>'+esc(op)+'</option>').join("")+'</select></td></tr>').join("")+'</table>'+botones(r,e);
+  }else if(r.tipo==="auto"){
+    const faltan=PREVIOS.filter(id=>!estado(o,id).ok);
+    h+='<p>'+(r.explica||"Se ejecutan las pruebas finales sobre el código que has escrito en todos los retos, sin ninguna parte de referencia.")+'</p>';
+    if(faltan.length)h+='<div class="fb neutro">Resuelve antes todos los retos anteriores. Pendientes: '+faltan.map(id=>esc(porId[id].t)).join(", ")+'.</div>';
+    h+=botones(r,e,'<button class="btn pri" data-probar="'+r.id+'"'+(faltan.length?" disabled":"")+'>Ejecutar las pruebas</button>');
+  }
+  return h+'</div>';
+}
+function pintar(){
+  const o=progreso(); pintarTabs(o); const c=$("contenido");
+  if(pestana==="libre"){
+    c.innerHTML='<p class="intro">Prueba aquí cualquier expresión. Tienes <code>document</code>, <code>localStorage</code> y <code>sessionStorage</code> (los simulados del laboratorio) y todas las funciones del laboratorio (las tuyas, si ya las has resuelto). Por ejemplo: <code>'+esc(LAB.ejemploLibre)+'</code>. No cuenta para el informe.</p>'+
+      '<div class="reto"><div class="codigo"><span class="l"><span class="k">&gt;</span> <input type="text" id="inLibre" class="ancho" style="width:80%" spellcheck="false" autocomplete="off" placeholder=\''+esc(LAB.ejemploLibre)+'\' aria-label="Expresión libre"></span></div>'+
+      '<div class="acc"><button class="btn pri" id="btnLibre">Ejecutar</button></div><div id="fbLibre"></div></div>';
+    return;
+  }
+  if(pestana==="informe"){pintarInforme(); return;}
+  const b=BLOQUES.find(x=>x.id===pestana);
+  if(b.partida){c.innerHTML='<p class="intro">'+b.intro+'</p>'+htmlPartida(o); return;}
+  if(LAB.necesita&&!listo(o)){c.innerHTML='<p class="intro">'+b.intro+'</p><div class="fb neutro">Antes de empezar, elige tu punto de partida en la pestaña <b>0. Punto de partida</b>.</div>'; return;}
+  let h='<p class="intro">'+b.intro+'</p>'+(typeof ayudaBloque==="function"?ayudaBloque(pestana,o):"");
+  if(b.nota!==false&&LAB.propias.length&&pestana!==BLOQUES.find(x=>!x.partida).id&&pestana!==LAB.bloqueFinal)h+='<p class="nota">Las funciones de otros bloques que aún no hayas resuelto se completan por dentro con una versión de referencia, para que puedas probar este bloque por separado. Las pruebas finales solo usan tu código.</p>';
+  h+=RETOS.filter(r=>r.b===b.id).map(r=>htmlReto(r,o)).join("");
+  c.innerHTML=h;
+}
+function leer(r){
+  if(r.tipo==="editor"||r.tipo==="texto")return document.querySelector('textarea[data-reto="'+r.id+'"]').value;
+  if(r.tipo==="auto")return null;
+  if(r.tipo==="test")return r.preguntas.map((q,i)=>{const s=document.querySelector('input[name="'+r.id+'-'+i+'"]:checked'); return s?s.value:"";});
+  if(r.tipo==="clasificar")return Array.from(document.querySelectorAll('select[data-reto="'+r.id+'"]')).sort((a,b)=>a.dataset.n-b.dataset.n).map(s=>s.value);
+  return Array.from(document.querySelectorAll('input[data-reto="'+r.id+'"]')).sort((a,b)=>a.dataset.n-b.dataset.n).map(i=>i.value.trim());
+}
+function chkSeleccion(r,v){
+  const lista=(r.tipo==="test"?r.preguntas:r.items).map((q,i)=>{
+    const ok=String(v[i])===String(r.tipo==="test"?q[2]:q[1]);
+    const elegido=v[i]===""?"sin responder":(r.tipo==="test"?q[1][+v[i]]:r.opciones[+v[i]]);
+    return {desc:r.tipo==="test"?(i+1)+". "+q[0].replace(/<[^>]+>/g,""):q[0].replace(/<[^>]+>/g,""),ok,obt:ok?"":(r.mostrarElegido===false?"":"has elegido: "+String(elegido).replace(/<[^>]+>/g,""))};
+  });
+  const ok=lista.every(x=>x.ok), n=lista.filter(x=>x.ok).length;
+  return {ok,html:(ok?"Correcto: todas las respuestas son correctas.":n+" de "+lista.length+" correctas. Revisa las marcadas con ✖.")+tablaCasos(lista)};
+}
+function probar(id){
+  const r=porId[id], v=leer(r), fb=$("fb-"+id), o=cargar();
+  if((r.tipo==="editor"||r.tipo==="texto")&&!v.replace(/\/\/.*$/gm,"").trim()){fb.innerHTML='<div class="fb neutro">Escribe el código antes de probar.</div>'; return;}
+  if(r.tipo==="huecos"&&v.some(x=>!x)){fb.innerHTML='<div class="fb neutro">Completa todos los huecos antes de probar.</div>'; return;}
+  if((r.tipo==="test"||r.tipo==="clasificar")&&v.some(x=>x==="")){fb.innerHTML='<div class="fb neutro">Responde todas las preguntas antes de comprobar.</div>'; return;}
+  let ok=false, html="", hl=[], resumenFin=null;
+  const sobre={}; if(v!==null&&(r.tipo==="editor"||r.tipo==="huecos"))sobre[id]=v;
+  const prog=r.tipo==="auto"?programa(o):programa(o,sobre);
+  if(r.tipo==="test"||r.tipo==="clasificar"){const c=(r.chk||(x=>chkSeleccion(r,x)))(v); ok=c.ok; html=c.html;}
+  else if(r.chk){ ALM=nuevoAlm(); ejecutar(PRE); const c=r.chk(v); ok=c.ok; html=c.html; hl=c.hl||[]; }
+  else{
+    const previo=r.previo?r.previo(v):"";
+    const res=correrCasos(prog,r.casos());
+    if(res.error)html=mensajeError(res.error);
+    else{
+      ok=res.lista.every(x=>x.ok)&&!previo;
+      const extra=r.extra?r.extra(res.lista,v):"";
+      html=(ok?"Correcto: supera todas las pruebas.":(previo?"<p>"+previo+"</p>":"Todavía no supera todas las pruebas.")+(extra?"<p>"+extra+"</p>":""))+tablaCasos(res.lista);
+      if(r.tipo==="auto"){const n=res.lista.filter(x=>x.ok).length; resumenFin=n+" de "+res.lista.length+" pruebas superadas"+(n<res.lista.length?": fallan «"+res.lista.filter(x=>!x.ok).map(x=>x.desc).join("», «")+"»":"");}
+    }
+  }
+  const textoResp=r.tipo==="auto"?(resumenFin||"Error al ejecutar el código"):(r.tipo==="editor"||r.tipo==="texto"?v:JSON.stringify(v));
+  const antes=estado(o,id).ok;
+  tocar(id,e=>{ if(!e.ok){e.n++; e.ultima=textoResp; if(ok){e.ok=true; e.resp=textoResp; e.t=ahora();}} });
+  /* la página queda funcionando con el código que se acaba de probar */
+  ALM=nuevoAlm(); const vivo=ejecutar(prog); if(!vivo.ok)ejecutar(PRE);
+  LOG=[]; pintarConsola(); pintarArbol(); pintarAlmacen(); resaltar(hl);
+  pintar();
+  if(antes&&!ok&&v!==null)restaurarEntrada(r,v);
+  const pie=!r.sinPagina&&(r.tipo==="editor"||r.tipo==="huecos"||r.tipo==="auto")?'<p style="margin-top:6px">La página de FestWeb se ha generado con este código: compruébalo a la izquierda.</p>':'';
+  $("fb-"+id).innerHTML='<div class="fb '+(ok?"ok":"ko")+'">'+html+pie+'</div>';
+}
+function restaurarEntrada(r,v){
+  if(r.tipo==="editor"||r.tipo==="texto")document.querySelector('textarea[data-reto="'+r.id+'"]').value=v;
+  else if(r.tipo==="test")v.forEach((x,i)=>{const e=document.querySelector('input[name="'+r.id+'-'+i+'"][value="'+x+'"]'); if(e)e.checked=true;});
+  else document.querySelectorAll('[data-reto="'+r.id+'"]').forEach(i=>{i.value=v[+i.dataset.n];});
+}
+function libre(){
+  const entrada=$("inLibre").value.trim(); if(!entrada)return;
+  upd(o=>{o.libre++;});
+  let v;
+  try{v=new (win().Function)("document","localStorage","sessionStorage",'"use strict";\n'+(typeof DATOS==="string"?DATOS:"")+libreria(cargar())+'return ('+sinTipos(entrada)+'\n);')(doc(),ALM.local,ALM.sesion);}
+  catch(e){resaltar([]); $("fbLibre").innerHTML='<div class="fb ko">'+mensajeError(e)+'</div>'; return;}
+  pintarArbol(); pintarAlmacen();
+  const lista=v&&typeof v==="object"&&typeof v.length==="number"&&typeof v.item==="function"?Array.from(v):(v&&v.nodeType===1?[v]:[]);
+  resaltar(lista);
+  $("fbLibre").innerHTML='<div class="fb neutro"><span class="res">→ '+esc(describir(v))+'</span></div>';
+}
+
+/* ================= Cadena de laboratorios ================= */
+/* la unidad la fija arranque.js a partir de LAB.unidad */
+let UNIDAD="UP05", FORMATO="", PROY_KEY="", JSON_EJEMPLO="";
+function fijarUnidad(u){UNIDAD=u||"UP05"; FORMATO="festweb-"+UNIDAD.toLowerCase(); PROY_KEY="dwec-festweb-"+UNIDAD.toLowerCase(); JSON_EJEMPLO="FestWeb_"+UNIDAD+"_Nombre_Apellido.json";}
+const NOMBRE_LAB=k=>"A"+k.slice(1,3)+"."+k.slice(3);
+function leerProyecto(){try{const s=localStorage.getItem(PROY_KEY); return s?JSON.parse(s):null;}catch(e){return null;}}
+function nombreJSON(a){const b=nombreBase(a); return b?"FestWeb_"+UNIDAD+"_"+b+".json":null;}
+function validarProyecto(d,necesita){
+  if(!d||typeof d!=="object"||d.formato!==FORMATO)return "El archivo no es un archivo del proyecto de FestWeb de la "+UNIDAD+".";
+  const falta=necesita.filter(k=>!d[k]);
+  if(falta.length)return "El archivo no contiene los datos de la "+falta.map(NOMBRE_LAB).join(" ni de la ")+". Complétala antes, o parte de la versión del profesorado.";
+  return "";
+}
+function leerArchivo(file){return new Promise((res,rej)=>{const fr=new FileReader(); fr.onload=()=>{try{res(JSON.parse(fr.result));}catch(e){rej(new Error("El archivo no es un JSON válido."));}}; fr.onerror=()=>rej(new Error("No se ha podido leer el archivo.")); fr.readAsText(file);});}
+function bajar(blob,nombre){const url=URL.createObjectURL(blob), a=document.createElement("a"); a.href=url; a.download=nombre; document.body.appendChild(a); a.click(); setTimeout(()=>{document.body.removeChild(a); URL.revokeObjectURL(url);},500);}
+function parteProyecto(o){
+  const codigo={};
+  LAB.propias.forEach(id=>{const e=estado(o,id); if(e.ok)codigo[id]=e.resp;});
+  const parte={completo:RETOS.every(r=>estado(o,r.id).ok),codigo};
+  if(typeof parteExtra==="function")Object.assign(parte,parteExtra(o));
+  const res={}; res[LAB.parte]=parte; return res;
+}
+function exportarProyecto(){
+  const o=cargar(), f=nombreJSON(o.alumno); if(!f)return false;
+  const d=Object.assign({},o.proyecto||{},parteProyecto(o)); d.formato=FORMATO; d.version=1; d.alumno=o.alumno.trim(); d.generado=ahora(); d.ultimoLab=LAB.id;
+  bajar(new Blob([JSON.stringify(d,null,2)],{type:"application/json"}),f); return f;
+}
+function listo(o){return !LAB.necesita||(o.proyecto&&LAB.necesita.every(k=>o.proyecto[k]));}
+function resumenCadena(o){
+  if(typeof resumenCadenaLab==="function")return resumenCadenaLab(o);
+  const filas=LAB.cadena.map(id=>'<tr><td><code>'+FN[id].nombre+'()</code></td><td>'+NOMBRE_LAB(FN[id].lab)+'</td><td>'+origenFuncion(o,id)+'</td></tr>').join("");
+  return '<table class="res"><tr><th>Función</th><th>Actividad</th><th>Versión que se usa</th></tr>'+filas+'</table>';
+}
+function htmlPartida(o){
+  const ant=LAB.necesita.map(NOMBRE_LAB).join(" y la ");
+  if(listo(o)){
+    const inc=LAB.necesita.filter(k=>o.proyecto[k]&&!o.proyecto[k].completo&&!o.proyecto[k].profesorado);
+    return '<div class="panel-cadena"><h2>Punto de partida</h2><p>Trabajas con <b>'+esc(o.origen)+'</b>. '+(LAB.textoCadena||'Estas son las funciones de las actividades anteriores que utiliza este laboratorio:')+'</p>'+resumenCadena(o)+
+      (inc.length?'<p class="nota" style="color:var(--ko)">La '+inc.map(NOMBRE_LAB).join(" y la ")+' no estaba terminada: las funciones que faltan se sustituyen por la versión de referencia.</p>':'')+
+      '<div class="acc"><button class="btn" data-act="p-cambiar">Cambiar el punto de partida</button> <button class="btn pri" data-act="p-empezar">Empezar</button></div></div>';
+  }
+  const p=leerProyecto(), hay=p&&LAB.necesita.every(k=>p[k]);
+  return '<div class="panel-cadena"><h2>Elige el punto de partida</h2><p>Este laboratorio utiliza el código que escribiste en la '+ant+'. Elige de dónde sale:</p><ol>'+
+    '<li><b>Desde este navegador.</b> '+(hay?'He encontrado tu trabajo'+(p.alumno?' ('+esc(p.alumno)+')':'')+'. <button class="btn pri" data-act="p-navegador">Usar mi código</button>':'<span class="nota">No hay ninguna '+ant+' guardada en este navegador.</span>')+'</li>'+
+    '<li><b>Desde el archivo del proyecto</b> que descargaste al terminar la actividad anterior (<code>FestWeb_'+UNIDAD+'_….json</code>): <input type="file" id="pArchivo" accept=".json,application/json" aria-label="Archivo del proyecto"></li>'+
+    '<li><b>Versión del profesorado.</b> Si no hiciste la '+ant+' o has perdido el archivo: se usará la versión de referencia de sus funciones. Constará en tu informe. <button class="btn" data-act="p-defecto">Usar la versión del profesorado</button></li></ol><div id="fbPartida"></div></div>';
+}
+function fijarPartida(datos,origen){
+  upd(o=>{o.proyecto={}; Object.keys(datos).forEach(k=>{if(/^a\d{4}$/.test(k))o.proyecto[k]=datos[k];}); o.origen=origen; if(!o.alumno&&datos.alumno)o.alumno=datos.alumno;});
+  pintar(); prepararPagina();
+}
+function defecto(){const d={}; LAB.necesita.forEach(k=>d[k]={completo:true,codigo:{},profesorado:true}); return d;}
+function accionPartida(act){
+  if(act==="p-navegador"){fijarPartida(leerProyecto(),"tu código guardado en este navegador"); return true;}
+  if(act==="p-defecto"){fijarPartida(defecto(),"la versión del profesorado"); return true;}
+  if(act==="p-cambiar"){upd(o=>{o.proyecto=null; o.origen="";}); pintar(); return true;}
+  if(act==="p-empezar"){pestana=BLOQUES.find(b=>!b.partida).id; pintar(); prepararPagina(); return true;}
+  return false;
+}
+async function archivoPartida(t){
+  if(t.id!=="pArchivo"||!t.files[0])return;
+  try{const d=await leerArchivo(t.files[0]); const err=validarProyecto(d,LAB.necesita);
+    if(err){$("fbPartida").innerHTML='<div class="fb ko">'+esc(err)+'</div>'; return;}
+    fijarPartida(d,"el archivo "+t.files[0].name);
+  }catch(e){$("fbPartida").innerHTML='<div class="fb ko">'+esc(e.message)+'</div>';}
+}
+
+/* ================= Informe en PDF ================= */
+function nombrePDF(a){const b=nombreBase(a); return b?LAB.id+"_Laboratorio_"+b+".pdf":null;}
+function pintarInforme(){
+  const o=cargar(), f=nombrePDF(o.alumno), fj=nombreJSON(o.alumno);
+  const hechos=RETOS.filter(r=>estado(o,r.id).ok).length, intentos=RETOS.reduce((s,r)=>s+estado(o,r.id).n,0), pistas=RETOS.filter(r=>estado(o,r.id).pista).length;
+  let h='<div class="informe"><p class="intro">El informe recoge <b>qué has escrito en cada reto</b>, los intentos y las pistas usadas. Puedes descargarlo aunque no hayas terminado: los retos pendientes aparecerán como tales.</p>';
+  h+='<table class="res"><tr><th>Bloque</th><th>Resueltos</th><th>Intentos</th></tr>'+BLOQUES.filter(b=>!b.partida).map(b=>{
+    const rs=RETOS.filter(r=>r.b===b.id); return '<tr><td>'+b.titulo+'</td><td>'+rs.filter(r=>estado(o,r.id).ok).length+' de '+rs.length+'</td><td>'+rs.reduce((s,r)=>s+estado(o,r.id).n,0)+'</td></tr>';}).join("")+
+    '<tr><th>Total</th><th>'+hechos+' de '+RETOS.length+'</th><th>'+intentos+'</th></tr></table><p>Pistas utilizadas: <b>'+pistas+'</b>'+(LAB.necesita?' · Punto de partida: <b>'+esc(o.origen||"sin elegir")+'</b>':'')+'</p>';
+  h+='<label for="inAlumno">Nombre y apellidos</label><input type="text" id="inAlumno" value="'+esc(o.alumno)+'" autocomplete="name" placeholder="Nombre Apellido1 Apellido2">';
+  h+='<div class="nombre-pdf" id="nomPdf">'+esc(f||LAB.id+"_Laboratorio_Nombre_Apellido.pdf")+'</div>';
+  h+='<div class="acc"><button class="btn pri" id="btnPdf"'+(f?"":" disabled")+'>Descargar informe (PDF)</button> <button class="btn" id="btnReiniciar">Borrar mi progreso</button></div><div id="fbInf"></div>';
+  h+='<div class="panel-cadena" style="margin-top:14px"><h2>Archivo del proyecto</h2><p>Guarda tu código para '+(LAB.siguiente?'continuar en la <b>'+LAB.siguiente+'</b>':'conservar el trabajo de toda la unidad')+'. Si haces la siguiente actividad en este mismo navegador, no te hará falta: el laboratorio lo encontrará solo.</p>'+
+    '<div class="nombre-pdf" id="nomJson">'+esc(fj||JSON_EJEMPLO)+'</div><div class="acc"><button class="btn" id="btnJson"'+(fj?"":" disabled")+'>Descargar el archivo del proyecto</button></div><div id="fbJson"></div></div></div>';
+  $("contenido").innerHTML=h;
+}
+function cp1252(s){
+  const map={"—":"\x97","–":"\x96","“":"\x93","”":"\x94","‘":"\x91","’":"\x92","•":"\x95","…":"\x85","€":"\x80","→":"->","✔":"[x]","«":"\xab","»":"\xbb"};
+  s=String(s).normalize("NFC"); let out="";
+  for(const ch of s){
+    const c=ch.codePointAt(0);
+    if(Object.prototype.hasOwnProperty.call(map,ch))out+=map[ch];
+    else if(c<32)out+=" ";
+    else if(c<127||(c>=160&&c<256))out+=ch;
+    else out+="?";
+  }
+  return out;
+}
+function pdfEsc(s){return s.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");}
+function envolver(texto,size,sangria,mono){
+  const max=Math.floor(495/((mono?0.6:0.53)*size))-(sangria||0);
+  if(mono){const t=cp1252(texto), l=[]; for(let i=0;i<Math.max(1,t.length);i+=max)l.push(t.slice(i,i+max)); return l;}
+  const pal=cp1252(texto).split(" "), l=[]; let act="";
+  pal.forEach(w=>{
+    while(w.length>max){if(act){l.push(act);act="";} l.push(w.slice(0,max)); w=w.slice(max);}
+    if((act+" "+w).trim().length>max){l.push(act);act=w;} else act=(act?act+" ":"")+w;
+  });
+  l.push(act); return l;
+}
+function construyePDF(lineas){
+  const pags=[[]]; let y=792; const M=50;
+  lineas.forEach(L=>{
+    const size=L.s||10, lh=size*1.45, sang=L.i||0, fuente=L.m?"F3":(L.b?"F2":"F1");
+    const partes=L.t===""?[""]:envolver(L.t,size,sang,L.m);
+    partes.forEach(txt=>{
+      if(y-lh<M){pags.push([]); y=792;}
+      y-=lh;
+      pags[pags.length-1].push("BT /"+fuente+" "+size+" Tf "+(M+sang*size*0.53).toFixed(1)+" "+y.toFixed(1)+" Td ("+pdfEsc(txt)+") Tj ET");
+    });
+  });
+  const n=pags.length, total=5+n*2;
+  const lista=[null,"<< /Type /Catalog /Pages 2 0 R >>",null,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>"];
+  const kids=[];
+  pags.forEach((p,i)=>{
+    const idc=6+i*2, idp=7+i*2, cont=p.join("\n");
+    lista[idc]="<< /Length "+cont.length+" >>\nstream\n"+cont+"\nendstream";
+    lista[idp]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents "+idc+" 0 R >>";
+    kids.push(idp+" 0 R");
+  });
+  lista[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+n+" >>";
+  let pdf="%PDF-1.4\n"; const offs=[];
+  for(let k=1;k<=total;k++){offs[k]=pdf.length; pdf+=k+" 0 obj\n"+lista[k]+"\nendobj\n";}
+  const xref=pdf.length;
+  pdf+="xref\n0 "+(total+1)+"\n0000000000 65535 f \n";
+  for(let q=1;q<=total;q++)pdf+=("0000000000"+offs[q]).slice(-10)+" 00000 n \n";
+  pdf+="trailer\n<< /Size "+(total+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+  const bytes=new Uint8Array(pdf.length);
+  for(let b=0;b<pdf.length;b++)bytes[b]=pdf.charCodeAt(b)&255;
+  return bytes;
+}
+function hash(s){let h=2166136261; for(let i=0;i<s.length;i++){h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return ("00000000"+(h>>>0).toString(16)).slice(-8).toUpperCase();}
+
+function informe(o){
+  const L=[], canon=[];
+  const t=(x,s,b,i,m)=>{L.push({t:x,s:s,b:b,i:i,m:m}); canon.push(x);};
+  const hechos=RETOS.filter(r=>estado(o,r.id).ok).length, intentos=RETOS.reduce((s,r)=>s+estado(o,r.id).n,0), pistas=RETOS.filter(r=>estado(o,r.id).pista).length;
+  t(LAB.id+" · "+LAB.titulo+" · "+LAB.subtitulo,14,true);
+  t("Desarrollo Web en Entorno Cliente · "+UNIDAD,10); t("");
+  t("Alumno/a: "+o.alumno.trim(),11,true);
+  t("Fecha del informe: "+ahora(),10);
+  if(LAB.necesita)t("Punto de partida: "+(o.origen||"sin elegir"),10);
+  t("Retos resueltos: "+hechos+" de "+RETOS.length+"   ·   Intentos totales: "+intentos+"   ·   Pistas usadas: "+pistas+"   ·   Pruebas en consola libre: "+o.libre,10);
+  t("");
+  if(LAB.necesita&&typeof informeCadenaLab==="function"){t(LAB.tituloCadena||"Código de actividades anteriores",11,true); informeCadenaLab(o).forEach(x=>t(x,9,false,1)); t("");}
+  else if(LAB.necesita&&LAB.cadena.length){t("Funciones de actividades anteriores",11,true); LAB.cadena.forEach(id=>t(FN[id].nombre+"(): "+origenFuncion(o,id),9,false,1)); t("");}
+  BLOQUES.filter(b=>!b.partida).forEach(b=>{
+    const rs=RETOS.filter(r=>r.b===b.id);
+    t(b.titulo+" ("+rs.filter(r=>estado(o,r.id).ok).length+"/"+rs.length+")",11,true);
+    rs.forEach(r=>{
+      const e=estado(o,r.id);
+      t((e.ok?"[x] ":"[ ] ")+r.t+" — "+(e.ok?"resuelto":"pendiente")+", "+e.n+" intento"+(e.n===1?"":"s")+(e.pista?", con pista":""),10,false,1);
+      const resp=e.ok?e.resp:e.ultima;
+      if(!resp){t("(sin respuesta)",9,false,4,true); return;}
+      if(!e.ok)t("último intento:",9,false,4);
+      if(r.tipo==="huecos"){let a=[]; try{a=JSON.parse(resp);}catch(x){} a.forEach((v,k)=>t("hueco "+(k+1)+": "+v,9,false,4,true));}
+      else if(r.tipo==="test"){let a=[]; try{a=JSON.parse(resp);}catch(x){} a.forEach((v,k)=>t((k+1)+". "+(v===""?"sin responder":r.preguntas[k][1][+v]).replace(/<[^>]+>/g,""),9,false,4));}
+      else if(r.tipo==="clasificar"){let a=[]; try{a=JSON.parse(resp);}catch(x){} a.forEach((v,k)=>t(r.items[k][0].replace(/<[^>]+>/g,"")+" -> "+(v===""?"sin responder":r.opciones[+v]),9,false,4));}
+      else if(r.tipo==="editor"||r.tipo==="texto")resp.split("\n").forEach(l=>t(l||" ",9,false,4,true));
+      else t(resp,9,false,4);
+    });
+    t("");
+  });
+  t("Código de comprobación: "+hash(canon.join("|")),9,true);
+  return L;
+}
+function descargar(){
+  const o=cargar(), f=nombrePDF(o.alumno); if(!f)return;
+  bajar(new Blob([construyePDF(informe(o))],{type:"application/pdf"}),f);
+  $("fbInf").innerHTML='<div class="fb ok">Informe descargado como <code>'+esc(f)+'</code>. Súbelo a Aules.</div>';
+}
+
+/* ================= Eventos ================= */
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("button"); if(!b)return;
+  if(b.dataset.tab){pestana=b.dataset.tab; pintar(); if(pestana!=="libre"&&pestana!=="informe"&&!(BLOQUES.find(x=>x.id===pestana)||{}).partida)prepararPagina(); return;}
+  if(b.dataset.act&&accionPartida(b.dataset.act))return;
+  if(b.dataset.probar){probar(b.dataset.probar); return;}
+  if(b.dataset.pista){const id=b.dataset.pista, r=porId[id], v=leer(r);
+    tocar(id,e=>{e.pista=true;}); pintar(); if(v)restaurarEntrada(r,v); return;}
+  if(b.id==="btnLibre"){libre(); return;}
+  if(b.id==="btnPdf"){descargar(); return;}
+  if(b.id==="btnJson"){const f=exportarProyecto(); if(f)$("fbJson").innerHTML='<div class="fb ok">Descargado como <code>'+esc(f)+'</code>. Guárdalo junto a tu proyecto.</div>'; return;}
+  if(b.id==="btnLimpiar"){resaltar([]); return;}
+  if(b.id==="btnConsola"){ev.preventDefault(); LOG=[]; pintarConsola(); return;}
+  if(b.id==="btnRestaurar"){prepararPagina(); return;}
+  if(b.id==="btnAlmacen"){ev.preventDefault(); ALM.local.clear(); ALM.sesion.clear(); pintarAlmacen(); return;}
+  if(b.id==="btnRecargar"){ev.preventDefault(); CODIGO_ACTUAL=CODIGO_ACTUAL||PRE; const r=ejecutar(ULTIMO_PROGRAMA()); if(!r.ok)registrar("error",[r.err.name+": "+r.err.message]); return;}
+  if(b.id==="btnReiniciar"){
+    if(b.dataset.seguro){const o=cargar(); guardar({alumno:o.alumno,retos:{},libre:0,proyecto:o.proyecto,origen:o.origen}); pintar();}
+    else{b.dataset.seguro="1"; b.textContent="Pulsa otra vez para confirmar";}
+  }
+});
+/* programa con el que está funcionando la página ahora mismo (para «Recargar la página») */
+function ULTIMO_PROGRAMA(){
+  const o=cargar(), sobre={};
+  if(!(pestana===LAB.bloqueFinal&&PREVIOS.every(id=>estado(o,id).ok)))
+    idsBloque(pestana).forEach(id=>{const r=porId[id], e=estado(o,id), v=leerGuardado(r,e.ok?e.resp:e.ultima); if(v&&(r.tipo==="editor"||r.tipo==="huecos"))sobre[id]=v;});
+  return programa(o,sobre);
+}
+document.addEventListener("keydown",ev=>{
+  const t=ev.target;
+  if(t.tagName==="TEXTAREA"&&ev.key==="Tab"){ev.preventDefault(); const s=t.selectionStart; t.value=t.value.slice(0,s)+"  "+t.value.slice(t.selectionEnd); t.selectionStart=t.selectionEnd=s+2; return;}
+  if(ev.key!=="Enter")return;
+  if(t.tagName==="TEXTAREA"){ if(ev.ctrlKey||ev.metaKey){ev.preventDefault(); probar(t.dataset.reto);} return; }
+  if(t.tagName==="INPUT"&&t.type==="text"&&t.dataset&&t.dataset.reto){ev.preventDefault(); probar(t.dataset.reto);}
+  else if(t.id==="inLibre"){ev.preventDefault(); libre();}
+});
+document.addEventListener("input",ev=>{
+  if(ev.target.id!=="inAlumno")return;
+  const v=ev.target.value; upd(o=>{o.alumno=v;});
+  const f=nombrePDF(v), fj=nombreJSON(v);
+  $("nomPdf").textContent=f||LAB.id+"_Laboratorio_Nombre_Apellido.pdf"; $("btnPdf").disabled=!f;
+  $("nomJson").textContent=fj||JSON_EJEMPLO; $("btnJson").disabled=!fj;
+});
+document.addEventListener("change",ev=>{ if(ev.target.id==="pArchivo")archivoPartida(ev.target); });
+$("arbol").addEventListener("mouseover",ev=>{const n=ev.target.closest(".n"); if(n)resaltar([nodos[+n.dataset.i]],true);});
+$("arbol").addEventListener("mouseleave",()=>resaltar([],true));
+window.addEventListener("resize",ajustar);
+/* ================= Simulador de Git (subconjunto) =================
+   Interpreta una secuencia de comandos y reconstruye el historial: commits, ramas, etiquetas.
+   No modela archivos: «git add» marca que hay cambios preparados para el próximo commit. */
+function partirComando(l){
+  const r=[]; const re=/"([^"]*)"|'([^']*)'|(\S+)/g; let m;
+  while((m=re.exec(l)))r.push(m[1]!==undefined?m[1]:m[2]!==undefined?m[2]:m[3]);
+  return r;
+}
+function simularGit(texto){
+  const S={iniciado:false,commits:[],ramas:{},etiquetas:{},head:null,preparado:false,eventos:[],errores:[],n:0};
+  const nuevo=(msg,padres,merge)=>{const id=(0x1a2b3c+S.n*7919).toString(16).slice(-7); S.n++; S.commits.push({id,msg,padres,rama:S.head,merge:!!merge}); return id;};
+  const lineas=texto.split("\n");
+  for(let i=0;i<lineas.length;i++){
+    const l=lineas[i].replace(/#.*$/,"").trim(); if(!l)continue;
+    const a=partirComando(l), num="línea "+(i+1)+" («"+l+"»)";
+    const err=m=>{S.errores.push(num+": "+m);};
+    if(a[0]!=="git"){ if(/^(npm|cd|code|ls|mkdir)$/.test(a[0]))continue; err("no es un comando de Git."); continue; }
+    const c=a[1], arg=a.slice(2);
+    if(c==="init"){ const b=arg[0]==="-b"?arg[1]:"main"; S.iniciado=true; S.head=b; S.ramaInicial=b; S.eventos.push({t:"init",rama:b}); continue; }
+    if(!S.iniciado){err("todavía no hay repositorio: empieza con git init."); continue;}
+    if(c==="status"||c==="log"||c==="diff")continue;
+    if(c==="flow"){err("el simulador no admite «git flow»: escribe los comandos equivalentes del apartado 10.6 (switch, merge, tag)."); continue;}
+    if(c==="add"){ if(!arg.length){err("indica qué añadir, por ejemplo git add ."); continue;} S.preparado=true; continue; }
+    if(c==="commit"){
+      const k=arg.indexOf("-m"); if(k<0||!arg[k+1]){err("el commit necesita un mensaje con -m \"…\"."); continue;}
+      if(!S.preparado){err("no hay cambios preparados: haz antes git add."); continue;}
+      const padre=S.ramas[S.head]; const id=nuevo(arg[k+1],padre?[padre]:[]); S.ramas[S.head]=id; S.preparado=false;
+      S.eventos.push({t:"commit",rama:S.head,id}); continue;
+    }
+    if(c==="switch"||c==="checkout"){
+      const crea=arg[0]==="-c"||arg[0]==="-b"; const nombre=crea?arg[1]:arg[0]; const base=crea?arg[2]:null;
+      if(!nombre){err("falta el nombre de la rama."); continue;}
+      if(crea){
+        if(S.ramas[nombre]!==undefined){err("la rama "+nombre+" ya existe."); continue;}
+        const desde=base||S.head; const punta=S.ramas[desde];
+        if(punta===undefined){err(base?"la rama "+base+" no existe.":"no se puede crear una rama antes del primer commit."); continue;}
+        S.ramas[nombre]=punta; S.eventos.push({t:"rama",rama:nombre,desde}); S.head=nombre; continue;
+      }
+      if(S.ramas[nombre]===undefined){err("la rama "+nombre+" no existe."); continue;}
+      S.head=nombre; continue;
+    }
+    if(c==="merge"){
+      const noff=arg.includes("--no-ff"); const k=arg.indexOf("-m"); const msg=k>=0?arg[k+1]:null;
+      const otra=arg.filter((x,j)=>x!=="--no-ff"&&!(k>=0&&(j===k||j===k+1)))[0];
+      if(!otra||S.ramas[otra]===undefined){err("la rama que quieres integrar no existe."); continue;}
+      if(otra===S.head){err("no puedes integrar una rama en sí misma."); continue;}
+      const antes=S.ramas[S.head], suya=S.ramas[otra];
+      if(alcanza(S,antes,suya)){S.eventos.push({t:"merge",en:S.head,de:otra,vacio:true}); continue;}
+      if(!noff&&alcanza(S,suya,antes)){ S.ramas[S.head]=suya; S.eventos.push({t:"merge",en:S.head,de:otra,ff:true}); continue; }
+      const id=nuevo(msg||"Merge branch '"+otra+"' into "+S.head,[antes,suya],true); S.ramas[S.head]=id;
+      S.eventos.push({t:"merge",en:S.head,de:otra,id}); continue;
+    }
+    if(c==="branch"){
+      if(arg[0]==="-d"||arg[0]==="-D"){ const n=arg[1]; if(S.ramas[n]===undefined){err("la rama "+n+" no existe."); continue;} if(n===S.head){err("no puedes borrar la rama en la que estás."); continue;}
+        delete S.ramas[n]; S.eventos.push({t:"borrar",rama:n}); continue; }
+      if(arg[0]){ if(S.ramas[S.head]===undefined){err("no se puede crear una rama antes del primer commit."); continue;} S.ramas[arg[0]]=S.ramas[S.head]; S.eventos.push({t:"rama",rama:arg[0],desde:S.head}); continue; }
+      continue;
+    }
+    if(c==="tag"){
+      const nombre=arg.filter(x=>x!=="-a")[0]; const k=arg.indexOf("-m");
+      if(!nombre||nombre==="-m"){err("falta el nombre de la etiqueta."); continue;}
+      if(arg.includes("-a")&&(k<0||!arg[k+1])){err("una etiqueta anotada (-a) necesita un mensaje con -m."); continue;}
+      S.etiquetas[nombre]=S.ramas[S.head]; S.eventos.push({t:"tag",nombre,rama:S.head}); continue;
+    }
+    err("comando no reconocido por el simulador.");
+  }
+  return S;
+}
+/* ¿se llega a «objetivo» siguiendo los padres desde «desde»? */
+function alcanza(S,desde,objetivo){
+  if(desde===undefined||objetivo===undefined)return false;
+  const porId=Object.fromEntries(S.commits.map(c=>[c.id,c])); const pila=[desde], visto=new Set();
+  while(pila.length){const x=pila.pop(); if(x===objetivo)return true; if(visto.has(x))continue; visto.add(x); (porId[x]?porId[x].padres:[]).forEach(p=>pila.push(p));}
+  return false;
+}
+/* historial al estilo de git log --oneline --all, del más reciente al más antiguo */
+function logGit(S){
+  const deco={}; Object.entries(S.ramas).forEach(([r,id])=>{(deco[id]=deco[id]||[]).push((r===S.head?"HEAD -> ":"")+r);});
+  Object.entries(S.etiquetas).forEach(([t,id])=>{(deco[id]=deco[id]||[]).push("tag: "+t);});
+  return S.commits.slice().reverse().map(c=>(c.merge?"◆ ":"● ")+c.id+(deco[c.id]?" ("+deco[c.id].join(", ")+")":"")+" "+c.msg+"   [hecho en "+c.rama+"]");
+}
+/* ================= A01.03 · El repositorio de FestWeb ================= */
+const LAB={id:"A01.03",parte:"a0103",unidad:"UP01",titulo:"Laboratorio de herramientas",subtitulo:"El repositorio de FestWeb",KEY:"dwec-a0103-lab-v1",
+  propias:[],cadena:[],bloqueFinal:"gitflow",siguiente:null,ejemploLibre:'document.querySelector("h2").textContent'};
+
+/* ---------- Integración ---------- */
+const LINEAS_INT=[
+ "<!-- index.html: la estructura real es festweb/index.html y festweb/scripts/main.js -->",
+ '<script type="'+H+'" src="'+H+'"><\/script>',
+ "",
+ "// scripts/main.js",
+ 'import { nombreAplicacion } from "'+H+'";',
+ "",
+ "// scripts/configuracion.js",
+ H+' const nombreAplicacion = "FestWeb";'
+];
+const chkInt=chkHuecos([
+ {desc:"Tipo de script para usar import",acepta:["module"]},
+ {desc:"Ruta de main.js desde index.html",acepta:["./scripts/main.js","scripts/main.js","/scripts/main.js"]},
+ {desc:"Ruta de configuracion.js desde main.js",acepta:["./configuracion.js"]},
+ {desc:"Palabra que hace pública la constante",acepta:["export"]}
+],(l,v)=>{
+  if(!l[0].ok)return "Solo los scripts de tipo <code>module</code> pueden usar <code>import</code> y <code>export</code> (apartado 8.3).";
+  if(!l[2].ok&&v[2]==="./configuracion")return "En el navegador, sin Vite, la ruta de un módulo lleva la extensión <code>.js</code>.";
+  if(!l[2].ok&&/scripts/.test(v[2]))return "La ruta de un <code>import</code> es relativa al archivo que importa: <code>main.js</code> y <code>configuracion.js</code> están en la misma carpeta.";
+  if(!l[1].ok&&/js\/|principal/.test(v[1]))return "Fíjate en la estructura real: la carpeta se llama <code>scripts</code> y el archivo <code>main.js</code>.";
+  return "";
+});
+
+/* ---------- Git Flow ---------- */
+const ESQ_GIT=["# Escribe un comando por línea. Las líneas que empiezan por # se ignoran.","git init -b main",""].join("\n");
+const REF_GIT=["git init -b main","git add .","git commit -m \"Proyecto inicial de FestWeb\"","git switch -c develop",
+ "git switch -c feature/a01-03-repositorio-festweb","git add .","git commit -m \"Cargar main.js como módulo\"","git add .","git commit -m \"Mostrar un mensaje de bienvenida en la consola\"",
+ "git switch develop","git merge --no-ff feature/a01-03-repositorio-festweb -m \"Integrar A01.03 El repositorio de FestWeb\"","git branch -d feature/a01-03-repositorio-festweb",
+ "git switch -c release/up01","git switch main","git merge --no-ff release/up01 -m \"Versión 0.1.0\"","git tag -a v0.1.0 -m \"FestWeb al final de la UP01\"",
+ "git switch develop","git merge --no-ff release/up01 -m \"Integrar la versión 0.1.0\"","git branch -d release/up01"].join("\n");
+
+function chkGitFlow(v){
+  const S=simularGit(v), E=S.eventos, P=S.ramaInicial||"main";
+  const creada=(pref,desde)=>E.find(e=>e.t==="rama"&&e.rama.startsWith(pref)&&(!desde||e.desde===desde));
+  const feat=creada("feature/","develop"), rel=creada("release/","develop");
+  const merge=(en,de)=>E.find(e=>e.t==="merge"&&e.en===en&&e.de===de);
+  const iniciales=S.commits.filter(c=>c.rama===P&&!c.merge);
+  const directos=S.commits.filter(c=>!c.merge&&(c.rama==="develop"||c.rama===P)&&c!==S.commits[0]);
+  const mf=feat&&merge("develop",feat.rama), mr=rel&&merge(P,rel.rama), md=rel&&merge("develop",rel.rama);
+  const lista=[
+   {desc:"Repositorio creado con una rama principal (main o master)",ok:S.iniciado&&/^(main|master)$/.test(P),obt:S.iniciado?"la rama inicial se llama "+P:"falta git init"},
+   {desc:"Primer commit en "+P+" con el proyecto inicial",ok:iniciales.length>=1&&S.commits[0]&&S.commits[0].rama===P,obt:"no hay un commit inicial en "+P},
+   {desc:"Rama develop creada a partir de "+P,ok:!!creada("develop",P),obt:"no se ha creado develop desde "+P},
+   {desc:"Rama feature/… creada a partir de develop",ok:!!feat,obt:"no hay ninguna rama feature/ creada desde develop"},
+   {desc:"Al menos un commit en la rama feature/",ok:!!feat&&S.commits.some(c=>c.rama===feat.rama&&!c.merge),obt:"la rama feature/ no tiene commits propios"},
+   {desc:"La funcionalidad se integra en develop con --no-ff",ok:!!(mf&&mf.id),obt:mf?(mf.ff?"se ha integrado con avance rápido (falta --no-ff)":"no había nada que integrar"):"no se ha integrado en develop"},
+   {desc:"La rama feature/ se borra después de integrarla",ok:!!feat&&E.some(e=>e.t==="borrar"&&e.rama===feat.rama),obt:"la rama feature/ sigue existiendo"},
+   {desc:"Rama release/up01 creada a partir de develop",ok:!!rel&&rel.rama==="release/up01",obt:rel?"la rama de versión se llama "+rel.rama:"no hay rama release/ creada desde develop"},
+   {desc:"La versión se integra en "+P+" con --no-ff",ok:!!(mr&&mr.id),obt:mr?(mr.ff?"avance rápido: falta --no-ff":"no había nada que integrar"):"release/ no se ha integrado en "+P},
+   {desc:"Etiqueta v0.1.0 en la versión de "+P,ok:S.etiquetas["v0.1.0"]!==undefined&&S.etiquetas["v0.1.0"]===S.ramas[P]&&!!mr,obt:S.etiquetas["v0.1.0"]===undefined?"no hay etiqueta v0.1.0":"la etiqueta no está en la última versión de "+P},
+   {desc:"La versión vuelve también a develop",ok:!!md,obt:"release/ no se ha integrado de vuelta en develop"},
+   {desc:"La rama release/ se borra al terminar",ok:!!rel&&E.some(e=>e.t==="borrar"&&e.rama===rel.rama),obt:"la rama release/ sigue existiendo"},
+   {desc:"Ningún commit hecho directamente en "+P+" ni en develop (salvo el inicial y las integraciones)",ok:directos.length===0,obt:directos.length?directos.length+" commit(s) en "+directos.map(c=>c.rama).join(", "):""},
+   {desc:"Terminas en develop, lista para la siguiente funcionalidad",ok:S.head==="develop",obt:"estás en "+S.head}
+  ];
+  const ok=!S.errores.length&&lista.every(x=>x.ok);
+  let ay="";
+  if(S.errores.length)ay="El simulador no ha podido ejecutar algunas líneas:<br>"+S.errores.map(esc).join("<br>");
+  else if(!lista[5].ok||!lista[8].ok)ay="Sin <code>--no-ff</code>, Git avanza la rama sin crear un commit de integración y en el historial no se ve dónde empieza y acaba cada funcionalidad.";
+  else if(!lista[12].ok)ay="En Git Flow nunca se trabaja directamente en <code>"+P+"</code> ni en <code>develop</code>: los cambios se hacen en una rama <code>feature/</code>.";
+  const log=logGit(S);
+  return {ok,html:(ok?"Correcto: el historial sigue Git Flow.":"El historial todavía no sigue Git Flow.")+(ay?"<p>"+ay+"</p>":"")+tablaCasos(lista)+
+    '<p style="margin-top:8px"><b>Historial resultante</b> (◆ = commit de integración):</p><div class="codigo">'+(log.length?log.map(x=>'<span class="l">'+esc(x)+'</span>').join(""):'<span class="l atenuada">(sin commits)</span>')+'</div>'};
+}
+
+const BLOQUES=[
+ {id:"integracion",titulo:"1. Integración",intro:"Cuándo se ejecuta cada script y cómo se enlazan los módulos. (Apartado 8.)"},
+ {id:"herramientas",titulo:"2. Herramientas",intro:"Paneles de las DevTools, comandos de npm y depuración. (Apartado 9.)"},
+ {id:"git",titulo:"3. Git",intro:"Mensajes de commit, tipos de rama y versiones. (Apartado 10.)"},
+ {id:"gitflow",titulo:"4. Git Flow en FestWeb",intro:"Escribe los comandos de Git que harás en tu proyecto en la actividad: crear el repositorio, desarrollar la A01.03 en su rama y publicar la versión de la UP01. El simulador reconstruye el historial y comprueba que sigue Git Flow. (Apartados 10.4 a 10.6.)"}
+];
+
+const RETOS=[
+ {id:"carga",b:"integracion",tipo:"clasificar",t:"¿Qué mecanismo de carga?",
+  req:["Elige el mecanismo más adecuado para cada situación (apartado 8.2)."],
+  opciones:["Script convencional al final de body","defer","async","type=\"module\""],
+  items:[["Un script de estadísticas que no depende de nada ni de nadie",2],["<code>main.js</code> usa <code>import</code> para traer funciones de otros archivos",3],
+         ["Dos scripts clásicos en <code>&lt;head&gt;</code> que usan el DOM, y el segundo necesita al primero",1],["Una página antigua sin atributos especiales que necesita que exista el DOM",0]],
+  pista:"<code>async</code> no respeta el orden; <code>defer</code> sí y espera al DOM; los módulos se comportan como <code>defer</code> y además permiten <code>import</code>."},
+ {id:"ref",b:"integracion",tipo:"huecos",sinPagina:true,t:"Enlazar los módulos",lineas:LINEAS_INT,anchos:[0,1,1,0],
+  ref:["module","./scripts/main.js","./configuracion.js","export"],
+  req:["Completa la etiqueta para cargar <code>main.js</code> como módulo según la estructura real.","Completa la ruta del <code>import</code> (sin Vite: con extensión).","Haz pública la constante."],
+  pista:"<code>src</code> es relativo a <code>index.html</code>; la ruta del <code>import</code>, relativa a <code>main.js</code>.",chk:chkInt},
+ {id:"int",b:"integracion",tipo:"test",t:"Integración de JavaScript",
+  req:["Responde a las tres preguntas (apartados 8.1 a 8.3)."],
+  preguntas:[
+   ["Un script en <code>&lt;head&gt;</code> sin atributos hace <code>document.querySelector(\"#comprar\")</code> y obtiene <code>null</code>. ¿Por qué?",["Se ejecuta antes de que el navegador haya analizado el botón.","El selector está mal escrito.","Los botones no se pueden seleccionar."],0,
+    "Un script convencional se ejecuta al encontrarlo. Con <code>defer</code> o <code>type=\"module\"</code> se espera a tener el documento completo."],
+   ["Abres <code>index.html</code> con doble clic y el módulo no se carga. ¿Qué falta?",["Un servidor web: los módulos no funcionan con <code>file://</code>.","Escribir el código dentro del HTML.","Añadir <code>async</code>."],0,
+    "Por eso trabajamos siempre con el servidor de Vite, <code>npm run dev</code>."],
+   ["¿Por qué no se recomienda <code>&lt;button onclick=\"…\"&gt;</code>?",["Mezcla estructura y comportamiento en el HTML y dificulta el mantenimiento.","Porque no funciona en ningún navegador.","Porque es más lento."],0,
+    "HTML para la estructura, CSS para la presentación y JavaScript, en su archivo, para el comportamiento."]
+  ]},
+ {id:"panel",b:"herramientas",tipo:"clasificar",t:"¿Qué panel de las DevTools?",
+  req:["Elige el panel para cada tarea (apartado 9.2)."],
+  opciones:["Elementos","Consola","Fuentes","Red","Aplicación"],
+  items:[["Ver por qué un cartel aparece con el código 404",3],["Probar un color nuevo en un botón sin tocar el archivo",0],["Poner un punto de interrupción en <code>main.js</code>",2],
+         ["Leer el mensaje de error «totl is not defined»",1],["Consultar qué hay guardado en el almacenamiento local",4],["Ver cuánto tarda en descargarse la hoja de estilos",3]],
+  pista:"Red: peticiones · Elementos: HTML y CSS · Fuentes: depurar · Consola: mensajes · Aplicación: almacenamiento."},
+ {id:"npm",b:"herramientas",tipo:"clasificar",t:"Comandos del proyecto",
+  req:["Relaciona cada comando con lo que hace (apartado 9.4)."],
+  opciones:["Crea un proyecto nuevo de Vite","Descarga las dependencias en node_modules","Arranca el servidor de desarrollo","Genera la versión para publicar en dist","Sirve la versión generada para comprobarla"],
+  items:[["<code>npm create vite@latest festweb -- --template vanilla</code>",0],["<code>npm install</code>",1],["<code>npm run dev</code>",2],["<code>npm run build</code>",3],["<code>npm run preview</code>",4]],
+  pista:"Los comandos <code>npm run …</code> ejecutan los scripts definidos en <code>package.json</code>."},
+ {id:"dep",b:"herramientas",tipo:"test",t:"Depuración",
+  req:["Responde a las tres preguntas (apartado 9.3)."],
+  preguntas:[
+   ["El programa muestra 205 en lugar de 25. Detenido en el <code>return</code>, ¿qué ves en Ámbito?",["<code>subtotal: \"20\"</code>, una cadena.","<code>subtotal: 20</code>, un número.","<code>subtotal: undefined</code>."],0,
+    "Las comillas en el panel Ámbito delatan que el valor es una cadena: <code>+</code> concatena."],
+   ["Estás detenido en una línea que llama a <code>calcularConEnvio()</code> y quieres ver qué pasa dentro de la función. ¿Qué botón usas?",["Paso a paso dentro (<i>Step into</i>).","Paso por encima (<i>Step over</i>).","Reanudar (<i>Resume</i>)."],0,
+    "<i>Step over</i> ejecuta la llamada entera sin entrar; <i>Step into</i> entra en la función."],
+   ["¿Cuál es el orden correcto para depurar?",["Reproducir, formular una causa, detener e inspeccionar, corregir la causa y volver a probar.","Cambiar líneas hasta que funcione.","Borrar el código y escribirlo de nuevo."],0,
+    "Depurar no es cambiar al azar: hay que entender el fallo antes de corregirlo."]
+  ]},
+ {id:"msg",b:"git",tipo:"clasificar",t:"Mensajes de commit",
+  req:["Decide si cada mensaje es útil (apartado 10.2)."],
+  opciones:["Útil: dice qué se ha hecho","Poco útil"],
+  items:[["<code>cambios</code>",1],["<code>Añadir el precio a las tarjetas</code>",0],["<code>arreglado</code>",1],["<code>Corregir la suma del precio con gastos de envío</code>",0],
+         ["<code>asdf</code>",1],["<code>Cargar main.js como módulo</code>",0]],
+  pista:"Un buen mensaje se entiende sin abrir el código: un verbo en infinitivo y lo que se ha cambiado."},
+ {id:"ramas",b:"git",tipo:"clasificar",t:"¿Qué rama de Git Flow?",
+  req:["Elige la rama donde se hace cada cosa (apartado 10.4)."],
+  opciones:["main","develop","feature/…","release/…","hotfix/…"],
+  items:[["Programar el buscador de eventos",2],["Probar y corregir lo que se va a publicar como v0.2.0",3],["Corregir con urgencia un fallo de la versión publicada",4],
+         ["Contiene todas las funcionalidades terminadas, pendientes de publicar",1],["Contiene solo las versiones publicadas, cada una con su etiqueta",0]],
+  pista:"Las funcionalidades nuevas van en <code>feature/</code>; las versiones se preparan en <code>release/</code>; los arreglos urgentes de lo publicado, en <code>hotfix/</code>."},
+ {id:"ver",b:"git",tipo:"test",t:"Reglas y versiones",
+  req:["Responde a las tres preguntas (apartados 10.1, 10.4 y 10.5)."],
+  preguntas:[
+   ["¿Qué hace <code>git add .</code>?",["Prepara los cambios para el próximo commit.","Guarda los cambios en el historial.","Sube los cambios a Internet."],0,
+    "<code>add</code> prepara; <code>commit</code> confirma en el historial."],
+   ["Terminas la funcionalidad del buscador. ¿Dónde se integra?",["En develop.","En main.","En release/."],0,
+    "A <code>main</code> solo llegan versiones, a través de <code>release/</code>."],
+   ["FestWeb está en <code>v0.2.0</code> y corriges un fallo sin añadir nada. ¿Cuál es la versión nueva?",["v0.2.1","v0.3.0","v1.0.0"],0,
+    "MAYOR.MENOR.PARCHE: una corrección sin funcionalidades nuevas solo incrementa el parche."]
+  ]},
+ {id:"sim",b:"gitflow",tipo:"texto",t:"El historial de FestWeb",alto:330,esq:ESQ_GIT,ref:REF_GIT,sinPagina:true,
+  texto:"Escribe, en orden, los comandos de Git de la actividad. El simulador admite <code>init</code>, <code>add</code>, <code>commit -m</code>, <code>switch</code> (y <code>switch -c</code>), <code>checkout</code>, <code>merge</code> (con <code>--no-ff</code> y <code>-m</code>), <code>branch -d</code>, <code>tag</code>, <code>status</code> y <code>log</code>. No admite <code>git flow</code>: escribe los comandos equivalentes de la tabla del apartado 10.6.",
+  req:["Crea el repositorio y confirma el proyecto inicial en <code>main</code>.","Crea <code>develop</code> y, desde ella, la rama <code>feature/a01-03-…</code>, con al menos un commit.","Integra la funcionalidad en <code>develop</code> con <code>--no-ff</code> y borra su rama.","Crea <code>release/up01</code>, intégrala en <code>main</code> con <code>--no-ff</code>, etiqueta <code>v0.1.0</code>, devuélvela a <code>develop</code> y bórrala.","Ningún commit directo en <code>main</code> ni en <code>develop</code>; termina en <code>develop</code>."],
+  pista:"Sigue las dos tablas del apartado 10.6: primero la de cada actividad (empezar, commits, terminar) y después la de cierre de la unidad. Antes de cada <code>commit</code> hace falta un <code>git add .</code>.",
+  chk:chkGitFlow}
+];
+/* ================= Arranque ================= */
+fijarUnidad(LAB.unidad);
+/* las opciones de los tests se rotan para que la correcta no esté siempre en el mismo sitio */
+RETOS.forEach(r=>{if(r.tipo==="test"&&!r.fijo)r.preguntas=r.preguntas.map((q,i)=>{const n=q[1].length,k=(i*2+1)%n; return [q[0],q[1].map((x,j)=>q[1][(j+k)%n]),(q[2]-k+n)%n,q[3]];});});
+const porId=Object.fromEntries(RETOS.map(r=>[r.id,r]));
+const PREVIOS=LAB.previos||RETOS.filter(r=>r.tipo!=="auto").map(r=>r.id);
+PRE=programa(O_VACIO);
+pestana=(LAB.necesita&&!listo(cargar()))?"partida":BLOQUES.find(b=>!b.partida).id;
+montarPagina().then(()=>{
+  if(!stoOk)$("avisoSto").hidden=false;
+  pintar();
+  if(pestana==="partida"){ALM=nuevoAlm(); ejecutar(PRE);} else prepararPagina();
+  setTimeout(ajustar,300);
+});
+window.__lab={cargar,guardar,upd,estado,porId,FN,sinTipos,programa,ejecutar,probarFuncion,correrCasos,PRE:()=>PRE,informe,construyePDF,exportarProyecto,leerProyecto,parteProyecto,tarjetas,titulos,ALM:()=>ALM,probar,pintar,irA:(p)=>{pestana=p; pintar(); if(p!=="libre"&&p!=="informe"&&p!=="partida")prepararPagina();}};
+})();
+</script>
+</body>
+</html>
