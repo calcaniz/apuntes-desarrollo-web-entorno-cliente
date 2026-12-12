@@ -10,7 +10,7 @@ Las conversiones son especialmente importantes cuando los datos proceden de form
 
 Por ejemplo, aunque una persona escriba `4` en una ventana de entrada, JavaScript recibe el valor como la cadena `"4"`.
 
-### 8.1. Conversión implícita y explícita
+### 7.1. Conversión implícita y explícita
 
 JavaScript puede realizar conversiones de dos formas:
 
@@ -54,7 +54,7 @@ El resultado es `5` porque `"4"` se ha convertido en el número `4`.
 
     Evitaremos depender de conversiones implícitas. Siempre que sea posible, realizaremos conversiones explícitas para que la intención del código sea clara.
 
-### 8.2. Conversión a número
+### 7.2. Conversión a número
 
 La función `Number()` transforma un valor en un número cuando la conversión es posible.
 
@@ -81,7 +81,7 @@ Algunas conversiones producen resultados que debemos conocer:
 
 Estas peculiaridades explican por qué debemos comprobar los datos antes de utilizarlos.
 
-### 8.3. `parseInt()` y `parseFloat()`
+### 7.3. `parseInt()` y `parseFloat()`
 
 JavaScript también proporciona funciones para extraer números desde el comienzo de una cadena.
 
@@ -137,11 +137,11 @@ NaN
 
 `Number()` exige que la cadena completa represente un número válido. `parseInt()` y `parseFloat()` intentan extraer un número desde el comienzo de la cadena.
 
-!!! advertencia "No ocultan una validación incorrecta"
+!!! warning "No ocultan una validación incorrecta"
 
     Que `parseFloat("35.75 €")` devuelva un número no significa que cualquier texto deba considerarse válido. La aplicación debe decidir qué formato acepta y comprobar los datos recibidos.
 
-### 8.4. El valor `NaN`
+### 7.4. El valor `NaN`
 
 `NaN` significa *Not a Number*. Aparece cuando una operación numérica no puede producir un número válido:
 
@@ -183,7 +183,7 @@ La función global `isNaN()` realiza conversiones antes de comprobar el valor, p
 
 !!! salto-pagina-pdf ""
 
-### 8.5. Conversión a cadena
+### 7.5. Conversión a cadena
 
 La función `String()` transforma un valor en texto:
 
@@ -232,7 +232,7 @@ console.log(`Precio: ${precio} €`);
 
 !!! salto-pagina-pdf ""
 
-### 8.6. Conversión a valor lógico
+### 7.6. Conversión a valor lógico
 
 La función `Boolean()` transforma un valor en `true` o `false`:
 
@@ -262,7 +262,7 @@ console.log(Boolean("false"));
 
 El resultado es `true`, porque `"false"` es una cadena que contiene caracteres. No es el valor lógico `false`.
 
-!!! advertencia "Texto y valor lógico"
+!!! warning "Texto y valor lógico"
 
     Las cadenas `"true"` y `"false"` son textos. Ambas se convierten en `true` porque no están vacías.
 
@@ -270,7 +270,7 @@ Los valores *truthy* y *falsy* se utilizarán posteriormente en las estructuras 
 
 !!! salto-pagina-pdf ""
 
-### 8.7. Datos introducidos mediante `prompt()`
+### 7.7. Datos introducidos mediante `prompt()`
 
 La función `prompt()` muestra una ventana que permite introducir información:
 
@@ -321,7 +321,7 @@ La validación completa se realizará cuando estudiemos las estructuras condicio
 
 !!! salto-pagina-pdf ""
 
-### 8.8. Precisión de los números decimales
+### 7.8. Precisión de los números decimales
 
 Los números decimales se representan internamente en formato binario. Algunos valores no pueden almacenarse de forma exacta:
 
@@ -361,7 +361,7 @@ console.log(typeof resultadoFormateado);
 
 Por tanto, resulta útil para presentar información, pero debemos evitar utilizar directamente su resultado en nuevos cálculos sin valorar la conversión necesaria.
 
-### 8.9. Conversión de los datos de una compra
+### 7.9. Conversión de los datos de una compra
 
 Vamos a procesar los datos recibidos durante una compra de entradas.
 
@@ -406,9 +406,9 @@ Descuento aplicado: 14.2 €
 Precio final: 137.80 €
 ```
 
-!!! reto "Live coding"
+!!! example "Práctica guiada · Conversión de los datos de una compra"
 
-    Construiremos el programa prestando especial atención a:
+    Escribe el programa prestando especial atención a:
 
     1. La diferencia entre los datos originales y los convertidos.
     2. La elección entre `Number()`, `parseInt()` y `parseFloat()`.
@@ -416,7 +416,7 @@ Precio final: 137.80 €
     4. El comportamiento de `Boolean("false")`.
     5. El tipo devuelto por `toFixed()`.
 
-!!! actividad "Actividad opcional"
+!!! tip "Para practicar más"
 
     Predice el valor y el tipo producido por cada expresión antes de ejecutarla:
 

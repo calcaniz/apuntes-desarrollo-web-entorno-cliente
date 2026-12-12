@@ -8,7 +8,7 @@ Un programa está formado por un conjunto ordenado de instrucciones. Cada instru
 
 Comenzaremos escribiendo programas pequeños y observando su ejecución desde la consola del navegador.
 
-### 4.1. Archivo principal de JavaScript
+### 3.1. Archivo principal de JavaScript
 
 En los proyectos de FestWeb, el código inicial se escribirá en el archivo `src/main.js`.
 
@@ -38,7 +38,7 @@ npm run dev
 
 Después abriremos en el navegador la dirección proporcionada por Vite.
 
-### 4.2. Instrucciones
+### 3.2. Instrucciones
 
 Cada instrucción realiza una operación concreta:
 
@@ -66,7 +66,7 @@ const categoria = "Música";
 console.log(categoria);
 ```
 
-### 4.3. JavaScript distingue entre mayúsculas y minúsculas
+### 3.3. JavaScript distingue entre mayúsculas y minúsculas
 
 JavaScript es sensible a las mayúsculas y minúsculas. Por tanto, los siguientes identificadores representan variables diferentes:
 
@@ -91,7 +91,7 @@ En el segundo caso, `Console` no existe porque el objeto correcto se llama `cons
 
     Los identificadores `precioEntrada`, `PrecioEntrada` y `precioentrada` son diferentes para JavaScript.
 
-### 4.4. Mostrar información en la consola
+### 3.4. Mostrar información en la consola
 
 La consola permite mostrar información durante la ejecución del programa. Es especialmente útil para comprobar valores y localizar errores.
 
@@ -122,7 +122,7 @@ Cada método representa un tipo de mensaje diferente:
 
 Estos métodos no muestran información dentro de la página. Los mensajes aparecen en la consola de las herramientas de desarrollo.
 
-### 4.5. Mostrar texto y valores
+### 3.5. Mostrar texto y valores
 
 Podemos pasar varios valores a `console.log()` separándolos mediante comas:
 
@@ -149,9 +149,9 @@ console.log(
   `${cantidad} entradas cuestan ${precioEntrada * cantidad} €`
 );
 ```
-### 4.6. Primer programa de FestWeb
+### 3.6. Primer programa de FestWeb
 
-Vamos a desarrollar conjuntamente el primer programa de FestWeb mediante *live coding*.
+Vamos a escribir el primer programa de FestWeb.
 
 El programa representará la situación actual de un evento y calculará algunos datos básicos.
 
@@ -201,11 +201,11 @@ Recaudación actual: 112000 €
     5. ¿Qué operación permite calcular la recaudación?
     6. ¿En qué orden deberían escribirse las instrucciones?
 
-!!! reto "Live coding"
+!!! example "Práctica guiada · Primer programa de FestWeb"
 
-    Construiremos el programa paso a paso, comprobaremos cada resultado en la consola y corregiremos conjuntamente los errores que aparezcan.
+    Escribe el programa en `src/main.js` paso a paso. Comprueba cada resultado en la consola antes de añadir la instrucción siguiente y corrige los errores en cuanto aparezcan.
 
-### 4.7. Primeros errores
+### 3.7. Primeros errores
 
 Durante la programación es normal cometer errores. La consola muestra información que nos ayuda a localizar su causa.
 
@@ -249,7 +249,7 @@ console.log(total);
 El programa muestra `38`, aunque el precio de tres entradas debería calcularse mediante una multiplicación.
 
 
-### 4.8. Procedimiento básico de comprobación
+### 3.8. Procedimiento básico de comprobación
 
 Cuando un programa no funcione correctamente:
 
@@ -261,7 +261,7 @@ Cuando un programa no funcione correctamente:
 6. Corregiremos el código.
 7. Volveremos a ejecutar y comprobar el programa.
 
-!!! actividad "Actividad opcional"
+!!! tip "Para practicar más"
 
     Crea un archivo `main.js` que almacene los siguientes datos:
 

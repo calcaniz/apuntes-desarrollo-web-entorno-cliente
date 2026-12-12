@@ -4,13 +4,11 @@ title: UP02 · Fundamentos de JavaScript · Variables y constantes
 
 ---
 
-## 5. Variables y constantes
-
 Los programas necesitan almacenar información para poder utilizarla posteriormente. En FestWeb debemos conservar datos como el nombre de un evento, su precio, el aforo disponible o el número de entradas vendidas.
 
 JavaScript permite almacenar estos valores mediante **variables** y **constantes**.
 
-### 5.1. Identificador, valor y tipo
+### 4.1. Identificador, valor y tipo
 
 Una variable puede entenderse como un nombre asociado a un valor almacenado durante la ejecución del programa.
 
@@ -38,7 +36,7 @@ console.log(entradasVendidas);
 !!! salto-pagina-pdf ""
 
 
-### 5.2. Declaración, inicialización y asignación
+### 4.2. Declaración, inicialización y asignación
 
 Aunque normalmente se realizan al mismo tiempo, declarar, inicializar y asignar son operaciones diferentes.
 
@@ -87,7 +85,7 @@ let entradasVendidas = 3200;
 entradasVendidas = 3201;
 ```
 
-### 5.3. Variables declaradas con `let`
+### 4.3. Variables declaradas con `let`
 
 Utilizaremos `let` cuando el valor almacenado deba cambiar durante la ejecución.
 
@@ -109,7 +107,7 @@ En FestWeb podemos utilizar `let` para representar:
 
 Una variable declarada con `let` puede cambiar de valor tantas veces como sea necesario.
 
-### 5.4. Constantes declaradas con `const`
+### 4.4. Constantes declaradas con `const`
 
 Utilizaremos `const` cuando el identificador no deba recibir un valor diferente después de su inicialización.
 
@@ -143,7 +141,7 @@ Si intentamos reasignarla, JavaScript producirá un error.
 
 !!! salto-pagina-pdf ""
 
-### 5.5. ¿Por qué evitamos `var`?
+### 4.5. ¿Por qué evitamos `var`?
 
 JavaScript también permite declarar variables mediante `var`:
 
@@ -161,7 +159,7 @@ Durante el curso utilizaremos:
 
 Las diferencias de ámbito se estudiarán en un apartado posterior.
 
-### 5.6. Nombres de variables
+### 4.6. Nombres de variables
 
 Los identificadores deben describir claramente la información almacenada.
 
@@ -211,7 +209,7 @@ Ejemplos incorrectos:
 
 Aunque `_` y `$` están permitidos, utilizaremos nombres en `camelCase` siempre que sea posible.
 
-### 5.7. Nombres descriptivos
+### 4.7. Nombres descriptivos
 
 Un nombre adecuado debe permitir comprender el dato sin tener que buscar explicaciones adicionales.
 
@@ -235,13 +233,13 @@ Evitaremos:
 - Nombres que no coincidan con el contenido.
 - Mezclar idiomas dentro del mismo proyecto.
 
-!!! ejemplo "Nombres adecuados"
+!!! tip "Nombres adecuados"
 
     Es preferible utilizar `entradasDisponibles` frente a `ed`, `numeroEntradasQueTodaviaQuedanDisponiblesParaElEvento` o `availableEntradas`.
 
 !!! salto-pagina-pdf ""
 
-### 5.8. Tipado dinámico
+### 4.8. Tipado dinámico
 
 JavaScript determina el tipo a partir del valor asignado. Una variable declarada con `let` puede recibir posteriormente un valor de otro tipo:
 
@@ -261,7 +259,7 @@ const precioEntrada = 35;
 const eventoDisponible = true;
 ```
 
-### 5.9. Errores frecuentes
+### 4.9. Errores frecuentes
 
 #### Utilizar una variable no declarada
 
@@ -308,7 +306,7 @@ let x = 3200;
 
 El programa puede funcionar, pero será más difícil de comprender y mantener.
 
-### 5.10. Primer modelo de un evento
+### 4.10. Primer modelo de un evento
 
 Para representar provisionalmente un evento utilizaremos una variable o constante para cada dato.
 
@@ -342,9 +340,9 @@ Evento destacado: true
 Requiere mayoría de edad: false
 ```
 
-!!! reto "Live coding"
+!!! example "Práctica guiada · Primer modelo de un evento"
 
-    Construiremos el programa teniendo en cuenta:
+    Escribe el programa y, mientras lo haces, decide:
 
     1. Qué identificador representa cada dato.
     2. Qué valores deben declararse mediante `const`.
@@ -352,7 +350,7 @@ Requiere mayoría de edad: false
     4. Cómo se actualiza el número de entradas vendidas.
     5. Cómo se muestran los resultados en la consola.
 
-!!! actividad "Actividad opcional"
+!!! tip "Para practicar más"
 
     Diseña las variables y constantes necesarias para representar otro evento de FestWeb. Debe contener, como mínimo:
 

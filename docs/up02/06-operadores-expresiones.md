@@ -4,6 +4,20 @@ title: UP02 · Fundamentos de JavaScript · Operadores y expresiones
 
 ---
 
+!!! abstract "Sesión 2 · Operadores, conversión y ámbito"
+
+    **Apartados:** 6. Operadores y expresiones · 7. Conversión de tipos · 8. Ámbito de las variables
+
+    **Al terminar la sesión serás capaz de:**
+
+    - Construir expresiones con operadores aritméticos, de comparación y lógicos.
+    - Explicar por qué `"20" + 5` da `"205"` y usar siempre `===`.
+    - Convertir datos con `Number()`, `parseInt()`, `parseFloat()` y `String()`, y detectar `NaN`.
+    - Tratar los datos de `prompt()` como cadenas que hay que convertir y validar.
+    - Identificar el ámbito de módulo y de bloque de cada variable.
+
+    **Actividad de la sesión:** A02.02. Cálculo del precio.
+
 Los operadores permiten combinar valores, realizar cálculos, comparar datos y construir condiciones. Los valores sobre los que actúa un operador se denominan **operandos**.
 
 ```js
@@ -18,7 +32,7 @@ En la expresión `precioEntrada * cantidad`:
 - `*` es el operador.
 - El resultado de la expresión es `105`.
 
-### 7.1. Operador de asignación
+### 6.1. Operador de asignación
 
 El operador `=` asigna un valor a un identificador:
 
@@ -45,7 +59,7 @@ const entradasDisponibles = aforoTotal - entradasVendidas;
 
 !!! salto-pagina-pdf ""
 
-### 7.2. Operadores aritméticos
+### 6.2. Operadores aritméticos
 
 Los operadores aritméticos permiten realizar cálculos numéricos.
 
@@ -91,7 +105,7 @@ console.log(resto);
 
 Si el resto es `0`, el número es divisible entre `2`.
 
-### 7.3. Operadores de incremento y decremento
+### 6.3. Operadores de incremento y decremento
 
 Los operadores `++` y `--` aumentan o reducen una variable en una unidad:
 
@@ -125,7 +139,7 @@ cantidad++;
 
 Cuando aparecen en una instrucción independiente, ambas incrementan el valor en una unidad. Sus diferencias se estudiarán cuando sea necesario evaluar el resultado dentro de expresiones más complejas.
 
-### 7.4. Operadores de asignación compuesta
+### 6.4. Operadores de asignación compuesta
 
 Los operadores de asignación compuesta realizan una operación y almacenan el resultado en la misma variable.
 
@@ -163,7 +177,7 @@ recaudacion += 35;
 console.log(recaudacion);
 ```
 
-### 7.5. El operador `+` y las cadenas
+### 6.5. El operador `+` y las cadenas
 
 El operador `+` puede realizar dos operaciones diferentes:
 
@@ -199,7 +213,7 @@ const precio = 35;
 console.log(`Precio: ${precio} €`);
 ```
 
-### 7.6. Operadores de comparación
+### 6.6. Operadores de comparación
 
 Los operadores de comparación relacionan dos valores y producen un resultado lógico: `true` o `false`.
 
@@ -232,7 +246,7 @@ console.log(quedanEntradas);
 
 !!! salto-pagina-pdf ""
 
-### 7.7. Igualdad estricta y débil
+### 6.7. Igualdad estricta y débil
 
 JavaScript dispone de dos formas principales de comprobar la igualdad:
 
@@ -262,7 +276,7 @@ Evitaremos `==` y `!=` salvo cuando estemos analizando deliberadamente las conve
 
     Utiliza `===` y `!==` para evitar conversiones implícitas inesperadas.
 
-### 7.8. Operadores lógicos
+### 6.8. Operadores lógicos
 
 Los operadores lógicos permiten combinar o negar expresiones booleanas.
 
@@ -304,7 +318,7 @@ console.log(!entradasAgotadas);
 
 El operador `!` transforma `true` en `false` y `false` en `true`.
 
-### 7.9. Precedencia de operadores
+### 6.9. Precedencia de operadores
 
 Cuando una expresión contiene varios operadores, JavaScript sigue un orden de evaluación.
 
@@ -340,7 +354,7 @@ Como regla general:
 
 No es necesario memorizar toda la tabla de precedencia. Cuando una expresión pueda resultar ambigua, utilizaremos paréntesis.
 
-### 7.10. Operador ternario
+### 6.10. Operador ternario
 
 El operador ternario permite elegir entre dos valores mediante una condición:
 
@@ -364,7 +378,7 @@ Lo utilizaremos únicamente para decisiones sencillas. Las estructuras condicion
 
 !!! salto-pagina-pdf ""
 
-### 7.11. Cálculos para una inscripción
+### 6.11. Cálculos para una inscripción
 
 Vamos a calcular el importe de una compra de entradas y comprobar algunas condiciones.
 
@@ -403,9 +417,9 @@ La cantidad de entradas es par: true
 Estado: No hay suficientes entradas
 ```
 
-!!! reto "Live coding"
+!!! example "Práctica guiada · Cálculos para una inscripción"
 
-    Construiremos el programa identificando:
+    Escribe el programa e identifica:
 
     1. Qué operadores aritméticos necesitamos.
     2. Qué valores pueden declararse mediante `const`.
@@ -414,7 +428,7 @@ Estado: No hay suficientes entradas
     5. Cómo obtener el estado final mediante un operador ternario.
     6. Qué paréntesis ayudan a expresar los cálculos con claridad.
 
-!!! actividad "Actividad opcional"
+!!! tip "Para practicar más"
 
     Modifica los datos del ejemplo anterior y comprueba cómo cambia el resultado:
 

@@ -24,20 +24,25 @@ plugins:
       include_css: true
 
 nav:
-  - UP02. Fundamentos de JavaScript:
-      - 1. Relación Curricular: up02/01-relacion-curricular.md
-      - 2. Introducción: up02/02-introduccion.md
-      - 3. Elección del lenguaje: up02/03-eleccion-lenguaje.md
-      - 4. Primer programa: up02/04-primer-programa.md
-      - 5. Variables y constantes: up02/05-variables-y-constantes.md
-      - 6. Tipos de datos: up02/06-tipos-de-datos.md
-      - 7. Operadores y expresiones: up02/07-operadores-y-expresiones.md
-      - 8. Conversión de tipos: up02/08-conversion-de-tipos.md
-      - 9. Ámbito de las variables: up02/09-ambito-de-las-variables.md
-      - 10. Estructuras condicionales: up02/10-estructuras-condicionales.md
-      - 11. Bucles e iteraciones: up02/11-bucles-e-iteraciones.md
-      - 12. Comentarios y legibilidad: up02/12-comentarios-y-legibilidad.md
-      - 13. Depuración y herramientas de apoyo: up02/13-depuracion-y-herramientas-de-apoyo.md
+  - UP02:
+      - 1. Relación Curricular: up02/01-index.md
+      - "Sesión 1 · El lenguaje y los datos":
+          - 2. Elección del lenguaje: up02/02-eleccion-lenguaje.md
+          - 3. Primer programa: up02/03-primer-programa.md
+          - 4. Variables y constantes: up02/04-variables-constantes.md
+          - 5. Tipos de datos: up02/05-tipos-datos.md
+      - "Sesión 2 · Operadores, conversión y ámbito":
+          - 6. Operadores y expresiones: up02/06-operadores-expresiones.md
+          - 7. Conversión de tipos: up02/07-conversion-tipos.md
+          - 8. Ámbito de las variables: up02/08-ambito-variables.md
+      - "Sesión 3 · Estructuras condicionales":
+          - 9. Estructuras condicionales: up02/09-estructuras-condicionales.md
+      - "Sesión 4 · Bucles":
+          - 10. Bucles e iteraciones: up02/10-bucles-iteraciones.md
+      - "Sesión 5 · Legibilidad y depuración":
+          - 11. Comentarios y legibilidad: up02/11-comentarios-legibilidad.md
+          - 12. Depuración y herramientas de apoyo: up02/12-depuracion-herramientas.md
+
 
 extra:
   generator: false

@@ -16,7 +16,7 @@ Las herramientas principales durante esta unidad serán:
 - ESLint.
 - Prettier.
 
-### 13.1. Tipos de errores
+### 12.1. Tipos de errores
 
 Los errores pueden clasificarse en varios grupos.
 
@@ -73,7 +73,7 @@ El programa muestra `38`, aunque el importe debería calcularse mediante una mul
 
     Los errores lógicos suelen ser los más difíciles de detectar porque JavaScript puede ejecutar el programa sin mostrar ningún mensaje de error.
 
-### 13.2. Leer un mensaje de error
+### 12.2. Leer un mensaje de error
 
 La consola proporciona información para localizar el problema.
 
@@ -98,7 +98,7 @@ El error puede haberse originado en una instrucción anterior, por lo que tambi�
 
 !!! salto-pagina-pdf ""
 
-### 13.3. Uso de la consola
+### 12.3. Uso de la consola
 
 La consola permite mostrar los valores que intervienen en una operación:
 
@@ -131,7 +131,7 @@ Los mensajes deben ayudarnos a responder preguntas concretas:
 
 Una vez localizado el error, eliminaremos los mensajes de depuración que ya no sean necesarios.
 
-### 13.4. Puntos de interrupción
+### 12.4. Puntos de interrupción
 
 Un **punto de interrupción** detiene temporalmente la ejecución en una línea determinada.
 
@@ -153,7 +153,7 @@ Mientras el programa está detenido podemos:
 - Observar el ámbito actual.
 - Ejecutar el programa paso a paso.
 
-### 13.5. Ejecución paso a paso
+### 12.5. Ejecución paso a paso
 
 El depurador proporciona diferentes controles:
 
@@ -167,7 +167,7 @@ El depurador proporciona diferentes controles:
 
 En esta unidad utilizaremos principalmente **Continuar** y **Paso siguiente**. Los controles relacionados con funciones se aprovecharán en unidades posteriores.
 
-### 13.6. Inspección de variables
+### 12.6. Inspección de variables
 
 Cuando la ejecución está detenida, el panel de variables permite consultar los valores disponibles en cada ámbito.
 
@@ -191,7 +191,7 @@ Esta posibilidad resulta especialmente útil para comprobar:
 - Conversiones.
 - Cálculos intermedios.
 
-### 13.7. La instrucción `debugger`
+### 12.7. La instrucción `debugger`
 
 La instrucción `debugger` detiene la ejecución cuando las herramientas de desarrollo están abiertas:
 
@@ -215,7 +215,7 @@ Debe eliminarse cuando finalice la depuración:
 // debugger;
 ```
 
-### 13.8. Depurar bucles
+### 12.8. Depurar bucles
 
 Los bucles requieren una atención especial porque una instrucción se ejecuta varias veces.
 
@@ -248,7 +248,7 @@ Debemos observar:
 - La evolución del acumulador.
 - El momento en el que termina el bucle.
 
-### 13.9. Herramientas del editor
+### 12.9. Herramientas del editor
 
 Visual Studio Code ayuda a detectar problemas antes de ejecutar el programa.
 
@@ -264,7 +264,7 @@ El panel **Problemas** reúne los avisos detectados en los archivos del proyecto
 
 Sin embargo, que el editor no muestre advertencias no garantiza que el programa sea correcto. Los errores lógicos deben comprobarse mediante pruebas y depuración.
 
-### 13.10. ESLint y Prettier
+### 12.10. ESLint y Prettier
 
 **ESLint** analiza el código y detecta posibles errores o incumplimientos de las reglas establecidas para el proyecto.
 
@@ -295,7 +295,7 @@ Estas herramientas cumplen funciones diferentes:
 
 Las herramientas ayudan a mejorar el código, pero no sustituyen su comprensión ni las pruebas.
 
-### 13.11. Procedimiento de depuración
+### 12.11. Procedimiento de depuración
 
 Cuando un programa no funcione correctamente seguiremos este proceso:
 
@@ -314,7 +314,7 @@ Cuando un programa no funcione correctamente seguiremos este proceso:
 
     Antes de cambiar una instrucción debemos poder explicar qué creemos que está fallando y qué resultado esperamos obtener con la modificación.
 
-### 13.12. Práctica de depuración
+### 12.12. Práctica de depuración
 
 El siguiente programa intenta calcular el precio de una compra y comprobar si existe aforo suficiente, pero contiene varios errores:
 
@@ -344,7 +344,7 @@ if (hayaforo = true) {
 console.log(importeFinal);
 ```
 
-!!! actividad "Actividad opcional"
+!!! example "Práctica guiada · Depurar un programa de FestWeb"
 
     No reescribas directamente todo el programa. Sigue un proceso de depuración:
 
@@ -369,3 +369,45 @@ La compra solicita tres entradas, pero solamente quedan dos. Por tanto, el progr
 !!! pregunta "Cierre de la unidad"
 
     Si un programa termina sin mostrar errores en la consola, ¿podemos asegurar que su comportamiento es correcto?
+
+### Resumen de la sesión 5
+
+- Los comentarios de una línea (`//`) y de varias (`/* */`) deben explicar **por qué** se hace algo, no repetir lo que ya dice el código.
+- Un código legible usa nombres descriptivos, constantes con nombre en lugar de números sin significado, una indentación coherente y bloques separados por líneas en blanco.
+- Se evitan los comentarios evidentes, desactualizados o excesivos, y el código comentado que ya no se usa.
+- Además de los errores de sintaxis, de referencia y lógicos, existen los **errores de tipo** (`TypeError`), que aparecen al usar un valor de una forma que su tipo no permite.
+- Un mensaje de error indica el **tipo**, la **descripción** y el **archivo y línea**. Se corrige primero el primer error que aparece.
+- `console.log()` permite mostrar valores intermedios para comprobar qué hace el programa.
+- Los **puntos de interrupción** y la instrucción `debugger` detienen la ejecución; desde ahí se avanza paso a paso y se inspeccionan las variables.
+- El editor, **ESLint** (detecta problemas) y **Prettier** (aplica formato) ayudan a escribir código correcto y homogéneo, pero no sustituyen a las pruebas.
+- Depurar es un procedimiento: reproducir el error, localizarlo, formular una hipótesis, cambiar una sola cosa y volver a probar.
+
+### Autoevaluación de la sesión 5
+
+Responde cada pregunta antes de abrir su solución.
+
+??? question "1. ¿Qué comentario es más útil: `// Sumamos uno` o `// Limitamos la compra a 4 entradas para que nadie reserve todo el aforo`?"
+
+    El segundo: explica el motivo de una decisión que el código no muestra. El primero repite lo que ya dice la instrucción (apartado 11.3).
+
+??? question "2. ¿Qué mejora supone escribir `const maximoEntradas = 4` en lugar de usar `4` directamente en la condición?"
+
+    El número tiene un nombre que explica su significado, y si el límite cambia solo hay que modificarlo en un sitio (apartado 11.5).
+
+??? question "3. La consola muestra `Uncaught TypeError: precio.toFixed is not a function at main.js:14`. ¿Qué información te da?"
+
+    Que es un error de tipo, producido en la línea 14 de `main.js`: se ha intentado usar `toFixed()` sobre un valor que no es un número (probablemente una cadena o `undefined`). Hay que ir a esa línea y comprobar qué contiene `precio` (apartados 12.1 y 12.2).
+
+??? question "4. ¿Qué ventaja tiene un punto de interrupción frente a llenar el código de `console.log()`?"
+
+    Detiene el programa en un momento concreto y permite ver **todas** las variables, avanzar instrucción a instrucción y comprobar qué rama se ejecuta, sin modificar el código ni volver a ejecutarlo para cada valor (apartados 12.4 a 12.6).
+
+??? question "5. Formateas el archivo con Prettier y el resultado sigue siendo incorrecto. ¿Por qué?"
+
+    Porque Prettier solo cambia la presentación del código, no su lógica. ESLint puede avisar de algunos problemas, pero los errores lógicos solo se detectan probando el programa con casos cuyo resultado conocemos (apartados 12.10 y 12.11).
+
+??? question "6. Un programa termina sin errores en la consola. ¿Podemos asegurar que es correcto?"
+
+    No. Los errores lógicos no producen mensajes: el programa se ejecuta, pero calcula mal. Hay que comparar los resultados con los esperados en distintos casos de prueba, incluidos los valores límite y los datos incorrectos (apartados 12.1 y 12.11).
+
+!!! salto-pagina-pdf ""

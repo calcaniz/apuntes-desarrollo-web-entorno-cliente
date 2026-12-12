@@ -4,11 +4,25 @@ title: UP02 · Fundamentos de JavaScript · Elección del lenguaje
 
 ---
 
+!!! abstract "Sesión 1 · El lenguaje y los datos"
+
+    **Apartados:** 2. Elección del lenguaje · 3. Primer programa · 4. Variables y constantes · 5. Tipos de datos
+
+    **Al terminar la sesión serás capaz de:**
+
+    - Justificar por qué JavaScript es el lenguaje del cliente web y relacionarlo con ECMAScript y TypeScript.
+    - Escribir, ejecutar y comprobar un primer programa en `src/main.js`.
+    - Declarar variables y constantes eligiendo entre `let` y `const` y con nombres descriptivos.
+    - Reconocer los tipos primitivos y consultarlos con `typeof`.
+    - Distinguir `null` de `undefined`.
+
+    **Actividad de la sesión:** A02.01. Datos de un evento.
+
 JavaScript es el lenguaje de programación utilizado de forma nativa por los navegadores web. Permite incorporar comportamiento a las páginas, procesar datos y responder a las acciones realizadas por las personas usuarias.
 
 En FestWeb utilizaremos JavaScript para implementar la lógica de la aplicación. Por ejemplo, podremos calcular el precio de una inscripción, comprobar la disponibilidad de entradas o determinar si una persona cumple los requisitos de acceso a un evento.
 
-### 3.1. ¿Por qué utilizamos JavaScript?
+### 2.1. ¿Por qué utilizamos JavaScript?
 
 Los navegadores trabajan principalmente con tres tecnologías:
 
@@ -29,13 +43,13 @@ JavaScript es la elección principal para el desarrollo web en entorno cliente p
 - Dispone de un amplio ecosistema de herramientas, librerías y frameworks.
 - Puede utilizarse en distintos tipos de aplicaciones.
 
-!!! ejemplo "Ejemplo en FestWeb"
+!!! info "Ejemplo en FestWeb"
 
     HTML puede mostrar el precio de una entrada y CSS puede determinar su apariencia. JavaScript permite calcular el importe total cuando una persona selecciona varias entradas.
 
 !!! salto-pagina-pdf ""
 
-### 3.2. Características principales
+### 2.2. Características principales
 
 JavaScript presenta las siguientes características:
 
@@ -54,7 +68,7 @@ Los motores actuales no se limitan a interpretar el código línea por línea. C
 
     JavaScript y Java son lenguajes diferentes. Aunque sus nombres son similares y comparten algunos elementos de sintaxis, tienen características, entornos de ejecución y finalidades distintas.
 
-### 3.3. Tipado dinámico
+### 2.3. Tipado dinámico
 
 JavaScript permite que una variable contenga valores de distintos tipos durante la ejecución:
 
@@ -70,7 +84,7 @@ Esta flexibilidad permite escribir código con rapidez, pero también puede prod
 
 !!! salto-pagina-pdf ""
 
-### 3.4. JavaScript y ECMAScript
+### 2.4. JavaScript y ECMAScript
 
 **ECMAScript** es la especificación que define la sintaxis, los tipos de datos y el comportamiento del lenguaje. JavaScript sigue y aplica las características establecidas por esta especificación.
 
@@ -98,7 +112,7 @@ Desde ECMAScript 2015 se publican revisiones periódicas que incorporan mejoras 
 
 Estas características se estudiarán progresivamente cuando sean necesarias.
 
-### 3.5. Compatibilidad entre navegadores
+### 2.5. Compatibilidad entre navegadores
 
 No todos los navegadores incorporan las nuevas características al mismo tiempo. Antes de utilizar una funcionalidad reciente debemos comprobar si está disponible en los navegadores que utilizará nuestra aplicación.
 
@@ -109,7 +123,7 @@ Podemos consultar herramientas como:
 
 Las herramientas modernas de desarrollo también pueden transformar código reciente en código compatible con navegadores anteriores. Este proceso se denomina **transpilación**.
 
-### 3.6. JavaScript y TypeScript
+### 2.6. JavaScript y TypeScript
 
 TypeScript amplía JavaScript mediante un sistema de tipos y otras herramientas de comprobación. El navegador no ejecuta directamente TypeScript: antes debe transformarse en JavaScript.
 
@@ -125,7 +139,7 @@ Durante las primeras unidades trabajaremos con JavaScript para comprender el fun
 
     Si TypeScript termina convirtiéndose en JavaScript, ¿por qué es necesario comprender primero JavaScript?
 
-### 3.7. Elección para FestWeb
+### 2.7. Elección para FestWeb
 
 Utilizaremos JavaScript en esta primera etapa de FestWeb porque:
 
@@ -136,7 +150,7 @@ Utilizaremos JavaScript en esta primera etapa de FestWeb porque:
 - Es necesario para comprender el DOM, los eventos y las API del navegador.
 - Constituye la base sobre la que posteriormente trabajaremos con Vue.
 
-!!! actividad "Actividad opcional"
+!!! example "Práctica guiada · Elección para FestWeb"
 
     Responde brevemente:
 

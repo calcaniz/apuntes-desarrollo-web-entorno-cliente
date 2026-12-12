@@ -4,6 +4,19 @@ title: UP02 · Fundamentos de JavaScript · Estructuras condicionales
 
 ---
 
+!!! abstract "Sesión 3 · Estructuras condicionales"
+
+    **Apartados:** 9. Estructuras condicionales
+
+    **Al terminar la sesión serás capaz de:**
+
+    - Escribir decisiones con `if`, `if...else` y `if...else if...else`.
+    - Combinar condiciones con `&&`, `||` y `!`, y reconocer los valores *truthy* y *falsy*.
+    - Ordenar correctamente las condiciones de un intervalo.
+    - Elegir entre `if`, `switch` y el operador ternario.
+
+    **Actividad de la sesión:** A02.03. Decisiones en la inscripción.
+
 Hasta ahora, las instrucciones de nuestros programas se han ejecutado de forma secuencial, una detrás de otra. Sin embargo, una aplicación necesita tomar decisiones y ejecutar diferentes instrucciones según los datos disponibles.
 
 En FestWeb podemos necesitar decidir:
@@ -16,7 +29,7 @@ En FestWeb podemos necesitar decidir:
 
 Las **estructuras condicionales** permiten ejecutar un bloque únicamente cuando se cumple una condición.
 
-### 10.1. Condiciones y valores booleanos
+### 9.1. Condiciones y valores booleanos
 
 Una condición es una expresión cuyo resultado puede interpretarse como `true` o `false`.
 
@@ -42,7 +55,7 @@ const puedeInscribirse = inscripcionAbierta && quedanEntradas;
 console.log(puedeInscribirse);
 ```
 
-### 10.2. Estructura `if`
+### 9.2. Estructura `if`
 
 La estructura `if` ejecuta un bloque cuando la condición es verdadera.
 
@@ -74,7 +87,7 @@ if (entradasDisponibles > 0) {
 console.log("Fin de la comprobación");
 ```
 
-### 10.3. Estructura `if...else`
+### 9.3. Estructura `if...else`
 
 Cuando necesitamos elegir entre dos posibilidades utilizamos `if...else`.
 
@@ -100,7 +113,7 @@ if (condicion) {
 
 Solo se ejecuta uno de los dos bloques.
 
-### 10.4. Estructura `if...else if...else`
+### 9.4. Estructura `if...else if...else`
 
 Cuando existen más de dos posibilidades podemos encadenar varias condiciones.
 
@@ -148,7 +161,7 @@ if (entradasDisponibles === 0) {
 }
 ```
 
-### 10.5. Condiciones compuestas
+### 9.5. Condiciones compuestas
 
 Podemos utilizar operadores lógicos para combinar condiciones.
 
@@ -206,7 +219,7 @@ if (puedeAcceder) {
 
 !!! salto-pagina-pdf ""
 
-### 10.6. Valores *truthy* y *falsy*
+### 9.6. Valores *truthy* y *falsy*
 
 La condición de un `if` no tiene que ser necesariamente el valor literal `true` o `false`. JavaScript convierte el valor a booleano.
 
@@ -243,7 +256,7 @@ if (nombreEvento) {
 }
 ```
 
-!!! advertencia "La cadena «false»"
+!!! warning "La cadena «false»"
 
     La cadena `"false"` se considera verdadera porque contiene caracteres. No debe confundirse con el valor booleano `false`.
 
@@ -251,7 +264,7 @@ Para facilitar la lectura, utilizaremos comparaciones explícitas cuando la inte
 
 !!! salto-pagina-pdf ""
 
-### 10.7. Condicionales anidados
+### 9.7. Condicionales anidados
 
 Un condicional puede contener otro condicional:
 
@@ -286,7 +299,7 @@ if (hayDisponibilidad && cumpleEdad) {
 }
 ```
 
-### 10.8. Operador ternario
+### 9.8. Operador ternario
 
 El operador ternario permite obtener uno de dos valores según una condición.
 
@@ -315,7 +328,7 @@ const tipoEntrada = edad < 18 ? "Menor" : "General";
 
 No lo utilizaremos para decisiones largas ni encadenaremos múltiples operadores ternarios, porque el código pierde legibilidad.
 
-### 10.9. Estructura `switch`
+### 9.9. Estructura `switch`
 
 La estructura `switch` permite seleccionar una opción a partir del valor de una expresión.
 
@@ -385,7 +398,7 @@ switch (categoria) {
 }
 ```
 
-### 10.10. Elección de la estructura
+### 9.10. Elección de la estructura
 
 | Situación { .table-main-column .table-bg-principal .table-cl-secundario } | Estructura recomendada { .table-full-container .table-bg-principal .table-cl-secundario } |
 |---|---|
@@ -397,7 +410,7 @@ switch (categoria) {
 
 No existe una única estructura válida para todos los problemas. Elegiremos la que exprese la decisión con mayor claridad.
 
-### 10.11. Errores frecuentes
+### 9.11. Errores frecuentes
 
 #### Confundir asignación y comparación
 
@@ -484,7 +497,7 @@ if (disponible) {
 }
 ```
 
-### 10.12. Control de una inscripción en FestWeb
+### 9.12. Control de una inscripción en FestWeb
 
 Vamos a desarrollar la lógica necesaria para decidir si una inscripción puede completarse y qué precio debe aplicarse.
 
@@ -522,9 +535,9 @@ Precio por entrada: 28 €
 Importe total: 56 €
 ```
 
-!!! reto "Live coding"
+!!! example "Práctica guiada · Control de una inscripción en FestWeb"
 
-    Construiremos el programa decidiendo:
+    Escribe el programa decidiendo:
 
     1. Qué condiciones deben evaluarse primero.
     2. Qué expresiones pueden combinarse mediante `&&` y `||`.
@@ -533,7 +546,7 @@ Importe total: 56 €
     5. Cómo evitar condicionales excesivamente anidados.
     6. Qué mensaje debe mostrarse cuando una regla no se cumple.
 
-!!! actividad "Actividad opcional"
+!!! tip "Para practicar más"
 
     Prueba el programa anterior con estas situaciones:
 
@@ -545,5 +558,50 @@ Importe total: 56 €
     6. El tipo de entrada no existe.
 
     Antes de ejecutar el programa, predice el mensaje y el precio que debería obtenerse en cada caso.
+
+### Resumen de la sesión 3
+
+- Una condición es una expresión que se evalúa como `true` o `false`. `if` ejecuta un bloque solo si se cumple; `else` ofrece la alternativa.
+- `if...else if...else` elige **una** opción entre varias: se ejecuta la primera rama cuya condición se cumple, así que el **orden** de las condiciones importa.
+- Las condiciones se combinan con `&&` (todas), `||` (alguna) y `!` (negación).
+- Son **falsy** `false`, `0`, `""`, `null`, `undefined` y `NaN`; todo lo demás es **truthy**, incluida la cadena `"false"`.
+- Los condicionales anidados en exceso dificultan la lectura; suelen sustituirse por condiciones compuestas o por comprobar primero los casos de rechazo.
+- El **operador ternario** sirve para elegir entre dos valores en decisiones sencillas.
+- `switch` compara un valor con varios casos concretos. Cada caso termina con `break`, y `default` recoge los valores no previstos.
+- Errores frecuentes: usar `=` en lugar de `===`, escribir condiciones imposibles, ordenar mal los intervalos y olvidar `break`.
+
+### Autoevaluación de la sesión 3
+
+Responde cada pregunta antes de abrir su solución.
+
+??? question "1. Con 15 entradas disponibles, ¿qué muestra este código? ¿Cómo lo corregirías?"
+
+
+    ```js
+    if (disponibles > 0) estado = "Entradas disponibles";
+    else if (disponibles <= 5) estado = "Últimas entradas";
+    ```
+
+    **Solución.** Muestra «Entradas disponibles», pero con 3 entradas también lo haría, porque la primera condición ya se cumple. Hay que comprobar primero los intervalos más restrictivos: `=== 0`, después `<= 5`, después `<= 20` y, por último, el resto (apartados 9.4 y 9.11).
+
+??? question "2. ¿Qué ocurre en `if (edad = 18)`?"
+
+    Se **asigna** 18 a `edad` en lugar de compararla. La expresión vale 18, que es *truthy*, así que el bloque se ejecuta siempre y además se pierde la edad original. Debe escribirse `edad === 18` (apartado 9.11).
+
+??? question "3. Escribe la condición para aceptar una inscripción si quedan entradas y la persona es mayor de edad **o** tiene autorización."
+
+    `disponibles > 0 && (edad >= 18 || tieneAutorizacion)`. Los paréntesis son necesarios porque `&&` tiene más precedencia que `||` (apartado 9.5).
+
+??? question "4. Si `nombre` contiene una cadena vacía, ¿se ejecuta el bloque de `if (nombre)`?"
+
+    No. La cadena vacía es *falsy*. Cualquier cadena con contenido sería *truthy* (apartado 9.6).
+
+??? question "5. ¿Qué ocurre en un `switch` si olvidas el `break` del caso `"preferente"`?"
+
+    La ejecución continúa con el caso siguiente (`"vip"`) y su suplemento sobrescribe el anterior. Cada caso debe terminar con `break` (apartado 9.9).
+
+??? question "6. ¿Usarías un ternario o un `switch` para obtener el suplemento de tres tipos de entrada? ¿Y para elegir entre «Aceptada» y «Rechazada»?"
+
+    Para los tres tipos, `switch`: compara un valor con varios casos concretos y tiene `default`. Para elegir entre dos valores, el ternario: `const estado = aceptada ? "Aceptada" : "Rechazada";` (apartados 9.8 a 9.10).
 
 !!! salto-pagina-pdf ""

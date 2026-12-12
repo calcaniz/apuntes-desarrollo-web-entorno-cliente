@@ -4,11 +4,25 @@ title: UP02 · Fundamentos de JavaScript · Comentarios y legibilidad
 
 ---
 
+!!! abstract "Sesión 5 · Legibilidad y depuración"
+
+    **Apartados:** 11. Comentarios y legibilidad · 12. Depuración y herramientas de apoyo
+
+    **Al terminar la sesión serás capaz de:**
+
+    - Escribir comentarios que expliquen el motivo y no repitan el código.
+    - Mejorar la legibilidad con nombres descriptivos, constantes con nombre y un formato coherente.
+    - Clasificar un error y leer su mensaje en la consola.
+    - Depurar con `console`, puntos de interrupción, ejecución paso a paso y `debugger`.
+    - Conocer las herramientas del editor, ESLint y Prettier.
+
+    **Actividad de la sesión:** A02.05. Revisión y depuración.
+
 El código no solo debe funcionar: también debe poder comprenderse, revisarse y modificarse con facilidad.
 
 Los comentarios permiten añadir explicaciones que JavaScript ignora durante la ejecución. Deben utilizarse para aclarar decisiones importantes, advertencias o comportamientos que no resulten evidentes.
 
-### 12.1. Comentarios de una línea
+### 11.1. Comentarios de una línea
 
 Los comentarios de una línea comienzan con `//`:
 
@@ -25,7 +39,7 @@ const edadMinima = 18; // Requisito de acceso al evento.
 
 Los utilizaremos para explicaciones breves.
 
-### 12.2. Comentarios de varias líneas
+### 11.2. Comentarios de varias líneas
 
 Los comentarios de varias líneas se delimitan mediante `/*` y `*/`:
 
@@ -43,7 +57,7 @@ No deben utilizarse para ocultar grandes fragmentos de código que ya no se nece
 
 !!! salto-pagina-pdf ""
 
-### 12.3. Explicar el motivo, no repetir el código
+### 11.3. Explicar el motivo, no repetir el código
 
 Un comentario no debería limitarse a describir algo que ya puede leerse directamente.
 
@@ -67,7 +81,7 @@ El primer comentario repite la operación. El segundo explica una regla de la ap
 
     Los comentarios deben explicar principalmente el **porqué** de una decisión, no traducir literalmente el código.
 
-### 12.4. Código legible
+### 11.4. Código legible
 
 Antes de añadir un comentario, debemos comprobar si podemos mejorar el propio código.
 
@@ -101,7 +115,7 @@ La legibilidad depende de:
 - Mantener un estilo uniforme.
 - Eliminar código que ya no se utiliza.
 
-### 12.5. Evitar números sin significado
+### 11.5. Evitar números sin significado
 
 Un valor numérico escrito directamente dentro de una operación puede resultar difícil de interpretar:
 
@@ -121,7 +135,7 @@ Ahora el código explica qué representa el valor `0.2`.
 
 Estos valores escritos sin contexto suelen denominarse **números mágicos**.
 
-### 12.6. Formato del código
+### 11.6. Formato del código
 
 Utilizaremos una indentación coherente para mostrar la estructura del programa:
 
@@ -161,7 +175,7 @@ console.log(`Precio final: ${precioFinal} €`);
 
 Los comentarios que encabezan los bloques ayudan a identificar las partes principales sin explicar cada instrucción.
 
-### 12.7. Comentarios que deben evitarse
+### 11.7. Comentarios que deben evitarse
 
 #### Comentarios evidentes
 
@@ -202,7 +216,7 @@ if (entradasDisponibles > 0) {
 
 El código ya expresa claramente su comportamiento.
 
-### 12.8. Buenas prácticas
+### 11.8. Buenas prácticas
 
 Al escribir comentarios:
 
@@ -214,7 +228,7 @@ Al escribir comentarios:
 - No utilices comentarios para compensar nombres poco descriptivos.
 - Revisa si el código puede simplificarse antes de añadir una explicación.
 
-### 12.9. Revisión de un programa de FestWeb
+### 11.9. Revisión de un programa de FestWeb
 
 Analiza el siguiente código:
 
@@ -235,7 +249,7 @@ let z = x - y;
 console.log(z);
 ```
 
-!!! actividad "Actividad opcional"
+!!! example "Práctica guiada · Revisión de un programa de FestWeb"
 
     Mejora el programa anterior:
 

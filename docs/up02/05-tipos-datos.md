@@ -4,8 +4,6 @@ title: UP02 · Fundamentos de JavaScript · Tipos de datos
 
 ---
 
-## 6. Tipos de datos
-
 Los valores utilizados por un programa pueden representar textos, números, respuestas lógicas o la ausencia de información. El **tipo de dato** determina qué representa un valor y qué operaciones pueden realizarse con él.
 
 JavaScript utiliza tipado dinámico: el tipo pertenece al valor almacenado y no se indica al declarar la variable.
@@ -24,7 +22,7 @@ En este ejemplo:
 
 !!! salto-pagina-pdf ""
 
-### 6.1. Tipos primitivos
+### 5.1. Tipos primitivos
 
 Los tipos primitivos principales de JavaScript son:
 
@@ -43,7 +41,7 @@ Durante esta unidad utilizaremos principalmente `string`, `number`, `boolean`, `
 !!! salto-pagina-pdf ""
 
 
-### 6.2. Cadenas de texto
+### 5.2. Cadenas de texto
 
 El tipo `string` permite almacenar texto. Las cadenas pueden escribirse utilizando comillas dobles, comillas simples o acentos graves.
 
@@ -100,7 +98,7 @@ console.log(nombreEvento.length);
 
 Los métodos específicos para trabajar con cadenas se estudiarán con los objetos predefinidos del lenguaje.
 
-### 6.3. Números
+### 5.3. Números
 
 JavaScript utiliza principalmente el tipo `number` para representar tanto números enteros como decimales:
 
@@ -148,7 +146,7 @@ console.log(typeof NaN);
 
 Los valores `Infinity`, `-Infinity` y `NaN` se estudiarán con más detalle al trabajar las conversiones de tipos.
 
-### 6.4. Valores lógicos
+### 5.4. Valores lógicos
 
 El tipo `boolean` únicamente puede contener dos valores:
 
@@ -178,7 +176,7 @@ console.log(quedanEntradas);
 
 Las expresiones lógicas se utilizarán posteriormente para construir estructuras condicionales.
 
-### 6.5. El valor `undefined`
+### 5.5. El valor `undefined`
 
 Una variable declarada sin un valor inicial contiene automáticamente `undefined`:
 
@@ -196,7 +194,7 @@ console.log(typeof fechaEvento);
 
 Siempre que sea posible, inicializaremos las variables al declararlas para evitar estados imprevistos.
 
-### 6.6. El valor `null`
+### 5.6. El valor `null`
 
 `null` representa la ausencia intencionada de un valor.
 
@@ -227,7 +225,7 @@ console.log(typeof null);
 
 Esto no significa que `null` sea realmente un objeto. Debemos recordar esta particularidad al comprobar tipos.
 
-### 6.7. Los tipos `bigint` y `symbol`
+### 5.7. Los tipos `bigint` y `symbol`
 
 `bigint` permite representar números enteros que superan el rango seguro del tipo `number`. Se escribe añadiendo `n` al final:
 
@@ -243,7 +241,7 @@ const identificador = Symbol("evento");
 
 Estos tipos forman parte de JavaScript, pero no serán necesarios para las primeras funcionalidades de FestWeb.
 
-### 6.8. El operador `typeof`
+### 5.8. El operador `typeof`
 
 El operador `typeof` permite consultar el tipo de un valor:
 
@@ -279,11 +277,11 @@ Los principales resultados son:
 | `null` | `"object"` |
 | `NaN` | `"number"` |
 
-!!! advertencia "Dos particularidades"
+!!! warning "Dos particularidades"
 
     `typeof null` devuelve `"object"` y `typeof NaN` devuelve `"number"`. Son comportamientos propios del lenguaje que debemos conocer.
 
-### 6.9. Cambio dinámico de tipo
+### 5.9. Cambio dinámico de tipo
 
 Una variable declarada con `let` puede almacenar valores de tipos diferentes durante su ejecución:
 
@@ -311,7 +309,7 @@ let precioEntrada = 35;
 
 Mantener un significado estable reduce los errores y mejora la legibilidad.
 
-### 6.10. Análisis de los datos de FestWeb
+### 5.10. Análisis de los datos de FestWeb
 
 Vamos a identificar los tipos adecuados para representar la información de un evento.
 
@@ -341,9 +339,9 @@ null: object
 undefined: undefined
 ```
 
-!!! reto "Live coding"
+!!! example "Práctica guiada · Análisis de los datos de FestWeb"
 
-    Construiremos el programa paso a paso:
+    Escribe el programa paso a paso:
 
     1. Elegiremos un identificador para cada dato.
     2. Determinaremos qué valor debe almacenarse.
@@ -351,7 +349,7 @@ undefined: undefined
     4. Analizaremos los resultados especiales de `null` y `undefined`.
     5. Revisaremos si los nombres elegidos describen correctamente la información.
 
-!!! actividad "Actividad opcional"
+!!! tip "Para practicar más"
 
     Representa mediante variables y constantes los datos de otro evento de FestWeb. Incluye, como mínimo:
 
@@ -362,5 +360,52 @@ undefined: undefined
     - Una variable sin inicializar.
 
     Muestra en la consola el valor y el tipo de cada dato utilizando `typeof`.
+
+### Resumen de la sesión 1
+
+- **JavaScript** es el único lenguaje que los navegadores ejecutan de forma nativa. Su estándar es **ECMAScript**, y **TypeScript** añade tipos estáticos sobre él pero se convierte en JavaScript antes de ejecutarse.
+- Un programa es una secuencia de **instrucciones**. JavaScript distingue mayúsculas de minúsculas, y `console.log()` muestra valores en la consola del navegador.
+- Las **plantillas literales** (`` `Precio: ${precio} €` ``) insertan valores dentro de un texto.
+- Hay tres tipos de error iniciales: de **sintaxis** (el código no se puede leer), de **referencia** (se usa un identificador que no existe) y **lógico** (el programa funciona pero calcula mal).
+- Se declara con `const` por defecto y con `let` solo si el valor va a cambiar. No se usa `var`.
+- Los identificadores deben ser descriptivos y seguir la notación `camelCase`.
+- Los tipos primitivos más usados son `string`, `number`, `boolean`, `undefined` y `null`. El tipo pertenece al **valor**, no a la variable (tipado dinámico).
+- `undefined` indica que una variable todavía no tiene valor; `null` indica una ausencia de valor **intencionada**. `typeof null` devuelve `"object"` por un error histórico del lenguaje.
+
+### Autoevaluación de la sesión 1
+
+Responde cada pregunta antes de abrir su solución.
+
+??? question "1. ¿Por qué conviene aprender JavaScript antes que TypeScript si FestWeb acabará usando TypeScript?"
+
+    Porque TypeScript se convierte en JavaScript para ejecutarse: el navegador solo ejecuta JavaScript. Los tipos de TypeScript ayudan durante el desarrollo, pero el comportamiento en ejecución (conversiones, ámbitos, errores) es el de JavaScript (apartados 2.4 y 2.6).
+
+??? question "2. El programa muestra `38` al calcular el precio de 3 entradas de 35 €, y la consola no indica ningún error. ¿Qué tipo de error es?"
+
+    Un error lógico: el programa se ejecuta, pero el cálculo es incorrecto porque suma (`35 + 3`) en lugar de multiplicar. La consola no lo detecta; hay que comparar el resultado con el esperado (apartado 3.7).
+
+??? question "3. `console.log(precioentrada)` produce `ReferenceError: precioentrada is not defined`, aunque has declarado `precioEntrada`. ¿Por qué?"
+
+    Porque JavaScript distingue mayúsculas de minúsculas: `precioentrada` y `precioEntrada` son identificadores distintos, y el primero no existe (apartados 3.3 y 4.9).
+
+??? question "4. ¿Declararías con `let` o con `const` el aforo de un evento y las entradas vendidas? Justifica."
+
+    El aforo con `const`, porque no cambia durante la ejecución. Las entradas vendidas con `let`, porque aumentan con cada venta. La regla es usar `const` por defecto y `let` solo cuando el valor deba reasignarse (apartados 4.3 y 4.4).
+
+??? question "5. ¿Qué problema tiene llamar `n`, `p` y `t` a la cantidad, el precio y el total?"
+
+    No dicen qué contienen: quien lee el código (incluso tú, dentro de unas semanas) tiene que deducirlo. `cantidadEntradas`, `precioEntrada` y `totalCompra` hacen el código comprensible sin comentarios (apartado 4.7).
+
+??? question "6. ¿Qué devuelven `typeof 35.5`, `typeof "35"` y `typeof true`?"
+
+    `"number"`, `"string"` y `"boolean"`. JavaScript no distingue entre enteros y decimales: los dos son `number`. Las comillas convierten el valor en una cadena aunque contenga cifras (apartados 5.3 y 5.8).
+
+??? question "7. El patrocinador de un evento todavía no se conoce y el evento no tiene fecha de cancelación. ¿Qué valor usarías en cada caso?"
+
+    Para el patrocinador, una variable sin inicializar (`undefined`): el dato aún no se ha asignado. Para la fecha de cancelación, `null`: sabemos que no existe y lo indicamos de forma intencionada (apartados 5.5 y 5.6).
+
+??? question "8. ¿Qué muestra `typeof null`? ¿Significa que `null` es un objeto?"
+
+    Muestra `"object"`, pero `null` es un valor primitivo. Es un error histórico del lenguaje que se mantiene por compatibilidad. Para comprobar si un valor es `null` se compara con `=== null` (apartado 5.8).
 
 !!! salto-pagina-pdf ""
