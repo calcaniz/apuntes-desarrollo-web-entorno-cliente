@@ -13,10 +13,10 @@
       
       
       
-        <link rel="prev" href="../01-index/">
+        <link rel="prev" href="../a0502-buscador-catalogo/">
       
       
-        <link rel="next" href="../03-objetos-predefinidos/">
+        <link rel="next" href="../09-almacenamiento-web/">
       
       
         
@@ -27,7 +27,7 @@
     
     
       
-        <title>UP05 · Funciones, colecciones, objetos y módulos · Introducción - AlcaProfe - Desarrollo Web en Entorno Cliente</title>
+        <title>UP05 · Funciones, colecciones, objetos y módulos · JSON - AlcaProfe - Desarrollo Web en Entorno Cliente</title>
       
     
     
@@ -82,7 +82,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#21-del-objeto-individual-a-una-coleccion" class="md-skip">
+        <a href="#81-el-formato-json" class="md-skip">
           Saltar a contenido
         </a>
       
@@ -115,7 +115,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              UP05 · Funciones, colecciones, objetos y módulos · Introducción
+              UP05 · Funciones, colecciones, objetos y módulos · JSON
             
           </span>
         </div>
@@ -2115,24 +2115,36 @@
                 
   
   
+  
+  
     
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+    
+    
+    
       
       
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
+        
           
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="">
+            
   
   
   <span class="md-ellipsis">
     
   
-    2. Introducción. Organizar y reutilizar el código
+    Sesión 1 · Objetos y funciones
   
 
     
@@ -2140,91 +2152,19 @@
   
   
 
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
-      <a href="./" class="md-nav__link md-nav__link--active">
+            <span class="md-nav__icon md-icon"></span>
+          </label>
         
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
   
-  
-  <span class="md-ellipsis">
-    
-  
-    2. Introducción. Organizar y reutilizar el código
-  
-
-    
-  </span>
-  
+    Sesión 1 · Objetos y funciones
   
 
-      </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
-  
-  
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Tabla de contenidos
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#21-del-objeto-individual-a-una-coleccion" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2.1. Del objeto individual a una colección
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#22-la-clase-evento-de-partida" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2.2. La clase Evento de partida
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#23-separacion-de-responsabilidades" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2.3. Separación de responsabilidades
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#24-objetivos-de-la-unidad" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        2.4. Objetivos de la unidad
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-      
-    </li>
-  
-
-              
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
             
               
                 
@@ -2233,14 +2173,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../03-objetos-predefinidos/" class="md-nav__link">
+      <a href="../02-objetos-predefinidos/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    3. Objetos predefinidos de JavaScript
+    2. Objetos predefinidos de JavaScript
   
 
     
@@ -2261,14 +2201,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../04-funciones/" class="md-nav__link">
+      <a href="../03-funciones/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    4. Funciones predefinidas y funciones propias
+    3. Funciones predefinidas y funciones propias
   
 
     
@@ -2289,14 +2229,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../05-parametros-retorno-funciones-flecha/" class="md-nav__link">
+      <a href="../04-parametros-retorno-funciones-flecha/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    5. Parámetros, retorno y funciones flecha
+    4. Parámetros, retorno y funciones flecha
   
 
     
@@ -2338,6 +2278,69 @@
 
               
             
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_3" id="__nav_6_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sesión 2 · Callbacks y colecciones
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Sesión 2 · Callbacks y colecciones
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
               
                 
   
@@ -2345,14 +2348,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../06-callbacks-funciones-orden-superior/" class="md-nav__link">
+      <a href="../05-callbacks-funciones-orden-superior/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    6. Callbacks y funciones de orden superior
+    5. Callbacks y funciones de orden superior
   
 
     
@@ -2373,14 +2376,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../07-arrays-colecciones/" class="md-nav__link">
+      <a href="../06-arrays-colecciones/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    7. Arrays y colecciones
+    6. Arrays y colecciones
   
 
     
@@ -2401,14 +2404,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../08-procesamiento-colecciones/" class="md-nav__link">
+      <a href="../07-procesamiento-colecciones/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    8. Procesamiento de colecciones
+    7. Procesamiento de colecciones
   
 
     
@@ -2429,14 +2432,233 @@
   
   
     <li class="md-nav__item">
-      <a href="../09-json-almacenamiento-web/" class="md-nav__link">
+      <a href="../a0502-buscador-catalogo/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    9. JSON y almacenamiento web
+    A05.02. Buscador del catálogo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6_4" id="__nav_6_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sesión 3 · Persistencia
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Sesión 3 · Persistencia
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. JSON
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. JSON
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#81-el-formato-json" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1. El formato JSON
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#82-de-objeto-a-texto-y-de-texto-a-objeto" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2. De objeto a texto y de texto a objeto
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#83-lo-que-se-pierde-por-el-camino" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.3. Lo que se pierde por el camino
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#84-clases-y-json" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.4. Clases y JSON
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#85-validar-los-datos-recuperados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.5. Validar los datos recuperados
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-almacenamiento-web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Almacenamiento web
   
 
     
@@ -2457,14 +2679,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../10-modulos-depuracion-documentacion/" class="md-nav__link">
+      <a href="../a0503-favoritos-persistencia/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    10. Módulos, depuración y documentación
+    A05.03. Favoritos y datos guardados
   
 
     
@@ -2473,6 +2695,161 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_5" id="__nav_6_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sesión 4 · Módulos y calidad
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Sesión 4 · Módulos y calidad
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-modulos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Módulos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-depuracion-documentacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Depuración y documentación
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../a0504-modulos-calidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A05.04. Módulos, depuración y documentación
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2510,10 +2887,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#21-del-objeto-individual-a-una-coleccion" class="md-nav__link">
+  <a href="#81-el-formato-json" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2.1. Del objeto individual a una colección
+        8.1. El formato JSON
       
     </span>
   </a>
@@ -2521,10 +2898,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#22-la-clase-evento-de-partida" class="md-nav__link">
+  <a href="#82-de-objeto-a-texto-y-de-texto-a-objeto" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2.2. La clase Evento de partida
+        8.2. De objeto a texto y de texto a objeto
       
     </span>
   </a>
@@ -2532,10 +2909,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#23-separacion-de-responsabilidades" class="md-nav__link">
+  <a href="#83-lo-que-se-pierde-por-el-camino" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2.3. Separación de responsabilidades
+        8.3. Lo que se pierde por el camino
       
     </span>
   </a>
@@ -2543,10 +2920,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#24-objetivos-de-la-unidad" class="md-nav__link">
+  <a href="#84-clases-y-json" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2.4. Objetivos de la unidad
+        8.4. Clases y JSON
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#85-validar-los-datos-recuperados" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.5. Validar los datos recuperados
       
     </span>
   </a>
@@ -2570,108 +2958,200 @@
 
 
 
-  <h1>2. Introducción. Organizar y reutilizar el código</h1>
+  <h1>8. JSON</h1>
 
-<p>En las unidades anteriores hemos utilizado TypeScript para definir clases, crear objetos y desarrollar interfaces que responden a las acciones del usuario. A medida que una aplicación crece, concentrar toda la lógica en un único archivo dificulta su lectura, mantenimiento y reutilización.</p>
-<p>En esta unidad aprenderemos a dividir el código en funciones, trabajar con colecciones de objetos y distribuir las responsabilidades de la aplicación entre distintos módulos.</p>
-<h3 id="21-del-objeto-individual-a-una-coleccion">2.1. Del objeto individual a una colección</h3>
-<p>Hasta ahora hemos trabajado principalmente con objetos individuales:</p>
-<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">evento</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">Evento</span><span class="p">(</span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="s2">"Festival Mediterránea"</span><span class="p">,</span><span class="w"> </span><span class="s2">"Música"</span><span class="p">,</span><span class="w"> </span><span class="mf">35</span><span class="p">,</span><span class="w"> </span><span class="mf">5000</span><span class="p">,</span><span class="w"> </span><span class="nx">ubicacion</span><span class="p">);</span>
+<div class="admonition abstract">
+<p class="admonition-title">Sesión 3 · Persistencia</p>
+<p><strong>Apartados:</strong> 8. JSON · 9. Almacenamiento web</p>
+<p><strong>Al terminar la sesión serás capaz de:</strong></p>
+<ul>
+<li>Convertir objetos y arrays en texto JSON y recuperarlos.</li>
+<li>Explicar qué se pierde al convertir a JSON una instancia de una clase y cómo reconstruirla.</li>
+<li>Validar los datos recuperados antes de utilizarlos.</li>
+<li>Guardar, recuperar y eliminar información con <code>localStorage</code> y <code>sessionStorage</code>.</li>
+<li>Evitar que unos datos ausentes o dañados detengan la aplicación.</li>
+</ul>
+<p><strong>Actividad de la sesión:</strong> A05.03. Favoritos y datos guardados.</p>
+</div>
+<p>Todo lo que crea un programa (variables, arrays, objetos) vive en la memoria y <strong>desaparece al recargar la página</strong>. Si una persona marca un evento como favorito en FestWeb o da de alta un evento nuevo, al recargar lo perderá. Para conservar los datos hay que guardarlos fuera del programa: en el navegador, en un archivo o en un servidor. En todos los casos, los datos viajan <strong>como texto</strong>, y el formato de texto más utilizado para ello es JSON.</p>
+<h3 id="81-el-formato-json">8.1. El formato JSON</h3>
+<p><strong>JSON</strong> (<em>JavaScript Object Notation</em>) es un formato de texto para representar datos estructurados. Su sintaxis procede de los objetos y arrays de JavaScript, pero es más estricta:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"nombre"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Nits al Castell"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"categoria"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Teatro"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"precioEntrada"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"destacado"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"etiquetas"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"aire libre"</span><span class="p">,</span><span class="w"> </span><span class="s2">"familiar"</span><span class="p">],</span>
+<span class="w">  </span><span class="nt">"ubicacion"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"localidad"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Xàtiva"</span><span class="p">,</span><span class="w"> </span><span class="nt">"provincia"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Valencia"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"observaciones"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span>
+<span class="p">}</span>
 </code></pre></div>
-<p>Sin embargo, FestWeb debe gestionar numerosos eventos. Para ello utilizaremos colecciones tipadas:</p>
-<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">eventos</span><span class="o">:</span><span class="w"> </span><span class="kt">Evento</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="nx">evento1</span><span class="p">,</span><span class="w"> </span><span class="nx">evento2</span><span class="p">,</span><span class="w"> </span><span class="nx">evento3</span><span class="p">];</span>
+<table>
+<thead>
+<tr>
+<th class="table-main-column table-content table-bg-principal table-cl-secundario">En JSON se puede escribir</th>
+<th class="table-full-container table-content table-bg-principal table-cl-secundario">En JSON no se puede escribir</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cadenas, <strong>siempre con comillas dobles</strong>.</td>
+<td>Comillas simples ni plantillas de texto.</td>
+</tr>
+<tr>
+<td>Números, <code>true</code>, <code>false</code> y <code>null</code>.</td>
+<td><code>undefined</code>, <code>NaN</code> ni <code>Infinity</code>.</td>
+</tr>
+<tr>
+<td>Arrays y objetos, anidados.</td>
+<td>Funciones ni métodos.</td>
+</tr>
+<tr>
+<td>Nombres de propiedad entre comillas dobles.</td>
+<td>Comentarios ni comas después del último elemento.</td>
+</tr>
+</tbody>
+</table>
+<p>JSON no es exclusivo de JavaScript: lo leen y escriben prácticamente todos los lenguajes. Por eso es el formato habitual para intercambiar datos con un servidor, como veremos en una unidad posterior.</p>
+<h3 id="82-de-objeto-a-texto-y-de-texto-a-objeto">8.2. De objeto a texto y de texto a objeto</h3>
+<p>El objeto predefinido <code>JSON</code> tiene dos métodos:</p>
+<ul>
+<li><code>JSON.stringify(valor)</code> convierte un valor de JavaScript en una cadena JSON.</li>
+<li><code>JSON.parse(texto)</code> convierte una cadena JSON en un valor de JavaScript.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">favorito</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">3</span><span class="p">,</span><span class="w"> </span><span class="nx">nombre</span><span class="o">:</span><span class="w"> </span><span class="s2">"Nits al Castell"</span><span class="p">,</span><span class="w"> </span><span class="nx">precioEntrada</span><span class="o">:</span><span class="w"> </span><span class="kt">0</span><span class="w"> </span><span class="p">};</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">texto</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">(</span><span class="nx">favorito</span><span class="p">);</span>
+<span class="c1">// '{"id":3,"nombre":"Nits al Castell","precioEntrada":0}'</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">recuperado</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">texto</span><span class="p">);</span>
+<span class="nx">recuperado</span><span class="p">.</span><span class="nx">nombre</span><span class="p">;</span><span class="w">          </span><span class="c1">// "Nits al Castell"</span>
+<span class="nx">recuperado</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">favorito</span><span class="p">;</span><span class="w">    </span><span class="c1">// false: es un objeto nuevo con los mismos datos.</span>
 </code></pre></div>
-<p>Una colección permite almacenar varios objetos del mismo tipo y realizar operaciones sobre el conjunto: buscar un evento, filtrar por categoría, ordenar por precio, calcular el aforo disponible o guardar y recuperar la información.</p>
-<h3 id="22-la-clase-evento-de-partida">2.2. La clase <code>Evento</code> de partida</h3>
-<p>Los ejemplos de la unidad utilizan la clase <code>Evento</code> construida en la UP03. Para poder consultar las entradas vendidas desde fuera de la clase sin permitir modificarlas, añadimos un <em>getter</em> <code>entradasVendidas</code>, igual que ya hicimos con <code>precioEntrada</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="k">export</span><span class="w"> </span><span class="kd">class</span><span class="w"> </span><span class="nx">Evento</span><span class="w"> </span><span class="p">{</span>
+<p>Para obtener un texto indentado y legible, por ejemplo al descargar un archivo, se indican los espacios de sangría como tercer argumento: <code>JSON.stringify(eventos, null, 2)</code>.</p>
+<p><code>JSON.parse()</code> lanza un error si el texto no es JSON válido:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="s2">"{ nombre: 'Medusa' }"</span><span class="p">);</span><span class="w">   </span><span class="c1">// SyntaxError: faltan las comillas dobles.</span>
+<span class="nb">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="s2">""</span><span class="p">);</span><span class="w">                       </span><span class="c1">// SyntaxError: texto vacío.</span>
+</code></pre></div>
+<h3 id="83-lo-que-se-pierde-por-el-camino">8.3. Lo que se pierde por el camino</h3>
+<p><code>JSON.stringify()</code> solo conserva lo que JSON sabe representar. El resto se pierde o se transforma <strong>sin avisar</strong>:</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">datos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">nombre</span><span class="o">:</span><span class="w"> </span><span class="s2">"Medusa Festival"</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">observaciones</span><span class="o">:</span><span class="w"> </span><span class="kt">undefined</span><span class="p">,</span><span class="w">            </span><span class="c1">// Se omite.</span>
+<span class="w">  </span><span class="nx">fecha</span><span class="o">:</span><span class="w"> </span><span class="kt">new</span><span class="w"> </span><span class="nb">Date</span><span class="p">(</span><span class="mf">2027</span><span class="p">,</span><span class="w"> </span><span class="mf">7</span><span class="p">,</span><span class="w"> </span><span class="mf">16</span><span class="p">),</span><span class="w">        </span><span class="c1">// Se convierte en una cadena ISO.</span>
+<span class="w">  </span><span class="nx">calcular</span><span class="o">:</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="mf">42</span><span class="w">                   </span><span class="c1">// Se omite.</span>
+<span class="p">};</span>
+
+<span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">(</span><span class="nx">datos</span><span class="p">);</span>
+<span class="c1">// '{"nombre":"Medusa Festival","fecha":"2027-08-15T22:00:00.000Z"}'</span>
+</code></pre></div>
+<p>La fecha se guarda como texto en UTC (por eso aparece el día 15 a las 22:00 si estamos en el horario de verano de España). Al recuperarla obtenemos una <strong>cadena</strong>, no un <code>Date</code>: hay que reconstruirla con <code>new Date(texto)</code>. Es una razón más para guardar las fechas de FestWeb como <code>"AAAA-MM-DD"</code> (apartado 2.4): un texto que JSON conserva tal cual.</p>
+<h3 id="84-clases-y-json">8.4. Clases y JSON</h3>
+<p>En la UP03 modelamos los eventos con clases. Una instancia tiene <strong>datos</strong> (sus propiedades) y <strong>comportamiento</strong> (sus métodos). Veamos qué ocurre con ambos al pasar por JSON, con una versión reducida de la clase:</p>
+<div class="highlight"><pre><span></span><code><span class="kd">class</span><span class="w"> </span><span class="nx">Evento</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="kr">constructor</span><span class="p">(</span>
 <span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">readonly</span><span class="w"> </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">,</span>
 <span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="nx">nombre</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">,</span>
-<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="nx">categoria</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">,</span>
-<span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="nx">_precioEntrada</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">,</span>
 <span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="nx">aforoTotal</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">,</span>
-<span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="nx">ubicacion</span><span class="o">:</span><span class="w"> </span><span class="kt">Ubicacion</span><span class="p">,</span>
 <span class="w">    </span><span class="k">private</span><span class="w"> </span><span class="nx">_entradasVendidas</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0</span>
 <span class="w">  </span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
-
-<span class="w">  </span><span class="nx">get</span><span class="w"> </span><span class="nx">precioEntrada</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">_precioEntrada</span><span class="p">;</span>
-<span class="w">  </span><span class="p">}</span>
 
 <span class="w">  </span><span class="nx">get</span><span class="w"> </span><span class="nx">entradasVendidas</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">_entradasVendidas</span><span class="p">;</span>
 <span class="w">  </span><span class="p">}</span>
 
-<span class="w">  </span><span class="nx">calcularDisponibles</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">aforoTotal</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">_entradasVendidas</span><span class="p">;</span>
-<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="nx">vender</span><span class="p">(</span><span class="nx">cantidad</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">this</span><span class="p">.</span><span class="nx">_entradasVendidas</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nx">cantidad</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">aforoTotal</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
 
-<span class="w">  </span><span class="nx">estaAgotado</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="nx">calcularDisponibles</span><span class="p">()</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">0</span><span class="p">;</span>
-<span class="w">  </span><span class="p">}</span>
-
-<span class="w">  </span><span class="nx">mostrarResumen</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="sb">`</span><span class="si">${</span><span class="k">this</span><span class="p">.</span><span class="nx">nombre</span><span class="si">}</span><span class="sb"> · </span><span class="si">${</span><span class="k">this</span><span class="p">.</span><span class="nx">categoria</span><span class="si">}</span><span class="sb">`</span><span class="p">;</span>
+<span class="w">    </span><span class="k">this</span><span class="p">.</span><span class="nx">_entradasVendidas</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="nx">cantidad</span><span class="p">;</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">medusa</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">Evento</span><span class="p">(</span><span class="mf">2</span><span class="p">,</span><span class="w"> </span><span class="s2">"Medusa Festival"</span><span class="p">,</span><span class="w"> </span><span class="mf">12000</span><span class="p">,</span><span class="w"> </span><span class="mf">11970</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">texto</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">stringify</span><span class="p">(</span><span class="nx">medusa</span><span class="p">);</span>
+<span class="c1">// '{"id":2,"nombre":"Medusa Festival","aforoTotal":12000,"_entradasVendidas":11970}'</span>
 </code></pre></div>
-<h3 id="23-separacion-de-responsabilidades">2.3. Separación de responsabilidades</h3>
-<p>Cuando todo el programa se encuentra en <code>main.ts</code>, el archivo termina creando objetos, buscando eventos, calculando resultados, modificando la interfaz y guardando información. La aplicación será más sencilla de mantener si cada parte tiene una responsabilidad concreta:</p>
-<table>
-<thead>
-<tr>
-<th class="table-main-column table-content table-bg-principal table-cl-secundario">Elemento</th>
-<th class="table-full-container table-content table-bg-principal table-cl-secundario">Responsabilidad</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="table-cl-secundario table-text-bold">Clases</td>
-<td>Representar los datos y el comportamiento de los objetos.</td>
-</tr>
-<tr>
-<td class="table-cl-secundario table-text-bold">Funciones</td>
-<td>Resolver operaciones concretas y reutilizables.</td>
-</tr>
-<tr>
-<td class="table-cl-secundario table-text-bold">Colecciones</td>
-<td>Agrupar y procesar conjuntos de objetos.</td>
-</tr>
-<tr>
-<td class="table-cl-secundario table-text-bold">Módulos</td>
-<td>Separar y organizar el código en distintos archivos.</td>
-</tr>
-<tr>
-<td class="table-cl-secundario table-text-bold">Almacenamiento</td>
-<td>Conservar información entre ejecuciones.</td>
-</tr>
-<tr>
-<td class="table-cl-secundario table-text-bold"><code>main.ts</code></td>
-<td>Coordinar el funcionamiento general de la aplicación.</td>
-</tr>
-</tbody>
-</table>
-<p>Al final de la unidad, FestWeb tendrá una estructura de carpetas (<code>models</code>, <code>services</code>, <code>utils</code> y <code>types</code>) que estudiaremos en el apartado de módulos.</p>
-<h3 id="24-objetivos-de-la-unidad">2.4. Objetivos de la unidad</h3>
-<p>Al finalizar esta unidad seremos capaces de:</p>
-<ul>
-<li>Utilizar objetos predefinidos de JavaScript.</li>
-<li>Crear funciones correctamente tipadas, con parámetros, valores de retorno y funciones flecha.</li>
-<li>Utilizar callbacks y funciones de orden superior.</li>
-<li>Crear y procesar arrays de objetos con <code>find</code>, <code>filter</code>, <code>map</code> y <code>reduce</code>.</li>
-<li>Guardar y recuperar datos mediante JSON y Web Storage.</li>
-<li>Separar el código mediante módulos, depurarlo y documentarlo.</li>
-</ul>
-<div class="admonition pregunta">
-<p class="admonition-title">Pregunta de partida</p>
-<p>Si FestWeb tuviera cientos de eventos, ¿sería adecuado programar cada búsqueda, cálculo o transformación directamente dentro de <code>main.ts</code>?</p>
+<p>Observamos tres cosas:</p>
+<ol>
+<li>Se guardan las propiedades, <strong>incluida la privada</strong>, con su nombre interno <code>_entradasVendidas</code>. <code>private</code> solo existe para TypeScript; en el objeto real, la propiedad está ahí.</li>
+<li>El <em>getter</em> <code>entradasVendidas</code> no se guarda: no es una propiedad, sino un método disfrazado.</li>
+<li>Al recuperar el texto obtenemos un <strong>objeto literal</strong>, no una instancia de <code>Evento</code>:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">recuperado</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">texto</span><span class="p">);</span>
+
+<span class="nx">recuperado</span><span class="w"> </span><span class="ow">instanceof</span><span class="w"> </span><span class="nx">Evento</span><span class="p">;</span><span class="w">   </span><span class="c1">// false</span>
+<span class="nx">recuperado</span><span class="p">.</span><span class="nx">vender</span><span class="p">(</span><span class="mf">10</span><span class="p">);</span><span class="w">          </span><span class="c1">// TypeError: recuperado.vender is not a function</span>
+</code></pre></div>
+<p>JSON guarda los datos, pero no la clase a la que pertenecían. Para recuperar el comportamiento hay que <strong>reconstruir</strong> la instancia con <code>new</code>, a partir de los datos guardados. Lo más limpio es describir esos datos con una interfaz y escribir dos funciones de conversión:</p>
+<div class="highlight"><pre><span></span><code><span class="kd">interface</span><span class="w"> </span><span class="nx">EventoGuardado</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">nombre</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">aforoTotal</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">entradasVendidas</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">aDatos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">evento</span><span class="o">:</span><span class="w"> </span><span class="kt">Evento</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">EventoGuardado</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">({</span>
+<span class="w">  </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">evento.id</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">nombre</span><span class="o">:</span><span class="w"> </span><span class="kt">evento.nombre</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">aforoTotal</span><span class="o">:</span><span class="w"> </span><span class="kt">evento.aforoTotal</span><span class="p">,</span>
+<span class="w">  </span><span class="nx">entradasVendidas</span><span class="o">:</span><span class="w"> </span><span class="kt">evento.entradasVendidas</span>
+<span class="p">});</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">aEvento</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">datos</span><span class="o">:</span><span class="w"> </span><span class="kt">EventoGuardado</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">Evento</span><span class="w"> </span><span class="p">=&gt;</span>
+<span class="w">  </span><span class="ow">new</span><span class="w"> </span><span class="nx">Evento</span><span class="p">(</span><span class="nx">datos</span><span class="p">.</span><span class="nx">id</span><span class="p">,</span><span class="w"> </span><span class="nx">datos</span><span class="p">.</span><span class="nx">nombre</span><span class="p">,</span><span class="w"> </span><span class="nx">datos</span><span class="p">.</span><span class="nx">aforoTotal</span><span class="p">,</span><span class="w"> </span><span class="nx">datos</span><span class="p">.</span><span class="nx">entradasVendidas</span><span class="p">);</span>
+</code></pre></div>
+<p>Con <code>aDatos()</code> decidimos qué se guarda y con qué nombre; con <code>aEvento()</code> volvemos a tener un objeto con sus métodos. En el proyecto de FestWeb de esta unidad los eventos ya son datos que cumplen la interfaz <code>IEvento</code>, sin métodos, así que pueden guardarse y recuperarse directamente.</p>
+<h3 id="85-validar-los-datos-recuperados">8.5. Validar los datos recuperados</h3>
+<p><code>JSON.parse()</code> devuelve un valor de tipo <code>any</code>: TypeScript no puede saber qué contendrá el texto, así que deja de comprobar los tipos. Es tentador escribir:</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">eventos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">texto</span><span class="p">)</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="nx">IEvento</span><span class="p">[];</span>
+</code></pre></div>
+<p>Pero <code>as</code> <strong>no comprueba nada</strong>: solo le dice a TypeScript «confía en mí». Si el texto contiene otra cosa (datos de una versión anterior de la aplicación, un valor editado a mano, un error), el programa fallará más adelante, en un lugar difícil de relacionar con la causa.</p>
+<p>La forma segura es tratar el resultado como <code>unknown</code> («no sé qué es») y <strong>comprobarlo</strong> antes de usarlo. Una función que comprueba si un valor cumple un tipo puede declararse como <strong>predicado de tipo</strong> con <code>dato is IEvento</code>: si devuelve <code>true</code>, TypeScript sabrá a partir de ahí que el valor es un <code>IEvento</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">esEventoValido</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">dato</span><span class="o">:</span><span class="w"> </span><span class="kt">unknown</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">dato</span><span class="w"> </span><span class="nx">is</span><span class="w"> </span><span class="nx">IEvento</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="ow">typeof</span><span class="w"> </span><span class="nx">dato</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s2">"object"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nx">dato</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="kc">false</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">e</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">dato</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="nx">Record</span><span class="o">&lt;</span><span class="kt">string</span><span class="p">,</span><span class="w"> </span><span class="nx">unknown</span><span class="o">&gt;</span><span class="p">;</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="ow">typeof</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">id</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"number"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">    </span><span class="ow">typeof</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">nombre</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"string"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">    </span><span class="ow">typeof</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">categoria</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"string"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">    </span><span class="ow">typeof</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">fecha</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"string"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">    </span><span class="ow">typeof</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">precioEntrada</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"number"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">    </span><span class="ow">typeof</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">aforoTotal</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"number"</span><span class="w"> </span><span class="o">&amp;&amp;</span>
+<span class="w">    </span><span class="ow">typeof</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">entradasVendidas</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s2">"number"</span>
+<span class="w">  </span><span class="p">);</span>
+<span class="p">};</span>
+</code></pre></div>
+<p><code>Record&lt;string, unknown&gt;</code> describe «un objeto con propiedades de cualquier nombre y valor desconocido»: nos permite leer <code>e.id</code> y comprobar su tipo. Para no alargar el ejemplo comprobamos las propiedades principales; en una aplicación real se comprobarían todas.</p>
+<p>Con el predicado, recuperar un array de eventos válidos es una combinación de lo que ya sabemos:</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">leerEventos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">texto</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">IEvento</span><span class="p">[]</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">datos</span><span class="o">:</span><span class="w"> </span><span class="kt">unknown</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">texto</span><span class="p">);</span>
+
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="nb">Array</span><span class="p">.</span><span class="nx">isArray</span><span class="p">(</span><span class="nx">datos</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">[];</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">datos</span><span class="p">.</span><span class="nx">filter</span><span class="p">(</span><span class="nx">esEventoValido</span><span class="p">);</span>
+<span class="p">};</span>
+</code></pre></div>
+<p><code>Array.isArray()</code> comprueba si un valor es un array, y <code>filter()</code> con el predicado descarta los elementos que no son eventos. Fíjate en que <code>esEventoValido</code> se envía <strong>sin paréntesis</strong>: es un callback.</p>
+<div class="admonition example">
+<p class="admonition-title">Práctica guiada · JSON en la consola</p>
+<ol>
+<li>Ejecuta <code>JSON.stringify({ nombre: "Medusa", precio: 49.9, fecha: new Date(), extra: undefined })</code>. ¿Qué propiedades aparecen y cómo se ha guardado la fecha?</li>
+<li>Guarda el texto anterior en una constante, recupéralo con <code>JSON.parse()</code> y comprueba con <code>typeof</code> el tipo de la propiedad <code>fecha</code>.</li>
+<li>Escribe <code>JSON.parse("{'nombre': 'Medusa'}")</code> y lee el error. Corrige el texto para que sea JSON válido.</li>
+<li>Copia en la consola la clase <code>Evento</code> del apartado 8.4 <strong>sin los tipos ni los modificadores</strong> (<code>public</code>, <code>private</code>, <code>readonly</code>): tendrás que asignar las propiedades en el constructor con <code>this.id = id;</code>, etc. Crea una instancia, conviértela a JSON, recupérala e intenta llamar a <code>vender(1)</code> sobre el objeto recuperado.</li>
+<li>Ejecuta <code>Array.isArray(JSON.parse("[1, 2]"))</code> y <code>Array.isArray(JSON.parse('{"a": 1}'))</code>.</li>
+</ol>
 </div>
-<details class="success">
-<summary>Posible respuesta</summary>
-<p>No sería una buena organización. Un archivo <code>main.ts</code> demasiado grande concentraría responsabilidades diferentes y dificultaría la lectura, las pruebas y el mantenimiento del programa.</p>
-<p>Lo adecuado sería distribuir el código entre funciones y módulos especializados. Por ejemplo, las operaciones sobre eventos podrían situarse en un módulo de utilidades y el almacenamiento en un servicio independiente. De este modo, <code>main.ts</code> se limitaría a coordinar el funcionamiento general de la aplicación.</p>
-</details>
 
 
 
@@ -2710,7 +3190,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Pie" >
         
           
-          <a href="../01-index/" class="md-footer__link md-footer__link--prev" aria-label="Anterior: 1. Relación Curricular">
+          <a href="../a0502-buscador-catalogo/" class="md-footer__link md-footer__link--prev" aria-label="Anterior: A05.02. Buscador del catálogo">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -2720,20 +3200,20 @@
                 Anterior
               </span>
               <div class="md-ellipsis">
-                1. Relación Curricular
+                A05.02. Buscador del catálogo
               </div>
             </div>
           </a>
         
         
           
-          <a href="../03-objetos-predefinidos/" class="md-footer__link md-footer__link--next" aria-label="Siguiente: 3. Objetos predefinidos de JavaScript">
+          <a href="../09-almacenamiento-web/" class="md-footer__link md-footer__link--next" aria-label="Siguiente: 9. Almacenamiento web">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Siguiente
               </span>
               <div class="md-ellipsis">
-                3. Objetos predefinidos de JavaScript
+                9. Almacenamiento web
               </div>
             </div>
             <div class="md-footer__button md-icon">

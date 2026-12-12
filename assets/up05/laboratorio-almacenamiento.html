@@ -1,0 +1,1863 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio de almacenamiento · A05.03</title>
+<style>
+:root{
+  --principal:#ff9944; --secundario:#81501c; --claro:#fdf4e9; --borde:#d9c9b6;
+  --ok:#2e7d32; --okbg:#e8f5e9; --ko:#b3261e; --kobg:#fdecea; --texto:#2b2118; --gris:#6b6258;
+  --azul:#1565c0; --mono:Consolas,"Cascadia Code",Menlo,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--texto);background:#fff;font-size:15px;line-height:1.45}
+header{background:var(--secundario);color:#fff;padding:8px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;font-weight:600}
+header .prog{font-size:14px;display:flex;gap:10px;align-items:center}
+.barra{width:140px;height:8px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--principal);width:0;transition:width .3s}
+.aviso{background:#fff3cd;border-bottom:1px solid #e0b100;color:#5a4300;padding:5px 14px;font-size:13px}
+.senal{background:#e3f2fd;border-bottom:2px solid var(--azul);color:#0d3c6e;padding:6px 14px;font-size:14px;font-weight:600}
+main{display:grid;grid-template-columns:minmax(320px,44%) 1fr;gap:12px;padding:12px;align-items:start}
+@media (max-width:860px){main{grid-template-columns:1fr}}
+.col-izq{position:sticky;top:8px;display:flex;flex-direction:column;gap:10px}
+@media (max-width:860px){.col-izq{position:static}}
+.panel{border:1px solid var(--borde);border-radius:8px;background:#fff;overflow:hidden}
+.panel>h2,.panel>summary{margin:0;padding:6px 10px;font-size:13px;font-weight:600;background:var(--claro);color:var(--secundario);border-bottom:1px solid var(--borde);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.panel>summary{cursor:pointer;list-style:none}
+.panel>summary::-webkit-details-marker{display:none}
+.vista{overflow:auto;max-height:42vh;background:#eee}
+.vista.senalando{outline:3px solid var(--azul);outline-offset:-3px}
+.sizer{position:relative;width:100%}
+.lienzo{position:absolute;top:0;left:0;width:960px;transform-origin:0 0}
+.lienzo iframe{display:block;width:960px;border:0;background:#fff}
+.capa{position:absolute;inset:0;pointer-events:none}
+.capa div{position:absolute;border:3px solid var(--azul);background:rgba(21,101,192,.16);border-radius:4px}
+.capa div.sec{border:2px dashed #7b1fa2;background:rgba(123,31,162,.10)}
+.arbol{max-height:24vh;overflow:auto;font-family:var(--mono);font-size:12.5px;padding:6px 8px;line-height:1.5;white-space:pre}
+.arbol .n{display:block;cursor:default;border-radius:3px}
+.arbol.senalando .n{cursor:pointer}
+.arbol .n:hover{background:#f1e7fb}
+.arbol .n.hl{background:#d6e6fb;font-weight:700}
+.arbol .tag{color:#7a3e00}.arbol .id{color:#0b5cad}.arbol .cls{color:#2e7d32}.arbol .txt{color:#777}
+.consola{max-height:18vh;overflow:auto;font-family:var(--mono);font-size:12.5px;padding:4px 8px;background:#fbfbfb}
+.consola div{padding:2px 0;border-bottom:1px solid #eee;white-space:pre-wrap;word-break:break-word}
+.consola .err{color:#b3261e;background:#fff5f5}
+.consola .vacia{color:#999;border:0}
+.btn{font:inherit;border:1px solid #b9ad9f;background:#fff;border-radius:6px;padding:5px 12px;cursor:pointer;color:var(--texto)}
+.btn:hover{background:#f8f1e8}
+.btn.pri{background:var(--principal);border-color:var(--secundario);font-weight:700;color:#2b1a05}
+.btn.azul{background:#e3f2fd;border-color:var(--azul);color:#0d3c6e;font-weight:600}
+.btn.mini{font-size:12px;padding:2px 8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.tabs button{font:inherit;font-size:13.5px;border:1px solid var(--borde);background:#f6eee2;color:var(--secundario);padding:6px 10px;border-radius:6px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--secundario);color:#fff;border-color:var(--secundario);font-weight:600}
+.tabs button .c{font-size:12px;opacity:.85}
+.intro{background:var(--claro);border-left:4px solid var(--principal);padding:8px 12px;border-radius:4px;margin:0 0 10px;font-size:14px}
+.intro code,.fb code,.pista code,.reto p code,.experimento code{font-family:var(--mono);background:#f1e9dd;padding:0 4px;border-radius:3px}
+.reto{border:1px solid var(--borde);border-radius:8px;padding:10px;margin-bottom:10px}
+.req{background:#eef6ee;border:1px solid #9ccc9f;border-left:4px solid var(--ok);border-radius:6px;padding:6px 10px;margin:0 0 8px;font-size:13.5px}
+.req ul,.req ol{margin:4px 0 2px;padding-left:20px}.req li{margin:2px 0}
+.req code{font-family:var(--mono);background:#dcebdc;padding:0 4px;border-radius:3px}
+.req details{margin-top:4px}.req summary{cursor:pointer;color:#1b5e20;font-weight:600}
+.reto.ok{border-color:var(--ok);background:#fafdf9}
+.reto h3{margin:0 0 6px;font-size:14.5px;display:flex;justify-content:space-between;gap:8px}
+.reto h3 small{font-weight:400;color:var(--gris);font-size:12.5px;white-space:nowrap}
+.reto p{margin:4px 0 8px;font-size:14px}
+.codigo{font-family:var(--mono);font-size:13.5px;background:#1f1b16;color:#e8dfd2;border-radius:6px;padding:8px 10px;line-height:1.75;overflow-x:auto}
+.codigo .l{display:block;white-space:pre}
+.codigo .l.atenuada{color:#9c9184}
+.codigo .k{color:#f0a868}
+.codigo input{font-family:var(--mono);font-size:13.5px;background:#fff;color:#1f1b16;border:2px solid var(--principal);border-radius:4px;padding:1px 6px;width:16ch;min-width:9ch}
+.codigo input.ancho{width:46ch;max-width:100%}
+.codigo textarea{font-family:var(--mono);font-size:13.5px;background:#fff;color:#1f1b16;border:2px solid var(--principal);border-radius:4px;padding:6px 8px;width:100%;min-height:200px;resize:vertical;line-height:1.5;tab-size:2;white-space:pre}
+.codigo input:focus,.codigo textarea:focus{outline:2px solid #ffd4a8}
+.acc{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap}
+.fb{margin-top:8px;font-size:13.5px;border-radius:6px;padding:7px 10px}
+.fb.ok{background:var(--okbg);color:#1b5e20;border:1px solid var(--ok)}
+.fb.ko{background:var(--kobg);color:#7a1a14;border:1px solid var(--ko)}
+.fb.neutro{background:#f4f4f4;border:1px solid #ccc}
+.fb .res{font-family:var(--mono);display:block;margin-top:3px;word-break:break-word}
+.fb p{margin:4px 0}
+table.casos{border-collapse:collapse;width:100%;margin-top:6px;font-size:13px;background:#fff;color:var(--texto)}
+table.casos td{border-top:1px solid #e8e2da;padding:4px 6px;vertical-align:top}
+table.casos td:first-child{width:1.6em;font-weight:700}
+table.casos .bien{color:var(--ok)} table.casos .mal{color:var(--ko)}
+table.casos .obt{display:block;font-family:var(--mono);font-size:12.5px;color:#5c4f43;margin-top:2px;word-break:break-word}
+.pista{margin-top:8px;font-size:13.5px;background:#fff8e1;border:1px solid #e0b100;border-radius:6px;padding:7px 10px}
+.marcas{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.marcas span{border:1px solid #ccc;border-radius:99px;padding:3px 12px;font-size:13.5px;background:#fff}
+.marcas span.si{border-color:var(--ok);background:var(--okbg);color:#1b5e20;font-weight:600}
+.recorrido{border:1px solid #c9d3de;border-radius:8px;margin-bottom:10px;overflow:hidden}
+.recorrido b.cab{display:block;font-size:13px;background:#eef3f8;color:#2f4a63;padding:5px 10px;border-bottom:1px solid #c9d3de}
+.recorrido ol{margin:0;padding:8px 10px 8px 34px;font-family:var(--mono);font-size:13px}
+.recorrido li{padding:2px 4px;border-radius:4px;transition:background .2s}
+.recorrido li.act{background:#d6e6fb}
+.recorrido .et{font-family:system-ui,sans-serif;font-size:12.5px;font-weight:700;color:var(--azul);margin-left:6px}
+.recorrido .et.stop{color:var(--ko)}
+.recorrido .nota{padding:6px 10px;font-size:13.5px;border-top:1px solid #e3e8ee}
+.recorrido .vacio{padding:8px 10px;color:var(--gris);font-size:13.5px}
+.experimento{border:1px dashed #9aa5b1;border-radius:8px;padding:10px;margin:14px 0 10px;background:#fafbfc}
+.experimento h3{margin:0 0 6px;font-size:14.5px}
+.experimento label{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.experimento pre{font-family:var(--mono);font-size:12.5px;background:#1f1b16;color:#e8dfd2;border-radius:6px;padding:6px 8px;margin:8px 0 0;overflow-x:auto}
+.informe label{display:block;font-weight:600;margin:8px 0 4px}
+.informe input[type=text]{font:inherit;padding:6px 8px;border:1px solid #b9ad9f;border-radius:6px;width:100%;max-width:420px}
+table.res{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0}
+table.res th,table.res td{border-bottom:1px solid #eee;padding:4px 6px;text-align:left}
+table.res th{color:var(--secundario)}
+.arbol .inv{color:#b3261e;font-weight:700}
+.nota{font-size:13px;color:#6b6258;margin:0 0 10px}
+.ayuda{border:1px solid #c9d3de;border-radius:8px;margin:0 0 10px;background:#f7fafd}
+.ayuda summary{cursor:pointer;padding:6px 10px;font-size:13.5px;font-weight:600;color:#2f4a63}
+.ayuda .codigo{margin:0 10px 8px}
+.ayuda p{margin:0 10px 8px;font-size:13px}
+.nombre-pdf{font-family:var(--mono);background:#f4f4f4;border:1px solid #ccc;border-radius:6px;padding:6px 10px;margin:6px 0;word-break:break-all;font-size:13.5px}
+.consola .warn{color:#7a5200;background:#fff8e1}
+.panel-cadena{border:2px solid var(--principal);border-radius:8px;padding:10px 12px;background:#fffaf3;margin-bottom:10px;font-size:14px}
+.panel-cadena h2{margin:0 0 6px;font-size:15px;color:var(--secundario)}
+.panel-cadena ol{margin:6px 0 0;padding-left:20px}.panel-cadena li{margin-bottom:8px}
+.panel-cadena code{font-family:var(--mono);background:#f1e9dd;padding:0 4px;border-radius:3px}
+fieldset.preg{border:1px solid var(--borde);border-radius:6px;margin:0 0 8px;padding:6px 10px;font-size:14px}
+fieldset.preg legend{font-weight:600;padding:0 4px}
+fieldset.preg label{display:block;margin:3px 0;cursor:pointer}
+fieldset.preg code,table.clasif code{font-family:var(--mono);background:#f1e9dd;padding:0 4px;border-radius:3px}
+.explica{margin:4px 0 0;font-size:13px;color:#1b5e20}
+table.clasif{border-collapse:collapse;width:100%;font-size:13.5px;margin-bottom:6px}
+table.clasif td{border-top:1px solid #eee;padding:4px 6px;vertical-align:middle}
+table.clasif td:last-child{width:15em}
+table.clasif select{font:inherit;font-size:13px;width:100%;padding:2px}
+.almacen{max-height:16vh;overflow:auto;font-family:var(--mono);font-size:12px;padding:4px 8px;background:#fbfbfb}
+.almacen div{padding:2px 0;border-bottom:1px solid #eee;word-break:break-all}
+.almacen .clave{color:#0b5cad;font-weight:700}.almacen .valor{color:#333}.almacen .vacia{color:#999}
+.sintoma{display:block;background:#fdecea;border:1px solid #e6a49f;border-left:4px solid var(--ko);border-radius:6px;padding:6px 10px;margin:0 0 8px;font-size:13.5px}
+.sintoma code{font-family:var(--mono);background:#f8d7d4;padding:0 4px;border-radius:3px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔬 Laboratorio de almacenamiento · A05.03 · Favoritos y datos guardados</h1>
+  <div class="prog"><span id="progTxt">0 de 0 retos</span><div class="barra"><i id="progBar"></i></div></div>
+</header>
+<div class="aviso" id="avisoSto" hidden>El navegador no permite guardar el progreso. No cierres esta página hasta descargar el informe y el archivo del proyecto.</div>
+
+<main>
+  <div class="col-izq">
+    <div class="panel">
+      <h2>FestWeb <span><button class="btn mini" id="btnRecargar" title="Vuelve a ejecutar el programa conservando el almacenamiento, como al recargar la página">Recargar la página</button> <button class="btn mini" id="btnLimpiar">Quitar resaltado</button> <button class="btn mini" id="btnRestaurar" title="Vuelve al estado inicial y registra de nuevo el código del bloque">Reiniciar página</button></span></h2>
+      <div class="vista" id="vista"><div class="sizer" id="sizer"><div class="lienzo" id="lienzo"><iframe id="fw" title="Página de FestWeb"></iframe><div class="capa" id="capa"></div></div></div></div>
+    </div>
+    <details class="panel">
+      <summary>Árbol DOM del documento <span style="font-weight:400">▾</span></summary>
+      <div class="arbol" id="arbol"></div>
+    </details>
+    <details class="panel" open>
+      <summary>Almacenamiento del navegador (simulado) <span><button class="btn mini" id="btnAlmacen">Vaciar</button></span></summary>
+      <div class="almacen" id="almacen"></div>
+    </details>
+    <details class="panel" open>
+      <summary>Consola <span><button class="btn mini" id="btnConsola">Limpiar</button></span></summary>
+      <div class="consola" id="consola"></div>
+    </details>
+  </div>
+
+  <div class="col-der">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div id="contenido"></div>
+  </div>
+</main>
+
+<script type="text/plain" id="fw-css">:root {
+  font-family:
+    Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  color: #2d241d;
+  background-color: #fffaf5;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+}
+
+/* Cabecera y navegación */
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 1rem clamp(1rem, 5vw, 4rem);
+  border-bottom: 1px solid #ecd9c5;
+  background-color: #ffffff;
+}
+
+.marca__logo {
+  display: block;
+  width: 150px;
+  height: auto;
+}
+
+.navegacion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.navegacion a,
+.seccion-eventos__cabecera a {
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.navegacion a:hover,
+.seccion-eventos__cabecera a:hover {
+  color: #c85a16;
+}
+
+/* Presentación */
+
+.presentacion {
+  padding:
+    clamp(3rem, 8vw, 6rem)
+    clamp(1rem, 8vw, 7rem);
+  color: #ffffff;
+  background: linear-gradient(130deg, #4c2b1a, #d76a20);
+}
+
+.presentacion h1 {
+  max-width: 760px;
+  margin: 0.35rem 0 0.75rem;
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  line-height: 1;
+}
+
+.presentacion__etiqueta,
+.seccion-eventos__etiqueta,
+.evento__categoria {
+  color: #d2611c;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12rem;
+  text-transform: uppercase;
+}
+
+.presentacion__etiqueta {
+  color: #ffd4b3;
+}
+
+/* Sección de eventos */
+
+.seccion-eventos {
+  width: min(1180px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 3rem 0 5rem;
+}
+
+.seccion-eventos__cabecera {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.seccion-eventos__cabecera h2 {
+  margin-top: 0.25rem;
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+}
+
+/* Catálogo */
+
+.catalogo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+}
+
+.evento {
+  overflow: hidden;
+  border: 1px solid #ead9cb;
+  border-radius: 1rem;
+  background-color: #ffffff;
+  box-shadow: 0 12px 30px rgb(78 44 25 / 8%);
+}
+
+.evento.destacado {
+  border-color: #d76a20;
+}
+
+.evento img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.evento__contenido {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1.25rem;
+}
+
+.evento__titulo {
+  font-size: 1.35rem;
+}
+
+.evento__localidad,
+.evento__fecha {
+  color: #6b5a4d;
+}
+
+/* Botones */
+
+.boton-inscripcion {
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 0.55rem;
+  color: #ffffff;
+  background-color: #c85a16;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.boton-inscripcion:hover {
+  background-color: #9d4310;
+}
+
+.boton-inscripcion:focus-visible {
+  outline: 3px solid #f4a261;
+  outline-offset: 3px;
+}
+
+/* Pie de página */
+
+.pie-pagina {
+  padding: 1.5rem;
+  color: #ffffff;
+  background-color: #2d241d;
+  text-align: center;
+}
+
+/* Adaptación para pantallas pequeñas */
+
+@media (max-width: 620px) {
+  .cabecera,
+  .seccion-eventos__cabecera {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+/* A04.03 */
+.evento { transition: transform 0.2s ease, outline 0.2s ease; }
+.evento.seleccionado { outline: 3px solid #d76a20; transform: translateY(-4px); }
+.evento.inscrito { border-color: #248a54; }
+.mensaje-interaccion { margin-top: 1.5rem; padding: 1rem; border-left: 4px solid #d76a20; background-color: #ffffff; }
+.boton-inscripcion:disabled { color: #ffffff; background-color: #248a54; cursor: not-allowed; }
+/* A05.01 */
+.seccion-formulario {
+  width: min(700px, calc(100% - 2rem));
+  margin: 3rem auto;
+  padding: 1.5rem;
+  border: 1px solid #ead9cb;
+  border-radius: 1rem;
+  background-color: #ffffff;
+}
+
+.seccion-formulario h2 {
+  margin-bottom: 1.25rem;
+}
+
+#formulario-evento {
+  display: grid;
+  gap: 1rem;
+}
+
+.campo {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.campo label,
+.campo-check {
+  font-weight: 700;
+}
+
+.campo input,
+.campo select {
+  width: 100%;
+  padding: 0.7rem;
+  border: 1px solid #9b8b7e;
+  border-radius: 0.4rem;
+  font: inherit;
+}
+
+.campo input:focus,
+.campo select:focus {
+  outline: 3px solid #f4a261;
+  outline-offset: 2px;
+}
+
+.campo input:invalid,
+.campo select:invalid {
+  border-color: #a52a2a;
+}
+
+.boton-formulario {
+  padding: 0.8rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: #ffffff;
+  background-color: #c85a16;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.resultado-formulario {
+  min-height: 1.5rem;
+  margin-top: 1rem;
+  font-weight: 700;
+}
+
+.evento__precio { font-weight: 700; }
+.evento__disponibilidad { font-size: 0.9rem; color: #248a54; }
+.evento.agotado .evento__disponibilidad { color: #a52a2a; font-weight: 700; }
+.evento.agotado img { filter: grayscale(1); }
+</script>
+<script type="text/plain" id="fw-html">
+        <header class="cabecera">
+            <a class="marca" href="#inicio" aria-label="Ir al inicio de FestWeb">
+                <img class="marca__logo" src="data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA0MjAgMTAwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLWxvZ28iDQo+DQogIDx0aXRsZSBpZD0idGl0dWxvLWxvZ28iPkZlc3RXZWI8L3RpdGxlPg0KDQogIDxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiByeD0iMjQiIGZpbGw9IiNkNzZhMjAiIC8+DQoNCiAgPHBhdGgNCiAgICBkPSJNMjggMjJoNTJ2MTRINDR2MTVoMzB2MTRINDR2MjdIMjh6Ig0KICAgIGZpbGw9IiNmZmZmZmYiDQogIC8+DQoNCiAgPGNpcmNsZSBjeD0iNzYiIGN5PSI3NiIgcj0iOSIgZmlsbD0iI2ZmZDRiMyIgLz4NCg0KICA8dGV4dA0KICAgIHg9IjEyMiINCiAgICB5PSI2NiINCiAgICBmb250LWZhbWlseT0iQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiINCiAgICBmb250LXNpemU9IjUwIg0KICAgIGZvbnQtd2VpZ2h0PSI3MDAiDQogICAgZmlsbD0iIzJkMjQxZCINCiAgPg0KICAgIEZlc3RXZWINCiAgPC90ZXh0Pg0KPC9zdmc+" alt="FestWeb"/>
+            </a>
+            <nav class="navegacion" aria-label="Navegación principal">
+                <a href="#inicio">Inicio</a>
+                <a href="#eventos">Eventos</a>
+                <a href="#contacto">Contacto</a>
+            </nav>
+        </header>
+        <main id="inicio">
+            <section class="presentacion">
+                <p class="presentacion__etiqueta">Festivales y experiencias</p>
+                <h1>Encuentra tu próximo evento</h1>
+                <p>Consulta la selección semanal de FestWeb.</p>
+            </section>
+            <section
+  class="seccion-formulario"
+  aria-labelledby="titulo-formulario"
+>
+  <h2 id="titulo-formulario">
+    Añadir un evento
+  </h2>
+
+  <form id="formulario-evento" novalidate action="javascript:void(0)">
+    <div class="campo">
+      <label for="nombre">Nombre</label>
+
+      <input
+        id="nombre"
+        name="nombre"
+        type="text"
+        minlength="3"
+        maxlength="60"
+        required
+      />
+    </div>
+
+    <div class="campo">
+      <label for="categoria">
+        Categoría
+      </label>
+
+      <select
+        id="categoria"
+        name="categoria"
+        required
+      >
+        <option value="">
+          Selecciona una categoría
+        </option>
+
+        <option value="Música">Música</option>
+        <option value="Teatro">Teatro</option>
+        <option value="Deporte">Deporte</option>
+        <option value="Tecnología">Tecnología</option>
+      </select>
+    </div>
+
+    <div class="campo">
+      <label for="localidad">
+        Localidad
+      </label>
+
+      <input
+        id="localidad"
+        name="localidad"
+        type="text"
+        minlength="3"
+        maxlength="60"
+        required
+      />
+    </div>
+
+    <div class="campo">
+      <label for="fecha">Fecha</label>
+
+      <input
+        id="fecha"
+        name="fecha"
+        type="date"
+        required
+      />
+    </div>
+
+    <div class="campo">
+      <label for="precio">Precio de la entrada (€)</label>
+      <input id="precio" name="precio" type="number" min="0" step="0.01" value="0" required />
+    </div>
+
+    <div class="campo">
+      <label for="aforo">Aforo</label>
+      <input id="aforo" name="aforo" type="number" min="1" step="1" required />
+    </div>
+
+    <label class="campo-check">
+      <input
+        id="destacado"
+        name="destacado"
+        type="checkbox"
+      />
+
+      Evento destacado
+    </label>
+
+    <button
+      class="boton-formulario"
+      type="submit"
+    >
+      Añadir evento
+    </button>
+  </form>
+
+  <p
+    id="resultado-formulario"
+    class="resultado-formulario"
+    aria-live="polite"
+  ></p>
+</section>
+
+            <section id="eventos" class="seccion-eventos" aria-labelledby="titulo-eventos">
+            <header class="seccion-eventos__cabecera">
+                <div>
+                    <p class="seccion-eventos__etiqueta">Selección de la semana</p>
+                    <h2 id="titulo-eventos">Próximos eventos</h2>
+                </div>
+                <a href="#catalogo">Ver todos</a>
+            </header>
+            <div id="catalogo" class="catalogo">
+            </div>
+            <p id="mensaje-interaccion" class="mensaje-interaccion" aria-live="polite">Selecciona un evento para consultar sus datos.</p>
+        </section>
+    </main>
+    <footer id="contacto" class="pie-pagina">
+      <p>FestWeb · Desarrollo Web en Entorno Cliente</p>
+    </footer>
+  </script>
+<script type="application/json" id="fw-img">{"mediterranea": "data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLW1lZGl0ZXJyYW5lYSINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tbWVkaXRlcnJhbmVhIj5GZXN0aXZhbCBNZWRpdGVycsOhbmVhPC90aXRsZT4NCg0KICA8ZGVmcz4NCiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZvbmRvLW1lZGl0ZXJyYW5lYSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPg0KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWQ4YjQ1IiAvPg0KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNjczNTFmIiAvPg0KICAgIDwvbGluZWFyR3JhZGllbnQ+DQogIDwvZGVmcz4NCg0KICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjQ1MCIgZmlsbD0idXJsKCNmb25kby1tZWRpdGVycmFuZWEpIiAvPg0KDQogIDxjaXJjbGUNCiAgICBjeD0iNjQwIg0KICAgIGN5PSIxMDUiDQogICAgcj0iNTgiDQogICAgZmlsbD0iI2ZmZDdhOCINCiAgICBvcGFjaXR5PSIwLjkiDQogIC8+DQoNCiAgPHBhdGgNCiAgICBkPSJNMCAzNjUgMTIwIDI5NSAyMTAgMzQwIDM2MCAyMzAgNTMwIDM1MCA2NTAgMjg1IDgwMCAzNjVWNDUwSDBaIg0KICAgIGZpbGw9IiMzNDI1MWYiDQogICAgb3BhY2l0eT0iMC44NSINCiAgLz4NCg0KICA8cGF0aA0KICAgIGQ9Ik0yOTAgMzY1VjI2NWgxNDB2MTAwTTI3NSAyNjVoMTcwTTMxNSAyNjV2LTM1aDkwdjM1Ig0KICAgIGZpbGw9Im5vbmUiDQogICAgc3Ryb2tlPSIjZjhjNDhjIg0KICAgIHN0cm9rZS13aWR0aD0iMTAiDQogIC8+DQoNCiAgPGcgZmlsbD0iI2ZmZDdhOCI+DQogICAgPGNpcmNsZSBjeD0iMzI1IiBjeT0iMzIwIiByPSI4IiAvPg0KICAgIDxjaXJjbGUgY3g9IjM2MCIgY3k9IjMxMCIgcj0iOCIgLz4NCiAgICA8Y2lyY2xlIGN4PSIzOTUiIGN5PSIzMjAiIHI9IjgiIC8+DQogIDwvZz4NCg0KICA8dGV4dA0KICAgIHg9IjQyIg0KICAgIHk9IjcyIg0KICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIg0KICAgIGZvbnQtc2l6ZT0iMjAiDQogICAgZm9udC13ZWlnaHQ9IjcwMCINCiAgICBsZXR0ZXItc3BhY2luZz0iNSINCiAgICBmaWxsPSIjZmZkN2E4Ig0KICA+DQogICAgRkVTVElWQUwNCiAgPC90ZXh0Pg0KDQogIDx0ZXh0DQogICAgeD0iNDIiDQogICAgeT0iMTIwIg0KICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIg0KICAgIGZvbnQtc2l6ZT0iNDIiDQogICAgZm9udC13ZWlnaHQ9IjcwMCINCiAgICBmaWxsPSIjZmZmZmZmIg0KICA+DQogICAgTUVESVRFUlLDgU5FQQ0KICA8L3RleHQ+DQo8L3N2Zz4=", "medusa": "data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLW1lZHVzYSINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tbWVkdXNhIj5NZWR1c2EgRmVzdGl2YWw8L3RpdGxlPg0KDQogIDxkZWZzPg0KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZm9uZG8tbWVkdXNhIiB4MT0iMCIgeTE9IjEiIHgyPSIxIiB5Mj0iMCI+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyMDEwNDIiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAuNSIgc3RvcC1jb2xvcj0iIzhhMmJlMiIgLz4NCiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmNWNhOCIgLz4NCiAgICA8L2xpbmVhckdyYWRpZW50Pg0KDQogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJsdXotbWVkdXNhIj4NCiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIgc3RvcC1vcGFjaXR5PSIwLjkiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4ZmY4ZmYiIHN0b3Atb3BhY2l0eT0iMCIgLz4NCiAgICA8L3JhZGlhbEdyYWRpZW50Pg0KICA8L2RlZnM+DQoNCiAgPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSI0NTAiIGZpbGw9InVybCgjZm9uZG8tbWVkdXNhKSIgLz4NCg0KICA8Y2lyY2xlIGN4PSI0MDAiIGN5PSIyMzAiIHI9IjE4MCIgZmlsbD0idXJsKCNsdXotbWVkdXNhKSIgLz4NCg0KICA8Zw0KICAgIGZpbGw9Im5vbmUiDQogICAgc3Ryb2tlPSIjOGZmOGZmIg0KICAgIHN0cm9rZS13aWR0aD0iOSINCiAgICBvcGFjaXR5PSIwLjc1Ig0KICA+DQogICAgPHBhdGggZD0iTTExMCAzNzBRMjAwIDEwMCAyOTAgMzcwIiAvPg0KICAgIDxwYXRoIGQ9Ik0yNjUgMzcwUTQwMCA0NSA1MzUgMzcwIiAvPg0KICAgIDxwYXRoIGQ9Ik01MTAgMzcwUTYxNSAxMDUgNzIwIDM3MCIgLz4NCiAgPC9nPg0KDQogIDxnIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuOSI+DQogICAgPGNpcmNsZSBjeD0iMTUwIiBjeT0iMTU1IiByPSI1IiAvPg0KICAgIDxjaXJjbGUgY3g9IjI0NSIgY3k9Ijk1IiByPSI3IiAvPg0KICAgIDxjaXJjbGUgY3g9IjU1NSIgY3k9IjEyMCIgcj0iNiIgLz4NCiAgICA8Y2lyY2xlIGN4PSI2ODAiIGN5PSIxODAiIHI9IjUiIC8+DQogICAgPGNpcmNsZSBjeD0iMzkwIiBjeT0iMTQ1IiByPSI4IiAvPg0KICA8L2c+DQoNCiAgPHRleHQNCiAgICB4PSI0MiINCiAgICB5PSI3MiINCiAgICBmb250LWZhbWlseT0iQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiINCiAgICBmb250LXNpemU9IjIwIg0KICAgIGZvbnQtd2VpZ2h0PSI3MDAiDQogICAgbGV0dGVyLXNwYWNpbmc9IjUiDQogICAgZmlsbD0iIzhmZjhmZiINCiAgPg0KICAgIEVMRUNUUk9OSUMgTVVTSUMNCiAgPC90ZXh0Pg0KDQogIDx0ZXh0DQogICAgeD0iNDIiDQogICAgeT0iMTI1Ig0KICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIg0KICAgIGZvbnQtc2l6ZT0iNDgiDQogICAgZm9udC13ZWlnaHQ9IjcwMCINCiAgICBmaWxsPSIjZmZmZmZmIg0KICA+DQogICAgTUVEVVNBDQogIDwvdGV4dD4NCjwvc3ZnPg==", "teatro": "data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLXRlYXRybyINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tdGVhdHJvIj5OaXRzIGFsIENhc3RlbGw8L3RpdGxlPg0KDQogIDxkZWZzPg0KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZm9uZG8tdGVhdHJvIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxNzMzNGMiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYjE1MjAiIC8+DQogICAgPC9saW5lYXJHcmFkaWVudD4NCiAgPC9kZWZzPg0KDQogIDxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNDUwIiBmaWxsPSJ1cmwoI2ZvbmRvLXRlYXRybykiIC8+DQoNCiAgPGNpcmNsZSBjeD0iNjUwIiBjeT0iOTUiIHI9IjUyIiBmaWxsPSIjZjdkOThjIiAvPg0KDQogIDxnIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuNyI+DQogICAgPGNpcmNsZSBjeD0iMTEwIiBjeT0iOTAiIHI9IjMiIC8+DQogICAgPGNpcmNsZSBjeD0iMTkwIiBjeT0iMTQ1IiByPSI0IiAvPg0KICAgIDxjaXJjbGUgY3g9IjMyNSIgY3k9Ijc1IiByPSIzIiAvPg0KICAgIDxjaXJjbGUgY3g9IjQ3NSIgY3k9IjEzMCIgcj0iNCIgLz4NCiAgICA8Y2lyY2xlIGN4PSI3MzUiIGN5PSIxNjAiIHI9IjMiIC8+DQogIDwvZz4NCg0KICA8cGF0aA0KICAgIGQ9Ik03MCAzODBWMjIwaDgwdi01NWg3NXY1NWg5NXYxNjBaIg0KICAgIGZpbGw9IiMxMjEwMGYiDQogIC8+DQoNCiAgPHBhdGgNCiAgICBkPSJNNDU1IDM4MFYyNDVoNjB2LTc1aDgwdjc1aDEwMHYxMzVaIg0KICAgIGZpbGw9IiMxMjEwMGYiDQogIC8+DQoNCiAgPGcgZmlsbD0iI2Y0YWE1MiI+DQogICAgPHJlY3QgeD0iMTA1IiB5PSIyNjAiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogICAgPHJlY3QgeD0iMTgwIiB5PSIyNjAiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogICAgPHJlY3QgeD0iNDk1IiB5PSIyODUiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogICAgPHJlY3QgeD0iNjEwIiB5PSIyODUiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogIDwvZz4NCg0KICA8cGF0aA0KICAgIGQ9Ik0wIDM4MFExNjAgMzQwIDMwMCAzODBUNTYwIDM4MFQ4MDAgMzcwVjQ1MEgwWiINCiAgICBmaWxsPSIjMDgwZDEyIg0KICAvPg0KDQogIDx0ZXh0DQogICAgeD0iNDIiDQogICAgeT0iNzIiDQogICAgZm9udC1mYW1pbHk9IkFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiDQogICAgZm9udC1zaXplPSIyMCINCiAgICBmb250LXdlaWdodD0iNzAwIg0KICAgIGxldHRlci1zcGFjaW5nPSI1Ig0KICAgIGZpbGw9IiNmN2Q5OGMiDQogID4NCiAgICBURUFUUkUgQSBMQSBGUkVTQ0ENCiAgPC90ZXh0Pg0KDQogIDx0ZXh0DQogICAgeD0iNDIiDQogICAgeT0iMTIyIg0KICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIg0KICAgIGZvbnQtc2l6ZT0iNDIiDQogICAgZm9udC13ZWlnaHQ9IjcwMCINCiAgICBmaWxsPSIjZmZmZmZmIg0KICA+DQogICAgTklUUyBBTCBDQVNURUxMDQogIDwvdGV4dD4NCjwvc3ZnPg==", "jazz": "data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLW1lZGl0ZXJyYW5lYSINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tbWVkaXRlcnJhbmVhIj5GZXN0aXZhbCBNZWRpdGVycsOhbmVhPC90aXRsZT4NCg0KICA8ZGVmcz4NCiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZvbmRvLW1lZGl0ZXJyYW5lYSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPg0KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWQ4YjQ1IiAvPg0KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNjczNTFmIiAvPg0KICAgIDwvbGluZWFyR3JhZGllbnQ+DQogIDwvZGVmcz4NCg0KICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjQ1MCIgZmlsbD0idXJsKCNmb25kby1tZWRpdGVycmFuZWEpIiAvPg0KDQogIDxjaXJjbGUNCiAgICBjeD0iNjQwIg0KICAgIGN5PSIxMDUiDQogICAgcj0iNTgiDQogICAgZmlsbD0iI2ZmZDdhOCINCiAgICBvcGFjaXR5PSIwLjkiDQogIC8+DQoNCiAgPHBhdGgNCiAgICBkPSJNMCAzNjUgMTIwIDI5NSAyMTAgMzQwIDM2MCAyMzAgNTMwIDM1MCA2NTAgMjg1IDgwMCAzNjVWNDUwSDBaIg0KICAgIGZpbGw9IiMzNDI1MWYiDQogICAgb3BhY2l0eT0iMC44NSINCiAgLz4NCg0KICA8cGF0aA0KICAgIGQ9Ik0yOTAgMzY1VjI2NWgxNDB2MTAwTTI3NSAyNjVoMTcwTTMxNSAyNjV2LTM1aDkwdjM1Ig0KICAgIGZpbGw9Im5vbmUiDQogICAgc3Ryb2tlPSIjZjhjNDhjIg0KICAgIHN0cm9rZS13aWR0aD0iMTAiDQogIC8+DQoNCiAgPGcgZmlsbD0iI2ZmZDdhOCI+DQogICAgPGNpcmNsZSBjeD0iMzI1IiBjeT0iMzIwIiByPSI4IiAvPg0KICAgIDxjaXJjbGUgY3g9IjM2MCIgY3k9IjMxMCIgcj0iOCIgLz4NCiAgICA8Y2lyY2xlIGN4PSIzOTUiIGN5PSIzMjAiIHI9IjgiIC8+DQogIDwvZz4NCg0KICA8dGV4dA0KICAgIHg9IjQyIg0KICAgIHk9IjcyIg0KICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIg0KICAgIGZvbnQtc2l6ZT0iMjAiDQogICAgZm9udC13ZWlnaHQ9IjcwMCINCiAgICBsZXR0ZXItc3BhY2luZz0iNSINCiAgICBmaWxsPSIjZmZkN2E4Ig0KICA+DQogICAgSkFaWg0KICA8L3RleHQ+DQoNCiAgPHRleHQNCiAgICB4PSI0MiINCiAgICB5PSIxMjAiDQogICAgZm9udC1mYW1pbHk9IkFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiDQogICAgZm9udC1zaXplPSI0MiINCiAgICBmb250LXdlaWdodD0iNzAwIg0KICAgIGZpbGw9IiNmZmZmZmYiDQogID4NCiAgICBBTCBQT1JUDQogIDwvdGV4dD4NCjwvc3ZnPg==", "granfondo": "data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLW1lZHVzYSINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tbWVkdXNhIj5NZWR1c2EgRmVzdGl2YWw8L3RpdGxlPg0KDQogIDxkZWZzPg0KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZm9uZG8tbWVkdXNhIiB4MT0iMCIgeTE9IjEiIHgyPSIxIiB5Mj0iMCI+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyMDEwNDIiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAuNSIgc3RvcC1jb2xvcj0iIzhhMmJlMiIgLz4NCiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmNWNhOCIgLz4NCiAgICA8L2xpbmVhckdyYWRpZW50Pg0KDQogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJsdXotbWVkdXNhIj4NCiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIgc3RvcC1vcGFjaXR5PSIwLjkiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4ZmY4ZmYiIHN0b3Atb3BhY2l0eT0iMCIgLz4NCiAgICA8L3JhZGlhbEdyYWRpZW50Pg0KICA8L2RlZnM+DQoNCiAgPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSI0NTAiIGZpbGw9InVybCgjZm9uZG8tbWVkdXNhKSIgLz4NCg0KICA8Y2lyY2xlIGN4PSI0MDAiIGN5PSIyMzAiIHI9IjE4MCIgZmlsbD0idXJsKCNsdXotbWVkdXNhKSIgLz4NCg0KICA8Zw0KICAgIGZpbGw9Im5vbmUiDQogICAgc3Ryb2tlPSIjOGZmOGZmIg0KICAgIHN0cm9rZS13aWR0aD0iOSINCiAgICBvcGFjaXR5PSIwLjc1Ig0KICA+DQogICAgPHBhdGggZD0iTTExMCAzNzBRMjAwIDEwMCAyOTAgMzcwIiAvPg0KICAgIDxwYXRoIGQ9Ik0yNjUgMzcwUTQwMCA0NSA1MzUgMzcwIiAvPg0KICAgIDxwYXRoIGQ9Ik01MTAgMzcwUTYxNSAxMDUgNzIwIDM3MCIgLz4NCiAgPC9nPg0KDQogIDxnIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuOSI+DQogICAgPGNpcmNsZSBjeD0iMTUwIiBjeT0iMTU1IiByPSI1IiAvPg0KICAgIDxjaXJjbGUgY3g9IjI0NSIgY3k9Ijk1IiByPSI3IiAvPg0KICAgIDxjaXJjbGUgY3g9IjU1NSIgY3k9IjEyMCIgcj0iNiIgLz4NCiAgICA8Y2lyY2xlIGN4PSI2ODAiIGN5PSIxODAiIHI9IjUiIC8+DQogICAgPGNpcmNsZSBjeD0iMzkwIiBjeT0iMTQ1IiByPSI4IiAvPg0KICA8L2c+DQoNCiAgPHRleHQNCiAgICB4PSI0MiINCiAgICB5PSI3MiINCiAgICBmb250LWZhbWlseT0iQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiINCiAgICBmb250LXNpemU9IjIwIg0KICAgIGZvbnQtd2VpZ2h0PSI3MDAiDQogICAgbGV0dGVyLXNwYWNpbmc9IjUiDQogICAgZmlsbD0iIzhmZjhmZiINCiAgPg0KICAgIENJQ0xJU01PDQogIDwvdGV4dD4NCg0KICA8dGV4dA0KICAgIHg9IjQyIg0KICAgIHk9IjEyNSINCiAgICBmb250LWZhbWlseT0iQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiINCiAgICBmb250LXNpemU9IjQ4Ig0KICAgIGZvbnQtd2VpZ2h0PSI3MDAiDQogICAgZmlsbD0iI2ZmZmZmZiINCiAgPg0KICAgIEdSQU4gRk9ORE8NCiAgPC90ZXh0Pg0KPC9zdmc+", "jornadas": "data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLW1lZHVzYSINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tbWVkdXNhIj5NZWR1c2EgRmVzdGl2YWw8L3RpdGxlPg0KDQogIDxkZWZzPg0KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZm9uZG8tbWVkdXNhIiB4MT0iMCIgeTE9IjEiIHgyPSIxIiB5Mj0iMCI+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyMDEwNDIiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAuNSIgc3RvcC1jb2xvcj0iIzhhMmJlMiIgLz4NCiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmNWNhOCIgLz4NCiAgICA8L2xpbmVhckdyYWRpZW50Pg0KDQogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJsdXotbWVkdXNhIj4NCiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIgc3RvcC1vcGFjaXR5PSIwLjkiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4ZmY4ZmYiIHN0b3Atb3BhY2l0eT0iMCIgLz4NCiAgICA8L3JhZGlhbEdyYWRpZW50Pg0KICA8L2RlZnM+DQoNCiAgPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSI0NTAiIGZpbGw9InVybCgjZm9uZG8tbWVkdXNhKSIgLz4NCg0KICA8Y2lyY2xlIGN4PSI0MDAiIGN5PSIyMzAiIHI9IjE4MCIgZmlsbD0idXJsKCNsdXotbWVkdXNhKSIgLz4NCg0KICA8Zw0KICAgIGZpbGw9Im5vbmUiDQogICAgc3Ryb2tlPSIjOGZmOGZmIg0KICAgIHN0cm9rZS13aWR0aD0iOSINCiAgICBvcGFjaXR5PSIwLjc1Ig0KICA+DQogICAgPHBhdGggZD0iTTExMCAzNzBRMjAwIDEwMCAyOTAgMzcwIiAvPg0KICAgIDxwYXRoIGQ9Ik0yNjUgMzcwUTQwMCA0NSA1MzUgMzcwIiAvPg0KICAgIDxwYXRoIGQ9Ik01MTAgMzcwUTYxNSAxMDUgNzIwIDM3MCIgLz4NCiAgPC9nPg0KDQogIDxnIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuOSI+DQogICAgPGNpcmNsZSBjeD0iMTUwIiBjeT0iMTU1IiByPSI1IiAvPg0KICAgIDxjaXJjbGUgY3g9IjI0NSIgY3k9Ijk1IiByPSI3IiAvPg0KICAgIDxjaXJjbGUgY3g9IjU1NSIgY3k9IjEyMCIgcj0iNiIgLz4NCiAgICA8Y2lyY2xlIGN4PSI2ODAiIGN5PSIxODAiIHI9IjUiIC8+DQogICAgPGNpcmNsZSBjeD0iMzkwIiBjeT0iMTQ1IiByPSI4IiAvPg0KICA8L2c+DQoNCiAgPHRleHQNCiAgICB4PSI0MiINCiAgICB5PSI3MiINCiAgICBmb250LWZhbWlseT0iQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiINCiAgICBmb250LXNpemU9IjIwIg0KICAgIGZvbnQtd2VpZ2h0PSI3MDAiDQogICAgbGV0dGVyLXNwYWNpbmc9IjUiDQogICAgZmlsbD0iIzhmZjhmZiINCiAgPg0KICAgIFRFQ05PTE9Hw41BDQogIDwvdGV4dD4NCg0KICA8dGV4dA0KICAgIHg9IjQyIg0KICAgIHk9IjEyNSINCiAgICBmb250LWZhbWlseT0iQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiINCiAgICBmb250LXNpemU9IjQ4Ig0KICAgIGZvbnQtd2VpZ2h0PSI3MDAiDQogICAgZmlsbD0iI2ZmZmZmZiINCiAgPg0KICAgIEpPUk5BREFTIFdFQg0KICA8L3RleHQ+DQo8L3N2Zz4=", "teatre": "data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLXRlYXRybyINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tdGVhdHJvIj5OaXRzIGFsIENhc3RlbGw8L3RpdGxlPg0KDQogIDxkZWZzPg0KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZm9uZG8tdGVhdHJvIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxNzMzNGMiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYjE1MjAiIC8+DQogICAgPC9saW5lYXJHcmFkaWVudD4NCiAgPC9kZWZzPg0KDQogIDxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNDUwIiBmaWxsPSJ1cmwoI2ZvbmRvLXRlYXRybykiIC8+DQoNCiAgPGNpcmNsZSBjeD0iNjUwIiBjeT0iOTUiIHI9IjUyIiBmaWxsPSIjZjdkOThjIiAvPg0KDQogIDxnIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuNyI+DQogICAgPGNpcmNsZSBjeD0iMTEwIiBjeT0iOTAiIHI9IjMiIC8+DQogICAgPGNpcmNsZSBjeD0iMTkwIiBjeT0iMTQ1IiByPSI0IiAvPg0KICAgIDxjaXJjbGUgY3g9IjMyNSIgY3k9Ijc1IiByPSIzIiAvPg0KICAgIDxjaXJjbGUgY3g9IjQ3NSIgY3k9IjEzMCIgcj0iNCIgLz4NCiAgICA8Y2lyY2xlIGN4PSI3MzUiIGN5PSIxNjAiIHI9IjMiIC8+DQogIDwvZz4NCg0KICA8cGF0aA0KICAgIGQ9Ik03MCAzODBWMjIwaDgwdi01NWg3NXY1NWg5NXYxNjBaIg0KICAgIGZpbGw9IiMxMjEwMGYiDQogIC8+DQoNCiAgPHBhdGgNCiAgICBkPSJNNDU1IDM4MFYyNDVoNjB2LTc1aDgwdjc1aDEwMHYxMzVaIg0KICAgIGZpbGw9IiMxMjEwMGYiDQogIC8+DQoNCiAgPGcgZmlsbD0iI2Y0YWE1MiI+DQogICAgPHJlY3QgeD0iMTA1IiB5PSIyNjAiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogICAgPHJlY3QgeD0iMTgwIiB5PSIyNjAiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogICAgPHJlY3QgeD0iNDk1IiB5PSIyODUiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogICAgPHJlY3QgeD0iNjEwIiB5PSIyODUiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogIDwvZz4NCg0KICA8cGF0aA0KICAgIGQ9Ik0wIDM4MFExNjAgMzQwIDMwMCAzODBUNTYwIDM4MFQ4MDAgMzcwVjQ1MEgwWiINCiAgICBmaWxsPSIjMDgwZDEyIg0KICAvPg0KDQogIDx0ZXh0DQogICAgeD0iNDIiDQogICAgeT0iNzIiDQogICAgZm9udC1mYW1pbHk9IkFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiDQogICAgZm9udC1zaXplPSIyMCINCiAgICBmb250LXdlaWdodD0iNzAwIg0KICAgIGxldHRlci1zcGFjaW5nPSI1Ig0KICAgIGZpbGw9IiNmN2Q5OGMiDQogID4NCiAgICBBUlRTIERFIENBUlJFUg0KICA8L3RleHQ+DQoNCiAgPHRleHQNCiAgICB4PSI0MiINCiAgICB5PSIxMjIiDQogICAgZm9udC1mYW1pbHk9IkFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiDQogICAgZm9udC1zaXplPSI0MiINCiAgICBmb250LXdlaWdodD0iNzAwIg0KICAgIGZpbGw9IiNmZmZmZmYiDQogID4NCiAgICBURUFUUkUgQUwgQ0FSUkVSDQogIDwvdGV4dD4NCjwvc3ZnPg==", "carrera": "data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLW1lZGl0ZXJyYW5lYSINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tbWVkaXRlcnJhbmVhIj5GZXN0aXZhbCBNZWRpdGVycsOhbmVhPC90aXRsZT4NCg0KICA8ZGVmcz4NCiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZvbmRvLW1lZGl0ZXJyYW5lYSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPg0KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWQ4YjQ1IiAvPg0KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNjczNTFmIiAvPg0KICAgIDwvbGluZWFyR3JhZGllbnQ+DQogIDwvZGVmcz4NCg0KICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjQ1MCIgZmlsbD0idXJsKCNmb25kby1tZWRpdGVycmFuZWEpIiAvPg0KDQogIDxjaXJjbGUNCiAgICBjeD0iNjQwIg0KICAgIGN5PSIxMDUiDQogICAgcj0iNTgiDQogICAgZmlsbD0iI2ZmZDdhOCINCiAgICBvcGFjaXR5PSIwLjkiDQogIC8+DQoNCiAgPHBhdGgNCiAgICBkPSJNMCAzNjUgMTIwIDI5NSAyMTAgMzQwIDM2MCAyMzAgNTMwIDM1MCA2NTAgMjg1IDgwMCAzNjVWNDUwSDBaIg0KICAgIGZpbGw9IiMzNDI1MWYiDQogICAgb3BhY2l0eT0iMC44NSINCiAgLz4NCg0KICA8cGF0aA0KICAgIGQ9Ik0yOTAgMzY1VjI2NWgxNDB2MTAwTTI3NSAyNjVoMTcwTTMxNSAyNjV2LTM1aDkwdjM1Ig0KICAgIGZpbGw9Im5vbmUiDQogICAgc3Ryb2tlPSIjZjhjNDhjIg0KICAgIHN0cm9rZS13aWR0aD0iMTAiDQogIC8+DQoNCiAgPGcgZmlsbD0iI2ZmZDdhOCI+DQogICAgPGNpcmNsZSBjeD0iMzI1IiBjeT0iMzIwIiByPSI4IiAvPg0KICAgIDxjaXJjbGUgY3g9IjM2MCIgY3k9IjMxMCIgcj0iOCIgLz4NCiAgICA8Y2lyY2xlIGN4PSIzOTUiIGN5PSIzMjAiIHI9IjgiIC8+DQogIDwvZz4NCg0KICA8dGV4dA0KICAgIHg9IjQyIg0KICAgIHk9IjcyIg0KICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIg0KICAgIGZvbnQtc2l6ZT0iMjAiDQogICAgZm9udC13ZWlnaHQ9IjcwMCINCiAgICBsZXR0ZXItc3BhY2luZz0iNSINCiAgICBmaWxsPSIjZmZkN2E4Ig0KICA+DQogICAgREVQT1JURQ0KICA8L3RleHQ+DQoNCiAgPHRleHQNCiAgICB4PSI0MiINCiAgICB5PSIxMjAiDQogICAgZm9udC1mYW1pbHk9IkFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiDQogICAgZm9udC1zaXplPSI0MiINCiAgICBmb250LXdlaWdodD0iNzAwIg0KICAgIGZpbGw9IiNmZmZmZmYiDQogID4NCiAgICBDQVJSRVJBIE5PQ1RVUk5BDQogIDwvdGV4dD4NCjwvc3ZnPg=="}</script>
+<script>
+(function(){
+"use strict";
+/* ================= Catálogo de funciones de la UP05 =================
+   Cada función: laboratorio en el que se escribe, módulo, cabecera TypeScript (la que ve el alumnado),
+   cabecera ejecutable (sin tipos) y cuerpo de referencia (con tipos: se ejecuta tras quitárselos). */
+const FN={
+ ff:{lab:"a0501",modulo:"utils/formato.ts",nombre:"formatearFecha",
+  cab:"export const formatearFecha = (fecha: string): string => {",js:"const formatearFecha = (fecha) => {",
+  ref:'if (fecha === "") {\n  return "Fecha por confirmar";\n}\n\nreturn fecha.split("-").reverse().join("/");'},
+ fp:{lab:"a0501",modulo:"utils/formato.ts",nombre:"formatearPrecio",
+  cab:"export const formatearPrecio = (precio: number): string => {",js:"const formatearPrecio = (precio) => {",
+  ref:'if (precio === 0) {\n  return "Gratuito";\n}\n\nreturn `${precio.toFixed(2).replace(".", ",")} €`;'},
+ cd:{lab:"a0501",modulo:"utils/formato.ts",nombre:"calcularDisponibles",
+  cab:"export const calcularDisponibles = (evento: IEvento): number => {",js:"const calcularDisponibles = (evento) => {",
+  ref:'return Math.max(0, evento.aforoTotal - evento.entradasVendidas);'},
+ td:{lab:"a0501",modulo:"utils/formato.ts",nombre:"textoDisponibilidad",
+  cab:"export const textoDisponibilidad = (evento: IEvento): string => {",js:"const textoDisponibilidad = (evento) => {",
+  ref:'const disponibles = calcularDisponibles(evento);\n\nif (disponibles === 0) {\n  return "Agotado";\n}\n\nif (disponibles < 50) {\n  return `¡Últimas ${disponibles} entradas!`;\n}\n\nreturn `${disponibles} entradas disponibles`;'},
+ ge:{lab:"a0501",modulo:"utils/formato.ts",nombre:"generarEtiqueta",
+  cab:"export const generarEtiqueta = (evento: IEvento, opciones: OpcionesEtiqueta = {}): string => {",js:"const generarEtiqueta = (evento, opciones = {}) => {",
+  ref:'const mostrarLocalidad = opciones.mostrarLocalidad ?? false;\nconst mostrarPrecio = opciones.mostrarPrecio ?? true;\nconst separador = opciones.separador ?? " · ";\n\nconst partes: string[] = [evento.nombre, formatearFecha(evento.fecha)];\n\nif (mostrarLocalidad) {\n  partes.push(evento.localidad);\n}\n\nif (mostrarPrecio) {\n  partes.push(formatearPrecio(evento.precioEntrada));\n}\n\nreturn partes.join(separador);'},
+
+ oc:{lab:"a0502",modulo:"utils/colecciones.ts",nombre:"obtenerCategorias",
+  cab:"export const obtenerCategorias = (eventos: readonly IEvento[]): string[] => {",js:"const obtenerCategorias = (eventos) => {",
+  ref:'const categorias = eventos.map((evento) => evento.categoria);\n\nreturn [...new Set(categorias)].sort((a, b) => a.localeCompare(b, "es"));'},
+ fe:{lab:"a0502",modulo:"utils/colecciones.ts",nombre:"filtrarEventos",
+  cab:"export const filtrarEventos = (eventos: readonly IEvento[], filtros: FiltrosCatalogo): IEvento[] => {",js:"const filtrarEventos = (eventos, filtros) => {",
+  ref:'const texto = filtros.texto.trim().toLowerCase();\n\nreturn eventos.filter((evento) => {\n  const coincideTexto =\n    evento.nombre.toLowerCase().includes(texto) ||\n    evento.localidad.toLowerCase().includes(texto);\n  const coincideCategoria =\n    filtros.categoria === "" || evento.categoria === filtros.categoria;\n  const coincideDisponibilidad =\n    !filtros.soloDisponibles || calcularDisponibles(evento) > 0;\n\n  return coincideTexto && coincideCategoria && coincideDisponibilidad;\n});'},
+ oe:{lab:"a0502",modulo:"utils/colecciones.ts",nombre:"ordenarEventos",
+  cab:"export const ordenarEventos = (eventos: readonly IEvento[], criterio: CriterioOrden): IEvento[] => {",js:"const ordenarEventos = (eventos, criterio) => {",
+  ref:'const copia = [...eventos];\n\nif (criterio === "precio-asc") {\n  return copia.sort((a, b) => a.precioEntrada - b.precioEntrada);\n}\n\nif (criterio === "precio-desc") {\n  return copia.sort((a, b) => b.precioEntrada - a.precioEntrada);\n}\n\nif (criterio === "nombre") {\n  return copia.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));\n}\n\nreturn copia.sort((a, b) => a.fecha.localeCompare(b.fecha));'},
+ cr:{lab:"a0502",modulo:"utils/colecciones.ts",nombre:"calcularResumen",
+  cab:"export const calcularResumen = (eventos: readonly IEvento[]): ResumenCatalogo => {",js:"const calcularResumen = (eventos) => {",
+  ref:'const entradas = eventos.reduce(\n  (total, evento) => total + calcularDisponibles(evento),\n  0\n);\nconst sumaPrecios = eventos.reduce((total, evento) => total + evento.precioEntrada, 0);\nconst precioMedio = eventos.length === 0 ? 0 : sumaPrecios / eventos.length;\n\nreturn { total: eventos.length, entradas, precioMedio };'},
+
+ af:{lab:"a0503",modulo:"utils/colecciones.ts",nombre:"alternarFavorito",
+  cab:"export const alternarFavorito = (favoritos: readonly number[], id: number): number[] => {",js:"const alternarFavorito = (favoritos, id) => {",
+  ref:'if (favoritos.includes(id)) {\n  return favoritos.filter((favorito) => favorito !== id);\n}\n\nreturn [...favoritos, id];'},
+ gf:{lab:"a0503",modulo:"services/almacenamiento.ts",nombre:"guardarFavoritos",
+  cab:"export const guardarFavoritos = (ids: readonly number[]): void => {",js:"const guardarFavoritos = (ids) => {",
+  ref:'localStorage.setItem(CLAVE_FAVORITOS, JSON.stringify(ids));'},
+ rf:{lab:"a0503",modulo:"services/almacenamiento.ts",nombre:"recuperarFavoritos",
+  cab:"export const recuperarFavoritos = (): number[] => {",js:"const recuperarFavoritos = () => {",
+  ref:'const texto = localStorage.getItem(CLAVE_FAVORITOS);\n\nif (texto === null) {\n  return [];\n}\n\ntry {\n  const datos: unknown = JSON.parse(texto);\n\n  if (!Array.isArray(datos)) {\n    return [];\n  }\n\n  return datos.filter((id): id is number => typeof id === "number");\n} catch {\n  return [];\n}'},
+ ve:{lab:"a0503",modulo:"services/almacenamiento.ts",nombre:"esEventoValido",
+  cab:"export const esEventoValido = (dato: unknown): dato is IEvento => {",js:"const esEventoValido = (dato) => {",
+  ref:'if (typeof dato !== "object" || dato === null) {\n  return false;\n}\n\nconst e = dato as Record<string, unknown>;\n\nreturn (\n  typeof e.id === "number" &&\n  typeof e.nombre === "string" &&\n  typeof e.categoria === "string" &&\n  typeof e.localidad === "string" &&\n  typeof e.fecha === "string" &&\n  typeof e.precioEntrada === "number" &&\n  typeof e.aforoTotal === "number" &&\n  typeof e.entradasVendidas === "number"\n);'},
+ gv:{lab:"a0503",modulo:"services/almacenamiento.ts",nombre:"guardarEventos",
+  cab:"export const guardarEventos = (eventos: readonly IEvento[]): void => {",js:"const guardarEventos = (eventos) => {",
+  ref:'localStorage.setItem(CLAVE_EVENTOS, JSON.stringify(eventos));'},
+ rv:{lab:"a0503",modulo:"services/almacenamiento.ts",nombre:"recuperarEventos",
+  cab:"export const recuperarEventos = (predeterminados: readonly IEvento[]): IEvento[] => {",js:"const recuperarEventos = (predeterminados) => {",
+  ref:'const texto = localStorage.getItem(CLAVE_EVENTOS);\n\nif (texto === null) {\n  return [...predeterminados];\n}\n\ntry {\n  const datos: unknown = JSON.parse(texto);\n\n  if (!Array.isArray(datos)) {\n    return [...predeterminados];\n  }\n\n  return datos.filter(esEventoValido);\n} catch {\n  return [...predeterminados];\n}'},
+ gb:{lab:"a0503",modulo:"services/almacenamiento.ts",nombre:"guardarBusqueda",
+  cab:"export const guardarBusqueda = (busqueda: EstadoBuscador): void => {",js:"const guardarBusqueda = (busqueda) => {",
+  ref:'sessionStorage.setItem(CLAVE_BUSQUEDA, JSON.stringify(busqueda));'},
+ rb:{lab:"a0503",modulo:"services/almacenamiento.ts",nombre:"recuperarBusqueda",
+  cab:"export const recuperarBusqueda = (): EstadoBuscador => {",js:"const recuperarBusqueda = () => {",
+  ref:'const texto = sessionStorage.getItem(CLAVE_BUSQUEDA);\n\nif (texto === null) {\n  return { ...BUSQUEDA_INICIAL };\n}\n\ntry {\n  const datos: unknown = JSON.parse(texto);\n\n  if (typeof datos !== "object" || datos === null || Array.isArray(datos)) {\n    return { ...BUSQUEDA_INICIAL };\n  }\n\n  return { ...BUSQUEDA_INICIAL, ...datos };\n} catch {\n  return { ...BUSQUEDA_INICIAL };\n}'}
+};
+/* constantes de módulo que necesitan algunas funciones */
+const CONSTANTES=[
+ 'const CLAVE_FAVORITOS = "festweb-favoritos";',
+ 'const CLAVE_EVENTOS = "festweb-eventos";',
+ 'const CLAVE_BUSQUEDA = "festweb-busqueda";',
+ 'const BUSQUEDA_INICIAL = { texto: "", categoria: "", soloDisponibles: false, orden: "fecha" };',''].join("\n");
+/* ================= Quitar los tipos de TypeScript =================
+   Cubre lo que se escribe en los cuerpos de las funciones de la unidad: anotaciones de variables
+   y parámetros, tipos de retorno (también predicados «x is T»), genéricos en llamadas, «as», «satisfies» y «!». */
+function quitarTipoParametros(lista){
+  /* separa por comas de primer nivel y quita «: tipo» y «?» de cada parámetro, conservando los valores por defecto */
+  const partes=[]; let prof=0, act="";
+  for(const ch of lista){
+    if("([{<".includes(ch))prof++;
+    else if(")]}>".includes(ch))prof--;
+    if(ch===","&&prof===0){partes.push(act); act="";} else act+=ch;
+  }
+  partes.push(act);
+  return partes.map(p=>{
+    const m=p.match(/^(\s*(?:\.\.\.)?\s*(?:[\w$]+|\{[^}]*\}|\[[^\]]*\]))\s*\??\s*(?::\s*([^=]+?))?(\s*=[\s\S]*)?\s*$/);
+    return m?m[1]+(m[3]||""):p;
+  }).join(",");
+}
+function sinTipos(c){
+  let s=String(c);
+  s=s.replace(/^\s*import\s+type\b[^\n]*\n?/gm,"");
+  /* genéricos en llamadas y constructores: new Set<string>(), lista.reduce<number>(), querySelector<HTMLElement>() */
+  const T="(?:[A-Z][\\w.]*|string|number|boolean|unknown|any|null|undefined)(?:\\s*\\[\\])*";
+  s=s.replace(new RegExp("([\\w$\\]\\)])\\s*<\\s*"+T+"(?:\\s*[|,]\\s*"+T+")*\\s*>(?=\\s*\\()","g"),"$1");
+  /* «as Tipo», «as const», «satisfies Tipo» */
+  s=s.replace(/\s+(?:as|satisfies)\s+(?:const\b|readonly\s+)?(?:[A-Za-z_$][\w.$]*)(?:\s*<[^<>;\n]*>)?(?:\s*\[\])*(?:\s*\|\s*[A-Za-z_$][\w.$]*(?:\[\])*)*/g,"");
+  /* parámetros tipados de funciones flecha y tipo de retorno: (a: T, b: U = 1): R => */
+  s=s.replace(/\(([^()]*)\)\s*(?::\s*([^=;{}()]+?|[\w$]+\s+is\s+[^=;{}()]+?))?\s*=>/g,(m,ps)=>"("+quitarTipoParametros(ps)+") =>");
+  /* function nombre(a: T): R { */
+  s=s.replace(/\bfunction(\s+[\w$]+)?\s*\(([^()]*)\)\s*(?::\s*[^{;]+?)?\s*\{/g,(m,n,ps)=>"function"+(n||"")+"("+quitarTipoParametros(ps)+") {");
+  /* const x: T = …   let x: T;   const [a, b]: T = … */
+  s=s.replace(/\b(const|let|var)\s+([\w$]+|\[[^\]]*\]|\{[^}]*\})\s*:\s*[^=;]+?(?=\s*[=;])/g,"$1 $2");
+  /* catch (e: unknown) */
+  s=s.replace(/catch\s*\(\s*([\w$]+)\s*:\s*[\w$]+\s*\)/g,"catch ($1)");
+  /* operador «!» de no nulo */
+  s=s.replace(/([\w$)\]])!(?=[.;,)\s\]])/g,"$1");
+  return s;
+}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const nb=s=>typeof s==="string"?s.replace(/[  ]/g," "):s;
+function ahora(){const d=new Date(),z=n=>(n<10?"0":"")+n; return z(d.getDate())+"/"+z(d.getMonth()+1)+"/"+d.getFullYear()+" "+z(d.getHours())+":"+z(d.getMinutes());}
+function norm(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]/g,"");}
+function nombreBase(a){const p=String(a||"").trim().split(/\s+/).filter(Boolean); return p.length<2?null:norm(p[0])+"_"+norm(p.slice(1).join(""));}
+
+/* ================= Estado y almacenamiento del laboratorio ================= */
+let stoOk=true, mem=null;
+function cargar(){
+  let o=null;
+  try{const s=localStorage.getItem(LAB.KEY); if(s)o=JSON.parse(s);}catch(e){stoOk=false;}
+  if(!o)o=mem||{};
+  o.alumno=o.alumno||""; o.retos=o.retos||{}; o.libre=o.libre||0;
+  if(o.proyecto===undefined)o.proyecto=null; o.origen=o.origen||"";
+  return o;
+}
+function guardar(o){
+  mem=o;
+  try{localStorage.setItem(LAB.KEY,JSON.stringify(o));}catch(e){stoOk=false; $("avisoSto").hidden=false;}
+  try{
+    const p=leerProyecto()||{};
+    if(o.proyecto)Object.keys(o.proyecto).forEach(k=>{if(!p[k])p[k]=o.proyecto[k];});
+    Object.assign(p,parteProyecto(o),{formato:FORMATO,version:1});
+    if(o.alumno.trim())p.alumno=o.alumno.trim();
+    localStorage.setItem(PROY_KEY,JSON.stringify(p));
+  }catch(e){}
+}
+function upd(fn){const o=cargar(); fn(o); guardar(o); return o;}
+function estado(o,id){return o.retos[id]||{n:0,ok:false,resp:"",ultima:"",pista:false};}
+function tocar(id,fn){return upd(o=>{const e=o.retos[id]||(o.retos[id]={n:0,ok:false,resp:"",ultima:"",pista:false}); fn(e);});}
+
+/* ================= Página de FestWeb ================= */
+const frame=$("fw");
+const IMGS=JSON.parse($("fw-img").textContent);
+const cssImg=Object.keys(IMGS).map(k=>'img[src="/imagenes/'+k+'.svg"]{content:url("'+IMGS[k]+'");background:url("'+IMGS[k]+'") center/cover no-repeat;color:transparent}').join("\n");
+const win=()=>frame.contentWindow, doc=()=>frame.contentDocument;
+let cuerpo0=null, nodos=[];
+const ENV={n:0,cancelado:null,recarga:false,reportado:0};
+let enPruebas=false;
+function montarPagina(){
+  const FW_CSS=$("fw-css").textContent+(typeof CSS_FESTWEB==="string"?CSS_FESTWEB:"");
+  const FW_BODY=typeof paginaFestWeb==="function"?paginaFestWeb($("fw-html").textContent):$("fw-html").textContent;
+  return new Promise(res=>{
+    frame.onload=()=>{
+      const d=doc(), w=win();
+      cuerpo0=d.body.cloneNode(true);
+      d.addEventListener("click",ev=>{const a=ev.target.closest&&ev.target.closest("a"); if(a)ev.preventDefault(); setTimeout(refrescar,0);},true);
+      d.addEventListener("input",()=>setTimeout(refrescar,0),true);
+      d.addEventListener("change",()=>setTimeout(refrescar,0),true);
+      /* último manejador del envío: si nadie lo ha cancelado, lo cancela el laboratorio (si no, la página se recargaría) */
+      w.addEventListener("submit",ev=>{
+        ev.target.addEventListener("submit",e2=>{
+          ENV.n++; ENV.cancelado=e2.defaultPrevented;
+          if(!e2.defaultPrevented){e2.preventDefault(); ENV.recarga=true; if(!enPruebas)registrar("error",["El formulario se ha enviado sin preventDefault(): la página se habría recargado y se perdería todo."]);}
+          setTimeout(refrescar,0);
+        },{once:true});
+      },true);
+      w.addEventListener("error",ev=>{registrar("error",[(ev.error&&ev.error.name?ev.error.name+": ":"")+(ev.error&&ev.error.message||ev.message)]); ev.preventDefault();});
+      const rep=w.HTMLFormElement.prototype.reportValidity, foco=w.HTMLElement.prototype.focus;
+      w.HTMLFormElement.prototype.reportValidity=function(){ENV.reportado++; return enPruebas?this.checkValidity():rep.call(this);};
+      w.HTMLElement.prototype.focus=function(){ if(!enPruebas)return foco.apply(this,arguments); };
+      ajustar(); pintarArbol(); res();
+    };
+    frame.srcdoc='<!doctype html><html lang="es"><head><meta charset="utf-8"><title>FestWeb · Próximos eventos</title><style>'+FW_CSS+'\nbody{min-height:0}\n'+cssImg+'</style></head><body>'+FW_BODY+'</body></html>';
+  });
+}
+function reiniciar(){ doc().body.replaceWith(cuerpo0.cloneNode(true)); }
+function refrescar(){ ajustar(); pintarArbol(); pintarConsola(); pintarAlmacen(); }
+function ajustar(){
+  const d=doc(); if(!d||!d.documentElement)return;
+  frame.style.height="300px";
+  const h=Math.max(d.documentElement.scrollHeight,d.body?d.body.scrollHeight:0);
+  frame.style.height=h+"px";
+  const s=$("vista").clientWidth/960;
+  $("lienzo").style.transform="scale("+s+")";
+  $("sizer").style.height=(h*s)+"px";
+}
+function etiqueta(el){
+  if(el===null)return "null";
+  if(el===undefined)return "undefined";
+  if(el.nodeType===3)return '#text "'+el.textContent.trim().slice(0,30)+'"';
+  if(el.nodeType!==1)return String(el);
+  let t="<"+el.tagName.toLowerCase();
+  if(el.id)t+="#"+el.id;
+  if(el.classList&&el.classList.length)t+="."+Array.from(el.classList).join(".");
+  return t+">";
+}
+function pintarArbol(){
+  const d=doc(); nodos=[]; let html="";
+  (function rec(el,niv){
+    const i=nodos.push(el)-1;
+    let linea=" ".repeat(niv*2)+'&lt;<span class="tag">'+el.tagName.toLowerCase()+'</span>';
+    if(el.id)linea+=' <span class="id">#'+esc(el.id)+'</span>';
+    if(el.classList.length)linea+=' <span class="cls">.'+esc(Array.from(el.classList).join("."))+'</span>';
+    for(const a of el.attributes){if(a.name.startsWith("data-")||a.name==="aria-pressed")linea+=' <span class="txt">'+esc(a.name)+'="'+esc(a.value)+'"</span>';}
+    if(el.willValidate&&!el.validity.valid)linea+=' <span class="inv">:invalid</span>';
+    linea+="&gt;";
+    if(!el.children.length){const tx=el.textContent.trim(); if(tx)linea+=' <span class="txt">'+esc(tx.slice(0,34))+(tx.length>34?"…":"")+'</span>';}
+    html+='<span class="n" data-i="'+i+'">'+linea+'</span>';
+    for(const h of el.children)if(h.tagName!=="SCRIPT")rec(h,niv+1);
+  })(d.body,0);
+  const a=$("arbol"), top=a.scrollTop; a.innerHTML=html; a.scrollTop=top;
+}
+function resaltar(lista,sec){
+  const capa=$("capa");
+  if(!sec){capa.innerHTML=""; document.querySelectorAll("#arbol .n.hl").forEach(n=>n.classList.remove("hl"));}
+  else capa.querySelectorAll(".sec").forEach(n=>n.remove());
+  let primero=null;
+  (lista||[]).forEach(el=>{
+    if(!el||el.nodeType!==1||!el.isConnected)return;
+    const r=el.getBoundingClientRect(), b=document.createElement("div");
+    if(sec)b.className="sec";
+    b.style.left=r.left+"px"; b.style.top=r.top+"px"; b.style.width=r.width+"px"; b.style.height=r.height+"px";
+    capa.appendChild(b);
+    if(!sec){
+      const i=nodos.indexOf(el); const ln=i>=0?document.querySelector('#arbol .n[data-i="'+i+'"]'):null;
+      if(ln){ln.classList.add("hl"); if(!primero)primero={r,ln};}
+    }
+  });
+  if(primero){
+    const s=$("vista").clientWidth/960, v=$("vista"), y=primero.r.top*s;
+    if(y<v.scrollTop||y>v.scrollTop+v.clientHeight-60)v.scrollTop=Math.max(0,y-40);
+    const a=$("arbol"), t=primero.ln.offsetTop-a.offsetTop;
+    if(t<a.scrollTop||t>a.scrollTop+a.clientHeight-20)a.scrollTop=Math.max(0,t-40);
+  }
+}
+
+/* ================= Almacenamiento simulado (localStorage y sessionStorage del programa) ================= */
+class Almacen{
+  constructor(){this.d=new Map();}
+  get length(){return this.d.size;}
+  key(i){return Array.from(this.d.keys())[i]??null;}
+  getItem(k){k=String(k); return this.d.has(k)?this.d.get(k):null;}
+  setItem(k,v){this.d.set(String(k),String(v));}
+  removeItem(k){this.d.delete(String(k));}
+  clear(){this.d.clear();}
+}
+let ALM={local:new Almacen(),sesion:new Almacen()};
+const nuevoAlm=()=>({local:new Almacen(),sesion:new Almacen()});
+function pintarAlmacen(){
+  const p=$("almacen"); if(!p)return;
+  const fila=(tipo,a)=>{const ks=Array.from(a.d.keys()); return ks.length?ks.map(k=>'<div><span class="clave">'+tipo+' · '+esc(k)+'</span> <span class="valor">'+esc(a.d.get(k))+'</span></div>').join(""):'<div class="vacia">'+tipo+': sin datos.</div>';};
+  p.innerHTML=fila("localStorage",ALM.local)+fila("sessionStorage",ALM.sesion);
+}
+
+/* ================= Consola ================= */
+let LOG=[], pendiente=false;
+function texto(v){
+  if(v&&v.nodeType)return etiqueta(v);
+  if(typeof v==="string")return v;
+  if(v===undefined)return "undefined";
+  try{return typeof v==="object"?JSON.stringify(v):String(v);}catch(e){return String(v);}
+}
+function registrar(tipo,args){LOG.push({t:tipo,a:args}); if(!pendiente){pendiente=true; setTimeout(()=>{pendiente=false; pintarConsola();},0);}}
+const consolaFalsa={log:(...a)=>registrar("log",a),info:(...a)=>registrar("log",a),warn:(...a)=>registrar("warn",a),error:(...a)=>registrar("error",a),
+  table:(t)=>registrar("log",["(tabla) "+texto(t)]),group:(...a)=>registrar("log",["▼ "+a.map(texto).join(" ")]),groupEnd:()=>{},assert:(c,...a)=>{if(!c)registrar("error",["Assertion failed: "+a.map(texto).join(" ")]);}};
+function pintarConsola(){
+  const c=$("consola");
+  c.innerHTML=LOG.length?LOG.slice(-60).map(x=>'<div class="'+(x.t==="error"?"err":x.t==="warn"?"warn":"")+'">'+(x.t==="error"?"✖ ":x.t==="warn"?"⚠ ":"")+esc(x.a.map(texto).join(" "))+'</div>').join(""):'<div class="vacia">Sin mensajes.</div>';
+  c.scrollTop=c.scrollHeight;
+}
+const erroresLog=l=>l.filter(x=>x.t==="error").map(x=>x.a.map(texto).join(" "));
+
+/* ================= Código del alumnado y de referencia ================= */
+const H="\u0000";
+function leerGuardado(r,s){ if(!s)return null; if(r.tipo==="editor"||r.tipo==="texto")return s; try{const a=JSON.parse(s); return Array.isArray(a)?a:null;}catch(x){return null;} }
+/* cuerpo de una función: la de este laboratorio (indicada, resuelta o de referencia) o la de un laboratorio anterior (del proyecto o de referencia) */
+function cuerpo(o,id,sobre){
+  if(sobre&&sobre[id]!==undefined)return sobre[id];
+  if(LAB.propias.includes(id)){const e=estado(o,id); return (e.ok&&e.resp)||FN[id].ref;}
+  const p=o&&o.proyecto&&o.proyecto[FN[id].lab];
+  return (p&&p.codigo&&p.codigo[id])||FN[id].ref;
+}
+function origenFuncion(o,id){
+  if(LAB.propias.includes(id))return estado(o,id).ok?"tuya":"de referencia";
+  const p=o&&o.proyecto&&o.proyecto[FN[id].lab];
+  return p&&p.codigo&&p.codigo[id]?"tuya ("+NOMBRE_LAB(FN[id].lab)+")":"de referencia";
+}
+function todasLasFunciones(){return LAB.cadena.concat(LAB.propias);}
+function libreria(o,sobre){
+  return CONSTANTES+todasLasFunciones().map(id=>FN[id].js+"\n"+sinTipos(cuerpo(o,id,sobre))+"\n};\n").join("");
+}
+/* valores de un reto de huecos: indicados, resueltos o de referencia */
+function huecos(o,id,sobre){
+  if(sobre&&sobre[id]!==undefined)return sobre[id];
+  const r=porId[id], e=estado(o,id), v=e.ok?leerGuardado(r,e.resp):null;
+  return v||r.ref;
+}
+const O_VACIO={retos:{},proyecto:null,alumno:"",libre:0};
+let PRE="";
+function ejecutar(codigo,alm){
+  if(alm)ALM=alm;
+  reiniciar(); LOG=[];
+  try{ new (win().Function)("console","localStorage","sessionStorage",'"use strict";\n'+codigo)(consolaFalsa,ALM.local,ALM.sesion); return {ok:true}; }
+  catch(e){ return {ok:false,err:e}; }
+  finally{ ajustar(); pintarArbol(); pintarAlmacen(); }
+}
+function mensajeError(e){
+  const n=e&&e.name||"Error", m=e&&e.message||String(e);
+  let ayuda="";
+  if(n==="ReferenceError")ayuda=" Estás usando un nombre que no existe: revisa los nombres de las variables, de los parámetros y de las funciones.";
+  else if(n==="SyntaxError")ayuda=" Revisa comillas, paréntesis y llaves. Recuerda que solo debes escribir el cuerpo de la función.";
+  else if(n==="TypeError")ayuda=" Estás usando una propiedad o un método sobre un valor que no lo tiene (quizá undefined o null).";
+  return "<b>"+esc(n)+":</b> "+esc(m)+"."+ayuda;
+}
+function describir(v){
+  if(v===null)return "null";
+  if(v===undefined)return "undefined";
+  if(typeof v==="string")return JSON.stringify(v);
+  if(typeof v==="number"||typeof v==="boolean")return String(v);
+  if(Array.isArray(v)&&v.length&&v.every(x=>x&&typeof x==="object"&&"nombre" in x))return "["+v.map(x=>x.nombre).join(", ")+"]";
+  if(typeof v==="object"&&typeof v.length==="number"&&(typeof v.item==="function"||Array.isArray(v))){const a=Array.from(v); return (Array.isArray(v)?"Array":"NodeList")+"("+a.length+") [ "+a.slice(0,8).map(x=>x&&x.nodeType?etiqueta(x):JSON.stringify(x)).join(", ")+(a.length>8?", …":"")+" ]";}
+  if(v&&v.nodeType)return etiqueta(v);
+  if(typeof v==="function")return "ƒ "+(v.name||"función")+"()";
+  try{return JSON.stringify(v);}catch(e){return String(v);}
+}
+const iguales=(a,b)=>typeof b==="object"&&b!==null?JSON.stringify(a)===JSON.stringify(b):typeof a===typeof b&&nb(a)===b;
+
+/* ================= Pruebas de las funciones ================= */
+function cargarFunciones(o,id,v,alm){
+  const sobre={}; sobre[id]=v;
+  const codigo=libreria(o,sobre)+"return { "+todasLasFunciones().map(f=>FN[f].nombre).join(", ")+" };";
+  return new (win().Function)("localStorage","sessionStorage",'"use strict";\n'+codigo)(alm.local,alm.sesion);
+}
+/* cada caso: [descripción, función que llama (F, almacenamiento), valor esperado, preparación opcional del almacenamiento] */
+function probarFuncion(id,v){
+  const o=cargar();
+  const lista=CASOS[id].map(([desc,llamar,esp,preparar])=>{
+    const alm=nuevoAlm(); if(preparar)preparar(alm);
+    let F, obt, err=null;
+    try{ F=cargarFunciones(o,id,v,alm); }catch(e){ return {desc,ok:false,obt:e.name+": "+e.message,err:e,sintaxis:true}; }
+    try{ obt=llamar(F,alm); }catch(e){ err=e; }
+    const ok=!err&&iguales(obt,esp);
+    return {desc:desc+" → "+describir(esp),ok,obt:err?(err.name+": "+err.message):describir(obt),valor:obt,err};
+  });
+  if(lista.length&&lista[0].sintaxis)return {ok:false,html:mensajeError(lista[0].err),lista:null};
+  return {ok:lista.every(x=>x.ok),lista};
+}
+function chkFuncion(id){
+  return function(v){
+    const r=probarFuncion(id,v);
+    if(!r.lista)return {ok:false,html:r.html};
+    const extra=r.ok||!AYUDA[id]?"":AYUDA[id](r.lista,v);
+    return {ok:r.ok,html:(r.ok?"Correcto: devuelve el resultado esperado en todas las llamadas.":"Todavía no devuelve el resultado esperado en todas las llamadas.")+(extra?"<p>"+extra+"</p>":"")+tablaCasos(r.lista)};
+  };
+}
+let CODIGO_ACTUAL="";
+/* vuelve a ejecutar el programa sin borrar el almacenamiento: simula recargar la página */
+function recargar(){ const r=ejecutar(CODIGO_ACTUAL); if(!r.ok)throw r.err; }
+function correrCasos(codigo,casos){
+  const lista=[];
+  enPruebas=true; CODIGO_ACTUAL=codigo;
+  try{
+    for(const c of casos){
+      const alm=nuevoAlm(); if(c.preparar)c.preparar(alm);
+      const r=ejecutar(codigo,alm);
+      if(!r.ok)return {error:r.err};
+      LOG=[];
+      try{ c.hacer(); }catch(e){ return {error:e}; }
+      const errs=erroresLog(LOG);
+      const v=errs.length?{ok:false,obt:"Error: "+errs[0]}:c.ver();
+      lista.push({desc:c.desc,ok:v.ok,obt:v.obt});
+    }
+  }finally{ enPruebas=false; }
+  return {lista};
+}
+function tablaCasos(lista){
+  return '<table class="casos">'+lista.map(x=>'<tr><td class="'+(x.ok?"bien":"mal")+'">'+(x.ok?"✔":"✖")+'</td><td>'+esc(x.desc)+(x.ok||!x.obt?"":'<span class="obt">obtenido: '+esc(x.obt)+'</span>')+'</td></tr>').join("")+'</table>';
+}
+
+/* ================= Acciones sobre la página ================= */
+function fechaLocal(desp){const d=new Date(); d.setDate(d.getDate()+desp); return d.toLocaleDateString("sv-SE");}
+const aDMA=f=>f.split("-").reverse().join("/");
+const campo=id=>doc().querySelector("#"+id);
+function rellenar(dat){
+  const c=Object.assign({nombre:"",categoria:"",localidad:"",fecha:"",precio:"0",aforo:"",destacado:false},dat);
+  ["nombre","localidad","fecha","precio","aforo"].forEach(k=>{campo(k).value=c[k];});
+  campo("categoria").value=c.categoria; campo("destacado").checked=!!c.destacado;
+}
+function enviar(){ENV.n=0; ENV.cancelado=null; ENV.recarga=false; ENV.reportado=0; doc().querySelector("#formulario-evento").requestSubmit();}
+function escribir(id,valor){const c=campo(id); c.value=valor; c.dispatchEvent(new (win().Event)("input",{bubbles:true}));}
+function elegir(id,valor){const c=campo(id); c.value=valor; c.dispatchEvent(new (win().Event)("change",{bubbles:true}));}
+function marcar(id,v){const c=campo(id); c.checked=v; c.dispatchEvent(new (win().Event)("change",{bubbles:true}));}
+const tarjetas=()=>Array.from(doc().querySelectorAll("#catalogo .evento"));
+const titulos=()=>tarjetas().map(t=>txt(t,".evento__titulo"));
+const txt=(t,s)=>{const e=t&&t.querySelector(s); return e?nb(e.textContent).trim():"—";};
+function resumenTarjeta(t){
+  if(!t)return "(ninguna)";
+  return "«"+txt(t,".evento__titulo")+"» · "+txt(t,".evento__fecha")+" · "+txt(t,".evento__precio")+" · "+txt(t,".evento__disponibilidad")+(t.classList.contains("agotado")?" · .agotado":"");
+}
+function pulsar(t,sel){ const e=(sel?t.querySelector(sel):null)||t.querySelector(".evento__titulo")||t; e.dispatchEvent(new (win().MouseEvent)("click",{bubbles:true})); }
+const mensajeTxt=()=>nb(doc().querySelector("#mensaje-interaccion").textContent);
+
+/* ================= Interfaz del laboratorio ================= */
+let pestana="";
+const idsBloque=b=>RETOS.filter(r=>r.b===b).map(r=>r.id);
+function prepararPagina(){
+  const o=cargar(), sobre={};
+  ALM=nuevoAlm();
+  if(pestana===LAB.bloqueFinal&&PREVIOS.every(id=>estado(o,id).ok)){ const r=ejecutar(programa(o)); if(!r.ok)ejecutar(PRE); }
+  else{
+    idsBloque(pestana).forEach(id=>{const r=porId[id], e=estado(o,id), v=leerGuardado(r,e.ok?e.resp:e.ultima); if(v&&(r.tipo==="editor"||r.tipo==="huecos"))sobre[id]=v;});
+    const r=ejecutar(programa(o,sobre));
+    if(!r.ok)ejecutar(PRE);
+  }
+  LOG=[]; pintarConsola(); pintarArbol(); pintarAlmacen(); resaltar([]);
+}
+function progreso(){
+  const o=cargar(), hechos=RETOS.filter(r=>estado(o,r.id).ok).length;
+  $("progTxt").textContent=hechos+" de "+RETOS.length+" retos";
+  $("progBar").style.width=(hechos/RETOS.length*100)+"%";
+  return o;
+}
+function pintarTabs(o){
+  let h=BLOQUES.map(b=>{
+    const rs=RETOS.filter(r=>r.b===b.id), ok=rs.filter(r=>estado(o,r.id).ok).length;
+    return '<button role="tab" data-tab="'+b.id+'" aria-selected="'+(pestana===b.id)+'">'+b.titulo+(rs.length?' <span class="c">'+ok+'/'+rs.length+'</span>':'')+'</button>';
+  }).join("");
+  h+='<button role="tab" data-tab="libre" aria-selected="'+(pestana==="libre")+'">Consola libre</button>';
+  h+='<button role="tab" data-tab="informe" aria-selected="'+(pestana==="informe")+'">Informe</button>';
+  $("tabs").innerHTML=h;
+}
+const TIPOS_TS="SubmitEvent|MouseEvent|Event|void|IEvento|HTMLElement|HTMLInputElement|HTMLSelectElement|string|number|boolean|unknown|OpcionesEtiqueta|FiltrosCatalogo|CriterioOrden|ResumenCatalogo|EstadoBuscador|readonly IEvento\\[\\]|readonly number\\[\\]|IEvento\\[\\]|number\\[\\]|string\\[\\]|dato is IEvento";
+const colorTS=s=>esc(s).replace(new RegExp("(: (?:"+TIPOS_TS+"))(?![\\w])","g"),'<span class="k">$1</span>').replace(/(&lt;HTML\w*Element&gt;)/g,'<span class="k">$1</span>');
+function botones(r,e,txt){
+  let h='<div class="acc">'+(txt||'<button class="btn pri" data-probar="'+r.id+'">'+(r.tipo==="test"||r.tipo==="clasificar"?"Comprobar":"Probar")+'</button>');
+  if(!e.ok&&e.n>=2&&!e.pista&&r.pista)h+='<button class="btn" data-pista="'+r.id+'">Ver una pista</button>';
+  h+='</div><div id="fb-'+r.id+'"></div>';
+  if(e.pista&&!e.ok)h+='<div class="pista">💡 '+r.pista+'</div>';
+  return h;
+}
+function PRUEBAS_DE(r){if(CASOS[r.id])return CASOS[r.id].map(c=>c[0]+" → "+describir(c[2]));if(typeof r.casos==="function")return r.casos().map(c=>c.desc);return [];}
+function cajaReq(r){
+  if(!r.req)return "";
+  let pr=[]; try{pr=PRUEBAS_DE(r)||[];}catch(x){pr=[];}
+  return '<div class="req"><b>✅ Para superar este reto</b><ul>'+r.req.map(x=>'<li>'+x+'</li>').join("")+'</ul>'+
+    (pr.length?'<details><summary>Ver las pruebas que se harán ('+pr.length+')</summary><ol>'+pr.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol></details>':'')+'</div>';
+}
+function lineasCodigo(ls){return (ls||[]).map(l=>'<span class="l'+(/^\s*\/\//.test(l)?" atenuada":"")+'">'+(colorTS(l)||" ")+'</span>').join("");}
+function htmlReto(r,o){
+  const e=estado(o,r.id), guardado=leerGuardado(r,e.ok?e.resp:e.ultima);
+  let h='<div class="reto'+(e.ok?" ok":"")+'" id="reto-'+r.id+'"><h3><span>'+(e.ok?"✔ ":"")+esc(r.t)+'</span><small>'+(e.n?e.n+" intento"+(e.n===1?"":"s"):"sin intentar")+'</small></h3>'+(r.texto?'<p>'+r.texto+'</p>':'')+cajaReq(r);
+  if(r.tipo==="huecos"){
+    const vals=guardado||[]; let k=0;
+    h+='<div class="codigo">'+r.lineas.map(l=>{
+      const p=l.split(H); let s=colorTS(p[0]);
+      for(let i=1;i<p.length;i++){const n=k++; s+='<input type="text" spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+r.id+'" data-n="'+n+'" class="'+(r.anchos&&r.anchos[n]?"ancho":"")+'" value="'+esc(vals[n]||"")+'" aria-label="Hueco '+(n+1)+'">'+colorTS(p[i]);}
+      return '<span class="l'+(/^\s*\/\//.test(l)?" atenuada":"")+'">'+(s||" ")+'</span>';
+    }).join("")+'</div>'+botones(r,e);
+  }else if(r.tipo==="editor"){
+    const f=FN[r.id];
+    h+='<div class="codigo">'+(r.antes?lineasCodigo(r.antes)+'<span class="l"> </span>':"")+
+      '<span class="l">'+colorTS(r.cab||f.cab)+'</span><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+r.id+'" aria-label="Cuerpo de '+esc(r.t)+'">'+esc(guardado||r.esq||"")+'</textarea>'+
+      '<span class="l">};</span></div>'+botones(r,e);
+  }else if(r.tipo==="texto"){
+    h+='<div class="codigo"><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+r.id+'" aria-label="'+esc(r.t)+'" style="min-height:'+(r.alto||160)+'px">'+esc(guardado||r.esq||"")+'</textarea>'+lineasCodigo(r.despues)+'</div>'+botones(r,e);
+  }else if(r.tipo==="test"){
+    const v=guardado||[];
+    h+=r.preguntas.map((q,i)=>'<fieldset class="preg"><legend>'+(i+1)+'. '+q[0]+'</legend>'+q[1].map((op,j)=>'<label><input type="radio" name="'+r.id+'-'+i+'" data-reto="'+r.id+'" data-n="'+i+'" value="'+j+'"'+(String(v[i])===String(j)?" checked":"")+'> '+op+'</label>').join("")+(e.ok?'<p class="explica">'+q[3]+'</p>':'')+'</fieldset>').join("")+botones(r,e);
+  }else if(r.tipo==="clasificar"){
+    const v=guardado||[];
+    h+='<table class="clasif">'+r.items.map((it,i)=>'<tr><td>'+it[0]+'</td><td><select data-reto="'+r.id+'" data-n="'+i+'" aria-label="Clasificación del elemento '+(i+1)+'"><option value="">—</option>'+r.opciones.map((op,j)=>'<option value="'+j+'"'+(String(v[i])===String(j)?" selected":"")+'>'+esc(op)+'</option>').join("")+'</select></td></tr>').join("")+'</table>'+botones(r,e);
+  }else if(r.tipo==="auto"){
+    const faltan=PREVIOS.filter(id=>!estado(o,id).ok);
+    h+='<p>'+(r.explica||"Se ejecutan las pruebas finales sobre el código que has escrito en todos los retos, sin ninguna parte de referencia.")+'</p>';
+    if(faltan.length)h+='<div class="fb neutro">Resuelve antes todos los retos anteriores. Pendientes: '+faltan.map(id=>esc(porId[id].t)).join(", ")+'.</div>';
+    h+=botones(r,e,'<button class="btn pri" data-probar="'+r.id+'"'+(faltan.length?" disabled":"")+'>Ejecutar las pruebas</button>');
+  }
+  return h+'</div>';
+}
+function pintar(){
+  const o=progreso(); pintarTabs(o); const c=$("contenido");
+  if(pestana==="libre"){
+    c.innerHTML='<p class="intro">Prueba aquí cualquier expresión. Tienes <code>document</code>, <code>localStorage</code> y <code>sessionStorage</code> (los simulados del laboratorio) y todas las funciones del laboratorio (las tuyas, si ya las has resuelto). Por ejemplo: <code>'+esc(LAB.ejemploLibre)+'</code>. No cuenta para el informe.</p>'+
+      '<div class="reto"><div class="codigo"><span class="l"><span class="k">&gt;</span> <input type="text" id="inLibre" class="ancho" style="width:80%" spellcheck="false" autocomplete="off" placeholder=\''+esc(LAB.ejemploLibre)+'\' aria-label="Expresión libre"></span></div>'+
+      '<div class="acc"><button class="btn pri" id="btnLibre">Ejecutar</button></div><div id="fbLibre"></div></div>';
+    return;
+  }
+  if(pestana==="informe"){pintarInforme(); return;}
+  const b=BLOQUES.find(x=>x.id===pestana);
+  if(b.partida){c.innerHTML='<p class="intro">'+b.intro+'</p>'+htmlPartida(o); return;}
+  if(LAB.necesita&&!listo(o)){c.innerHTML='<p class="intro">'+b.intro+'</p><div class="fb neutro">Antes de empezar, elige tu punto de partida en la pestaña <b>0. Punto de partida</b>.</div>'; return;}
+  let h='<p class="intro">'+b.intro+'</p>'+(typeof ayudaBloque==="function"?ayudaBloque(pestana,o):"");
+  if(b.nota!==false&&LAB.propias.length&&pestana!==BLOQUES.find(x=>!x.partida).id&&pestana!==LAB.bloqueFinal)h+='<p class="nota">Las funciones de otros bloques que aún no hayas resuelto se completan por dentro con una versión de referencia, para que puedas probar este bloque por separado. Las pruebas finales solo usan tu código.</p>';
+  h+=RETOS.filter(r=>r.b===b.id).map(r=>htmlReto(r,o)).join("");
+  c.innerHTML=h;
+}
+function leer(r){
+  if(r.tipo==="editor"||r.tipo==="texto")return document.querySelector('textarea[data-reto="'+r.id+'"]').value;
+  if(r.tipo==="auto")return null;
+  if(r.tipo==="test")return r.preguntas.map((q,i)=>{const s=document.querySelector('input[name="'+r.id+'-'+i+'"]:checked'); return s?s.value:"";});
+  if(r.tipo==="clasificar")return Array.from(document.querySelectorAll('select[data-reto="'+r.id+'"]')).sort((a,b)=>a.dataset.n-b.dataset.n).map(s=>s.value);
+  return Array.from(document.querySelectorAll('input[data-reto="'+r.id+'"]')).sort((a,b)=>a.dataset.n-b.dataset.n).map(i=>i.value.trim());
+}
+function chkSeleccion(r,v){
+  const lista=(r.tipo==="test"?r.preguntas:r.items).map((q,i)=>{
+    const ok=String(v[i])===String(r.tipo==="test"?q[2]:q[1]);
+    const elegido=v[i]===""?"sin responder":(r.tipo==="test"?q[1][+v[i]]:r.opciones[+v[i]]);
+    return {desc:r.tipo==="test"?(i+1)+". "+q[0].replace(/<[^>]+>/g,""):q[0].replace(/<[^>]+>/g,""),ok,obt:ok?"":(r.mostrarElegido===false?"":"has elegido: "+String(elegido).replace(/<[^>]+>/g,""))};
+  });
+  const ok=lista.every(x=>x.ok), n=lista.filter(x=>x.ok).length;
+  return {ok,html:(ok?"Correcto: todas las respuestas son correctas.":n+" de "+lista.length+" correctas. Revisa las marcadas con ✖.")+tablaCasos(lista)};
+}
+function probar(id){
+  const r=porId[id], v=leer(r), fb=$("fb-"+id), o=cargar();
+  if((r.tipo==="editor"||r.tipo==="texto")&&!v.replace(/\/\/.*$/gm,"").trim()){fb.innerHTML='<div class="fb neutro">Escribe el código antes de probar.</div>'; return;}
+  if(r.tipo==="huecos"&&v.some(x=>!x)){fb.innerHTML='<div class="fb neutro">Completa todos los huecos antes de probar.</div>'; return;}
+  if((r.tipo==="test"||r.tipo==="clasificar")&&v.some(x=>x==="")){fb.innerHTML='<div class="fb neutro">Responde todas las preguntas antes de comprobar.</div>'; return;}
+  let ok=false, html="", hl=[], resumenFin=null;
+  const sobre={}; if(v!==null&&(r.tipo==="editor"||r.tipo==="huecos"))sobre[id]=v;
+  const prog=r.tipo==="auto"?programa(o):programa(o,sobre);
+  if(r.tipo==="test"||r.tipo==="clasificar"){const c=(r.chk||(x=>chkSeleccion(r,x)))(v); ok=c.ok; html=c.html;}
+  else if(r.chk){ ALM=nuevoAlm(); ejecutar(PRE); const c=r.chk(v); ok=c.ok; html=c.html; hl=c.hl||[]; }
+  else{
+    const previo=r.previo?r.previo(v):"";
+    const res=correrCasos(prog,r.casos());
+    if(res.error)html=mensajeError(res.error);
+    else{
+      ok=res.lista.every(x=>x.ok)&&!previo;
+      const extra=r.extra?r.extra(res.lista,v):"";
+      html=(ok?"Correcto: supera todas las pruebas.":(previo?"<p>"+previo+"</p>":"Todavía no supera todas las pruebas.")+(extra?"<p>"+extra+"</p>":""))+tablaCasos(res.lista);
+      if(r.tipo==="auto"){const n=res.lista.filter(x=>x.ok).length; resumenFin=n+" de "+res.lista.length+" pruebas superadas"+(n<res.lista.length?": fallan «"+res.lista.filter(x=>!x.ok).map(x=>x.desc).join("», «")+"»":"");}
+    }
+  }
+  const textoResp=r.tipo==="auto"?(resumenFin||"Error al ejecutar el código"):(r.tipo==="editor"||r.tipo==="texto"?v:JSON.stringify(v));
+  const antes=estado(o,id).ok;
+  tocar(id,e=>{ if(!e.ok){e.n++; e.ultima=textoResp; if(ok){e.ok=true; e.resp=textoResp; e.t=ahora();}} });
+  /* la página queda funcionando con el código que se acaba de probar */
+  ALM=nuevoAlm(); const vivo=ejecutar(prog); if(!vivo.ok)ejecutar(PRE);
+  LOG=[]; pintarConsola(); pintarArbol(); pintarAlmacen(); resaltar(hl);
+  pintar();
+  if(antes&&!ok&&v!==null)restaurarEntrada(r,v);
+  const pie=!r.sinPagina&&(r.tipo==="editor"||r.tipo==="huecos"||r.tipo==="auto")?'<p style="margin-top:6px">La página de FestWeb se ha generado con este código: compruébalo a la izquierda.</p>':'';
+  $("fb-"+id).innerHTML='<div class="fb '+(ok?"ok":"ko")+'">'+html+pie+'</div>';
+}
+function restaurarEntrada(r,v){
+  if(r.tipo==="editor"||r.tipo==="texto")document.querySelector('textarea[data-reto="'+r.id+'"]').value=v;
+  else if(r.tipo==="test")v.forEach((x,i)=>{const e=document.querySelector('input[name="'+r.id+'-'+i+'"][value="'+x+'"]'); if(e)e.checked=true;});
+  else document.querySelectorAll('[data-reto="'+r.id+'"]').forEach(i=>{i.value=v[+i.dataset.n];});
+}
+function libre(){
+  const entrada=$("inLibre").value.trim(); if(!entrada)return;
+  upd(o=>{o.libre++;});
+  let v;
+  try{v=new (win().Function)("document","localStorage","sessionStorage",'"use strict";\n'+(typeof DATOS==="string"?DATOS:"")+libreria(cargar())+'return ('+sinTipos(entrada)+'\n);')(doc(),ALM.local,ALM.sesion);}
+  catch(e){resaltar([]); $("fbLibre").innerHTML='<div class="fb ko">'+mensajeError(e)+'</div>'; return;}
+  pintarArbol(); pintarAlmacen();
+  const lista=v&&typeof v==="object"&&typeof v.length==="number"&&typeof v.item==="function"?Array.from(v):(v&&v.nodeType===1?[v]:[]);
+  resaltar(lista);
+  $("fbLibre").innerHTML='<div class="fb neutro"><span class="res">→ '+esc(describir(v))+'</span></div>';
+}
+
+/* ================= Cadena de laboratorios ================= */
+const FORMATO="festweb-up05", PROY_KEY="dwec-festweb-up05";
+const NOMBRE_LAB=k=>"A"+k.slice(1,3)+"."+k.slice(3);
+function leerProyecto(){try{const s=localStorage.getItem(PROY_KEY); return s?JSON.parse(s):null;}catch(e){return null;}}
+function nombreJSON(a){const b=nombreBase(a); return b?"FestWeb_UP05_"+b+".json":null;}
+function validarProyecto(d,necesita){
+  if(!d||typeof d!=="object"||d.formato!==FORMATO)return "El archivo no es un archivo del proyecto de FestWeb de la UP05.";
+  const falta=necesita.filter(k=>!d[k]);
+  if(falta.length)return "El archivo no contiene los datos de la "+falta.map(NOMBRE_LAB).join(" ni de la ")+". Complétala antes, o parte de la versión del profesorado.";
+  return "";
+}
+function leerArchivo(file){return new Promise((res,rej)=>{const fr=new FileReader(); fr.onload=()=>{try{res(JSON.parse(fr.result));}catch(e){rej(new Error("El archivo no es un JSON válido."));}}; fr.onerror=()=>rej(new Error("No se ha podido leer el archivo.")); fr.readAsText(file);});}
+function bajar(blob,nombre){const url=URL.createObjectURL(blob), a=document.createElement("a"); a.href=url; a.download=nombre; document.body.appendChild(a); a.click(); setTimeout(()=>{document.body.removeChild(a); URL.revokeObjectURL(url);},500);}
+function parteProyecto(o){
+  const codigo={};
+  LAB.propias.forEach(id=>{const e=estado(o,id); if(e.ok)codigo[id]=e.resp;});
+  const parte={completo:RETOS.every(r=>estado(o,r.id).ok),codigo};
+  if(typeof parteExtra==="function")Object.assign(parte,parteExtra(o));
+  const res={}; res[LAB.parte]=parte; return res;
+}
+function exportarProyecto(){
+  const o=cargar(), f=nombreJSON(o.alumno); if(!f)return false;
+  const d=Object.assign({},o.proyecto||{},parteProyecto(o)); d.formato=FORMATO; d.version=1; d.alumno=o.alumno.trim(); d.generado=ahora(); d.ultimoLab=LAB.id;
+  bajar(new Blob([JSON.stringify(d,null,2)],{type:"application/json"}),f); return f;
+}
+function listo(o){return !LAB.necesita||(o.proyecto&&LAB.necesita.every(k=>o.proyecto[k]));}
+function resumenCadena(o){
+  const filas=LAB.cadena.map(id=>'<tr><td><code>'+FN[id].nombre+'()</code></td><td>'+NOMBRE_LAB(FN[id].lab)+'</td><td>'+origenFuncion(o,id)+'</td></tr>').join("");
+  return '<table class="res"><tr><th>Función</th><th>Actividad</th><th>Versión que se usa</th></tr>'+filas+'</table>';
+}
+function htmlPartida(o){
+  const ant=LAB.necesita.map(NOMBRE_LAB).join(" y la ");
+  if(listo(o)){
+    const inc=LAB.necesita.filter(k=>o.proyecto[k]&&!o.proyecto[k].completo&&!o.proyecto[k].profesorado);
+    return '<div class="panel-cadena"><h2>Punto de partida</h2><p>Trabajas con <b>'+esc(o.origen)+'</b>. Estas son las funciones de las actividades anteriores que utiliza este laboratorio:</p>'+resumenCadena(o)+
+      (inc.length?'<p class="nota" style="color:var(--ko)">La '+inc.map(NOMBRE_LAB).join(" y la ")+' no estaba terminada: las funciones que faltan se sustituyen por la versión de referencia.</p>':'')+
+      '<div class="acc"><button class="btn" data-act="p-cambiar">Cambiar el punto de partida</button> <button class="btn pri" data-act="p-empezar">Empezar</button></div></div>';
+  }
+  const p=leerProyecto(), hay=p&&LAB.necesita.every(k=>p[k]);
+  return '<div class="panel-cadena"><h2>Elige el punto de partida</h2><p>Este laboratorio utiliza el código que escribiste en la '+ant+'. Elige de dónde sale:</p><ol>'+
+    '<li><b>Desde este navegador.</b> '+(hay?'He encontrado tu trabajo'+(p.alumno?' ('+esc(p.alumno)+')':'')+'. <button class="btn pri" data-act="p-navegador">Usar mi código</button>':'<span class="nota">No hay ninguna '+ant+' guardada en este navegador.</span>')+'</li>'+
+    '<li><b>Desde el archivo del proyecto</b> que descargaste al terminar la actividad anterior (<code>FestWeb_UP05_….json</code>): <input type="file" id="pArchivo" accept=".json,application/json" aria-label="Archivo del proyecto"></li>'+
+    '<li><b>Versión del profesorado.</b> Si no hiciste la '+ant+' o has perdido el archivo: se usará la versión de referencia de sus funciones. Constará en tu informe. <button class="btn" data-act="p-defecto">Usar la versión del profesorado</button></li></ol><div id="fbPartida"></div></div>';
+}
+function fijarPartida(datos,origen){
+  upd(o=>{o.proyecto={}; Object.keys(datos).forEach(k=>{if(/^a\d{4}$/.test(k))o.proyecto[k]=datos[k];}); o.origen=origen; if(!o.alumno&&datos.alumno)o.alumno=datos.alumno;});
+  pintar(); prepararPagina();
+}
+function defecto(){const d={}; LAB.necesita.forEach(k=>d[k]={completo:true,codigo:{},profesorado:true}); return d;}
+function accionPartida(act){
+  if(act==="p-navegador"){fijarPartida(leerProyecto(),"tu código guardado en este navegador"); return true;}
+  if(act==="p-defecto"){fijarPartida(defecto(),"la versión del profesorado"); return true;}
+  if(act==="p-cambiar"){upd(o=>{o.proyecto=null; o.origen="";}); pintar(); return true;}
+  if(act==="p-empezar"){pestana=BLOQUES.find(b=>!b.partida).id; pintar(); prepararPagina(); return true;}
+  return false;
+}
+async function archivoPartida(t){
+  if(t.id!=="pArchivo"||!t.files[0])return;
+  try{const d=await leerArchivo(t.files[0]); const err=validarProyecto(d,LAB.necesita);
+    if(err){$("fbPartida").innerHTML='<div class="fb ko">'+esc(err)+'</div>'; return;}
+    fijarPartida(d,"el archivo "+t.files[0].name);
+  }catch(e){$("fbPartida").innerHTML='<div class="fb ko">'+esc(e.message)+'</div>';}
+}
+
+/* ================= Informe en PDF ================= */
+function nombrePDF(a){const b=nombreBase(a); return b?LAB.id+"_Laboratorio_"+b+".pdf":null;}
+function pintarInforme(){
+  const o=cargar(), f=nombrePDF(o.alumno), fj=nombreJSON(o.alumno);
+  const hechos=RETOS.filter(r=>estado(o,r.id).ok).length, intentos=RETOS.reduce((s,r)=>s+estado(o,r.id).n,0), pistas=RETOS.filter(r=>estado(o,r.id).pista).length;
+  let h='<div class="informe"><p class="intro">El informe recoge <b>qué has escrito en cada reto</b>, los intentos y las pistas usadas. Puedes descargarlo aunque no hayas terminado: los retos pendientes aparecerán como tales.</p>';
+  h+='<table class="res"><tr><th>Bloque</th><th>Resueltos</th><th>Intentos</th></tr>'+BLOQUES.filter(b=>!b.partida).map(b=>{
+    const rs=RETOS.filter(r=>r.b===b.id); return '<tr><td>'+b.titulo+'</td><td>'+rs.filter(r=>estado(o,r.id).ok).length+' de '+rs.length+'</td><td>'+rs.reduce((s,r)=>s+estado(o,r.id).n,0)+'</td></tr>';}).join("")+
+    '<tr><th>Total</th><th>'+hechos+' de '+RETOS.length+'</th><th>'+intentos+'</th></tr></table><p>Pistas utilizadas: <b>'+pistas+'</b>'+(LAB.necesita?' · Punto de partida: <b>'+esc(o.origen||"sin elegir")+'</b>':'')+'</p>';
+  h+='<label for="inAlumno">Nombre y apellidos</label><input type="text" id="inAlumno" value="'+esc(o.alumno)+'" autocomplete="name" placeholder="Nombre Apellido1 Apellido2">';
+  h+='<div class="nombre-pdf" id="nomPdf">'+esc(f||LAB.id+"_Laboratorio_Nombre_Apellido.pdf")+'</div>';
+  h+='<div class="acc"><button class="btn pri" id="btnPdf"'+(f?"":" disabled")+'>Descargar informe (PDF)</button> <button class="btn" id="btnReiniciar">Borrar mi progreso</button></div><div id="fbInf"></div>';
+  h+='<div class="panel-cadena" style="margin-top:14px"><h2>Archivo del proyecto</h2><p>Guarda tu código para '+(LAB.siguiente?'continuar en la <b>'+LAB.siguiente+'</b>':'conservar el trabajo de toda la unidad')+'. Si haces la siguiente actividad en este mismo navegador, no te hará falta: el laboratorio lo encontrará solo.</p>'+
+    '<div class="nombre-pdf" id="nomJson">'+esc(fj||"FestWeb_UP05_Nombre_Apellido.json")+'</div><div class="acc"><button class="btn" id="btnJson"'+(fj?"":" disabled")+'>Descargar el archivo del proyecto</button></div><div id="fbJson"></div></div></div>';
+  $("contenido").innerHTML=h;
+}
+function cp1252(s){
+  const map={"—":"\x97","–":"\x96","“":"\x93","”":"\x94","‘":"\x91","’":"\x92","•":"\x95","…":"\x85","€":"\x80","→":"->","✔":"[x]","«":"\xab","»":"\xbb"};
+  s=String(s).normalize("NFC"); let out="";
+  for(const ch of s){
+    const c=ch.codePointAt(0);
+    if(Object.prototype.hasOwnProperty.call(map,ch))out+=map[ch];
+    else if(c<32)out+=" ";
+    else if(c<127||(c>=160&&c<256))out+=ch;
+    else out+="?";
+  }
+  return out;
+}
+function pdfEsc(s){return s.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");}
+function envolver(texto,size,sangria,mono){
+  const max=Math.floor(495/((mono?0.6:0.53)*size))-(sangria||0);
+  if(mono){const t=cp1252(texto), l=[]; for(let i=0;i<Math.max(1,t.length);i+=max)l.push(t.slice(i,i+max)); return l;}
+  const pal=cp1252(texto).split(" "), l=[]; let act="";
+  pal.forEach(w=>{
+    while(w.length>max){if(act){l.push(act);act="";} l.push(w.slice(0,max)); w=w.slice(max);}
+    if((act+" "+w).trim().length>max){l.push(act);act=w;} else act=(act?act+" ":"")+w;
+  });
+  l.push(act); return l;
+}
+function construyePDF(lineas){
+  const pags=[[]]; let y=792; const M=50;
+  lineas.forEach(L=>{
+    const size=L.s||10, lh=size*1.45, sang=L.i||0, fuente=L.m?"F3":(L.b?"F2":"F1");
+    const partes=L.t===""?[""]:envolver(L.t,size,sang,L.m);
+    partes.forEach(txt=>{
+      if(y-lh<M){pags.push([]); y=792;}
+      y-=lh;
+      pags[pags.length-1].push("BT /"+fuente+" "+size+" Tf "+(M+sang*size*0.53).toFixed(1)+" "+y.toFixed(1)+" Td ("+pdfEsc(txt)+") Tj ET");
+    });
+  });
+  const n=pags.length, total=5+n*2;
+  const lista=[null,"<< /Type /Catalog /Pages 2 0 R >>",null,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>"];
+  const kids=[];
+  pags.forEach((p,i)=>{
+    const idc=6+i*2, idp=7+i*2, cont=p.join("\n");
+    lista[idc]="<< /Length "+cont.length+" >>\nstream\n"+cont+"\nendstream";
+    lista[idp]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents "+idc+" 0 R >>";
+    kids.push(idp+" 0 R");
+  });
+  lista[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+n+" >>";
+  let pdf="%PDF-1.4\n"; const offs=[];
+  for(let k=1;k<=total;k++){offs[k]=pdf.length; pdf+=k+" 0 obj\n"+lista[k]+"\nendobj\n";}
+  const xref=pdf.length;
+  pdf+="xref\n0 "+(total+1)+"\n0000000000 65535 f \n";
+  for(let q=1;q<=total;q++)pdf+=("0000000000"+offs[q]).slice(-10)+" 00000 n \n";
+  pdf+="trailer\n<< /Size "+(total+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+  const bytes=new Uint8Array(pdf.length);
+  for(let b=0;b<pdf.length;b++)bytes[b]=pdf.charCodeAt(b)&255;
+  return bytes;
+}
+function hash(s){let h=2166136261; for(let i=0;i<s.length;i++){h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return ("00000000"+(h>>>0).toString(16)).slice(-8).toUpperCase();}
+
+function informe(o){
+  const L=[], canon=[];
+  const t=(x,s,b,i,m)=>{L.push({t:x,s:s,b:b,i:i,m:m}); canon.push(x);};
+  const hechos=RETOS.filter(r=>estado(o,r.id).ok).length, intentos=RETOS.reduce((s,r)=>s+estado(o,r.id).n,0), pistas=RETOS.filter(r=>estado(o,r.id).pista).length;
+  t(LAB.id+" · "+LAB.titulo+" · "+LAB.subtitulo,14,true);
+  t("Desarrollo Web en Entorno Cliente · UP05",10); t("");
+  t("Alumno/a: "+o.alumno.trim(),11,true);
+  t("Fecha del informe: "+ahora(),10);
+  if(LAB.necesita)t("Punto de partida: "+(o.origen||"sin elegir"),10);
+  t("Retos resueltos: "+hechos+" de "+RETOS.length+"   ·   Intentos totales: "+intentos+"   ·   Pistas usadas: "+pistas+"   ·   Pruebas en consola libre: "+o.libre,10);
+  t("");
+  if(LAB.necesita&&LAB.cadena.length){t("Funciones de actividades anteriores",11,true); LAB.cadena.forEach(id=>t(FN[id].nombre+"(): "+origenFuncion(o,id),9,false,1)); t("");}
+  BLOQUES.filter(b=>!b.partida).forEach(b=>{
+    const rs=RETOS.filter(r=>r.b===b.id);
+    t(b.titulo+" ("+rs.filter(r=>estado(o,r.id).ok).length+"/"+rs.length+")",11,true);
+    rs.forEach(r=>{
+      const e=estado(o,r.id);
+      t((e.ok?"[x] ":"[ ] ")+r.t+" — "+(e.ok?"resuelto":"pendiente")+", "+e.n+" intento"+(e.n===1?"":"s")+(e.pista?", con pista":""),10,false,1);
+      const resp=e.ok?e.resp:e.ultima;
+      if(!resp){t("(sin respuesta)",9,false,4,true); return;}
+      if(!e.ok)t("último intento:",9,false,4);
+      if(r.tipo==="huecos"){let a=[]; try{a=JSON.parse(resp);}catch(x){} a.forEach((v,k)=>t("hueco "+(k+1)+": "+v,9,false,4,true));}
+      else if(r.tipo==="test"){let a=[]; try{a=JSON.parse(resp);}catch(x){} a.forEach((v,k)=>t((k+1)+". "+(v===""?"sin responder":r.preguntas[k][1][+v]).replace(/<[^>]+>/g,""),9,false,4));}
+      else if(r.tipo==="clasificar"){let a=[]; try{a=JSON.parse(resp);}catch(x){} a.forEach((v,k)=>t(r.items[k][0].replace(/<[^>]+>/g,"")+" -> "+(v===""?"sin responder":r.opciones[+v]),9,false,4));}
+      else if(r.tipo==="editor"||r.tipo==="texto")resp.split("\n").forEach(l=>t(l||" ",9,false,4,true));
+      else t(resp,9,false,4);
+    });
+    t("");
+  });
+  t("Código de comprobación: "+hash(canon.join("|")),9,true);
+  return L;
+}
+function descargar(){
+  const o=cargar(), f=nombrePDF(o.alumno); if(!f)return;
+  bajar(new Blob([construyePDF(informe(o))],{type:"application/pdf"}),f);
+  $("fbInf").innerHTML='<div class="fb ok">Informe descargado como <code>'+esc(f)+'</code>. Súbelo a Aules.</div>';
+}
+
+/* ================= Eventos ================= */
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("button"); if(!b)return;
+  if(b.dataset.tab){pestana=b.dataset.tab; pintar(); if(pestana!=="libre"&&pestana!=="informe"&&!(BLOQUES.find(x=>x.id===pestana)||{}).partida)prepararPagina(); return;}
+  if(b.dataset.act&&accionPartida(b.dataset.act))return;
+  if(b.dataset.probar){probar(b.dataset.probar); return;}
+  if(b.dataset.pista){const id=b.dataset.pista, r=porId[id], v=leer(r);
+    tocar(id,e=>{e.pista=true;}); pintar(); if(v)restaurarEntrada(r,v); return;}
+  if(b.id==="btnLibre"){libre(); return;}
+  if(b.id==="btnPdf"){descargar(); return;}
+  if(b.id==="btnJson"){const f=exportarProyecto(); if(f)$("fbJson").innerHTML='<div class="fb ok">Descargado como <code>'+esc(f)+'</code>. Guárdalo junto a tu proyecto.</div>'; return;}
+  if(b.id==="btnLimpiar"){resaltar([]); return;}
+  if(b.id==="btnConsola"){ev.preventDefault(); LOG=[]; pintarConsola(); return;}
+  if(b.id==="btnRestaurar"){prepararPagina(); return;}
+  if(b.id==="btnAlmacen"){ev.preventDefault(); ALM.local.clear(); ALM.sesion.clear(); pintarAlmacen(); return;}
+  if(b.id==="btnRecargar"){ev.preventDefault(); CODIGO_ACTUAL=CODIGO_ACTUAL||PRE; const r=ejecutar(ULTIMO_PROGRAMA()); if(!r.ok)registrar("error",[r.err.name+": "+r.err.message]); return;}
+  if(b.id==="btnReiniciar"){
+    if(b.dataset.seguro){const o=cargar(); guardar({alumno:o.alumno,retos:{},libre:0,proyecto:o.proyecto,origen:o.origen}); pintar();}
+    else{b.dataset.seguro="1"; b.textContent="Pulsa otra vez para confirmar";}
+  }
+});
+/* programa con el que está funcionando la página ahora mismo (para «Recargar la página») */
+function ULTIMO_PROGRAMA(){
+  const o=cargar(), sobre={};
+  if(!(pestana===LAB.bloqueFinal&&PREVIOS.every(id=>estado(o,id).ok)))
+    idsBloque(pestana).forEach(id=>{const r=porId[id], e=estado(o,id), v=leerGuardado(r,e.ok?e.resp:e.ultima); if(v&&(r.tipo==="editor"||r.tipo==="huecos"))sobre[id]=v;});
+  return programa(o,sobre);
+}
+document.addEventListener("keydown",ev=>{
+  const t=ev.target;
+  if(t.tagName==="TEXTAREA"&&ev.key==="Tab"){ev.preventDefault(); const s=t.selectionStart; t.value=t.value.slice(0,s)+"  "+t.value.slice(t.selectionEnd); t.selectionStart=t.selectionEnd=s+2; return;}
+  if(ev.key!=="Enter")return;
+  if(t.tagName==="TEXTAREA"){ if(ev.ctrlKey||ev.metaKey){ev.preventDefault(); probar(t.dataset.reto);} return; }
+  if(t.tagName==="INPUT"&&t.type==="text"&&t.dataset&&t.dataset.reto){ev.preventDefault(); probar(t.dataset.reto);}
+  else if(t.id==="inLibre"){ev.preventDefault(); libre();}
+});
+document.addEventListener("input",ev=>{
+  if(ev.target.id!=="inAlumno")return;
+  const v=ev.target.value; upd(o=>{o.alumno=v;});
+  const f=nombrePDF(v), fj=nombreJSON(v);
+  $("nomPdf").textContent=f||LAB.id+"_Laboratorio_Nombre_Apellido.pdf"; $("btnPdf").disabled=!f;
+  $("nomJson").textContent=fj||"FestWeb_UP05_Nombre_Apellido.json"; $("btnJson").disabled=!fj;
+});
+document.addEventListener("change",ev=>{ if(ev.target.id==="pArchivo")archivoPartida(ev.target); });
+$("arbol").addEventListener("mouseover",ev=>{const n=ev.target.closest(".n"); if(n)resaltar([nodos[+n.dataset.i]],true);});
+$("arbol").addEventListener("mouseleave",()=>resaltar([],true));
+window.addEventListener("resize",ajustar);
+/* ================= Común a los laboratorios A05.02 a A05.04 ================= */
+const EVENTOS_UP05=[
+ [1,"Festival Mediterránea","Música","Gandia, Valencia","2027-08-14","mediterranea","Escenario del Festival Mediterránea",true,35,5000,3200],
+ [2,"Medusa Festival","Música electrónica","Cullera, Valencia","2027-08-16","medusa","Escenario del Medusa Festival",false,49.9,12000,11970],
+ [3,"Nits al Castell","Teatro","Xàtiva, Valencia","2027-08-21","teatro","Representación teatral al aire libre",false,0,400,400],
+ [4,"Jazz al Port","Música","València","2027-07-10","jazz","Concierto de jazz junto al puerto",false,22,800,350],
+ [5,"Gran Fondo Costa Blanca","Deporte","Dénia, Alicante","2027-09-05","granfondo","Ciclistas en la salida del Gran Fondo",false,40,1500,1500],
+ [6,"Jornadas Web Valencia","Tecnología","València","2027-10-02","jornadas","Auditorio de las Jornadas Web",true,15,300,120],
+ [7,"Teatre al Carrer","Teatro","Alcoi, Alicante","2027-07-24","teatre","Actores en una plaza de Alcoi",false,0,600,150],
+ [8,"Carrera Nocturna del Turia","Deporte","València","2027-11-13","carrera","Corredores de noche en el jardín del Turia",false,12,3000,2990]
+].map(([id,nombre,categoria,localidad,fecha,img,textoAlternativo,destacado,precioEntrada,aforoTotal,entradasVendidas])=>
+  ({id,nombre,categoria,localidad,fecha,imagen:"/imagenes/"+img+".svg",textoAlternativo,destacado,precioEntrada,aforoTotal,entradasVendidas}));
+const CSS_BUSCADOR=`
+.buscador{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:flex-end;margin:0 0 1rem;padding:1rem;border:1px solid #ecd9c5;border-radius:12px;background:#fff}
+.buscador__campo{display:flex;flex-direction:column;gap:.25rem;font-size:.85rem;font-weight:650}
+.buscador__campo input,.buscador__campo select{font:inherit;font-weight:400;padding:.45rem .6rem;border:1px solid #d9c3ad;border-radius:8px;min-width:10rem;background:#fff}
+.buscador__texto{flex:1 1 14rem}
+.buscador__check{display:flex;gap:.4rem;align-items:center;font-size:.9rem;padding-bottom:.55rem}
+.resumen-catalogo{margin:0 0 1rem;font-weight:650;color:#7a3d10}
+`;
+const HTML_BUSCADOR=`<div class="buscador" role="search" aria-label="Buscar eventos">
+  <div class="buscador__campo buscador__texto"><label for="busqueda">Buscar</label><input id="busqueda" type="search" placeholder="Nombre o localidad" autocomplete="off"></div>
+  <div class="buscador__campo"><label for="filtro-categoria">Categoría</label><select id="filtro-categoria"><option value="">Todas</option></select></div>
+  <div class="buscador__campo"><label for="orden">Ordenar por</label><select id="orden"><option value="fecha">Fecha</option><option value="precio-asc">Precio: de menor a mayor</option><option value="precio-desc">Precio: de mayor a menor</option><option value="nombre">Nombre</option></select></div>
+  <label class="buscador__check"><input id="solo-disponibles" type="checkbox"> Solo con entradas</label>
+</div>
+<p id="resumen-catalogo" class="resumen-catalogo" aria-live="polite"></p>
+`;
+/* datos y ayudantes de las pruebas */
+const E=EVENTOS_UP05;
+const nom=l=>Array.isArray(l)?l.map(e=>e&&e.nombre):l;
+const filtro=(texto,categoria,soloDisponibles)=>({texto,categoria,soloDisponibles});
+const fd=f=>'{ texto: '+JSON.stringify(f.texto)+', categoria: '+JSON.stringify(f.categoria)+', soloDisponibles: '+f.soloDisponibles+' }';
+const POR_FECHA=["Jazz al Port","Teatre al Carrer","Festival Mediterránea","Medusa Festival","Nits al Castell","Gran Fondo Costa Blanca","Jornadas Web Valencia","Carrera Nocturna del Turia"];
+const POR_PRECIO=["Nits al Castell","Teatre al Carrer","Carrera Nocturna del Turia","Jornadas Web Valencia","Jazz al Port","Festival Mediterránea","Gran Fondo Costa Blanca","Medusa Festival"];
+const POR_NOMBRE=["Carrera Nocturna del Turia","Festival Mediterránea","Gran Fondo Costa Blanca","Jazz al Port","Jornadas Web Valencia","Medusa Festival","Nits al Castell","Teatre al Carrer"];
+const ORIGINAL=E.map(e=>e.nombre);
+/* pruebas sobre la página */
+const ctl=id=>doc().querySelector("#"+id);
+const opciones=()=>Array.from(ctl("filtro-categoria").options).map(o=>nb(o.textContent).trim());
+const resumenTxt=()=>nb(ctl("resumen-catalogo").textContent).trim();
+const enLista=l=>l.length?l.join(", "):"ninguna tarjeta";
+const igual=(a,b)=>a.join("|")===b.join("|");
+function htmlDatos(variable){
+  variable=variable||"eventos";
+  const fila=e=>'<tr><td>'+esc(e.nombre)+'</td><td>'+esc(e.categoria)+'</td><td>'+esc(e.localidad)+'</td><td>'+e.fecha+'</td><td>'+String(e.precioEntrada).replace(".",",")+'</td><td>'+Math.max(0,e.aforoTotal-e.entradasVendidas)+'</td></tr>';
+  return '<details class="ayuda"'+(pestana==="categorias"||pestana==="json"?" open":"")+'><summary>📘 Los ocho eventos de prueba (<code>'+variable+'</code>)</summary>'+
+    '<table class="res"><tr><th>Nombre</th><th>Categoría</th><th>Localidad</th><th>Fecha</th><th>Precio</th><th>Disp.</th></tr>'+E.map(fila).join("")+'</table>'+
+    '<p>Son los tres eventos de la A05.01 y cinco nuevos. «Disp.» es lo que devuelve <code>calcularDisponibles()</code>.</p></details>';
+}
+/* pruebas del buscador (A05.02 y aceptación de la A05.04) */
+const R_INICIAL="8 eventos · 2920 entradas disponibles · precio medio 21,74 €";
+const CASOS_BUS=[
+  {desc:"Al cargar se muestran los 8 eventos ordenados por fecha (Jazz al Port primero)",hacer:()=>{},ver:()=>({ok:igual(titulos(),POR_FECHA),obt:enLista(titulos())})},
+  {desc:"El selector de categoría ofrece «Todas» y las 5 categorías en orden alfabético",hacer:()=>{},ver:()=>{const o=opciones(); return {ok:igual(o,["Todas","Deporte","Música","Música electrónica","Teatro","Tecnología"]),obt:o.join(", ")};}},
+  {desc:"El resumen inicial dice «"+R_INICIAL+"»",hacer:()=>{},ver:()=>({ok:resumenTxt()===R_INICIAL,obt:"«"+resumenTxt()+"»"})},
+  {desc:"Escribir «festival» en el buscador: Festival Mediterránea y Medusa Festival",hacer:()=>escribir("busqueda","festival"),ver:()=>({ok:igual(titulos(),["Festival Mediterránea","Medusa Festival"]),obt:enLista(titulos())})},
+  {desc:"Categoría «Deporte»: Gran Fondo y Carrera Nocturna; resumen «2 eventos · 10 entradas disponibles · precio medio 26,00 €»",hacer:()=>elegir("filtro-categoria","Deporte"),
+   ver:()=>({ok:igual(titulos(),["Gran Fondo Costa Blanca","Carrera Nocturna del Turia"])&&resumenTxt()==="2 eventos · 10 entradas disponibles · precio medio 26,00 €",obt:enLista(titulos())+" · «"+resumenTxt()+"»"})},
+  {desc:"«Solo con entradas» y orden por precio de menor a mayor: Teatre al Carrer, Carrera Nocturna, Jornadas Web, Jazz al Port, Festival Mediterránea, Medusa Festival",hacer:()=>{marcar("solo-disponibles",true); elegir("orden","precio-asc");},
+   ver:()=>({ok:igual(titulos(),["Teatre al Carrer","Carrera Nocturna del Turia","Jornadas Web Valencia","Jazz al Port","Festival Mediterránea","Medusa Festival"]),obt:enLista(titulos())})},
+  {desc:"Ordenar por nombre: Carrera Nocturna del Turia primero y Teatre al Carrer el último",hacer:()=>elegir("orden","nombre"),ver:()=>({ok:igual(titulos(),POR_NOMBRE),obt:enLista(titulos())})},
+  {desc:"Buscar «zzz»: ninguna tarjeta y el resumen «No hay eventos que coincidan con la búsqueda.»",hacer:()=>escribir("busqueda","zzz"),
+   ver:()=>({ok:tarjetas().length===0&&resumenTxt()==="No hay eventos que coincidan con la búsqueda.",obt:enLista(titulos())+" · «"+resumenTxt()+"»"})},
+  {desc:"Seleccionar la primera tarjeta: «Jazz al Port · 10/07/2027 · València · 22,00 €»",hacer:()=>pulsar(tarjetas()[0]),ver:()=>({ok:mensajeTxt()==="Jazz al Port · 10/07/2027 · València · 22,00 €",obt:"«"+mensajeTxt()+"»"})}
+];
+/* ================= Aplicación completa con persistencia (A05.03 y A05.04) ================= */
+const DATOS="const eventosIniciales = [\n"+EVENTOS_UP05.map(e=>"  "+JSON.stringify(e)).join(",\n")+"\n];\n";
+const CSS_FESTWEB=CSS_BUSCADOR+`
+.boton-favorito{margin-top:.6rem;font:inherit;font-size:.85rem;font-weight:650;padding:.35rem .7rem;border-radius:999px;border:1px solid #d9c3ad;background:#fff;color:#7a3d10;cursor:pointer}
+.boton-favorito[aria-pressed="true"]{background:#d76a20;border-color:#d76a20;color:#fff}
+.evento.favorito{box-shadow:0 0 0 3px #f2b27a}
+.contador-favoritos{margin:-.5rem 0 1rem;font-weight:650;color:#7a3d10}
+`;
+function paginaFestWeb(html){return html.replace('<div id="catalogo"',HTML_BUSCADOR+'<p id="contador-favoritos" class="contador-favoritos" aria-live="polite"></p>\n<div id="catalogo"');}
+
+/* aplicación: estado inicial (@0@ @1@ @2@), tarjeta con favorito, buscador, favoritos (@3@ @4@), búsqueda (@5@) y alta (@6@) */
+const APP=[
+'const catalogo = document.querySelector("#catalogo");',
+'const mensaje = document.querySelector("#mensaje-interaccion");',
+'const campoBusqueda = document.querySelector("#busqueda");',
+'const selectorCategoria = document.querySelector("#filtro-categoria");',
+'const selectorOrden = document.querySelector("#orden");',
+'const casillaDisponibles = document.querySelector("#solo-disponibles");',
+'const resumen = document.querySelector("#resumen-catalogo");',
+'const contador = document.querySelector("#contador-favoritos");',
+'let eventos = @0@;',
+'let favoritos = @1@;',
+'const busqueda = @2@;',
+'function crearTarjetaEvento(evento, esFavorito) {',
+'  const tarjeta = document.createElement("article");',
+'  tarjeta.classList.add("evento");',
+'  tarjeta.dataset.eventoId = evento.id.toString();',
+'  if (evento.destacado) { tarjeta.classList.add("destacado"); }',
+'  if (esFavorito) { tarjeta.classList.add("favorito"); }',
+'  const imagen = document.createElement("img");',
+'  imagen.src = evento.imagen; imagen.alt = evento.textoAlternativo;',
+'  const contenido = document.createElement("div");',
+'  contenido.classList.add("evento__contenido");',
+'  const crear = (etiqueta, clase, texto) => { const e = document.createElement(etiqueta); e.classList.add(clase); e.textContent = texto; return e; };',
+'  const botonFavorito = document.createElement("button");',
+'  botonFavorito.type = "button";',
+'  botonFavorito.classList.add("boton-favorito");',
+'  botonFavorito.dataset.accion = "favorito";',
+'  botonFavorito.setAttribute("aria-pressed", String(esFavorito));',
+'  botonFavorito.textContent = esFavorito ? "★ En favoritos" : "☆ Añadir a favoritos";',
+'  contenido.append(',
+'    crear("p", "evento__categoria", evento.categoria),',
+'    crear("h3", "evento__titulo", evento.nombre),',
+'    crear("p", "evento__localidad", evento.localidad),',
+'    crear("p", "evento__fecha", formatearFecha(evento.fecha)),',
+'    crear("p", "evento__precio", formatearPrecio(evento.precioEntrada)),',
+'    crear("p", "evento__disponibilidad", textoDisponibilidad(evento)),',
+'    botonFavorito',
+'  );',
+'  if (calcularDisponibles(evento) === 0) { tarjeta.classList.add("agotado"); }',
+'  tarjeta.append(imagen, contenido);',
+'  return tarjeta;',
+'}',
+'function leerFiltros() {',
+'  return { texto: campoBusqueda.value, categoria: selectorCategoria.value, soloDisponibles: casillaDisponibles.checked };',
+'}',
+'function leerOrden() {',
+'  return selectorOrden.value;',
+'}',
+'function rellenarCategorias() {',
+'  const categorias = obtenerCategorias(eventos);',
+'  const actual = selectorCategoria.value;',
+'  selectorCategoria.replaceChildren(new Option("Todas", ""), ...categorias.map((categoria) => new Option(categoria, categoria)));',
+'  selectorCategoria.value = categorias.includes(actual) ? actual : "";',
+'}',
+'function pintarResumen(lista) {',
+'  if (lista.length === 0) { resumen.textContent = "No hay eventos que coincidan con la búsqueda."; return; }',
+'  const datos = calcularResumen(lista);',
+'  const palabra = datos.total === 1 ? "evento" : "eventos";',
+'  resumen.textContent = `${datos.total} ${palabra} · ${datos.entradas} entradas disponibles · precio medio ${formatearPrecio(datos.precioMedio)}`;',
+'}',
+'function pintarContador() {',
+'  contador.textContent = favoritos.length === 1 ? "★ 1 favorito" : `★ ${favoritos.length} favoritos`;',
+'}',
+'function aplicarFiltros() {',
+'  const filtros = leerFiltros();',
+'  const orden = leerOrden();',
+'  const lista = ordenarEventos(filtrarEventos(eventos, filtros), orden);',
+'  catalogo.replaceChildren(...lista.map((evento) => crearTarjetaEvento(evento, favoritos.includes(evento.id))));',
+'  pintarResumen(lista);',
+'  pintarContador();',
+'  @5@;',
+'}',
+'function cambiarFavorito(id) {',
+'  favoritos = @3@;',
+'  @4@;',
+'  aplicarFiltros();',
+'}',
+'campoBusqueda.value = busqueda.texto;',
+'casillaDisponibles.checked = busqueda.soloDisponibles;',
+'selectorOrden.value = busqueda.orden;',
+'rellenarCategorias();',
+'selectorCategoria.value = busqueda.categoria;',
+'campoBusqueda.addEventListener("input", aplicarFiltros);',
+'selectorCategoria.addEventListener("change", aplicarFiltros);',
+'selectorOrden.addEventListener("change", aplicarFiltros);',
+'casillaDisponibles.addEventListener("change", aplicarFiltros);',
+'aplicarFiltros();',
+'catalogo.addEventListener("click", (evento) => {',
+'  if (!(evento.target instanceof Element)) { return; }',
+'  const tarjeta = evento.target.closest(".evento");',
+'  if (tarjeta === null) { return; }',
+'  const id = Number(tarjeta.dataset.eventoId);',
+'  if (evento.target.closest("[data-accion=\'favorito\']") !== null) {',
+'    cambiarFavorito(id);',
+'    return;',
+'  }',
+'  catalogo.querySelector(".seleccionado")?.classList.remove("seleccionado");',
+'  tarjeta.classList.add("seleccionado");',
+'  const eventoSeleccionado = eventos.find((e) => e.id === id);',
+'  if (eventoSeleccionado !== undefined) {',
+'    mensaje.textContent = generarEtiqueta(eventoSeleccionado, { mostrarLocalidad: true });',
+'  }',
+'});',
+'const formulario = document.querySelector("#formulario-evento");',
+'const campoNombre = document.querySelector("#nombre");',
+'const campoLocalidad = document.querySelector("#localidad");',
+'const campoFecha = document.querySelector("#fecha");',
+'const resultadoFormulario = document.querySelector("#resultado-formulario");',
+'function validarTexto(campo, texto) {',
+'  if (campo.value.trim().length < 3) { campo.setCustomValidity(texto + " debe tener al menos 3 caracteres."); } else { campo.setCustomValidity(""); }',
+'}',
+'const validarNombre = () => validarTexto(campoNombre, "El nombre");',
+'const validarLocalidad = () => validarTexto(campoLocalidad, "La localidad");',
+'const hoy = new Date().toLocaleDateString("sv-SE");',
+'campoFecha.min = hoy;',
+'const validarFecha = () => {',
+'  if (campoFecha.value === "") { campoFecha.setCustomValidity("Selecciona una fecha."); }',
+'  else if (campoFecha.value < hoy) { campoFecha.setCustomValidity("La fecha no puede ser anterior a hoy."); }',
+'  else { campoFecha.setCustomValidity(""); }',
+'};',
+'campoNombre.addEventListener("input", validarNombre);',
+'campoLocalidad.addEventListener("input", validarLocalidad);',
+'campoFecha.addEventListener("change", validarFecha);',
+'formulario.addEventListener("submit", (evento) => {',
+'  evento.preventDefault();',
+'  validarNombre(); validarLocalidad(); validarFecha();',
+'  if (!formulario.checkValidity()) { formulario.reportValidity(); return; }',
+'  const datos = new FormData(formulario);',
+'  const nombre = String(datos.get("nombre") ?? "").trim();',
+'  const nuevoEvento = { id: Date.now(), nombre, categoria: String(datos.get("categoria") ?? ""), localidad: String(datos.get("localidad") ?? "").trim(), fecha: String(datos.get("fecha") ?? ""), imagen: "/imagenes/mediterranea.svg", textoAlternativo: "Imagen de " + nombre, destacado: datos.has("destacado"), precioEntrada: Number(datos.get("precio")), aforoTotal: Number(datos.get("aforo")), entradasVendidas: 0 };',
+'  eventos = [...eventos, nuevoEvento];',
+'  @6@;',
+'  rellenarCategorias();',
+'  aplicarFiltros();',
+'  resultadoFormulario.textContent = `El evento "${nuevoEvento.nombre}" se ha añadido correctamente.`;',
+'  formulario.reset();',
+'});',''].join("\n");
+
+const REF_PER=['recuperarEventos(eventosIniciales)','recuperarFavoritos()','recuperarBusqueda()','alternarFavorito(favoritos, id)','guardarFavoritos(favoritos)','guardarBusqueda({ ...filtros, orden })','guardarEventos(eventos)'];
+/* pruebas sobre la página */
+const tarjetaDe=n=>tarjetas().find(t=>txt(t,".evento__titulo")===n);
+const pulsado=n=>{const t=tarjetaDe(n), b=t&&t.querySelector(".boton-favorito"); return b?b.getAttribute("aria-pressed"):"(sin tarjeta)";};
+const marcarFav=n=>pulsar(tarjetaDe(n),".boton-favorito");
+const contadorTxt=()=>nb(ctl("contador-favoritos").textContent).trim();
+const almTxt=k=>{const v=ALM.local.getItem(k); return v===null?"(sin guardar)":v;};
+const CASOS_PER=[
+  {desc:"Primera visita (almacenamiento vacío): 8 eventos y «★ 0 favoritos»",hacer:()=>{},ver:()=>({ok:tarjetas().length===8&&contadorTxt()==="★ 0 favoritos",obt:tarjetas().length+" tarjetas · «"+contadorTxt()+"»"})},
+  {desc:"Marcar Jazz al Port: aria-pressed=\"true\", «★ 1 favorito» y festweb-favoritos = [4]",hacer:()=>marcarFav("Jazz al Port"),
+   ver:()=>({ok:pulsado("Jazz al Port")==="true"&&contadorTxt()==="★ 1 favorito"&&ALM.local.getItem("festweb-favoritos")==="[4]",obt:"aria-pressed="+pulsado("Jazz al Port")+" · «"+contadorTxt()+"» · festweb-favoritos="+almTxt("festweb-favoritos")})},
+  {desc:"Marcar y desmarcar Jazz al Port: festweb-favoritos vuelve a []",hacer:()=>{marcarFav("Jazz al Port"); marcarFav("Jazz al Port");},
+   ver:()=>({ok:pulsado("Jazz al Port")==="false"&&ALM.local.getItem("festweb-favoritos")==="[]",obt:"aria-pressed="+pulsado("Jazz al Port")+" · festweb-favoritos="+almTxt("festweb-favoritos")})},
+  {desc:"Marcar Jazz al Port y Festival Mediterránea y recargar la página: siguen marcados",hacer:()=>{marcarFav("Jazz al Port"); marcarFav("Festival Mediterránea"); recargar();},
+   ver:()=>({ok:pulsado("Jazz al Port")==="true"&&pulsado("Festival Mediterránea")==="true"&&contadorTxt()==="★ 2 favoritos",obt:"Jazz="+pulsado("Jazz al Port")+" · Mediterránea="+pulsado("Festival Mediterránea")+" · «"+contadorTxt()+"»"})},
+  {desc:"Favoritos guardados de otra visita ([3]): al cargar, Nits al Castell aparece marcada",preparar:a=>a.local.setItem("festweb-favoritos","[3]"),hacer:()=>{},
+   ver:()=>({ok:pulsado("Nits al Castell")==="true"&&contadorTxt()==="★ 1 favorito",obt:"Nits="+pulsado("Nits al Castell")+" · «"+contadorTxt()+"»"})},
+  {desc:"Buscar «festival», ordenar por nombre y recargar en la misma pestaña: se conserva la búsqueda",hacer:()=>{escribir("busqueda","festival"); elegir("orden","nombre"); recargar();},
+   ver:()=>({ok:ctl("busqueda").value==="festival"&&ctl("orden").value==="nombre"&&igual(titulos(),["Festival Mediterránea","Medusa Festival"]),obt:"buscador=«"+ctl("busqueda").value+"» · orden="+ctl("orden").value+" · "+enLista(titulos())})},
+  {desc:"Marcar un favorito, buscar «festival» y abrir una pestaña nueva: la búsqueda se pierde y el favorito no",hacer:()=>{marcarFav("Jazz al Port"); escribir("busqueda","festival"); ALM.sesion.clear(); recargar();},
+   ver:()=>({ok:ctl("busqueda").value===""&&tarjetas().length===8&&pulsado("Jazz al Port")==="true",obt:"buscador=«"+ctl("busqueda").value+"» · "+tarjetas().length+" tarjetas · Jazz="+pulsado("Jazz al Port")})},
+  {desc:"Datos estropeados (festweb-eventos = \"{roto\", festweb-favoritos = \"hola\"): la página carga los 8 eventos sin errores",preparar:a=>{a.local.setItem("festweb-eventos","{roto"); a.local.setItem("festweb-favoritos","hola"); a.sesion.setItem("festweb-busqueda","[[");},hacer:()=>{},
+   ver:()=>({ok:tarjetas().length===8&&contadorTxt()==="★ 0 favoritos",obt:tarjetas().length+" tarjetas · «"+contadorTxt()+"»"})}
+];
+const ALTA={nombre:"Feria de Cullera",categoria:"Música",localidad:"Cullera",fecha:fechaLocal(30),precio:"0",aforo:"100"};
+CASOS_PER.push(
+  {desc:"Eventos guardados de otra visita (Jazz al Port y Teatre al Carrer): el catálogo muestra solo esos 2",preparar:a=>a.local.setItem("festweb-eventos",JSON.stringify([E[3],E[6]])),hacer:()=>{},
+   ver:()=>({ok:igual(titulos(),["Jazz al Port","Teatre al Carrer"]),obt:enLista(titulos())})},
+  {desc:"Alta de «Feria de Cullera» y recargar la página: el evento sigue en el catálogo (9 eventos)",hacer:()=>{rellenar(ALTA); enviar(); recargar();},
+   ver:()=>({ok:tarjetas().length===9&&titulos().includes("Feria de Cullera"),obt:tarjetas().length+" tarjetas · "+enLista(titulos().slice(0,3))+"…"})});
+const CASO_COMPLETO={desc:"Escenario completo: alta de «Feria de Cullera», marcarla como favorita, categoría «Música», recargar y abrir una pestaña nueva: 9 eventos, la feria marcada y sin filtro",
+  hacer:()=>{rellenar(ALTA); enviar(); marcarFav("Feria de Cullera"); elegir("filtro-categoria","Música"); recargar();
+    const conservado=ctl("filtro-categoria").value; ALM.sesion.clear(); recargar(); ctl("busqueda").dataset.antes=conservado;},
+  ver:()=>{const antes=ctl("busqueda").dataset.antes; return {ok:antes==="Música"&&ctl("filtro-categoria").value===""&&tarjetas().length===9&&pulsado("Feria de Cullera")==="true",
+    obt:"categoría tras recargar=«"+antes+"» · tras pestaña nueva=«"+ctl("filtro-categoria").value+"» · "+tarjetas().length+" tarjetas · Feria="+pulsado("Feria de Cullera")};}};
+
+/* ================= A05.03 · Favoritos y datos guardados ================= */
+const LAB={id:"A05.03",parte:"a0503",titulo:"Laboratorio de almacenamiento",subtitulo:"Favoritos y datos guardados",KEY:"dwec-a0503-lab-v1",
+  necesita:["a0501","a0502"],cadena:["ff","fp","cd","td","ge","oc","fe","oe","cr"],propias:["af","gf","rf","ve","gv","rv","gb","rb"],
+  bloqueFinal:"integracion",siguiente:"A05.04",ejemploLibre:'recuperarFavoritos()'};
+
+const LINEAS_PER=[
+ '// main.ts · estado inicial: se recupera una vez, al arrancar',
+ 'let eventos = '+H+';',
+ 'let favoritos = '+H+';',
+ 'const busqueda = '+H+';',
+ '',
+ 'function cambiarFavorito(id: number): void {',
+ '  favoritos = '+H+';',
+ '  '+H+';',
+ '  aplicarFiltros();',
+ '}',
+ '',
+ 'function aplicarFiltros(): void {',
+ '  const filtros = leerFiltros();',
+ '  const orden = leerOrden();',
+ '  const lista = ordenarEventos(filtrarEventos(eventos, filtros), orden);',
+ '  pintarCatalogo(lista);   // tarjetas con el botón de favorito',
+ '  pintarResumen(lista);',
+ '  pintarContador();',
+ '  '+H+';   // la búsqueda, para esta sesión',
+ '}',
+ '',
+ '// En el envío del formulario, tras crear nuevoEvento:',
+ 'eventos = [...eventos, nuevoEvento];',
+ H+';',
+ 'rellenarCategorias();',
+ 'aplicarFiltros();'
+];
+
+const ESQ={
+  af:'// Si el id ya está en la lista, devuelve una lista nueva sin él (filter).\n\n// Si no está, devuelve una lista nueva con él al final (spread).\n',
+  gf:'// Convierte los ids a JSON y guárdalos con la clave CLAVE_FAVORITOS.\n',
+  rf:'// Lee el texto guardado; si no hay nada (null), devuelve [].\n\n// Dentro de try: JSON.parse() a unknown; si no es un array, [].\n//   Quédate solo con los elementos que sean números.\n\n// En catch: el texto no era JSON válido, devuelve [].\n',
+  ve:'// Si no es un objeto (o es null), no es un evento.\n\n// Comprueba el tipo de cada propiedad principal:\n//   id, nombre, categoria, localidad, fecha,\n//   precioEntrada, aforoTotal y entradasVendidas.\n',
+  gv:'// Convierte los eventos a JSON y guárdalos con la clave CLAVE_EVENTOS.\n',
+  rv:'// Sin datos guardados: una copia de los predeterminados.\n\n// Dentro de try: JSON.parse(); si no es un array, copia de los predeterminados.\n//   Si es un array, solo los elementos que sean eventos válidos.\n\n// En catch: copia de los predeterminados.\n',
+  gb:'// La búsqueda solo dura lo que la pestaña: sessionStorage, clave CLAVE_BUSQUEDA.\n',
+  rb:'// Sin datos: una copia de BUSQUEDA_INICIAL.\n\n// Dentro de try: si lo leído no es un objeto (o es null, o un array),\n//   copia de BUSQUEDA_INICIAL; si lo es, BUSQUEDA_INICIAL completada con lo leído.\n\n// En catch: copia de BUSQUEDA_INICIAL.\n'
+};
+const CONST_TXT=["const CLAVE_FAVORITOS = \"festweb-favoritos\";","const CLAVE_EVENTOS = \"festweb-eventos\";","const CLAVE_BUSQUEDA = \"festweb-busqueda\";"];
+const INICIAL={texto:"",categoria:"",soloDisponibles:false,orden:"fecha"};
+const fijoB=r=>r&&typeof r==="object"&&!Array.isArray(r)?{texto:r.texto,categoria:r.categoria,soloDisponibles:r.soloDisponibles,orden:r.orden}:r;
+const loc=(alm,k)=>alm.local.getItem(k), ses=(alm,k)=>alm.sesion.getItem(k);
+const leerJSON=t=>{try{return JSON.parse(t);}catch(e){return "(no es JSON) "+t;}};
+const P2=[E[0],E[1]];
+const CASOS={
+  af:[
+    ['alternarFavorito([], 3)',F=>F.alternarFavorito([],3),[3]],
+    ['alternarFavorito([1, 3], 5)',F=>F.alternarFavorito([1,3],5),[1,3,5]],
+    ['alternarFavorito([1, 3], 3)',F=>F.alternarFavorito([1,3],3),[1]],
+    ['alternarFavorito([1, 3, 5], 1)',F=>F.alternarFavorito([1,3,5],1),[3,5]],
+    ['después de alternarFavorito(lista, 5), lista sigue siendo [1, 3]',F=>{const l=[1,3]; F.alternarFavorito(l,5); F.alternarFavorito(l,1); return l;},[1,3]]
+  ],
+  gf:[
+    ['guardarFavoritos([3, 1]) → localStorage["festweb-favoritos"]',(F,a)=>{F.guardarFavoritos([3,1]); return loc(a,"festweb-favoritos");},"[3,1]"],
+    ['guardarFavoritos([]) → localStorage["festweb-favoritos"]',(F,a)=>{F.guardarFavoritos([]); return loc(a,"festweb-favoritos");},"[]"],
+    ['con [1,3] guardado, guardarFavoritos([2]) lo sustituye',(F,a)=>{F.guardarFavoritos([2]); return loc(a,"festweb-favoritos");},"[2]",a=>a.local.setItem("festweb-favoritos","[1,3]")]
+  ],
+  rf:[
+    ['recuperarFavoritos() sin nada guardado',F=>F.recuperarFavoritos(),[]],
+    ['recuperarFavoritos() con "[1,3]" guardado',F=>F.recuperarFavoritos(),[1,3],a=>a.local.setItem("festweb-favoritos","[1,3]")],
+    ['recuperarFavoritos() con "hola" guardado (no es JSON)',F=>F.recuperarFavoritos(),[],a=>a.local.setItem("festweb-favoritos","hola")],
+    ['recuperarFavoritos() con \'{"id":1}\' guardado (no es un array)',F=>F.recuperarFavoritos(),[],a=>a.local.setItem("festweb-favoritos",'{"id":1}')],
+    ['recuperarFavoritos() con \'[1,"3",null,5]\' guardado: solo los números',F=>F.recuperarFavoritos(),[1,5],a=>a.local.setItem("festweb-favoritos",'[1,"3",null,5]')]
+  ],
+  ve:[
+    ['esEventoValido(Festival Mediterránea)',F=>F.esEventoValido(E[0]),true],
+    ['esEventoValido(Nits al Castell): precio 0',F=>F.esEventoValido(E[2]),true],
+    ['esEventoValido(null)',F=>F.esEventoValido(null),false],
+    ['esEventoValido("Festival")',F=>F.esEventoValido("Festival"),false],
+    ['esEventoValido({ id: 1, nombre: "Jazz" }): faltan propiedades',F=>F.esEventoValido({id:1,nombre:"Jazz"}),false],
+    ['esEventoValido(evento con precioEntrada: "35")',F=>F.esEventoValido(Object.assign({},E[0],{precioEntrada:"35"})),false],
+    ['esEventoValido(evento con id: "1")',F=>F.esEventoValido(Object.assign({},E[0],{id:"1"})),false]
+  ],
+  gv:[
+    ['guardarEventos([Festival Mediterránea, Nits al Castell]) → localStorage["festweb-eventos"] (nombres)',(F,a)=>{F.guardarEventos([E[0],E[2]]); const d=leerJSON(loc(a,"festweb-eventos")); return Array.isArray(d)?nom(d):d;},["Festival Mediterránea","Nits al Castell"]],
+    ['guardarEventos([]) → localStorage["festweb-eventos"]',(F,a)=>{F.guardarEventos([]); return loc(a,"festweb-eventos");},"[]"]
+  ],
+  rv:[
+    ['recuperarEventos(predeterminados) sin nada guardado',F=>nom(F.recuperarEventos(P2)),["Festival Mediterránea","Medusa Festival"]],
+    ['recuperarEventos(predeterminados) sin nada guardado devuelve una copia, no el mismo array',F=>F.recuperarEventos(P2)!==P2,true],
+    ['recuperarEventos(predeterminados) con [Jazz al Port, Gran Fondo] guardado',F=>nom(F.recuperarEventos(P2)),["Jazz al Port","Gran Fondo Costa Blanca"],a=>a.local.setItem("festweb-eventos",JSON.stringify([E[3],E[4]]))],
+    ['recuperarEventos(predeterminados) con "{roto" guardado',F=>nom(F.recuperarEventos(P2)),["Festival Mediterránea","Medusa Festival"],a=>a.local.setItem("festweb-eventos","{roto")],
+    ['recuperarEventos(predeterminados) con \'{"a":1}\' guardado (no es un array)',F=>nom(F.recuperarEventos(P2)),["Festival Mediterránea","Medusa Festival"],a=>a.local.setItem("festweb-eventos",'{"a":1}')],
+    ['recuperarEventos(predeterminados) con [Jazz al Port, {"id":"x"}, Jornadas Web] guardado: fuera el no válido',F=>nom(F.recuperarEventos(P2)),["Jazz al Port","Jornadas Web Valencia"],a=>a.local.setItem("festweb-eventos",JSON.stringify([E[3],{id:"x"},E[5]]))]
+  ],
+  gb:[
+    ['guardarBusqueda({ texto: "jazz", categoria: "Música", soloDisponibles: true, orden: "nombre" }) → sessionStorage["festweb-busqueda"]',(F,a)=>{F.guardarBusqueda({texto:"jazz",categoria:"Música",soloDisponibles:true,orden:"nombre"}); return fijoB(leerJSON(ses(a,"festweb-busqueda")));},{texto:"jazz",categoria:"Música",soloDisponibles:true,orden:"nombre"}],
+    ['guardarBusqueda(…) no escribe en localStorage',(F,a)=>{F.guardarBusqueda({texto:"jazz",categoria:"",soloDisponibles:false,orden:"fecha"}); return loc(a,"festweb-busqueda");},null]
+  ],
+  rb:[
+    ['recuperarBusqueda() sin nada guardado',F=>fijoB(F.recuperarBusqueda()),INICIAL],
+    ['recuperarBusqueda() con una búsqueda completa guardada',F=>fijoB(F.recuperarBusqueda()),{texto:"jazz",categoria:"Música",soloDisponibles:true,orden:"nombre"},a=>a.sesion.setItem("festweb-busqueda",JSON.stringify({texto:"jazz",categoria:"Música",soloDisponibles:true,orden:"nombre"}))],
+    ['recuperarBusqueda() con \'{"texto":"jazz"}\' guardado: el resto, valores iniciales',F=>fijoB(F.recuperarBusqueda()),{texto:"jazz",categoria:"",soloDisponibles:false,orden:"fecha"},a=>a.sesion.setItem("festweb-busqueda",'{"texto":"jazz"}')],
+    ['recuperarBusqueda() con "basura" guardado',F=>fijoB(F.recuperarBusqueda()),INICIAL,a=>a.sesion.setItem("festweb-busqueda","basura")],
+    ['recuperarBusqueda() con "null" guardado',F=>fijoB(F.recuperarBusqueda()),INICIAL,a=>a.sesion.setItem("festweb-busqueda","null")],
+    ['recuperarBusqueda() lee sessionStorage, no localStorage',F=>fijoB(F.recuperarBusqueda()),INICIAL,a=>a.local.setItem("festweb-busqueda",'{"texto":"jazz"}')],
+    ['dos llamadas devuelven objetos distintos (copias de BUSQUEDA_INICIAL)',F=>F.recuperarBusqueda()!==F.recuperarBusqueda(),true]
+  ]
+};
+const AYUDA={
+  af(l,v){
+    if(l.slice(0,4).every(x=>x.ok)&&!l[4].ok)return "La lista recibida ha cambiado: <code>push()</code> y <code>splice()</code> modifican el array original. Devuelve una lista nueva con <code>[...favoritos, id]</code> o <code>filter()</code>.";
+    if(!l[2].ok&&l[1].ok)return "Si el id ya está, hay que <b>quitarlo</b>: <code>favoritos.filter((favorito) =&gt; favorito !== id)</code>.";
+    return "";
+  },
+  gf(l,v){
+    if(l[0].valor==="3,1")return "Se ha guardado <code>\"3,1\"</code>: <code>localStorage</code> convierte el array con <code>toString()</code>. Usa <code>JSON.stringify(ids)</code>.";
+    if(l[0].valor===null)return "No se ha guardado nada con la clave <code>festweb-favoritos</code>. Usa la constante <code>CLAVE_FAVORITOS</code> y <code>localStorage.setItem()</code>.";
+    return "";
+  },
+  rf(l,v){
+    if(l[1].ok&&!l[2].ok&&/SyntaxError/.test(l[2].obt))return "Con un texto que no es JSON, <code>JSON.parse()</code> lanza un <code>SyntaxError</code>. Rodea la lectura con <code>try { … } catch { return []; }</code>.";
+    if(!l[0].ok&&l[0].valor===null)return "Sin nada guardado, <code>getItem()</code> devuelve <code>null</code> y <code>JSON.parse(null)</code> también: comprueba <code>texto === null</code> al principio y devuelve <code>[]</code>.";
+    if(!l[3].ok)return "<code>'{\"id\":1}'</code> es JSON válido, pero no es un array. Compruébalo con <code>Array.isArray(datos)</code>.";
+    if(!l[4].ok)return "Quédate solo con los números: <code>datos.filter((id): id is number =&gt; typeof id === \"number\")</code>.";
+    return "";
+  },
+  ve(l,v){
+    if(!l[2].ok&&/TypeError/.test(l[2].obt))return "Con <code>null</code> se produce un error: <code>typeof null</code> es <code>\"object\"</code>, así que comprueba también <code>dato === null</code> antes de leer sus propiedades.";
+    if(l[0].ok&&!l[1].ok)return "Con <code>precioEntrada: 0</code> no lo da por válido: no compruebes si la propiedad «existe» con su valor (0 es falsy), comprueba su tipo con <code>typeof … === \"number\"</code>.";
+    if(!l[5].ok||!l[6].ok)return "Comprueba el <b>tipo</b> de cada propiedad: <code>typeof e.precioEntrada === \"number\"</code>, <code>typeof e.id === \"number\"</code>…";
+    return "";
+  },
+  gv(l,v){ if(typeof l[0].valor==="string"&&/object Object/.test(l[0].valor))return "Se ha guardado <code>[object Object]</code>: convierte los eventos con <code>JSON.stringify()</code>."; return ""; },
+  rv(l,v){
+    if(l[0].ok&&!l[1].ok)return "Devuelve una <b>copia</b> de los predeterminados (<code>[...predeterminados]</code>): si devuelves el mismo array, al añadir un evento modificarías los datos iniciales.";
+    if(!l[3].ok&&/SyntaxError/.test(l[3].obt))return "Con <code>\"{roto\"</code>, <code>JSON.parse()</code> lanza un error: captúralo con <code>try...catch</code>.";
+    if(!l[5].ok&&Array.isArray(l[5].valor)&&l[5].valor.length===3)return "Filtra los elementos con tu validador: <code>datos.filter(esEventoValido)</code>.";
+    return "";
+  },
+  gb(l,v){ if(!l[1].ok)return "La búsqueda se guarda en <code>sessionStorage</code>, no en <code>localStorage</code>: solo debe durar lo que la pestaña."; if(!l[0].ok)return "Guarda con <code>sessionStorage.setItem(CLAVE_BUSQUEDA, JSON.stringify(busqueda))</code>."; return ""; },
+  rb(l,v){
+    if(!l[2].ok&&l[1].ok)return "Si solo se guardó una parte, completa el resto con los valores iniciales: <code>{ ...BUSQUEDA_INICIAL, ...datos }</code>.";
+    if(!l[4].ok&&/TypeError/.test(l[4].obt||""))return "<code>JSON.parse(\"null\")</code> devuelve <code>null</code>: compruébalo antes de usarlo como objeto.";
+    if(!l[5].ok)return "Lee de <code>sessionStorage</code>, que es donde la guarda <code>guardarBusqueda()</code>.";
+    if(l[0].ok&&!l[6].ok)return "Devuelve una copia (<code>{ ...BUSQUEDA_INICIAL }</code>): si devuelves la constante, quien modifique el resultado la estaría modificando.";
+    return "";
+  }
+};
+
+/* pruebas sobre la página */
+const BLOQUES=[
+ {id:"partida",titulo:"0. Punto de partida",partida:true,intro:"Este laboratorio continúa el proyecto de la A05.02: el buscador usa tus funciones de colecciones y las tarjetas, las de formato de la A05.01. (Paso 2.)"},
+ {id:"favoritos",titulo:"1. Favoritos",intro:"Escribe <code>alternarFavorito()</code> en <code>utils/colecciones.ts</code> y la pareja <code>guardarFavoritos()</code> / <code>recuperarFavoritos()</code> en <code>services/almacenamiento.ts</code>. Las pruebas usan un <code>localStorage</code> simulado que empieza vacío en cada caso. (Pasos 3 y 4.)"},
+ {id:"json",titulo:"2. JSON y validación",intro:"Responde a las preguntas sobre JSON y escribe <code>esEventoValido()</code>, el predicado de tipo que comprueba si un dato leído es un evento. (Paso 5.)"},
+ {id:"eventos",titulo:"3. Eventos",intro:"Escribe <code>guardarEventos()</code> y <code>recuperarEventos()</code>: así los eventos dados de alta sobreviven a la recarga. (Paso 6.)"},
+ {id:"sesion",titulo:"4. Búsqueda",intro:"Escribe <code>guardarBusqueda()</code> y <code>recuperarBusqueda()</code>. La búsqueda se guarda en <code>sessionStorage</code>: se conserva al recargar, pero no al abrir una pestaña nueva. (Paso 7.)"},
+ {id:"integracion",titulo:"5. Integración",intro:"Conecta el almacenamiento con <code>main.ts</code> y ejecuta las pruebas del paso 10. Usa <b>Recargar la página</b> (a la izquierda) para comprobar a mano que los datos se conservan. (Pasos 8 a 10.)"}
+];
+const RETOS=[
+ {id:"af",b:"favoritos",tipo:"editor",t:"alternarFavorito()",esq:ESQ.af,
+  req:["Si el id está en la lista, devuelve una lista nueva <b>sin</b> él.","Si no está, devuelve una lista nueva con él <b>al final</b>.","No modifica la lista recibida: es una función pura."],
+  pista:"<code>favoritos.includes(id)</code> dice si está. Para quitarlo, <code>filter()</code>; para añadirlo, <code>[...favoritos, id]</code>.",
+  chk:chkFuncion("af")},
+ {id:"gf",b:"favoritos",tipo:"editor",t:"guardarFavoritos()",esq:ESQ.gf,antes:CONST_TXT.slice(0,1),
+  req:["Guarda los ids en <code>localStorage</code> con la clave <code>CLAVE_FAVORITOS</code>.","Los guarda como JSON: <code>[3, 1]</code> → <code>\"[3,1]\"</code>."],
+  pista:"Una sola línea: <code>localStorage.setItem(CLAVE_FAVORITOS, JSON.stringify(ids));</code>",
+  chk:chkFuncion("gf")},
+ {id:"rf",b:"favoritos",tipo:"editor",t:"recuperarFavoritos()",esq:ESQ.rf,antes:CONST_TXT.slice(0,1),
+  req:["Sin nada guardado devuelve <code>[]</code>.","Si el texto no es JSON o no es un array, devuelve <code>[]</code> sin lanzar errores.","Devuelve solo los elementos que sean números."],
+  pista:"Sigue el modelo del apartado 9.4: <code>getItem()</code>, comprobación de <code>null</code>, <code>try</code> con <code>JSON.parse()</code> y <code>Array.isArray()</code>, y <code>catch</code> que devuelve <code>[]</code>.",
+  chk:chkFuncion("rf")},
+ {id:"js",b:"json",tipo:"test",t:"Lo que se pierde por el camino",
+  req:["Responde a las cuatro preguntas (apartados 8.3 a 8.5 y 9.1)."],
+  preguntas:[
+   ["Guardas <code>{ nombre: \"Jazz\", fecha: new Date(2027, 6, 10) }</code> con <code>JSON.stringify()</code> y lo lees con <code>JSON.parse()</code>. ¿Qué es <code>fecha</code> al leerlo?",
+    ["Un <code>string</code> con la fecha en formato ISO: hay que reconstruir el <code>Date</code>.","Un <code>Date</code>, igual que antes.","<code>undefined</code>: las fechas no se guardan."],0,
+    "JSON no tiene tipo fecha. Por eso <code>IEvento</code> guarda la fecha como texto <code>\"AAAA-MM-DD\"</code>, que JSON conserva tal cual."],
+   ["Guardas con JSON un objeto de la clase <code>Evento</code> (apartado 8.4) y lo lees con <code>JSON.parse()</code>. ¿Qué obtienes?",
+    ["Un objeto plano con sus propiedades, sin los métodos de la clase: hay que reconstruirlo (por ejemplo, con <code>aEvento()</code>).","Un objeto de la clase <code>Evento</code> con todos sus métodos.","Un error: las clases no se pueden convertir a JSON."],0,
+    "JSON solo guarda datos. Los métodos viven en la clase y se pierden por el camino."],
+   ["¿Por qué el resultado de <code>JSON.parse()</code> se declara como <code>unknown</code>?",
+    ["Porque viene de fuera del programa (alguien puede haberlo modificado) y TypeScript obliga a comprobarlo antes de usarlo.","Porque <code>JSON.parse()</code> siempre devuelve un <code>string</code>.","Porque <code>unknown</code> hace que el código sea más rápido."],0,
+    "Con <code>any</code> TypeScript dejaría de comprobar; con <code>unknown</code> no permite usar el valor hasta validarlo, por ejemplo con <code>esEventoValido()</code>."],
+   ["¿Qué devuelve <code>localStorage.getItem(\"festweb-favoritos\")</code> en la primera visita?",
+    ["<code>null</code>","<code>\"[]\"</code>","<code>undefined</code>"],0,
+    "Una clave que no existe devuelve <code>null</code>. Por eso <code>recuperarFavoritos()</code> lo comprueba antes de nada."]
+  ],
+  pista:"Recuerda que JSON solo guarda texto, números, booleanos, <code>null</code>, arrays y objetos planos."},
+ {id:"ve",b:"json",tipo:"editor",t:"esEventoValido()",esq:ESQ.ve,
+  req:["Devuelve <code>false</code> si el dato no es un objeto o es <code>null</code>.","Devuelve <code>true</code> solo si <code>id</code>, <code>precioEntrada</code>, <code>aforoTotal</code> y <code>entradasVendidas</code> son números y <code>nombre</code>, <code>categoria</code>, <code>localidad</code> y <code>fecha</code> son textos.","Un precio <code>0</code> es válido."],
+  pista:"Primero <code>if (typeof dato !== \"object\" || dato === null) return false;</code>. Después, <code>const e = dato as Record&lt;string, unknown&gt;;</code> y devuelve todas las comprobaciones <code>typeof e.id === \"number\"</code>… unidas con <code>&amp;&amp;</code>.",
+  chk:chkFuncion("ve")},
+ {id:"gv",b:"eventos",tipo:"editor",t:"guardarEventos()",esq:ESQ.gv,antes:CONST_TXT.slice(1,2),
+  req:["Guarda los eventos en <code>localStorage</code>, como JSON, con la clave <code>CLAVE_EVENTOS</code>."],
+  pista:"Igual que <code>guardarFavoritos()</code>, con otra clave.",
+  chk:chkFuncion("gv")},
+ {id:"rv",b:"eventos",tipo:"editor",t:"recuperarEventos()",esq:ESQ.rv,antes:CONST_TXT.slice(1,2),
+  req:["Sin datos, con JSON no válido o si no es un array: devuelve una <b>copia</b> de <code>predeterminados</code>.","Si es un array, devuelve solo sus elementos que sean eventos válidos (<code>esEventoValido</code>)."],
+  pista:"El mismo esquema que <code>recuperarFavoritos()</code>, devolviendo <code>[...predeterminados]</code> en lugar de <code>[]</code> y filtrando con <code>datos.filter(esEventoValido)</code>.",
+  chk:chkFuncion("rv")},
+ {id:"gb",b:"sesion",tipo:"editor",t:"guardarBusqueda()",esq:ESQ.gb,antes:CONST_TXT.slice(2,3).concat(["export interface EstadoBuscador extends FiltrosCatalogo {","  orden: CriterioOrden;","}"]),
+  req:["Guarda la búsqueda como JSON en <code>sessionStorage</code> con la clave <code>CLAVE_BUSQUEDA</code>.","No escribe nada en <code>localStorage</code>."],
+  pista:"Como <code>guardarFavoritos()</code>, pero con <code>sessionStorage</code>.",
+  chk:chkFuncion("gb")},
+ {id:"rb",b:"sesion",tipo:"editor",t:"recuperarBusqueda()",esq:ESQ.rb,antes:CONST_TXT.slice(2,3).concat(["const BUSQUEDA_INICIAL: EstadoBuscador = { texto: \"\", categoria: \"\", soloDisponibles: false, orden: \"fecha\" };"]),
+  req:["Lee de <code>sessionStorage</code>.","Sin datos, con JSON no válido o si no es un objeto: devuelve una copia de <code>BUSQUEDA_INICIAL</code>.","Si solo se guardó una parte, el resto toma los valores iniciales."],
+  pista:"<code>{ ...BUSQUEDA_INICIAL }</code> es una copia; <code>{ ...BUSQUEDA_INICIAL, ...datos }</code> es la copia completada con lo leído. Para saber si es un objeto: <code>typeof datos === \"object\" &amp;&amp; datos !== null &amp;&amp; !Array.isArray(datos)</code>.",
+  chk:chkFuncion("rb")},
+ {id:"per",b:"integracion",tipo:"huecos",t:"Conectar el almacenamiento",lineas:LINEAS_PER,anchos:[1,1,1,1,1,1,1],ref:REF_PER,
+  req:["Al arrancar, los eventos, los favoritos y la búsqueda se <b>recuperan</b> (con <code>eventosIniciales</code> como predeterminados).","Al pulsar un favorito, la lista se calcula con <code>alternarFavorito()</code> y se <b>guarda</b>.","Cada vez que se aplican los filtros, se guarda la búsqueda (los filtros y el orden).","Al dar de alta un evento, se guardan los eventos."],
+  pista:"Recuperar al arrancar, guardar cuando cambia el estado. Para la búsqueda, junta los filtros y el orden en un objeto: <code>{ ...filtros, orden }</code>.",
+  casos:()=>CASOS_PER,
+  extra(l,v){
+    if(/localStorage|sessionStorage/.test(v.join(" ")))return "En <code>main.ts</code> no se usa <code>localStorage</code> directamente: llama a las funciones de <code>services/almacenamiento.ts</code>.";
+    if(/^\s*alternarFavorito\(\s*id\s*\)\s*$/.test(v[3]))return "<code>alternarFavorito()</code> es pura: recibe la lista actual y el id, <code>alternarFavorito(favoritos, id)</code>.";
+    if(!/orden/.test(v[5]))return "La búsqueda guardada debe incluir también el orden: <code>{ ...filtros, orden }</code>.";
+    return "";
+  }},
+ {id:"fin",b:"integracion",tipo:"auto",t:"Pruebas del paso 10",
+  req:["Se ejecutan las pruebas del paso 10 sobre <b>tu</b> código de todos los retos y sobre las funciones de la A05.01 y la A05.02 de tu punto de partida."],
+  pista:"Revisa qué prueba falla y vuelve al bloque correspondiente.",
+  casos:()=>CASOS_PER.concat([CASO_COMPLETO])}
+];
+
+function programa(o,sobre){
+  const t=huecos(o,"per",sobre).map(sinTipos);
+  return DATOS+libreria(o,sobre)+APP.replace(/@(\d)@/g,(m,k)=>t[+k]);
+}
+function ayudaBloque(p){return p==="json"||p==="eventos"?htmlDatos("eventosIniciales"):"";}
+/* ================= Arranque ================= */
+/* las opciones de los tests se rotan para que la correcta no esté siempre en el mismo sitio */
+RETOS.forEach(r=>{if(r.tipo==="test"&&!r.fijo)r.preguntas=r.preguntas.map((q,i)=>{const n=q[1].length,k=(i*2+1)%n; return [q[0],q[1].map((x,j)=>q[1][(j+k)%n]),(q[2]-k+n)%n,q[3]];});});
+const porId=Object.fromEntries(RETOS.map(r=>[r.id,r]));
+const PREVIOS=LAB.previos||RETOS.filter(r=>r.tipo!=="auto").map(r=>r.id);
+PRE=programa(O_VACIO);
+pestana=(LAB.necesita&&!listo(cargar()))?"partida":BLOQUES.find(b=>!b.partida).id;
+montarPagina().then(()=>{
+  if(!stoOk)$("avisoSto").hidden=false;
+  pintar();
+  if(pestana==="partida"){ALM=nuevoAlm(); ejecutar(PRE);} else prepararPagina();
+  setTimeout(ajustar,300);
+});
+window.__lab={cargar,guardar,upd,estado,porId,FN,sinTipos,programa,ejecutar,probarFuncion,correrCasos,PRE:()=>PRE,informe,construyePDF,exportarProyecto,leerProyecto,parteProyecto,tarjetas,titulos,ALM:()=>ALM,probar,pintar,irA:(p)=>{pestana=p; pintar(); if(p!=="libre"&&p!=="informe"&&p!=="partida")prepararPagina();}};
+})();
+</script>
+</body>
+</html>
