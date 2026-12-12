@@ -117,13 +117,21 @@ nav:
       - A04.05. FestWeb con componentes Vue: up04/12-actividad-a0405.md
   - UP05:
       - 1. Relación Curricular: up05/01-index.md
-      - 2. Introducción. Organizar y reutilizar el código: up05/02-introduccion.md
-      - 3. Objetos predefinidos de JavaScript: up05/03-objetos-predefinidos.md
-      - 4. Funciones predefinidas y funciones propias: up05/04-funciones.md
-      - 5. Parámetros, retorno y funciones flecha: up05/05-parametros-retorno-funciones-flecha.md
-      - A05.01. Utilidades de formato: up05/a0501-utilidades-formato.md
-      - 6. Callbacks y funciones de orden superior: up05/06-callbacks-funciones-orden-superior.md
-      - 7. Arrays y colecciones: up05/07-arrays-colecciones.md
-      - 8. Procesamiento de colecciones: up05/08-procesamiento-colecciones.md
-      - 9. JSON y almacenamiento web: up05/09-json-almacenamiento-web.md
-      - 10. Módulos, depuración y documentación: up05/10-modulos-depuracion-documentacion.md
+      - "Sesión 1 · Objetos y funciones":
+          - 2. Objetos predefinidos de JavaScript: up05/02-objetos-predefinidos.md
+          - 3. Funciones predefinidas y funciones propias: up05/03-funciones.md
+          - 4. Parámetros, retorno y funciones flecha: up05/04-parametros-retorno-funciones-flecha.md
+          - A05.01. Utilidades de formato: up05/a0501-utilidades-formato.md
+      - "Sesión 2 · Callbacks y colecciones":
+          - 5. Callbacks y funciones de orden superior: up05/05-callbacks-funciones-orden-superior.md
+          - 6. Arrays y colecciones: up05/06-arrays-colecciones.md
+          - 7. Procesamiento de colecciones: up05/07-procesamiento-colecciones.md
+          - A05.02. Buscador del catálogo: up05/a0502-buscador-catalogo.md
+      - "Sesión 3 · Persistencia":
+          - 8. JSON: up05/08-json.md
+          - 9. Almacenamiento web: up05/09-almacenamiento-web.md
+          - A05.03. Favoritos y datos guardados: up05/a0503-favoritos-persistencia.md
+      - "Sesión 4 · Módulos y calidad":
+          - 10. Módulos: up05/10-modulos.md
+          - 11. Depuración y documentación: up05/11-depuracion-documentacion.md
+          - A05.04. Módulos, depuración y documentación: up05/a0504-modulos-calidad.md

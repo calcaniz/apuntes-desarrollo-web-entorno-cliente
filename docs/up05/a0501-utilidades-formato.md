@@ -8,29 +8,31 @@ title: A05.01 · Utilidades de formato
 
 En esta actividad crearemos el primer módulo de utilidades de FestWeb: un conjunto de funciones que dan formato a las fechas, los precios y la disponibilidad de entradas. Las tarjetas del catálogo dejarán de mostrar los datos tal y como están guardados y pasarán a mostrarlos preparados para la persona usuaria.
 
-La actividad se realizará mediante **programación guiada** durante la sesión síncrona.
+Es la actividad de la **sesión 1** y pone en práctica los apartados 2 a 4: objetos predefinidos, funciones, parámetros con valores por defecto, retorno anticipado y funciones flecha. Se realizará mediante **programación guiada** durante la sesión síncrona.
 
 Antes de escribir el código en el proyecto, ensayaremos cada función en el **Laboratorio de funciones**, que la prueba con distintos datos, muestra el resultado en las tarjetas de FestWeb y genera un informe en PDF.
+
+!!! info "Primera actividad de la cadena"
+
+    Las cuatro actividades de la unidad construyen el mismo proyecto. Las funciones que escribas hoy se reutilizarán en el buscador de la A05.02, en los favoritos de la A05.03 y en las pruebas de aceptación de la A05.04, también dentro de los laboratorios. Por eso, al terminar, descargarás además el **archivo del proyecto**.
 
 ### 1. Información de la actividad
 
 | Elemento { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Descripción { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|
 | Tipo | Actividad formativa guiada |
+| Sesión | Sesión 1 · Objetos y funciones (apartados 2 a 4) |
+| Criterios | CE03-a, CE04-a, CE04-b |
 | Duración | 1 hora |
 | Agrupamiento | Grupo-clase |
-| Herramientas | Vite, TypeScript, DevTools y Laboratorio de funciones |
-| Punto de partida | Proyecto utilizado en A04.04 |
+| Herramientas | Vite, TypeScript, Git (Git Flow), DevTools y Laboratorio de funciones |
+| Punto de partida | Proyecto de la A04.04 (apartado 1.5 de la unidad) |
 | Resultado | Módulo `formato.ts` utilizado por las tarjetas del catálogo |
-| Entrega | Informe PDF del laboratorio, en Aules |
+| Entrega | Informe PDF del laboratorio y archivo del proyecto `FestWeb_UP05_Nombre_Apellido.json`, en Aules |
 
 ### 2. Preparar el proyecto
 
-Realiza una copia del proyecto anterior y cambia el nombre de la carpeta:
-
-```text
-a05-01-utilidades-formato
-```
+Desde `develop`, inicia con Git Flow la funcionalidad `a05-01-utilidades-formato` (rama `feature/a05-01-utilidades-formato`). Confirma los cambios al terminar cada paso que modifique el proyecto.
 
 Inicia el servidor:
 
@@ -247,11 +249,18 @@ Funcionamiento:
 4. Las funciones que todavía no hayas resuelto se completan por dentro con una versión de referencia, para que puedas probar cada bloque por separado. Las pruebas finales del bloque 5 solo se activan cuando has resuelto los anteriores, y utilizan únicamente tu código.
 5. Tras dos intentos fallidos podrás pedir una pista.
 
-Cuando termines, abre la pestaña **Informe**, escribe tu nombre y apellidos y descarga el PDF:
+Cuando termines, abre la pestaña **Informe**, escribe tu nombre y apellidos y descarga los dos archivos:
 
-`A05.01_Laboratorio_Nombre_Apellido.pdf`
+| Archivo { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Para qué sirve { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+|---|---|
+| `A05.01_Laboratorio_Nombre_Apellido.pdf` | Informe con lo que has escrito en cada reto, los intentos y las pistas. |
+| `FestWeb_UP05_Nombre_Apellido.json` | Archivo del proyecto: guarda tus cinco funciones para el laboratorio de la A05.02. |
 
-Súbelo a la tarea correspondiente de Aules.
+Sube los dos a la tarea correspondiente de Aules y guarda el JSON junto a tu proyecto.
+
+!!! tip "Si haces la A05.02 en el mismo navegador"
+
+    El laboratorio de la A05.02 encontrará tu trabajo automáticamente. El archivo JSON solo es imprescindible si cambias de ordenador o de navegador, o si borras los datos de navegación.
 
 ### 7. Dar formato a la fecha
 
@@ -388,6 +397,8 @@ Comprueba en el navegador que:
 | Seleccionar el Festival Mediterránea | El mensaje muestra `Festival Mediterránea · 14/08/2027 · Gandia, Valencia · 35,00 €`. |
 | Alta de un evento gratuito con aforo 100 | La tarjeta nueva muestra la fecha en formato `dd/mm/aaaa`, `Gratuito` y `100 entradas disponibles`. |
 
+Cuando todas las pruebas sean correctas, confirma los últimos cambios y finaliza la funcionalidad para integrarla en `develop`.
+
 ### 14. Resultado esperado
 
 Al finalizar la actividad:
@@ -395,7 +406,8 @@ Al finalizar la actividad:
 - `src/utils/formato.ts` contiene cinco funciones exportadas, tipadas y sin acceso al documento.
 - Los eventos guardan los datos sin formato y las tarjetas los muestran formateados.
 - El formulario permite indicar el precio y el aforo de los nuevos eventos.
-- El informe del laboratorio está entregado en Aules.
+- La rama `feature/a05-01-utilidades-formato` está integrada en `develop`.
+- El informe del laboratorio y el archivo del proyecto están entregados en Aules.
 
 ### 15. Cierre de la actividad
 

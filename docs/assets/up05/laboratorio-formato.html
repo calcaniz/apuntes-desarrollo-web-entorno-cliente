@@ -117,6 +117,25 @@ table.res th{color:var(--secundario)}
 .ayuda .codigo{margin:0 10px 8px}
 .ayuda p{margin:0 10px 8px;font-size:13px}
 .nombre-pdf{font-family:var(--mono);background:#f4f4f4;border:1px solid #ccc;border-radius:6px;padding:6px 10px;margin:6px 0;word-break:break-all;font-size:13.5px}
+.consola .warn{color:#7a5200;background:#fff8e1}
+.panel-cadena{border:2px solid var(--principal);border-radius:8px;padding:10px 12px;background:#fffaf3;margin-bottom:10px;font-size:14px}
+.panel-cadena h2{margin:0 0 6px;font-size:15px;color:var(--secundario)}
+.panel-cadena ol{margin:6px 0 0;padding-left:20px}.panel-cadena li{margin-bottom:8px}
+.panel-cadena code{font-family:var(--mono);background:#f1e9dd;padding:0 4px;border-radius:3px}
+fieldset.preg{border:1px solid var(--borde);border-radius:6px;margin:0 0 8px;padding:6px 10px;font-size:14px}
+fieldset.preg legend{font-weight:600;padding:0 4px}
+fieldset.preg label{display:block;margin:3px 0;cursor:pointer}
+fieldset.preg code,table.clasif code{font-family:var(--mono);background:#f1e9dd;padding:0 4px;border-radius:3px}
+.explica{margin:4px 0 0;font-size:13px;color:#1b5e20}
+table.clasif{border-collapse:collapse;width:100%;font-size:13.5px;margin-bottom:6px}
+table.clasif td{border-top:1px solid #eee;padding:4px 6px;vertical-align:middle}
+table.clasif td:last-child{width:15em}
+table.clasif select{font:inherit;font-size:13px;width:100%;padding:2px}
+.almacen{max-height:16vh;overflow:auto;font-family:var(--mono);font-size:12px;padding:4px 8px;background:#fbfbfb}
+.almacen div{padding:2px 0;border-bottom:1px solid #eee;word-break:break-all}
+.almacen .clave{color:#0b5cad;font-weight:700}.almacen .valor{color:#333}.almacen .vacia{color:#999}
+.sintoma{display:block;background:#fdecea;border:1px solid #e6a49f;border-left:4px solid var(--ko);border-radius:6px;padding:6px 10px;margin:0 0 8px;font-size:13.5px}
+.sintoma code{font-family:var(--mono);background:#f8d7d4;padding:0 4px;border-radius:3px}
 </style>
 </head>
 <body>
@@ -124,7 +143,7 @@ table.res th{color:var(--secundario)}
   <h1>🔬 Laboratorio de funciones · A05.01 · Utilidades de formato</h1>
   <div class="prog"><span id="progTxt">0 de 0 retos</span><div class="barra"><i id="progBar"></i></div></div>
 </header>
-<div class="aviso" id="avisoSto" hidden>El navegador no permite guardar el progreso. No cierres esta página hasta descargar el informe.</div>
+<div class="aviso" id="avisoSto" hidden>El navegador no permite guardar el progreso. No cierres esta página hasta descargar el informe y el archivo del proyecto.</div>
 
 <main>
   <div class="col-izq">
@@ -132,7 +151,7 @@ table.res th{color:var(--secundario)}
       <h2>FestWeb <span><button class="btn mini" id="btnLimpiar">Quitar resaltado</button> <button class="btn mini" id="btnRestaurar" title="Vuelve al estado inicial y registra de nuevo el código del bloque">Reiniciar página</button></span></h2>
       <div class="vista" id="vista"><div class="sizer" id="sizer"><div class="lienzo" id="lienzo"><iframe id="fw" title="Página de FestWeb"></iframe><div class="capa" id="capa"></div></div></div></div>
     </div>
-    <details class="panel" open>
+    <details class="panel">
       <summary>Árbol DOM del documento <span style="font-weight:400">▾</span></summary>
       <div class="arbol" id="arbol"></div>
     </details>
@@ -562,39 +581,153 @@ a {
     </footer>
   </script>
 <script type="application/json" id="fw-img">{"mediterranea": "data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLW1lZGl0ZXJyYW5lYSINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tbWVkaXRlcnJhbmVhIj5GZXN0aXZhbCBNZWRpdGVycsOhbmVhPC90aXRsZT4NCg0KICA8ZGVmcz4NCiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZvbmRvLW1lZGl0ZXJyYW5lYSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPg0KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWQ4YjQ1IiAvPg0KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNjczNTFmIiAvPg0KICAgIDwvbGluZWFyR3JhZGllbnQ+DQogIDwvZGVmcz4NCg0KICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjQ1MCIgZmlsbD0idXJsKCNmb25kby1tZWRpdGVycmFuZWEpIiAvPg0KDQogIDxjaXJjbGUNCiAgICBjeD0iNjQwIg0KICAgIGN5PSIxMDUiDQogICAgcj0iNTgiDQogICAgZmlsbD0iI2ZmZDdhOCINCiAgICBvcGFjaXR5PSIwLjkiDQogIC8+DQoNCiAgPHBhdGgNCiAgICBkPSJNMCAzNjUgMTIwIDI5NSAyMTAgMzQwIDM2MCAyMzAgNTMwIDM1MCA2NTAgMjg1IDgwMCAzNjVWNDUwSDBaIg0KICAgIGZpbGw9IiMzNDI1MWYiDQogICAgb3BhY2l0eT0iMC44NSINCiAgLz4NCg0KICA8cGF0aA0KICAgIGQ9Ik0yOTAgMzY1VjI2NWgxNDB2MTAwTTI3NSAyNjVoMTcwTTMxNSAyNjV2LTM1aDkwdjM1Ig0KICAgIGZpbGw9Im5vbmUiDQogICAgc3Ryb2tlPSIjZjhjNDhjIg0KICAgIHN0cm9rZS13aWR0aD0iMTAiDQogIC8+DQoNCiAgPGcgZmlsbD0iI2ZmZDdhOCI+DQogICAgPGNpcmNsZSBjeD0iMzI1IiBjeT0iMzIwIiByPSI4IiAvPg0KICAgIDxjaXJjbGUgY3g9IjM2MCIgY3k9IjMxMCIgcj0iOCIgLz4NCiAgICA8Y2lyY2xlIGN4PSIzOTUiIGN5PSIzMjAiIHI9IjgiIC8+DQogIDwvZz4NCg0KICA8dGV4dA0KICAgIHg9IjQyIg0KICAgIHk9IjcyIg0KICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIg0KICAgIGZvbnQtc2l6ZT0iMjAiDQogICAgZm9udC13ZWlnaHQ9IjcwMCINCiAgICBsZXR0ZXItc3BhY2luZz0iNSINCiAgICBmaWxsPSIjZmZkN2E4Ig0KICA+DQogICAgRkVTVElWQUwNCiAgPC90ZXh0Pg0KDQogIDx0ZXh0DQogICAgeD0iNDIiDQogICAgeT0iMTIwIg0KICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIg0KICAgIGZvbnQtc2l6ZT0iNDIiDQogICAgZm9udC13ZWlnaHQ9IjcwMCINCiAgICBmaWxsPSIjZmZmZmZmIg0KICA+DQogICAgTUVESVRFUlLDgU5FQQ0KICA8L3RleHQ+DQo8L3N2Zz4=", "medusa": "data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLW1lZHVzYSINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tbWVkdXNhIj5NZWR1c2EgRmVzdGl2YWw8L3RpdGxlPg0KDQogIDxkZWZzPg0KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZm9uZG8tbWVkdXNhIiB4MT0iMCIgeTE9IjEiIHgyPSIxIiB5Mj0iMCI+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyMDEwNDIiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAuNSIgc3RvcC1jb2xvcj0iIzhhMmJlMiIgLz4NCiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmNWNhOCIgLz4NCiAgICA8L2xpbmVhckdyYWRpZW50Pg0KDQogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJsdXotbWVkdXNhIj4NCiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIgc3RvcC1vcGFjaXR5PSIwLjkiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4ZmY4ZmYiIHN0b3Atb3BhY2l0eT0iMCIgLz4NCiAgICA8L3JhZGlhbEdyYWRpZW50Pg0KICA8L2RlZnM+DQoNCiAgPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSI0NTAiIGZpbGw9InVybCgjZm9uZG8tbWVkdXNhKSIgLz4NCg0KICA8Y2lyY2xlIGN4PSI0MDAiIGN5PSIyMzAiIHI9IjE4MCIgZmlsbD0idXJsKCNsdXotbWVkdXNhKSIgLz4NCg0KICA8Zw0KICAgIGZpbGw9Im5vbmUiDQogICAgc3Ryb2tlPSIjOGZmOGZmIg0KICAgIHN0cm9rZS13aWR0aD0iOSINCiAgICBvcGFjaXR5PSIwLjc1Ig0KICA+DQogICAgPHBhdGggZD0iTTExMCAzNzBRMjAwIDEwMCAyOTAgMzcwIiAvPg0KICAgIDxwYXRoIGQ9Ik0yNjUgMzcwUTQwMCA0NSA1MzUgMzcwIiAvPg0KICAgIDxwYXRoIGQ9Ik01MTAgMzcwUTYxNSAxMDUgNzIwIDM3MCIgLz4NCiAgPC9nPg0KDQogIDxnIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuOSI+DQogICAgPGNpcmNsZSBjeD0iMTUwIiBjeT0iMTU1IiByPSI1IiAvPg0KICAgIDxjaXJjbGUgY3g9IjI0NSIgY3k9Ijk1IiByPSI3IiAvPg0KICAgIDxjaXJjbGUgY3g9IjU1NSIgY3k9IjEyMCIgcj0iNiIgLz4NCiAgICA8Y2lyY2xlIGN4PSI2ODAiIGN5PSIxODAiIHI9IjUiIC8+DQogICAgPGNpcmNsZSBjeD0iMzkwIiBjeT0iMTQ1IiByPSI4IiAvPg0KICA8L2c+DQoNCiAgPHRleHQNCiAgICB4PSI0MiINCiAgICB5PSI3MiINCiAgICBmb250LWZhbWlseT0iQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiINCiAgICBmb250LXNpemU9IjIwIg0KICAgIGZvbnQtd2VpZ2h0PSI3MDAiDQogICAgbGV0dGVyLXNwYWNpbmc9IjUiDQogICAgZmlsbD0iIzhmZjhmZiINCiAgPg0KICAgIEVMRUNUUk9OSUMgTVVTSUMNCiAgPC90ZXh0Pg0KDQogIDx0ZXh0DQogICAgeD0iNDIiDQogICAgeT0iMTI1Ig0KICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIg0KICAgIGZvbnQtc2l6ZT0iNDgiDQogICAgZm9udC13ZWlnaHQ9IjcwMCINCiAgICBmaWxsPSIjZmZmZmZmIg0KICA+DQogICAgTUVEVVNBDQogIDwvdGV4dD4NCjwvc3ZnPg==", "teatro": "data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLXRlYXRybyINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tdGVhdHJvIj5OaXRzIGFsIENhc3RlbGw8L3RpdGxlPg0KDQogIDxkZWZzPg0KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZm9uZG8tdGVhdHJvIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxNzMzNGMiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYjE1MjAiIC8+DQogICAgPC9saW5lYXJHcmFkaWVudD4NCiAgPC9kZWZzPg0KDQogIDxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNDUwIiBmaWxsPSJ1cmwoI2ZvbmRvLXRlYXRybykiIC8+DQoNCiAgPGNpcmNsZSBjeD0iNjUwIiBjeT0iOTUiIHI9IjUyIiBmaWxsPSIjZjdkOThjIiAvPg0KDQogIDxnIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuNyI+DQogICAgPGNpcmNsZSBjeD0iMTEwIiBjeT0iOTAiIHI9IjMiIC8+DQogICAgPGNpcmNsZSBjeD0iMTkwIiBjeT0iMTQ1IiByPSI0IiAvPg0KICAgIDxjaXJjbGUgY3g9IjMyNSIgY3k9Ijc1IiByPSIzIiAvPg0KICAgIDxjaXJjbGUgY3g9IjQ3NSIgY3k9IjEzMCIgcj0iNCIgLz4NCiAgICA8Y2lyY2xlIGN4PSI3MzUiIGN5PSIxNjAiIHI9IjMiIC8+DQogIDwvZz4NCg0KICA8cGF0aA0KICAgIGQ9Ik03MCAzODBWMjIwaDgwdi01NWg3NXY1NWg5NXYxNjBaIg0KICAgIGZpbGw9IiMxMjEwMGYiDQogIC8+DQoNCiAgPHBhdGgNCiAgICBkPSJNNDU1IDM4MFYyNDVoNjB2LTc1aDgwdjc1aDEwMHYxMzVaIg0KICAgIGZpbGw9IiMxMjEwMGYiDQogIC8+DQoNCiAgPGcgZmlsbD0iI2Y0YWE1MiI+DQogICAgPHJlY3QgeD0iMTA1IiB5PSIyNjAiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogICAgPHJlY3QgeD0iMTgwIiB5PSIyNjAiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogICAgPHJlY3QgeD0iNDk1IiB5PSIyODUiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogICAgPHJlY3QgeD0iNjEwIiB5PSIyODUiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogIDwvZz4NCg0KICA8cGF0aA0KICAgIGQ9Ik0wIDM4MFExNjAgMzQwIDMwMCAzODBUNTYwIDM4MFQ4MDAgMzcwVjQ1MEgwWiINCiAgICBmaWxsPSIjMDgwZDEyIg0KICAvPg0KDQogIDx0ZXh0DQogICAgeD0iNDIiDQogICAgeT0iNzIiDQogICAgZm9udC1mYW1pbHk9IkFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiDQogICAgZm9udC1zaXplPSIyMCINCiAgICBmb250LXdlaWdodD0iNzAwIg0KICAgIGxldHRlci1zcGFjaW5nPSI1Ig0KICAgIGZpbGw9IiNmN2Q5OGMiDQogID4NCiAgICBURUFUUkUgQSBMQSBGUkVTQ0ENCiAgPC90ZXh0Pg0KDQogIDx0ZXh0DQogICAgeD0iNDIiDQogICAgeT0iMTIyIg0KICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIg0KICAgIGZvbnQtc2l6ZT0iNDIiDQogICAgZm9udC13ZWlnaHQ9IjcwMCINCiAgICBmaWxsPSIjZmZmZmZmIg0KICA+DQogICAgTklUUyBBTCBDQVNURUxMDQogIDwvdGV4dD4NCjwvc3ZnPg=="}</script>
-
 <script>
 (function(){
 "use strict";
+/* ================= Catálogo de funciones de la UP05 =================
+   Cada función: laboratorio en el que se escribe, módulo, cabecera TypeScript (la que ve el alumnado),
+   cabecera ejecutable (sin tipos) y cuerpo de referencia (con tipos: se ejecuta tras quitárselos). */
+const FN={
+ ff:{lab:"a0501",modulo:"utils/formato.ts",nombre:"formatearFecha",
+  cab:"export const formatearFecha = (fecha: string): string => {",js:"const formatearFecha = (fecha) => {",
+  ref:'if (fecha === "") {\n  return "Fecha por confirmar";\n}\n\nreturn fecha.split("-").reverse().join("/");'},
+ fp:{lab:"a0501",modulo:"utils/formato.ts",nombre:"formatearPrecio",
+  cab:"export const formatearPrecio = (precio: number): string => {",js:"const formatearPrecio = (precio) => {",
+  ref:'if (precio === 0) {\n  return "Gratuito";\n}\n\nreturn `${precio.toFixed(2).replace(".", ",")} €`;'},
+ cd:{lab:"a0501",modulo:"utils/formato.ts",nombre:"calcularDisponibles",
+  cab:"export const calcularDisponibles = (evento: IEvento): number => {",js:"const calcularDisponibles = (evento) => {",
+  ref:'return Math.max(0, evento.aforoTotal - evento.entradasVendidas);'},
+ td:{lab:"a0501",modulo:"utils/formato.ts",nombre:"textoDisponibilidad",
+  cab:"export const textoDisponibilidad = (evento: IEvento): string => {",js:"const textoDisponibilidad = (evento) => {",
+  ref:'const disponibles = calcularDisponibles(evento);\n\nif (disponibles === 0) {\n  return "Agotado";\n}\n\nif (disponibles < 50) {\n  return `¡Últimas ${disponibles} entradas!`;\n}\n\nreturn `${disponibles} entradas disponibles`;'},
+ ge:{lab:"a0501",modulo:"utils/formato.ts",nombre:"generarEtiqueta",
+  cab:"export const generarEtiqueta = (evento: IEvento, opciones: OpcionesEtiqueta = {}): string => {",js:"const generarEtiqueta = (evento, opciones = {}) => {",
+  ref:'const mostrarLocalidad = opciones.mostrarLocalidad ?? false;\nconst mostrarPrecio = opciones.mostrarPrecio ?? true;\nconst separador = opciones.separador ?? " · ";\n\nconst partes: string[] = [evento.nombre, formatearFecha(evento.fecha)];\n\nif (mostrarLocalidad) {\n  partes.push(evento.localidad);\n}\n\nif (mostrarPrecio) {\n  partes.push(formatearPrecio(evento.precioEntrada));\n}\n\nreturn partes.join(separador);'},
+
+ oc:{lab:"a0502",modulo:"utils/colecciones.ts",nombre:"obtenerCategorias",
+  cab:"export const obtenerCategorias = (eventos: readonly IEvento[]): string[] => {",js:"const obtenerCategorias = (eventos) => {",
+  ref:'const categorias = eventos.map((evento) => evento.categoria);\n\nreturn [...new Set(categorias)].sort((a, b) => a.localeCompare(b, "es"));'},
+ fe:{lab:"a0502",modulo:"utils/colecciones.ts",nombre:"filtrarEventos",
+  cab:"export const filtrarEventos = (eventos: readonly IEvento[], filtros: FiltrosCatalogo): IEvento[] => {",js:"const filtrarEventos = (eventos, filtros) => {",
+  ref:'const texto = filtros.texto.trim().toLowerCase();\n\nreturn eventos.filter((evento) => {\n  const coincideTexto =\n    evento.nombre.toLowerCase().includes(texto) ||\n    evento.localidad.toLowerCase().includes(texto);\n  const coincideCategoria =\n    filtros.categoria === "" || evento.categoria === filtros.categoria;\n  const coincideDisponibilidad =\n    !filtros.soloDisponibles || calcularDisponibles(evento) > 0;\n\n  return coincideTexto && coincideCategoria && coincideDisponibilidad;\n});'},
+ oe:{lab:"a0502",modulo:"utils/colecciones.ts",nombre:"ordenarEventos",
+  cab:"export const ordenarEventos = (eventos: readonly IEvento[], criterio: CriterioOrden): IEvento[] => {",js:"const ordenarEventos = (eventos, criterio) => {",
+  ref:'const copia = [...eventos];\n\nif (criterio === "precio-asc") {\n  return copia.sort((a, b) => a.precioEntrada - b.precioEntrada);\n}\n\nif (criterio === "precio-desc") {\n  return copia.sort((a, b) => b.precioEntrada - a.precioEntrada);\n}\n\nif (criterio === "nombre") {\n  return copia.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));\n}\n\nreturn copia.sort((a, b) => a.fecha.localeCompare(b.fecha));'},
+ cr:{lab:"a0502",modulo:"utils/colecciones.ts",nombre:"calcularResumen",
+  cab:"export const calcularResumen = (eventos: readonly IEvento[]): ResumenCatalogo => {",js:"const calcularResumen = (eventos) => {",
+  ref:'const entradas = eventos.reduce(\n  (total, evento) => total + calcularDisponibles(evento),\n  0\n);\nconst sumaPrecios = eventos.reduce((total, evento) => total + evento.precioEntrada, 0);\nconst precioMedio = eventos.length === 0 ? 0 : sumaPrecios / eventos.length;\n\nreturn { total: eventos.length, entradas, precioMedio };'},
+
+ af:{lab:"a0503",modulo:"utils/colecciones.ts",nombre:"alternarFavorito",
+  cab:"export const alternarFavorito = (favoritos: readonly number[], id: number): number[] => {",js:"const alternarFavorito = (favoritos, id) => {",
+  ref:'if (favoritos.includes(id)) {\n  return favoritos.filter((favorito) => favorito !== id);\n}\n\nreturn [...favoritos, id];'},
+ gf:{lab:"a0503",modulo:"services/almacenamiento.ts",nombre:"guardarFavoritos",
+  cab:"export const guardarFavoritos = (ids: readonly number[]): void => {",js:"const guardarFavoritos = (ids) => {",
+  ref:'localStorage.setItem(CLAVE_FAVORITOS, JSON.stringify(ids));'},
+ rf:{lab:"a0503",modulo:"services/almacenamiento.ts",nombre:"recuperarFavoritos",
+  cab:"export const recuperarFavoritos = (): number[] => {",js:"const recuperarFavoritos = () => {",
+  ref:'const texto = localStorage.getItem(CLAVE_FAVORITOS);\n\nif (texto === null) {\n  return [];\n}\n\ntry {\n  const datos: unknown = JSON.parse(texto);\n\n  if (!Array.isArray(datos)) {\n    return [];\n  }\n\n  return datos.filter((id): id is number => typeof id === "number");\n} catch {\n  return [];\n}'},
+ ve:{lab:"a0503",modulo:"services/almacenamiento.ts",nombre:"esEventoValido",
+  cab:"export const esEventoValido = (dato: unknown): dato is IEvento => {",js:"const esEventoValido = (dato) => {",
+  ref:'if (typeof dato !== "object" || dato === null) {\n  return false;\n}\n\nconst e = dato as Record<string, unknown>;\n\nreturn (\n  typeof e.id === "number" &&\n  typeof e.nombre === "string" &&\n  typeof e.categoria === "string" &&\n  typeof e.localidad === "string" &&\n  typeof e.fecha === "string" &&\n  typeof e.precioEntrada === "number" &&\n  typeof e.aforoTotal === "number" &&\n  typeof e.entradasVendidas === "number"\n);'},
+ gv:{lab:"a0503",modulo:"services/almacenamiento.ts",nombre:"guardarEventos",
+  cab:"export const guardarEventos = (eventos: readonly IEvento[]): void => {",js:"const guardarEventos = (eventos) => {",
+  ref:'localStorage.setItem(CLAVE_EVENTOS, JSON.stringify(eventos));'},
+ rv:{lab:"a0503",modulo:"services/almacenamiento.ts",nombre:"recuperarEventos",
+  cab:"export const recuperarEventos = (predeterminados: readonly IEvento[]): IEvento[] => {",js:"const recuperarEventos = (predeterminados) => {",
+  ref:'const texto = localStorage.getItem(CLAVE_EVENTOS);\n\nif (texto === null) {\n  return [...predeterminados];\n}\n\ntry {\n  const datos: unknown = JSON.parse(texto);\n\n  if (!Array.isArray(datos)) {\n    return [...predeterminados];\n  }\n\n  return datos.filter(esEventoValido);\n} catch {\n  return [...predeterminados];\n}'},
+ gb:{lab:"a0503",modulo:"services/almacenamiento.ts",nombre:"guardarBusqueda",
+  cab:"export const guardarBusqueda = (busqueda: EstadoBuscador): void => {",js:"const guardarBusqueda = (busqueda) => {",
+  ref:'sessionStorage.setItem(CLAVE_BUSQUEDA, JSON.stringify(busqueda));'},
+ rb:{lab:"a0503",modulo:"services/almacenamiento.ts",nombre:"recuperarBusqueda",
+  cab:"export const recuperarBusqueda = (): EstadoBuscador => {",js:"const recuperarBusqueda = () => {",
+  ref:'const texto = sessionStorage.getItem(CLAVE_BUSQUEDA);\n\nif (texto === null) {\n  return { ...BUSQUEDA_INICIAL };\n}\n\ntry {\n  const datos: unknown = JSON.parse(texto);\n\n  if (typeof datos !== "object" || datos === null || Array.isArray(datos)) {\n    return { ...BUSQUEDA_INICIAL };\n  }\n\n  return { ...BUSQUEDA_INICIAL, ...datos };\n} catch {\n  return { ...BUSQUEDA_INICIAL };\n}'}
+};
+/* constantes de módulo que necesitan algunas funciones */
+const CONSTANTES=[
+ 'const CLAVE_FAVORITOS = "festweb-favoritos";',
+ 'const CLAVE_EVENTOS = "festweb-eventos";',
+ 'const CLAVE_BUSQUEDA = "festweb-busqueda";',
+ 'const BUSQUEDA_INICIAL = { texto: "", categoria: "", soloDisponibles: false, orden: "fecha" };',''].join("\n");
+/* ================= Quitar los tipos de TypeScript =================
+   Cubre lo que se escribe en los cuerpos de las funciones de la unidad: anotaciones de variables
+   y parámetros, tipos de retorno (también predicados «x is T»), genéricos en llamadas, «as», «satisfies» y «!». */
+function quitarTipoParametros(lista){
+  /* separa por comas de primer nivel y quita «: tipo» y «?» de cada parámetro, conservando los valores por defecto */
+  const partes=[]; let prof=0, act="";
+  for(const ch of lista){
+    if("([{<".includes(ch))prof++;
+    else if(")]}>".includes(ch))prof--;
+    if(ch===","&&prof===0){partes.push(act); act="";} else act+=ch;
+  }
+  partes.push(act);
+  return partes.map(p=>{
+    const m=p.match(/^(\s*(?:\.\.\.)?\s*(?:[\w$]+|\{[^}]*\}|\[[^\]]*\]))\s*\??\s*(?::\s*([^=]+?))?(\s*=[\s\S]*)?\s*$/);
+    return m?m[1]+(m[3]||""):p;
+  }).join(",");
+}
+function sinTipos(c){
+  let s=String(c);
+  s=s.replace(/^\s*import\s+type\b[^\n]*\n?/gm,"");
+  /* genéricos en llamadas y constructores: new Set<string>(), lista.reduce<number>(), querySelector<HTMLElement>() */
+  const T="(?:[A-Z][\\w.]*|string|number|boolean|unknown|any|null|undefined)(?:\\s*\\[\\])*";
+  s=s.replace(new RegExp("([\\w$\\]\\)])\\s*<\\s*"+T+"(?:\\s*[|,]\\s*"+T+")*\\s*>(?=\\s*\\()","g"),"$1");
+  /* «as Tipo», «as const», «satisfies Tipo» */
+  s=s.replace(/\s+(?:as|satisfies)\s+(?:const\b|readonly\s+)?(?:[A-Za-z_$][\w.$]*)(?:\s*<[^<>;\n]*>)?(?:\s*\[\])*(?:\s*\|\s*[A-Za-z_$][\w.$]*(?:\[\])*)*/g,"");
+  /* parámetros tipados de funciones flecha y tipo de retorno: (a: T, b: U = 1): R => */
+  s=s.replace(/\(([^()]*)\)\s*(?::\s*([^=;{}()]+?|[\w$]+\s+is\s+[^=;{}()]+?))?\s*=>/g,(m,ps)=>"("+quitarTipoParametros(ps)+") =>");
+  /* function nombre(a: T): R { */
+  s=s.replace(/\bfunction(\s+[\w$]+)?\s*\(([^()]*)\)\s*(?::\s*[^{;]+?)?\s*\{/g,(m,n,ps)=>"function"+(n||"")+"("+quitarTipoParametros(ps)+") {");
+  /* const x: T = …   let x: T;   const [a, b]: T = … */
+  s=s.replace(/\b(const|let|var)\s+([\w$]+|\[[^\]]*\]|\{[^}]*\})\s*:\s*[^=;]+?(?=\s*[=;])/g,"$1 $2");
+  /* catch (e: unknown) */
+  s=s.replace(/catch\s*\(\s*([\w$]+)\s*:\s*[\w$]+\s*\)/g,"catch ($1)");
+  /* operador «!» de no nulo */
+  s=s.replace(/([\w$)\]])!(?=[.;,)\s\]])/g,"$1");
+  return s;
+}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const nb=s=>typeof s==="string"?s.replace(/[  ]/g," "):s;
+function ahora(){const d=new Date(),z=n=>(n<10?"0":"")+n; return z(d.getDate())+"/"+z(d.getMonth()+1)+"/"+d.getFullYear()+" "+z(d.getHours())+":"+z(d.getMinutes());}
+function norm(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]/g,"");}
+function nombreBase(a){const p=String(a||"").trim().split(/\s+/).filter(Boolean); return p.length<2?null:norm(p[0])+"_"+norm(p.slice(1).join(""));}
 
-/* ================= Estado y almacenamiento ================= */
-const KEY="dwec-a0501-lab-v1";
+/* ================= Estado y almacenamiento del laboratorio ================= */
 let stoOk=true, mem=null;
 function cargar(){
   let o=null;
-  try{const s=localStorage.getItem(KEY); if(s)o=JSON.parse(s);}catch(e){stoOk=false;}
+  try{const s=localStorage.getItem(LAB.KEY); if(s)o=JSON.parse(s);}catch(e){stoOk=false;}
   if(!o)o=mem||{};
   o.alumno=o.alumno||""; o.retos=o.retos||{}; o.libre=o.libre||0;
+  if(o.proyecto===undefined)o.proyecto=null; o.origen=o.origen||"";
   return o;
 }
-function guardar(o){mem=o; try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){stoOk=false; $("avisoSto").hidden=false;}}
+function guardar(o){
+  mem=o;
+  try{localStorage.setItem(LAB.KEY,JSON.stringify(o));}catch(e){stoOk=false; $("avisoSto").hidden=false;}
+  try{
+    const p=leerProyecto()||{};
+    if(o.proyecto)Object.keys(o.proyecto).forEach(k=>{if(!p[k])p[k]=o.proyecto[k];});
+    Object.assign(p,parteProyecto(o),{formato:FORMATO,version:1});
+    if(o.alumno.trim())p.alumno=o.alumno.trim();
+    localStorage.setItem(PROY_KEY,JSON.stringify(p));
+  }catch(e){}
+}
 function upd(fn){const o=cargar(); fn(o); guardar(o); return o;}
-function ahora(){const d=new Date(),z=n=>(n<10?"0":"")+n; return z(d.getDate())+"/"+z(d.getMonth()+1)+"/"+d.getFullYear()+" "+z(d.getHours())+":"+z(d.getMinutes());}
 function estado(o,id){return o.retos[id]||{n:0,ok:false,resp:"",ultima:"",pista:false};}
 function tocar(id,fn){return upd(o=>{const e=o.retos[id]||(o.retos[id]={n:0,ok:false,resp:"",ultima:"",pista:false}); fn(e);});}
 
 /* ================= Página de FestWeb ================= */
 const frame=$("fw");
-const FW_CSS=$("fw-css").textContent, FW_BODY=$("fw-html").textContent, IMGS=JSON.parse($("fw-img").textContent);
+const IMGS=JSON.parse($("fw-img").textContent);
 const cssImg=Object.keys(IMGS).map(k=>'img[src="/imagenes/'+k+'.svg"]{content:url("'+IMGS[k]+'");background:url("'+IMGS[k]+'") center/cover no-repeat;color:transparent}').join("\n");
 const win=()=>frame.contentWindow, doc=()=>frame.contentDocument;
 let cuerpo0=null, nodos=[];
-/* registro de envíos y de llamadas a reportValidity() */
 const ENV={n:0,cancelado:null,recarga:false,reportado:0};
 let enPruebas=false;
 function montarPagina(){
+  const FW_CSS=$("fw-css").textContent+(typeof CSS_FESTWEB==="string"?CSS_FESTWEB:"");
+  const FW_BODY=typeof paginaFestWeb==="function"?paginaFestWeb($("fw-html").textContent):$("fw-html").textContent;
   return new Promise(res=>{
     frame.onload=()=>{
       const d=doc(), w=win();
@@ -602,9 +735,7 @@ function montarPagina(){
       d.addEventListener("click",ev=>{const a=ev.target.closest&&ev.target.closest("a"); if(a)ev.preventDefault(); setTimeout(refrescar,0);},true);
       d.addEventListener("input",()=>setTimeout(refrescar,0),true);
       d.addEventListener("change",()=>setTimeout(refrescar,0),true);
-      /* el último en recibir el envío: si nadie lo ha cancelado, lo cancela el laboratorio (si no, la página se recargaría) */
-      /* en la fase de captura se añade un último manejador en el propio formulario: se ejecuta después de los del alumno
-         aunque estos detengan la propagación, y cancela el envío si nadie lo ha hecho (si no, la página se recargaría) */
+      /* último manejador del envío: si nadie lo ha cancelado, lo cancela el laboratorio (si no, la página se recargaría) */
       w.addEventListener("submit",ev=>{
         ev.target.addEventListener("submit",e2=>{
           ENV.n++; ENV.cancelado=e2.defaultPrevented;
@@ -622,7 +753,7 @@ function montarPagina(){
   });
 }
 function reiniciar(){ doc().body.replaceWith(cuerpo0.cloneNode(true)); }
-function refrescar(){ ajustar(); pintarArbol(); pintarConsola(); }
+function refrescar(){ ajustar(); pintarArbol(); pintarConsola(); pintarAlmacen(); }
 function ajustar(){
   const d=doc(); if(!d||!d.documentElement)return;
   frame.style.height="300px";
@@ -649,7 +780,7 @@ function pintarArbol(){
     let linea=" ".repeat(niv*2)+'&lt;<span class="tag">'+el.tagName.toLowerCase()+'</span>';
     if(el.id)linea+=' <span class="id">#'+esc(el.id)+'</span>';
     if(el.classList.length)linea+=' <span class="cls">.'+esc(Array.from(el.classList).join("."))+'</span>';
-    for(const a of el.attributes){if(a.name.startsWith("data-"))linea+=' <span class="txt">'+esc(a.name)+'="'+esc(a.value)+'"</span>';}
+    for(const a of el.attributes){if(a.name.startsWith("data-")||a.name==="aria-pressed")linea+=' <span class="txt">'+esc(a.name)+'="'+esc(a.value)+'"</span>';}
     if(el.willValidate&&!el.validity.valid)linea+=' <span class="inv">:invalid</span>';
     linea+="&gt;";
     if(!el.children.length){const tx=el.textContent.trim(); if(tx)linea+=' <span class="txt">'+esc(tx.slice(0,34))+(tx.length>34?"…":"")+'</span>';}
@@ -682,6 +813,24 @@ function resaltar(lista,sec){
   }
 }
 
+/* ================= Almacenamiento simulado (localStorage y sessionStorage del programa) ================= */
+class Almacen{
+  constructor(){this.d=new Map();}
+  get length(){return this.d.size;}
+  key(i){return Array.from(this.d.keys())[i]??null;}
+  getItem(k){k=String(k); return this.d.has(k)?this.d.get(k):null;}
+  setItem(k,v){this.d.set(String(k),String(v));}
+  removeItem(k){this.d.delete(String(k));}
+  clear(){this.d.clear();}
+}
+let ALM={local:new Almacen(),sesion:new Almacen()};
+const nuevoAlm=()=>({local:new Almacen(),sesion:new Almacen()});
+function pintarAlmacen(){
+  const p=$("almacen"); if(!p)return;
+  const fila=(tipo,a)=>{const ks=Array.from(a.d.keys()); return ks.length?ks.map(k=>'<div><span class="clave">'+tipo+' · '+esc(k)+'</span> <span class="valor">'+esc(a.d.get(k))+'</span></div>').join(""):'<div class="vacia">'+tipo+': sin datos.</div>';};
+  p.innerHTML=fila("localStorage",ALM.local)+fila("sessionStorage",ALM.sesion);
+}
+
 /* ================= Consola ================= */
 let LOG=[], pendiente=false;
 function texto(v){
@@ -691,15 +840,531 @@ function texto(v){
   try{return typeof v==="object"?JSON.stringify(v):String(v);}catch(e){return String(v);}
 }
 function registrar(tipo,args){LOG.push({t:tipo,a:args}); if(!pendiente){pendiente=true; setTimeout(()=>{pendiente=false; pintarConsola();},0);}}
-const consolaFalsa={log:(...a)=>registrar("log",a),info:(...a)=>registrar("log",a),warn:(...a)=>registrar("log",a),error:(...a)=>registrar("error",a)};
+const consolaFalsa={log:(...a)=>registrar("log",a),info:(...a)=>registrar("log",a),warn:(...a)=>registrar("warn",a),error:(...a)=>registrar("error",a),
+  table:(t)=>registrar("log",["(tabla) "+texto(t)]),group:(...a)=>registrar("log",["▼ "+a.map(texto).join(" ")]),groupEnd:()=>{},assert:(c,...a)=>{if(!c)registrar("error",["Assertion failed: "+a.map(texto).join(" ")]);}};
 function pintarConsola(){
   const c=$("consola");
-  c.innerHTML=LOG.length?LOG.slice(-60).map(x=>'<div class="'+(x.t==="error"?"err":"")+'">'+(x.t==="error"?"✖ ":"")+esc(x.a.map(texto).join(" "))+'</div>').join(""):'<div class="vacia">Sin mensajes.</div>';
+  c.innerHTML=LOG.length?LOG.slice(-60).map(x=>'<div class="'+(x.t==="error"?"err":x.t==="warn"?"warn":"")+'">'+(x.t==="error"?"✖ ":x.t==="warn"?"⚠ ":"")+esc(x.a.map(texto).join(" "))+'</div>').join(""):'<div class="vacia">Sin mensajes.</div>';
   c.scrollTop=c.scrollHeight;
 }
 const erroresLog=l=>l.filter(x=>x.t==="error").map(x=>x.a.map(texto).join(" "));
 
-/* ================= Programa: proyecto de la A04.04 ampliado ================= */
+/* ================= Código del alumnado y de referencia ================= */
+const H="\u0000";
+function leerGuardado(r,s){ if(!s)return null; if(r.tipo==="editor"||r.tipo==="texto")return s; try{const a=JSON.parse(s); return Array.isArray(a)?a:null;}catch(x){return null;} }
+/* cuerpo de una función: la de este laboratorio (indicada, resuelta o de referencia) o la de un laboratorio anterior (del proyecto o de referencia) */
+function cuerpo(o,id,sobre){
+  if(sobre&&sobre[id]!==undefined)return sobre[id];
+  if(LAB.propias.includes(id)){const e=estado(o,id); return (e.ok&&e.resp)||FN[id].ref;}
+  const p=o&&o.proyecto&&o.proyecto[FN[id].lab];
+  return (p&&p.codigo&&p.codigo[id])||FN[id].ref;
+}
+function origenFuncion(o,id){
+  if(LAB.propias.includes(id))return estado(o,id).ok?"tuya":"de referencia";
+  const p=o&&o.proyecto&&o.proyecto[FN[id].lab];
+  return p&&p.codigo&&p.codigo[id]?"tuya ("+NOMBRE_LAB(FN[id].lab)+")":"de referencia";
+}
+function todasLasFunciones(){return LAB.cadena.concat(LAB.propias);}
+function libreria(o,sobre){
+  return CONSTANTES+todasLasFunciones().map(id=>FN[id].js+"\n"+sinTipos(cuerpo(o,id,sobre))+"\n};\n").join("");
+}
+/* valores de un reto de huecos: indicados, resueltos o de referencia */
+function huecos(o,id,sobre){
+  if(sobre&&sobre[id]!==undefined)return sobre[id];
+  const r=porId[id], e=estado(o,id), v=e.ok?leerGuardado(r,e.resp):null;
+  return v||r.ref;
+}
+const O_VACIO={retos:{},proyecto:null,alumno:"",libre:0};
+let PRE="";
+function ejecutar(codigo,alm){
+  if(alm)ALM=alm;
+  reiniciar(); LOG=[];
+  try{ new (win().Function)("console","localStorage","sessionStorage",'"use strict";\n'+codigo)(consolaFalsa,ALM.local,ALM.sesion); return {ok:true}; }
+  catch(e){ return {ok:false,err:e}; }
+  finally{ ajustar(); pintarArbol(); pintarAlmacen(); }
+}
+function mensajeError(e){
+  const n=e&&e.name||"Error", m=e&&e.message||String(e);
+  let ayuda="";
+  if(n==="ReferenceError")ayuda=" Estás usando un nombre que no existe: revisa los nombres de las variables, de los parámetros y de las funciones.";
+  else if(n==="SyntaxError")ayuda=" Revisa comillas, paréntesis y llaves. Recuerda que solo debes escribir el cuerpo de la función.";
+  else if(n==="TypeError")ayuda=" Estás usando una propiedad o un método sobre un valor que no lo tiene (quizá undefined o null).";
+  return "<b>"+esc(n)+":</b> "+esc(m)+"."+ayuda;
+}
+function describir(v){
+  if(v===null)return "null";
+  if(v===undefined)return "undefined";
+  if(typeof v==="string")return JSON.stringify(v);
+  if(typeof v==="number"||typeof v==="boolean")return String(v);
+  if(Array.isArray(v)&&v.length&&v.every(x=>x&&typeof x==="object"&&"nombre" in x))return "["+v.map(x=>x.nombre).join(", ")+"]";
+  if(typeof v==="object"&&typeof v.length==="number"&&(typeof v.item==="function"||Array.isArray(v))){const a=Array.from(v); return (Array.isArray(v)?"Array":"NodeList")+"("+a.length+") [ "+a.slice(0,8).map(x=>x&&x.nodeType?etiqueta(x):JSON.stringify(x)).join(", ")+(a.length>8?", …":"")+" ]";}
+  if(v&&v.nodeType)return etiqueta(v);
+  if(typeof v==="function")return "ƒ "+(v.name||"función")+"()";
+  try{return JSON.stringify(v);}catch(e){return String(v);}
+}
+const iguales=(a,b)=>typeof b==="object"&&b!==null?JSON.stringify(a)===JSON.stringify(b):typeof a===typeof b&&nb(a)===b;
+
+/* ================= Pruebas de las funciones ================= */
+function cargarFunciones(o,id,v,alm){
+  const sobre={}; sobre[id]=v;
+  const codigo=libreria(o,sobre)+"return { "+todasLasFunciones().map(f=>FN[f].nombre).join(", ")+" };";
+  return new (win().Function)("localStorage","sessionStorage",'"use strict";\n'+codigo)(alm.local,alm.sesion);
+}
+/* cada caso: [descripción, función que llama (F, almacenamiento), valor esperado, preparación opcional del almacenamiento] */
+function probarFuncion(id,v){
+  const o=cargar();
+  const lista=CASOS[id].map(([desc,llamar,esp,preparar])=>{
+    const alm=nuevoAlm(); if(preparar)preparar(alm);
+    let F, obt, err=null;
+    try{ F=cargarFunciones(o,id,v,alm); }catch(e){ return {desc,ok:false,obt:e.name+": "+e.message,err:e,sintaxis:true}; }
+    try{ obt=llamar(F,alm); }catch(e){ err=e; }
+    const ok=!err&&iguales(obt,esp);
+    return {desc:desc+" → "+describir(esp),ok,obt:err?(err.name+": "+err.message):describir(obt),valor:obt,err};
+  });
+  if(lista.length&&lista[0].sintaxis)return {ok:false,html:mensajeError(lista[0].err),lista:null};
+  return {ok:lista.every(x=>x.ok),lista};
+}
+function chkFuncion(id){
+  return function(v){
+    const r=probarFuncion(id,v);
+    if(!r.lista)return {ok:false,html:r.html};
+    const extra=r.ok||!AYUDA[id]?"":AYUDA[id](r.lista,v);
+    return {ok:r.ok,html:(r.ok?"Correcto: devuelve el resultado esperado en todas las llamadas.":"Todavía no devuelve el resultado esperado en todas las llamadas.")+(extra?"<p>"+extra+"</p>":"")+tablaCasos(r.lista)};
+  };
+}
+let CODIGO_ACTUAL="";
+/* vuelve a ejecutar el programa sin borrar el almacenamiento: simula recargar la página */
+function recargar(){ const r=ejecutar(CODIGO_ACTUAL); if(!r.ok)throw r.err; }
+function correrCasos(codigo,casos){
+  const lista=[];
+  enPruebas=true; CODIGO_ACTUAL=codigo;
+  try{
+    for(const c of casos){
+      const alm=nuevoAlm(); if(c.preparar)c.preparar(alm);
+      const r=ejecutar(codigo,alm);
+      if(!r.ok)return {error:r.err};
+      LOG=[];
+      try{ c.hacer(); }catch(e){ return {error:e}; }
+      const errs=erroresLog(LOG);
+      const v=errs.length?{ok:false,obt:"Error: "+errs[0]}:c.ver();
+      lista.push({desc:c.desc,ok:v.ok,obt:v.obt});
+    }
+  }finally{ enPruebas=false; }
+  return {lista};
+}
+function tablaCasos(lista){
+  return '<table class="casos">'+lista.map(x=>'<tr><td class="'+(x.ok?"bien":"mal")+'">'+(x.ok?"✔":"✖")+'</td><td>'+esc(x.desc)+(x.ok||!x.obt?"":'<span class="obt">obtenido: '+esc(x.obt)+'</span>')+'</td></tr>').join("")+'</table>';
+}
+
+/* ================= Acciones sobre la página ================= */
+function fechaLocal(desp){const d=new Date(); d.setDate(d.getDate()+desp); return d.toLocaleDateString("sv-SE");}
+const aDMA=f=>f.split("-").reverse().join("/");
+const campo=id=>doc().querySelector("#"+id);
+function rellenar(dat){
+  const c=Object.assign({nombre:"",categoria:"",localidad:"",fecha:"",precio:"0",aforo:"",destacado:false},dat);
+  ["nombre","localidad","fecha","precio","aforo"].forEach(k=>{campo(k).value=c[k];});
+  campo("categoria").value=c.categoria; campo("destacado").checked=!!c.destacado;
+}
+function enviar(){ENV.n=0; ENV.cancelado=null; ENV.recarga=false; ENV.reportado=0; doc().querySelector("#formulario-evento").requestSubmit();}
+function escribir(id,valor){const c=campo(id); c.value=valor; c.dispatchEvent(new (win().Event)("input",{bubbles:true}));}
+function elegir(id,valor){const c=campo(id); c.value=valor; c.dispatchEvent(new (win().Event)("change",{bubbles:true}));}
+function marcar(id,v){const c=campo(id); c.checked=v; c.dispatchEvent(new (win().Event)("change",{bubbles:true}));}
+const tarjetas=()=>Array.from(doc().querySelectorAll("#catalogo .evento"));
+const titulos=()=>tarjetas().map(t=>txt(t,".evento__titulo"));
+const txt=(t,s)=>{const e=t&&t.querySelector(s); return e?nb(e.textContent).trim():"—";};
+function resumenTarjeta(t){
+  if(!t)return "(ninguna)";
+  return "«"+txt(t,".evento__titulo")+"» · "+txt(t,".evento__fecha")+" · "+txt(t,".evento__precio")+" · "+txt(t,".evento__disponibilidad")+(t.classList.contains("agotado")?" · .agotado":"");
+}
+function pulsar(t,sel){ const e=(sel?t.querySelector(sel):null)||t.querySelector(".evento__titulo")||t; e.dispatchEvent(new (win().MouseEvent)("click",{bubbles:true})); }
+const mensajeTxt=()=>nb(doc().querySelector("#mensaje-interaccion").textContent);
+
+/* ================= Interfaz del laboratorio ================= */
+let pestana="";
+const idsBloque=b=>RETOS.filter(r=>r.b===b).map(r=>r.id);
+function prepararPagina(){
+  const o=cargar(), sobre={};
+  ALM=nuevoAlm();
+  if(pestana===LAB.bloqueFinal&&PREVIOS.every(id=>estado(o,id).ok)){ const r=ejecutar(programa(o)); if(!r.ok)ejecutar(PRE); }
+  else{
+    idsBloque(pestana).forEach(id=>{const r=porId[id], e=estado(o,id), v=leerGuardado(r,e.ok?e.resp:e.ultima); if(v&&(r.tipo==="editor"||r.tipo==="huecos"))sobre[id]=v;});
+    const r=ejecutar(programa(o,sobre));
+    if(!r.ok)ejecutar(PRE);
+  }
+  LOG=[]; pintarConsola(); pintarArbol(); pintarAlmacen(); resaltar([]);
+}
+function progreso(){
+  const o=cargar(), hechos=RETOS.filter(r=>estado(o,r.id).ok).length;
+  $("progTxt").textContent=hechos+" de "+RETOS.length+" retos";
+  $("progBar").style.width=(hechos/RETOS.length*100)+"%";
+  return o;
+}
+function pintarTabs(o){
+  let h=BLOQUES.map(b=>{
+    const rs=RETOS.filter(r=>r.b===b.id), ok=rs.filter(r=>estado(o,r.id).ok).length;
+    return '<button role="tab" data-tab="'+b.id+'" aria-selected="'+(pestana===b.id)+'">'+b.titulo+(rs.length?' <span class="c">'+ok+'/'+rs.length+'</span>':'')+'</button>';
+  }).join("");
+  h+='<button role="tab" data-tab="libre" aria-selected="'+(pestana==="libre")+'">Consola libre</button>';
+  h+='<button role="tab" data-tab="informe" aria-selected="'+(pestana==="informe")+'">Informe</button>';
+  $("tabs").innerHTML=h;
+}
+const TIPOS_TS="SubmitEvent|MouseEvent|Event|void|IEvento|HTMLElement|HTMLInputElement|HTMLSelectElement|string|number|boolean|unknown|OpcionesEtiqueta|FiltrosCatalogo|CriterioOrden|ResumenCatalogo|EstadoBuscador|readonly IEvento\\[\\]|readonly number\\[\\]|IEvento\\[\\]|number\\[\\]|string\\[\\]|dato is IEvento";
+const colorTS=s=>esc(s).replace(new RegExp("(: (?:"+TIPOS_TS+"))(?![\\w])","g"),'<span class="k">$1</span>').replace(/(&lt;HTML\w*Element&gt;)/g,'<span class="k">$1</span>');
+function botones(r,e,txt){
+  let h='<div class="acc">'+(txt||'<button class="btn pri" data-probar="'+r.id+'">'+(r.tipo==="test"||r.tipo==="clasificar"?"Comprobar":"Probar")+'</button>');
+  if(!e.ok&&e.n>=2&&!e.pista&&r.pista)h+='<button class="btn" data-pista="'+r.id+'">Ver una pista</button>';
+  h+='</div><div id="fb-'+r.id+'"></div>';
+  if(e.pista&&!e.ok)h+='<div class="pista">💡 '+r.pista+'</div>';
+  return h;
+}
+function PRUEBAS_DE(r){if(CASOS[r.id])return CASOS[r.id].map(c=>c[0]+" → "+describir(c[2]));if(typeof r.casos==="function")return r.casos().map(c=>c.desc);return [];}
+function cajaReq(r){
+  if(!r.req)return "";
+  let pr=[]; try{pr=PRUEBAS_DE(r)||[];}catch(x){pr=[];}
+  return '<div class="req"><b>✅ Para superar este reto</b><ul>'+r.req.map(x=>'<li>'+x+'</li>').join("")+'</ul>'+
+    (pr.length?'<details><summary>Ver las pruebas que se harán ('+pr.length+')</summary><ol>'+pr.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol></details>':'')+'</div>';
+}
+function lineasCodigo(ls){return (ls||[]).map(l=>'<span class="l'+(/^\s*\/\//.test(l)?" atenuada":"")+'">'+(colorTS(l)||" ")+'</span>').join("");}
+function htmlReto(r,o){
+  const e=estado(o,r.id), guardado=leerGuardado(r,e.ok?e.resp:e.ultima);
+  let h='<div class="reto'+(e.ok?" ok":"")+'" id="reto-'+r.id+'"><h3><span>'+(e.ok?"✔ ":"")+esc(r.t)+'</span><small>'+(e.n?e.n+" intento"+(e.n===1?"":"s"):"sin intentar")+'</small></h3>'+(r.texto?'<p>'+r.texto+'</p>':'')+cajaReq(r);
+  if(r.tipo==="huecos"){
+    const vals=guardado||[]; let k=0;
+    h+='<div class="codigo">'+r.lineas.map(l=>{
+      const p=l.split(H); let s=colorTS(p[0]);
+      for(let i=1;i<p.length;i++){const n=k++; s+='<input type="text" spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+r.id+'" data-n="'+n+'" class="'+(r.anchos&&r.anchos[n]?"ancho":"")+'" value="'+esc(vals[n]||"")+'" aria-label="Hueco '+(n+1)+'">'+colorTS(p[i]);}
+      return '<span class="l'+(/^\s*\/\//.test(l)?" atenuada":"")+'">'+(s||" ")+'</span>';
+    }).join("")+'</div>'+botones(r,e);
+  }else if(r.tipo==="editor"){
+    const f=FN[r.id];
+    h+='<div class="codigo">'+(r.antes?lineasCodigo(r.antes)+'<span class="l"> </span>':"")+
+      '<span class="l">'+colorTS(r.cab||f.cab)+'</span><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+r.id+'" aria-label="Cuerpo de '+esc(r.t)+'">'+esc(guardado||r.esq||"")+'</textarea>'+
+      '<span class="l">};</span></div>'+botones(r,e);
+  }else if(r.tipo==="texto"){
+    h+='<div class="codigo"><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+r.id+'" aria-label="'+esc(r.t)+'" style="min-height:'+(r.alto||160)+'px">'+esc(guardado||r.esq||"")+'</textarea>'+lineasCodigo(r.despues)+'</div>'+botones(r,e);
+  }else if(r.tipo==="test"){
+    const v=guardado||[];
+    h+=r.preguntas.map((q,i)=>'<fieldset class="preg"><legend>'+(i+1)+'. '+q[0]+'</legend>'+q[1].map((op,j)=>'<label><input type="radio" name="'+r.id+'-'+i+'" data-reto="'+r.id+'" data-n="'+i+'" value="'+j+'"'+(String(v[i])===String(j)?" checked":"")+'> '+op+'</label>').join("")+(e.ok?'<p class="explica">'+q[3]+'</p>':'')+'</fieldset>').join("")+botones(r,e);
+  }else if(r.tipo==="clasificar"){
+    const v=guardado||[];
+    h+='<table class="clasif">'+r.items.map((it,i)=>'<tr><td>'+it[0]+'</td><td><select data-reto="'+r.id+'" data-n="'+i+'" aria-label="Clasificación del elemento '+(i+1)+'"><option value="">—</option>'+r.opciones.map((op,j)=>'<option value="'+j+'"'+(String(v[i])===String(j)?" selected":"")+'>'+esc(op)+'</option>').join("")+'</select></td></tr>').join("")+'</table>'+botones(r,e);
+  }else if(r.tipo==="auto"){
+    const faltan=PREVIOS.filter(id=>!estado(o,id).ok);
+    h+='<p>'+(r.explica||"Se ejecutan las pruebas finales sobre el código que has escrito en todos los retos, sin ninguna parte de referencia.")+'</p>';
+    if(faltan.length)h+='<div class="fb neutro">Resuelve antes todos los retos anteriores. Pendientes: '+faltan.map(id=>esc(porId[id].t)).join(", ")+'.</div>';
+    h+=botones(r,e,'<button class="btn pri" data-probar="'+r.id+'"'+(faltan.length?" disabled":"")+'>Ejecutar las pruebas</button>');
+  }
+  return h+'</div>';
+}
+function pintar(){
+  const o=progreso(); pintarTabs(o); const c=$("contenido");
+  if(pestana==="libre"){
+    c.innerHTML='<p class="intro">Prueba aquí cualquier expresión. Tienes <code>document</code>, <code>localStorage</code> y <code>sessionStorage</code> (los simulados del laboratorio) y todas las funciones del laboratorio (las tuyas, si ya las has resuelto). Por ejemplo: <code>'+esc(LAB.ejemploLibre)+'</code>. No cuenta para el informe.</p>'+
+      '<div class="reto"><div class="codigo"><span class="l"><span class="k">&gt;</span> <input type="text" id="inLibre" class="ancho" style="width:80%" spellcheck="false" autocomplete="off" placeholder=\''+esc(LAB.ejemploLibre)+'\' aria-label="Expresión libre"></span></div>'+
+      '<div class="acc"><button class="btn pri" id="btnLibre">Ejecutar</button></div><div id="fbLibre"></div></div>';
+    return;
+  }
+  if(pestana==="informe"){pintarInforme(); return;}
+  const b=BLOQUES.find(x=>x.id===pestana);
+  if(b.partida){c.innerHTML='<p class="intro">'+b.intro+'</p>'+htmlPartida(o); return;}
+  if(LAB.necesita&&!listo(o)){c.innerHTML='<p class="intro">'+b.intro+'</p><div class="fb neutro">Antes de empezar, elige tu punto de partida en la pestaña <b>0. Punto de partida</b>.</div>'; return;}
+  let h='<p class="intro">'+b.intro+'</p>'+(typeof ayudaBloque==="function"?ayudaBloque(pestana,o):"");
+  if(b.nota!==false&&LAB.propias.length&&pestana!==BLOQUES.find(x=>!x.partida).id&&pestana!==LAB.bloqueFinal)h+='<p class="nota">Las funciones de otros bloques que aún no hayas resuelto se completan por dentro con una versión de referencia, para que puedas probar este bloque por separado. Las pruebas finales solo usan tu código.</p>';
+  h+=RETOS.filter(r=>r.b===b.id).map(r=>htmlReto(r,o)).join("");
+  c.innerHTML=h;
+}
+function leer(r){
+  if(r.tipo==="editor"||r.tipo==="texto")return document.querySelector('textarea[data-reto="'+r.id+'"]').value;
+  if(r.tipo==="auto")return null;
+  if(r.tipo==="test")return r.preguntas.map((q,i)=>{const s=document.querySelector('input[name="'+r.id+'-'+i+'"]:checked'); return s?s.value:"";});
+  if(r.tipo==="clasificar")return Array.from(document.querySelectorAll('select[data-reto="'+r.id+'"]')).sort((a,b)=>a.dataset.n-b.dataset.n).map(s=>s.value);
+  return Array.from(document.querySelectorAll('input[data-reto="'+r.id+'"]')).sort((a,b)=>a.dataset.n-b.dataset.n).map(i=>i.value.trim());
+}
+function chkSeleccion(r,v){
+  const lista=(r.tipo==="test"?r.preguntas:r.items).map((q,i)=>{
+    const ok=String(v[i])===String(r.tipo==="test"?q[2]:q[1]);
+    const elegido=v[i]===""?"sin responder":(r.tipo==="test"?q[1][+v[i]]:r.opciones[+v[i]]);
+    return {desc:r.tipo==="test"?(i+1)+". "+q[0].replace(/<[^>]+>/g,""):q[0].replace(/<[^>]+>/g,""),ok,obt:ok?"":(r.mostrarElegido===false?"":"has elegido: "+String(elegido).replace(/<[^>]+>/g,""))};
+  });
+  const ok=lista.every(x=>x.ok), n=lista.filter(x=>x.ok).length;
+  return {ok,html:(ok?"Correcto: todas las respuestas son correctas.":n+" de "+lista.length+" correctas. Revisa las marcadas con ✖.")+tablaCasos(lista)};
+}
+function probar(id){
+  const r=porId[id], v=leer(r), fb=$("fb-"+id), o=cargar();
+  if((r.tipo==="editor"||r.tipo==="texto")&&!v.replace(/\/\/.*$/gm,"").trim()){fb.innerHTML='<div class="fb neutro">Escribe el código antes de probar.</div>'; return;}
+  if(r.tipo==="huecos"&&v.some(x=>!x)){fb.innerHTML='<div class="fb neutro">Completa todos los huecos antes de probar.</div>'; return;}
+  if((r.tipo==="test"||r.tipo==="clasificar")&&v.some(x=>x==="")){fb.innerHTML='<div class="fb neutro">Responde todas las preguntas antes de comprobar.</div>'; return;}
+  let ok=false, html="", hl=[], resumenFin=null;
+  const sobre={}; if(v!==null&&(r.tipo==="editor"||r.tipo==="huecos"))sobre[id]=v;
+  const prog=r.tipo==="auto"?programa(o):programa(o,sobre);
+  if(r.tipo==="test"||r.tipo==="clasificar"){const c=(r.chk||(x=>chkSeleccion(r,x)))(v); ok=c.ok; html=c.html;}
+  else if(r.chk){ ALM=nuevoAlm(); ejecutar(PRE); const c=r.chk(v); ok=c.ok; html=c.html; hl=c.hl||[]; }
+  else{
+    const previo=r.previo?r.previo(v):"";
+    const res=correrCasos(prog,r.casos());
+    if(res.error)html=mensajeError(res.error);
+    else{
+      ok=res.lista.every(x=>x.ok)&&!previo;
+      const extra=r.extra?r.extra(res.lista,v):"";
+      html=(ok?"Correcto: supera todas las pruebas.":(previo?"<p>"+previo+"</p>":"Todavía no supera todas las pruebas.")+(extra?"<p>"+extra+"</p>":""))+tablaCasos(res.lista);
+      if(r.tipo==="auto"){const n=res.lista.filter(x=>x.ok).length; resumenFin=n+" de "+res.lista.length+" pruebas superadas"+(n<res.lista.length?": fallan «"+res.lista.filter(x=>!x.ok).map(x=>x.desc).join("», «")+"»":"");}
+    }
+  }
+  const textoResp=r.tipo==="auto"?(resumenFin||"Error al ejecutar el código"):(r.tipo==="editor"||r.tipo==="texto"?v:JSON.stringify(v));
+  const antes=estado(o,id).ok;
+  tocar(id,e=>{ if(!e.ok){e.n++; e.ultima=textoResp; if(ok){e.ok=true; e.resp=textoResp; e.t=ahora();}} });
+  /* la página queda funcionando con el código que se acaba de probar */
+  ALM=nuevoAlm(); const vivo=ejecutar(prog); if(!vivo.ok)ejecutar(PRE);
+  LOG=[]; pintarConsola(); pintarArbol(); pintarAlmacen(); resaltar(hl);
+  pintar();
+  if(antes&&!ok&&v!==null)restaurarEntrada(r,v);
+  const pie=!r.sinPagina&&(r.tipo==="editor"||r.tipo==="huecos"||r.tipo==="auto")?'<p style="margin-top:6px">La página de FestWeb se ha generado con este código: compruébalo a la izquierda.</p>':'';
+  $("fb-"+id).innerHTML='<div class="fb '+(ok?"ok":"ko")+'">'+html+pie+'</div>';
+}
+function restaurarEntrada(r,v){
+  if(r.tipo==="editor"||r.tipo==="texto")document.querySelector('textarea[data-reto="'+r.id+'"]').value=v;
+  else if(r.tipo==="test")v.forEach((x,i)=>{const e=document.querySelector('input[name="'+r.id+'-'+i+'"][value="'+x+'"]'); if(e)e.checked=true;});
+  else document.querySelectorAll('[data-reto="'+r.id+'"]').forEach(i=>{i.value=v[+i.dataset.n];});
+}
+function libre(){
+  const entrada=$("inLibre").value.trim(); if(!entrada)return;
+  upd(o=>{o.libre++;});
+  let v;
+  try{v=new (win().Function)("document","localStorage","sessionStorage",'"use strict";\n'+(typeof DATOS==="string"?DATOS:"")+libreria(cargar())+'return ('+sinTipos(entrada)+'\n);')(doc(),ALM.local,ALM.sesion);}
+  catch(e){resaltar([]); $("fbLibre").innerHTML='<div class="fb ko">'+mensajeError(e)+'</div>'; return;}
+  pintarArbol(); pintarAlmacen();
+  const lista=v&&typeof v==="object"&&typeof v.length==="number"&&typeof v.item==="function"?Array.from(v):(v&&v.nodeType===1?[v]:[]);
+  resaltar(lista);
+  $("fbLibre").innerHTML='<div class="fb neutro"><span class="res">→ '+esc(describir(v))+'</span></div>';
+}
+
+/* ================= Cadena de laboratorios ================= */
+const FORMATO="festweb-up05", PROY_KEY="dwec-festweb-up05";
+const NOMBRE_LAB=k=>"A"+k.slice(1,3)+"."+k.slice(3);
+function leerProyecto(){try{const s=localStorage.getItem(PROY_KEY); return s?JSON.parse(s):null;}catch(e){return null;}}
+function nombreJSON(a){const b=nombreBase(a); return b?"FestWeb_UP05_"+b+".json":null;}
+function validarProyecto(d,necesita){
+  if(!d||typeof d!=="object"||d.formato!==FORMATO)return "El archivo no es un archivo del proyecto de FestWeb de la UP05.";
+  const falta=necesita.filter(k=>!d[k]);
+  if(falta.length)return "El archivo no contiene los datos de la "+falta.map(NOMBRE_LAB).join(" ni de la ")+". Complétala antes, o parte de la versión del profesorado.";
+  return "";
+}
+function leerArchivo(file){return new Promise((res,rej)=>{const fr=new FileReader(); fr.onload=()=>{try{res(JSON.parse(fr.result));}catch(e){rej(new Error("El archivo no es un JSON válido."));}}; fr.onerror=()=>rej(new Error("No se ha podido leer el archivo.")); fr.readAsText(file);});}
+function bajar(blob,nombre){const url=URL.createObjectURL(blob), a=document.createElement("a"); a.href=url; a.download=nombre; document.body.appendChild(a); a.click(); setTimeout(()=>{document.body.removeChild(a); URL.revokeObjectURL(url);},500);}
+function parteProyecto(o){
+  const codigo={};
+  LAB.propias.forEach(id=>{const e=estado(o,id); if(e.ok)codigo[id]=e.resp;});
+  const parte={completo:RETOS.every(r=>estado(o,r.id).ok),codigo};
+  if(typeof parteExtra==="function")Object.assign(parte,parteExtra(o));
+  const res={}; res[LAB.parte]=parte; return res;
+}
+function exportarProyecto(){
+  const o=cargar(), f=nombreJSON(o.alumno); if(!f)return false;
+  const d=Object.assign({},o.proyecto||{},parteProyecto(o)); d.formato=FORMATO; d.version=1; d.alumno=o.alumno.trim(); d.generado=ahora(); d.ultimoLab=LAB.id;
+  bajar(new Blob([JSON.stringify(d,null,2)],{type:"application/json"}),f); return f;
+}
+function listo(o){return !LAB.necesita||(o.proyecto&&LAB.necesita.every(k=>o.proyecto[k]));}
+function resumenCadena(o){
+  const filas=LAB.cadena.map(id=>'<tr><td><code>'+FN[id].nombre+'()</code></td><td>'+NOMBRE_LAB(FN[id].lab)+'</td><td>'+origenFuncion(o,id)+'</td></tr>').join("");
+  return '<table class="res"><tr><th>Función</th><th>Actividad</th><th>Versión que se usa</th></tr>'+filas+'</table>';
+}
+function htmlPartida(o){
+  const ant=LAB.necesita.map(NOMBRE_LAB).join(" y la ");
+  if(listo(o)){
+    const inc=LAB.necesita.filter(k=>o.proyecto[k]&&!o.proyecto[k].completo&&!o.proyecto[k].profesorado);
+    return '<div class="panel-cadena"><h2>Punto de partida</h2><p>Trabajas con <b>'+esc(o.origen)+'</b>. Estas son las funciones de las actividades anteriores que utiliza este laboratorio:</p>'+resumenCadena(o)+
+      (inc.length?'<p class="nota" style="color:var(--ko)">La '+inc.map(NOMBRE_LAB).join(" y la ")+' no estaba terminada: las funciones que faltan se sustituyen por la versión de referencia.</p>':'')+
+      '<div class="acc"><button class="btn" data-act="p-cambiar">Cambiar el punto de partida</button> <button class="btn pri" data-act="p-empezar">Empezar</button></div></div>';
+  }
+  const p=leerProyecto(), hay=p&&LAB.necesita.every(k=>p[k]);
+  return '<div class="panel-cadena"><h2>Elige el punto de partida</h2><p>Este laboratorio utiliza el código que escribiste en la '+ant+'. Elige de dónde sale:</p><ol>'+
+    '<li><b>Desde este navegador.</b> '+(hay?'He encontrado tu trabajo'+(p.alumno?' ('+esc(p.alumno)+')':'')+'. <button class="btn pri" data-act="p-navegador">Usar mi código</button>':'<span class="nota">No hay ninguna '+ant+' guardada en este navegador.</span>')+'</li>'+
+    '<li><b>Desde el archivo del proyecto</b> que descargaste al terminar la actividad anterior (<code>FestWeb_UP05_….json</code>): <input type="file" id="pArchivo" accept=".json,application/json" aria-label="Archivo del proyecto"></li>'+
+    '<li><b>Versión del profesorado.</b> Si no hiciste la '+ant+' o has perdido el archivo: se usará la versión de referencia de sus funciones. Constará en tu informe. <button class="btn" data-act="p-defecto">Usar la versión del profesorado</button></li></ol><div id="fbPartida"></div></div>';
+}
+function fijarPartida(datos,origen){
+  upd(o=>{o.proyecto={}; Object.keys(datos).forEach(k=>{if(/^a\d{4}$/.test(k))o.proyecto[k]=datos[k];}); o.origen=origen; if(!o.alumno&&datos.alumno)o.alumno=datos.alumno;});
+  pintar(); prepararPagina();
+}
+function defecto(){const d={}; LAB.necesita.forEach(k=>d[k]={completo:true,codigo:{},profesorado:true}); return d;}
+function accionPartida(act){
+  if(act==="p-navegador"){fijarPartida(leerProyecto(),"tu código guardado en este navegador"); return true;}
+  if(act==="p-defecto"){fijarPartida(defecto(),"la versión del profesorado"); return true;}
+  if(act==="p-cambiar"){upd(o=>{o.proyecto=null; o.origen="";}); pintar(); return true;}
+  if(act==="p-empezar"){pestana=BLOQUES.find(b=>!b.partida).id; pintar(); prepararPagina(); return true;}
+  return false;
+}
+async function archivoPartida(t){
+  if(t.id!=="pArchivo"||!t.files[0])return;
+  try{const d=await leerArchivo(t.files[0]); const err=validarProyecto(d,LAB.necesita);
+    if(err){$("fbPartida").innerHTML='<div class="fb ko">'+esc(err)+'</div>'; return;}
+    fijarPartida(d,"el archivo "+t.files[0].name);
+  }catch(e){$("fbPartida").innerHTML='<div class="fb ko">'+esc(e.message)+'</div>';}
+}
+
+/* ================= Informe en PDF ================= */
+function nombrePDF(a){const b=nombreBase(a); return b?LAB.id+"_Laboratorio_"+b+".pdf":null;}
+function pintarInforme(){
+  const o=cargar(), f=nombrePDF(o.alumno), fj=nombreJSON(o.alumno);
+  const hechos=RETOS.filter(r=>estado(o,r.id).ok).length, intentos=RETOS.reduce((s,r)=>s+estado(o,r.id).n,0), pistas=RETOS.filter(r=>estado(o,r.id).pista).length;
+  let h='<div class="informe"><p class="intro">El informe recoge <b>qué has escrito en cada reto</b>, los intentos y las pistas usadas. Puedes descargarlo aunque no hayas terminado: los retos pendientes aparecerán como tales.</p>';
+  h+='<table class="res"><tr><th>Bloque</th><th>Resueltos</th><th>Intentos</th></tr>'+BLOQUES.filter(b=>!b.partida).map(b=>{
+    const rs=RETOS.filter(r=>r.b===b.id); return '<tr><td>'+b.titulo+'</td><td>'+rs.filter(r=>estado(o,r.id).ok).length+' de '+rs.length+'</td><td>'+rs.reduce((s,r)=>s+estado(o,r.id).n,0)+'</td></tr>';}).join("")+
+    '<tr><th>Total</th><th>'+hechos+' de '+RETOS.length+'</th><th>'+intentos+'</th></tr></table><p>Pistas utilizadas: <b>'+pistas+'</b>'+(LAB.necesita?' · Punto de partida: <b>'+esc(o.origen||"sin elegir")+'</b>':'')+'</p>';
+  h+='<label for="inAlumno">Nombre y apellidos</label><input type="text" id="inAlumno" value="'+esc(o.alumno)+'" autocomplete="name" placeholder="Nombre Apellido1 Apellido2">';
+  h+='<div class="nombre-pdf" id="nomPdf">'+esc(f||LAB.id+"_Laboratorio_Nombre_Apellido.pdf")+'</div>';
+  h+='<div class="acc"><button class="btn pri" id="btnPdf"'+(f?"":" disabled")+'>Descargar informe (PDF)</button> <button class="btn" id="btnReiniciar">Borrar mi progreso</button></div><div id="fbInf"></div>';
+  h+='<div class="panel-cadena" style="margin-top:14px"><h2>Archivo del proyecto</h2><p>Guarda tu código para '+(LAB.siguiente?'continuar en la <b>'+LAB.siguiente+'</b>':'conservar el trabajo de toda la unidad')+'. Si haces la siguiente actividad en este mismo navegador, no te hará falta: el laboratorio lo encontrará solo.</p>'+
+    '<div class="nombre-pdf" id="nomJson">'+esc(fj||"FestWeb_UP05_Nombre_Apellido.json")+'</div><div class="acc"><button class="btn" id="btnJson"'+(fj?"":" disabled")+'>Descargar el archivo del proyecto</button></div><div id="fbJson"></div></div></div>';
+  $("contenido").innerHTML=h;
+}
+function cp1252(s){
+  const map={"—":"\x97","–":"\x96","“":"\x93","”":"\x94","‘":"\x91","’":"\x92","•":"\x95","…":"\x85","€":"\x80","→":"->","✔":"[x]","«":"\xab","»":"\xbb"};
+  s=String(s).normalize("NFC"); let out="";
+  for(const ch of s){
+    const c=ch.codePointAt(0);
+    if(Object.prototype.hasOwnProperty.call(map,ch))out+=map[ch];
+    else if(c<32)out+=" ";
+    else if(c<127||(c>=160&&c<256))out+=ch;
+    else out+="?";
+  }
+  return out;
+}
+function pdfEsc(s){return s.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");}
+function envolver(texto,size,sangria,mono){
+  const max=Math.floor(495/((mono?0.6:0.53)*size))-(sangria||0);
+  if(mono){const t=cp1252(texto), l=[]; for(let i=0;i<Math.max(1,t.length);i+=max)l.push(t.slice(i,i+max)); return l;}
+  const pal=cp1252(texto).split(" "), l=[]; let act="";
+  pal.forEach(w=>{
+    while(w.length>max){if(act){l.push(act);act="";} l.push(w.slice(0,max)); w=w.slice(max);}
+    if((act+" "+w).trim().length>max){l.push(act);act=w;} else act=(act?act+" ":"")+w;
+  });
+  l.push(act); return l;
+}
+function construyePDF(lineas){
+  const pags=[[]]; let y=792; const M=50;
+  lineas.forEach(L=>{
+    const size=L.s||10, lh=size*1.45, sang=L.i||0, fuente=L.m?"F3":(L.b?"F2":"F1");
+    const partes=L.t===""?[""]:envolver(L.t,size,sang,L.m);
+    partes.forEach(txt=>{
+      if(y-lh<M){pags.push([]); y=792;}
+      y-=lh;
+      pags[pags.length-1].push("BT /"+fuente+" "+size+" Tf "+(M+sang*size*0.53).toFixed(1)+" "+y.toFixed(1)+" Td ("+pdfEsc(txt)+") Tj ET");
+    });
+  });
+  const n=pags.length, total=5+n*2;
+  const lista=[null,"<< /Type /Catalog /Pages 2 0 R >>",null,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>"];
+  const kids=[];
+  pags.forEach((p,i)=>{
+    const idc=6+i*2, idp=7+i*2, cont=p.join("\n");
+    lista[idc]="<< /Length "+cont.length+" >>\nstream\n"+cont+"\nendstream";
+    lista[idp]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents "+idc+" 0 R >>";
+    kids.push(idp+" 0 R");
+  });
+  lista[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+n+" >>";
+  let pdf="%PDF-1.4\n"; const offs=[];
+  for(let k=1;k<=total;k++){offs[k]=pdf.length; pdf+=k+" 0 obj\n"+lista[k]+"\nendobj\n";}
+  const xref=pdf.length;
+  pdf+="xref\n0 "+(total+1)+"\n0000000000 65535 f \n";
+  for(let q=1;q<=total;q++)pdf+=("0000000000"+offs[q]).slice(-10)+" 00000 n \n";
+  pdf+="trailer\n<< /Size "+(total+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+  const bytes=new Uint8Array(pdf.length);
+  for(let b=0;b<pdf.length;b++)bytes[b]=pdf.charCodeAt(b)&255;
+  return bytes;
+}
+function hash(s){let h=2166136261; for(let i=0;i<s.length;i++){h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return ("00000000"+(h>>>0).toString(16)).slice(-8).toUpperCase();}
+
+function informe(o){
+  const L=[], canon=[];
+  const t=(x,s,b,i,m)=>{L.push({t:x,s:s,b:b,i:i,m:m}); canon.push(x);};
+  const hechos=RETOS.filter(r=>estado(o,r.id).ok).length, intentos=RETOS.reduce((s,r)=>s+estado(o,r.id).n,0), pistas=RETOS.filter(r=>estado(o,r.id).pista).length;
+  t(LAB.id+" · "+LAB.titulo+" · "+LAB.subtitulo,14,true);
+  t("Desarrollo Web en Entorno Cliente · UP05",10); t("");
+  t("Alumno/a: "+o.alumno.trim(),11,true);
+  t("Fecha del informe: "+ahora(),10);
+  if(LAB.necesita)t("Punto de partida: "+(o.origen||"sin elegir"),10);
+  t("Retos resueltos: "+hechos+" de "+RETOS.length+"   ·   Intentos totales: "+intentos+"   ·   Pistas usadas: "+pistas+"   ·   Pruebas en consola libre: "+o.libre,10);
+  t("");
+  if(LAB.necesita&&LAB.cadena.length){t("Funciones de actividades anteriores",11,true); LAB.cadena.forEach(id=>t(FN[id].nombre+"(): "+origenFuncion(o,id),9,false,1)); t("");}
+  BLOQUES.filter(b=>!b.partida).forEach(b=>{
+    const rs=RETOS.filter(r=>r.b===b.id);
+    t(b.titulo+" ("+rs.filter(r=>estado(o,r.id).ok).length+"/"+rs.length+")",11,true);
+    rs.forEach(r=>{
+      const e=estado(o,r.id);
+      t((e.ok?"[x] ":"[ ] ")+r.t+" — "+(e.ok?"resuelto":"pendiente")+", "+e.n+" intento"+(e.n===1?"":"s")+(e.pista?", con pista":""),10,false,1);
+      const resp=e.ok?e.resp:e.ultima;
+      if(!resp){t("(sin respuesta)",9,false,4,true); return;}
+      if(!e.ok)t("último intento:",9,false,4);
+      if(r.tipo==="huecos"){let a=[]; try{a=JSON.parse(resp);}catch(x){} a.forEach((v,k)=>t("hueco "+(k+1)+": "+v,9,false,4,true));}
+      else if(r.tipo==="test"){let a=[]; try{a=JSON.parse(resp);}catch(x){} a.forEach((v,k)=>t((k+1)+". "+(v===""?"sin responder":r.preguntas[k][1][+v]).replace(/<[^>]+>/g,""),9,false,4));}
+      else if(r.tipo==="clasificar"){let a=[]; try{a=JSON.parse(resp);}catch(x){} a.forEach((v,k)=>t(r.items[k][0].replace(/<[^>]+>/g,"")+" -> "+(v===""?"sin responder":r.opciones[+v]),9,false,4));}
+      else if(r.tipo==="editor"||r.tipo==="texto")resp.split("\n").forEach(l=>t(l||" ",9,false,4,true));
+      else t(resp,9,false,4);
+    });
+    t("");
+  });
+  t("Código de comprobación: "+hash(canon.join("|")),9,true);
+  return L;
+}
+function descargar(){
+  const o=cargar(), f=nombrePDF(o.alumno); if(!f)return;
+  bajar(new Blob([construyePDF(informe(o))],{type:"application/pdf"}),f);
+  $("fbInf").innerHTML='<div class="fb ok">Informe descargado como <code>'+esc(f)+'</code>. Súbelo a Aules.</div>';
+}
+
+/* ================= Eventos ================= */
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("button"); if(!b)return;
+  if(b.dataset.tab){pestana=b.dataset.tab; pintar(); if(pestana!=="libre"&&pestana!=="informe"&&!(BLOQUES.find(x=>x.id===pestana)||{}).partida)prepararPagina(); return;}
+  if(b.dataset.act&&accionPartida(b.dataset.act))return;
+  if(b.dataset.probar){probar(b.dataset.probar); return;}
+  if(b.dataset.pista){const id=b.dataset.pista, r=porId[id], v=leer(r);
+    tocar(id,e=>{e.pista=true;}); pintar(); if(v)restaurarEntrada(r,v); return;}
+  if(b.id==="btnLibre"){libre(); return;}
+  if(b.id==="btnPdf"){descargar(); return;}
+  if(b.id==="btnJson"){const f=exportarProyecto(); if(f)$("fbJson").innerHTML='<div class="fb ok">Descargado como <code>'+esc(f)+'</code>. Guárdalo junto a tu proyecto.</div>'; return;}
+  if(b.id==="btnLimpiar"){resaltar([]); return;}
+  if(b.id==="btnConsola"){ev.preventDefault(); LOG=[]; pintarConsola(); return;}
+  if(b.id==="btnRestaurar"){prepararPagina(); return;}
+  if(b.id==="btnAlmacen"){ev.preventDefault(); ALM.local.clear(); ALM.sesion.clear(); pintarAlmacen(); return;}
+  if(b.id==="btnRecargar"){ev.preventDefault(); CODIGO_ACTUAL=CODIGO_ACTUAL||PRE; const r=ejecutar(ULTIMO_PROGRAMA()); if(!r.ok)registrar("error",[r.err.name+": "+r.err.message]); return;}
+  if(b.id==="btnReiniciar"){
+    if(b.dataset.seguro){const o=cargar(); guardar({alumno:o.alumno,retos:{},libre:0,proyecto:o.proyecto,origen:o.origen}); pintar();}
+    else{b.dataset.seguro="1"; b.textContent="Pulsa otra vez para confirmar";}
+  }
+});
+/* programa con el que está funcionando la página ahora mismo (para «Recargar la página») */
+function ULTIMO_PROGRAMA(){
+  const o=cargar(), sobre={};
+  if(!(pestana===LAB.bloqueFinal&&PREVIOS.every(id=>estado(o,id).ok)))
+    idsBloque(pestana).forEach(id=>{const r=porId[id], e=estado(o,id), v=leerGuardado(r,e.ok?e.resp:e.ultima); if(v&&(r.tipo==="editor"||r.tipo==="huecos"))sobre[id]=v;});
+  return programa(o,sobre);
+}
+document.addEventListener("keydown",ev=>{
+  const t=ev.target;
+  if(t.tagName==="TEXTAREA"&&ev.key==="Tab"){ev.preventDefault(); const s=t.selectionStart; t.value=t.value.slice(0,s)+"  "+t.value.slice(t.selectionEnd); t.selectionStart=t.selectionEnd=s+2; return;}
+  if(ev.key!=="Enter")return;
+  if(t.tagName==="TEXTAREA"){ if(ev.ctrlKey||ev.metaKey){ev.preventDefault(); probar(t.dataset.reto);} return; }
+  if(t.tagName==="INPUT"&&t.type==="text"&&t.dataset&&t.dataset.reto){ev.preventDefault(); probar(t.dataset.reto);}
+  else if(t.id==="inLibre"){ev.preventDefault(); libre();}
+});
+document.addEventListener("input",ev=>{
+  if(ev.target.id!=="inAlumno")return;
+  const v=ev.target.value; upd(o=>{o.alumno=v;});
+  const f=nombrePDF(v), fj=nombreJSON(v);
+  $("nomPdf").textContent=f||LAB.id+"_Laboratorio_Nombre_Apellido.pdf"; $("btnPdf").disabled=!f;
+  $("nomJson").textContent=fj||"FestWeb_UP05_Nombre_Apellido.json"; $("btnJson").disabled=!fj;
+});
+document.addEventListener("change",ev=>{ if(ev.target.id==="pArchivo")archivoPartida(ev.target); });
+$("arbol").addEventListener("mouseover",ev=>{const n=ev.target.closest(".n"); if(n)resaltar([nodos[+n.dataset.i]],true);});
+$("arbol").addEventListener("mouseleave",()=>resaltar([],true));
+window.addEventListener("resize",ajustar);
+/* ================= A05.01 · Utilidades de formato ================= */
+const LAB={id:"A05.01",parte:"a0501",titulo:"Laboratorio de funciones",subtitulo:"Utilidades de formato",KEY:"dwec-a0501-lab-v1",
+  propias:["ff","fp","cd","td","ge"],cadena:[],bloqueFinal:"integracion",siguiente:"A05.02",ejemploLibre:'formatearFecha("2027-12-25")'};
 const DATOS=[
 'const eventos = [',
 '  { id: 1, nombre: "Festival Mediterránea", categoria: "Música", localidad: "Gandia, Valencia", fecha: "2027-08-14", imagen: "/imagenes/mediterranea.svg", textoAlternativo: "Escenario del Festival Mediterránea", destacado: true, precioEntrada: 35, aforoTotal: 5000, entradasVendidas: 3200 },',
@@ -806,23 +1471,7 @@ const APP=[
 '  campoNombre.focus();',
 '});',''].join("\n");
 
-const H="\u0000";
-/* funciones del módulo formato.ts: cabecera mostrada y cabecera ejecutable */
-const FUNCS=[
- {id:"ff",nombre:"formatearFecha",cab:"export const formatearFecha = (fecha: string): string => {",js:"const formatearFecha = (fecha) => {"},
- {id:"fp",nombre:"formatearPrecio",cab:"export const formatearPrecio = (precio: number): string => {",js:"const formatearPrecio = (precio) => {"},
- {id:"cd",nombre:"calcularDisponibles",cab:"export const calcularDisponibles = (evento: IEvento): number => {",js:"const calcularDisponibles = (evento) => {"},
- {id:"td",nombre:"textoDisponibilidad",cab:"export const textoDisponibilidad = (evento: IEvento): string => {",js:"const textoDisponibilidad = (evento) => {"},
- {id:"ge",nombre:"generarEtiqueta",cab:"export const generarEtiqueta = (evento: IEvento, opciones: OpcionesEtiqueta = {}): string => {",js:"const generarEtiqueta = (evento, opciones = {}) => {"}
-];
-const REF={
-  ff:'if (fecha === "") {\n  return "Fecha por confirmar";\n}\n\nreturn fecha.split("-").reverse().join("/");',
-  fp:'if (precio === 0) {\n  return "Gratuito";\n}\n\nreturn `${precio.toFixed(2).replace(".", ",")} €`;',
-  cd:'return Math.max(0, evento.aforoTotal - evento.entradasVendidas);',
-  td:'const disponibles = calcularDisponibles(evento);\n\nif (disponibles === 0) {\n  return "Agotado";\n}\n\nif (disponibles < 50) {\n  return `¡Últimas ${disponibles} entradas!`;\n}\n\nreturn `${disponibles} entradas disponibles`;',
-  ge:'const mostrarLocalidad = opciones.mostrarLocalidad ?? false;\nconst mostrarPrecio = opciones.mostrarPrecio ?? true;\nconst separador = opciones.separador ?? " · ";\n\nconst partes: string[] = [evento.nombre, formatearFecha(evento.fecha)];\n\nif (mostrarLocalidad) {\n  partes.push(evento.localidad);\n}\n\nif (mostrarPrecio) {\n  partes.push(formatearPrecio(evento.precioEntrada));\n}\n\nreturn partes.join(separador);',
-  tar:['formatearFecha(evento.fecha)','formatearPrecio(evento.precioEntrada)','textoDisponibilidad(evento)','calcularDisponibles(evento) === 0','generarEtiqueta(eventoSeleccionado, { mostrarLocalidad: true })']
-};
+const REF_TAR=['formatearFecha(evento.fecha)','formatearPrecio(evento.precioEntrada)','textoDisponibilidad(evento)','calcularDisponibles(evento) === 0','generarEtiqueta(eventoSeleccionado, { mostrarLocalidad: true })'];
 const ESQ={
   ff:'// Si la fecha está vacía, devuelve "Fecha por confirmar".\n\n// Separa la fecha por "-", invierte sus partes y únelas con "/".\n',
   fp:'// Si el precio es 0, devuelve "Gratuito".\n\n// Dos decimales, coma decimal y " €" al final.\n',
@@ -830,7 +1479,6 @@ const ESQ={
   td:'// Obtén las entradas disponibles con calcularDisponibles().\n\n// 0 → "Agotado" (retorno anticipado).\n\n// Menos de 50 → "¡Últimas N entradas!".\n\n// En otro caso → "N entradas disponibles".\n',
   ge:'// Valores predeterminados de las opciones, con ??.\n\n// La etiqueta siempre empieza por el nombre y la fecha formateada.\n\n// Añade la localidad y el precio según las opciones.\n\n// Une las partes con el separador.\n'
 };
-const SEL_VAR=[];
 const LINEAS_TAR=[
  'function crearTarjetaEvento(evento: IEvento): HTMLElement {',
  '  // … tarjeta, imagen, contenido y botón como en la A04.04 …',
@@ -858,55 +1506,12 @@ const LINEAS_TAR=[
  '}'
 ];
 
-/* quita las anotaciones de TypeScript más habituales */
-function sinTipos(c){
-  return String(c)
-    .replace(/<HTML\w*Element>/g,"")
-    .replace(/\b(const|let)\s+(\w+|\[[^\]]*\]|\{[^}]*\})\s*:\s*[\w.<>\[\]| ]+?(?=\s*=)/g,"$1 $2")
-    .replace(/\(\s*(\w+)\s*:\s*(?:IEvento|string|number|boolean)\s*\)\s*=>/g,"($1) =>")
-    .replace(/\(\s*(\w+)\s*:\s*(?:IEvento|string|number|boolean)\s*,\s*(\w+)\s*:\s*(?:IEvento|string|number|boolean)\s*\)\s*=>/g,"($1, $2) =>")
-    .replace(/\)\s*:\s*(void|boolean|string|number|IEvento)\s*=>/g,") =>")
-    .replace(/\s+as\s+(?:const|string|number|boolean|IEvento)\b/g,"")
-    .replace(/([\w)\]])!(?=[.;,)\s])/g,"$1");
-}
-function leerGuardado(r,s){ if(!s)return null; if(r.tipo==="editor")return s; try{const a=JSON.parse(s); return Array.isArray(a)?a:null;}catch(x){return null;} }
-/* valor de cada reto: el indicado, el resuelto por el alumno o, si no, el de referencia */
-function valorDe(o,id,sobre){
-  if(sobre&&sobre[id]!==undefined)return sobre[id];
-  const r=porId[id], e=estado(o,id), v=e.ok?leerGuardado(r,e.resp):null;
-  return v||REF[id];
-}
-function libreria(o,sobre){
-  return FUNCS.map(f=>f.js+"\n"+sinTipos(valorDe(o,f.id,sobre))+"\n};\n").join("");
-}
-function programa(o,sobre){
-  const t=valorDe(o,"tar",sobre).map(sinTipos);
-  return DATOS+libreria(o,sobre)+APP.replace(/@(\d)@/g,(m,k)=>t[+k]);
-}
-const PRE=DATOS+FUNCS.map(f=>f.js+"\n"+sinTipos(REF[f.id])+"\n};\n").join("")+APP.replace(/@(\d)@/g,(m,k)=>REF.tar[+k]);
-function ejecutar(codigo){
-  reiniciar(); LOG=[];
-  try{ new (win().Function)("console",'"use strict";\n'+codigo)(consolaFalsa); return {ok:true}; }
-  catch(e){ return {ok:false,err:e}; }
-  finally{ ajustar(); pintarArbol(); }
-}
-function mensajeError(e){
-  const n=e&&e.name||"Error", m=e&&e.message||String(e);
-  let ayuda="";
-  if(n==="ReferenceError")ayuda=" Estás usando un nombre que no existe: revisa los nombres de las variables y de los parámetros.";
-  else if(n==="SyntaxError")ayuda=" Revisa comillas, paréntesis y llaves. Recuerda que solo debes escribir el cuerpo de la función.";
-  else if(n==="TypeError")ayuda=" Estás usando una propiedad o un método sobre un valor que no lo tiene.";
-  return "<b>"+esc(n)+":</b> "+esc(m)+"."+ayuda;
-}
-
-/* ================= Pruebas de las funciones ================= */
 const EV={
   med:{id:1,nombre:"Festival Mediterránea",categoria:"Música",localidad:"Gandia, Valencia",fecha:"2027-08-14",precioEntrada:35,aforoTotal:5000,entradasVendidas:3200},
   medusa:{id:2,nombre:"Medusa Festival",categoria:"Música electrónica",localidad:"Cullera, Valencia",fecha:"2027-08-16",precioEntrada:49.9,aforoTotal:12000,entradasVendidas:11970},
   nits:{id:3,nombre:"Nits al Castell",categoria:"Teatro",localidad:"Xàtiva, Valencia",fecha:"2027-08-21",precioEntrada:0,aforoTotal:400,entradasVendidas:400}
 };
 const ev=(base,cambios)=>Object.assign({},EV[base]||base,cambios||{});
-const nb=s=>typeof s==="string"?s.replace(/ | /g," "):s;
 /* cada caso: [descripción de la llamada, función que llama, valor esperado] */
 const CASOS={
   ff:[
@@ -945,23 +1550,6 @@ const CASOS={
     ['generarEtiqueta(nits), sin opciones: precio sí (gratuito)',F=>F.generarEtiqueta(ev("nits")),"Nits al Castell · 21/08/2027 · Gratuito"]
   ]
 };
-function cargarFunciones(o,id,v){
-  const sobre={}; sobre[id]=v;
-  const codigo=libreria(o,sobre)+"return { "+FUNCS.map(f=>f.nombre).join(", ")+" };";
-  return new (win().Function)('"use strict";\n'+codigo)();
-}
-function probarFuncion(id,v){
-  const o=cargar(); let F;
-  try{ F=cargarFunciones(o,id,v); }catch(e){ return {ok:false,html:mensajeError(e),lista:null}; }
-  const lista=CASOS[id].map(([desc,llamar,esp])=>{
-    let obt, err=null;
-    try{ obt=llamar(F); }catch(e){ err=e; }
-    const ok=!err&&typeof obt===typeof esp&&nb(obt)===esp;
-    return {desc:desc+" → "+describir(esp),ok,obt:err?(err.name+": "+err.message):describir(obt),valor:obt,err};
-  });
-  return {ok:lista.every(x=>x.ok),lista};
-}
-/* mensajes para los errores típicos */
 const AYUDA={
   ff(l){
     const o=l.map(x=>x.valor);
@@ -1005,54 +1593,7 @@ const AYUDA={
     return "";
   }
 };
-function chkFuncion(id){
-  return function(v){
-    const r=probarFuncion(id,v);
-    if(!r.lista)return {ok:false,html:r.html};
-    const extra=r.ok?"":AYUDA[id](r.lista);
-    return {ok:r.ok,html:(r.ok?"Correcto: devuelve el resultado esperado en todas las llamadas.":"Todavía no devuelve el resultado esperado en todas las llamadas.")+(extra?"<p>"+extra+"</p>":"")+tablaCasos(r.lista)};
-  };
-}
-
-/* ================= Acciones sobre la página ================= */
-function fechaLocal(desp){const d=new Date(); d.setDate(d.getDate()+desp); return d.toLocaleDateString("sv-SE");}
-const aDMA=f=>f.split("-").reverse().join("/");
-const campo=id=>doc().querySelector("#"+id);
-function rellenar(dat){
-  const c=Object.assign({nombre:"",categoria:"",localidad:"",fecha:"",precio:"0",aforo:"",destacado:false},dat);
-  ["nombre","localidad","fecha","precio","aforo"].forEach(k=>{campo(k).value=c[k];});
-  campo("categoria").value=c.categoria; campo("destacado").checked=!!c.destacado;
-}
-function enviar(){ENV.n=0; ENV.cancelado=null; ENV.recarga=false; ENV.reportado=0; doc().querySelector("#formulario-evento").requestSubmit();}
-const tarjetas=()=>Array.from(doc().querySelectorAll("#catalogo .evento"));
-const txt=(t,s)=>{const e=t&&t.querySelector(s); return e?nb(e.textContent):"—";};
-function resumenTarjeta(t){
-  if(!t)return "(ninguna)";
-  return "«"+txt(t,".evento__titulo")+"» · "+txt(t,".evento__fecha")+" · "+txt(t,".evento__precio")+" · "+txt(t,".evento__disponibilidad")+(t.classList.contains("agotado")?" · .agotado":"");
-}
-function pulsar(t){ const e=t.querySelector(".evento__titulo")||t; e.dispatchEvent(new (win().MouseEvent)("click",{bubbles:true})); }
-const mensajeTxt=()=>nb(doc().querySelector("#mensaje-interaccion").textContent);
 const ALTA={nombre:"Feria de Cullera",categoria:"Música",localidad:"Cullera",fecha:fechaLocal(30),precio:"0",aforo:"100"};
-
-function correrCasos(codigo,casos){
-  const lista=[];
-  enPruebas=true;
-  try{
-    for(const c of casos){
-      const r=ejecutar(codigo);
-      if(!r.ok)return {error:r.err};
-      LOG=[];
-      try{ c.hacer(); }catch(e){ return {error:e}; }
-      const errs=erroresLog(LOG);
-      const v=errs.length?{ok:false,obt:"Error: "+errs[0]}:c.ver();
-      lista.push({desc:c.desc,ok:v.ok,obt:v.obt});
-    }
-  }finally{ enPruebas=false; }
-  return {lista};
-}
-function tablaCasos(lista){
-  return '<table class="casos">'+lista.map(x=>'<tr><td class="'+(x.ok?"bien":"mal")+'">'+(x.ok?"✔":"✖")+'</td><td>'+esc(x.desc)+(x.ok||!x.obt?"":'<span class="obt">obtenido: '+esc(x.obt)+'</span>')+'</td></tr>').join("")+'</table>';
-}
 const CASOS_TARJETA=[
   {desc:"Festival Mediterránea: 14/08/2027 · 35,00 € · 1800 entradas disponibles",hacer:()=>{},
    ver:()=>{const t=tarjetas()[0]; return {ok:txt(t,".evento__fecha")==="14/08/2027"&&txt(t,".evento__precio")==="35,00 €"&&txt(t,".evento__disponibilidad")==="1800 entradas disponibles",obt:resumenTarjeta(t)};}},
@@ -1069,7 +1610,6 @@ const CASO_ALTA={desc:"Alta de un evento gratuito con aforo 100: la tarjeta nuev
   hacer:()=>{rellenar(ALTA); enviar();},
   ver:()=>{const ts=tarjetas(), t=ts[ts.length-1]; return {ok:ts.length===4&&txt(t,".evento__fecha")===aDMA(ALTA.fecha)&&txt(t,".evento__precio")==="Gratuito"&&txt(t,".evento__disponibilidad")==="100 entradas disponibles",obt:ts.length===4?resumenTarjeta(t):ts.length+" tarjetas"};}};
 
-/* ================= Retos ================= */
 const BLOQUES=[
  {id:"fechas",titulo:"1. Fechas",intro:"Escribe el cuerpo de <code>formatearFecha()</code>. Se comprueba llamándola con varias fechas; después, las tarjetas se generan con tu función. (Paso 7.)"},
  {id:"precios",titulo:"2. Precios",intro:"Escribe el cuerpo de <code>formatearPrecio()</code>: dos decimales, coma decimal y el símbolo del euro, o «Gratuito». (Paso 8.)"},
@@ -1078,23 +1618,23 @@ const BLOQUES=[
  {id:"integracion",titulo:"5. Integración",intro:"Utiliza las funciones en la tarjeta y en el mensaje de selección, y ejecuta las pruebas del paso 13 sobre <b>tu</b> código completo. (Pasos 11 a 13.)"}
 ];
 const RETOS=[
- {id:"ff",req:["Convierte <code>\"AAAA-MM-DD\"</code> en <code>\"dd/mm/aaaa\"</code>, con los ceros: <code>\"2027-01-05\"</code> → <code>\"05/01/2027\"</code>.", "Si recibe una cadena vacía, devuelve <code>\"Fecha por confirmar\"</code>.", "Devuelve siempre un <code>string</code>."],b:"fechas",tipo:"editor",t:"formatearFecha()",cab:FUNCS[0].cab,pie:["};"],
+ {id:"ff",req:["Convierte <code>\"AAAA-MM-DD\"</code> en <code>\"dd/mm/aaaa\"</code>, con los ceros: <code>\"2027-01-05\"</code> → <code>\"05/01/2027\"</code>.", "Si recibe una cadena vacía, devuelve <code>\"Fecha por confirmar\"</code>.", "Devuelve siempre un <code>string</code>."],b:"fechas",tipo:"editor",t:"formatearFecha()",esq:ESQ.ff,
   pista:"<code>fecha.split(\"-\")</code> devuelve <code>[\"2027\", \"08\", \"14\"]</code>. Los arrays tienen un método que invierte el orden de sus elementos y otro que los une en una cadena con el separador indicado.",
   chk:chkFuncion("ff")},
- {id:"fp",req:["Dos decimales, <b>coma</b> decimal, un espacio y el símbolo €: <code>35</code> → <code>\"35,00 €\"</code>.", "Si el precio es <code>0</code>, devuelve <code>\"Gratuito\"</code>.", "Devuelve siempre un <code>string</code>."],b:"precios",tipo:"editor",t:"formatearPrecio()",cab:FUNCS[1].cab,pie:["};"],
+ {id:"fp",req:["Dos decimales, <b>coma</b> decimal, un espacio y el símbolo €: <code>35</code> → <code>\"35,00 €\"</code>.", "Si el precio es <code>0</code>, devuelve <code>\"Gratuito\"</code>.", "Devuelve siempre un <code>string</code>."],b:"precios",tipo:"editor",t:"formatearPrecio()",esq:ESQ.fp,
   pista:"<code>precio.toFixed(2)</code> devuelve <code>\"35.00\"</code>. Cambia el punto por una coma con <code>replace()</code> y añade <code>\" €\"</code> con una plantilla de texto.",
   chk:chkFuncion("fp")},
- {id:"cd",req:["Devuelve <code>aforoTotal − entradasVendidas</code>.", "Nunca devuelve un número negativo: si hay más vendidas que aforo, devuelve <code>0</code>.", "Devuelve un <code>number</code>."],b:"disponibilidad",tipo:"editor",t:"calcularDisponibles()",cab:FUNCS[2].cab,pie:["};"],
+ {id:"cd",req:["Devuelve <code>aforoTotal − entradasVendidas</code>.", "Nunca devuelve un número negativo: si hay más vendidas que aforo, devuelve <code>0</code>.", "Devuelve un <code>number</code>."],b:"disponibilidad",tipo:"editor",t:"calcularDisponibles()",esq:ESQ.cd,
   pista:"Resta <code>evento.entradasVendidas</code> a <code>evento.aforoTotal</code>. <code>Math.max(0, resultado)</code> evita los valores negativos.",
   chk:chkFuncion("cd")},
- {id:"td",req:["Obtén las entradas con <code>calcularDisponibles(evento)</code>.", "0 → <code>\"Agotado\"</code>.", "De 1 a 49 → <code>\"¡Últimas N entradas!\"</code>, con los dos signos de exclamación.", "50 o más → <code>\"N entradas disponibles\"</code>."],b:"disponibilidad",tipo:"editor",t:"textoDisponibilidad()",cab:FUNCS[3].cab,pie:["};"],
+ {id:"td",req:["Obtén las entradas con <code>calcularDisponibles(evento)</code>.", "0 → <code>\"Agotado\"</code>.", "De 1 a 49 → <code>\"¡Últimas N entradas!\"</code>, con los dos signos de exclamación.", "50 o más → <code>\"N entradas disponibles\"</code>."],b:"disponibilidad",tipo:"editor",t:"textoDisponibilidad()",esq:ESQ.td,
   pista:"Guarda en una constante el resultado de <code>calcularDisponibles(evento)</code>. Después, tres casos: <code>=== 0</code>, <code>&lt; 50</code> y el resto. Cada uno termina con su propio <code>return</code>.",
   chk:chkFuncion("td")},
- {id:"ge",req:["Siempre empieza por el nombre y la fecha formateada con <code>formatearFecha()</code>.", "Valores por defecto: <code>mostrarLocalidad</code> <code>false</code>, <code>mostrarPrecio</code> <code>true</code> y <code>separador</code> <code>\" · \"</code>.", "Orden de las partes: nombre, fecha, localidad y precio (con <code>formatearPrecio()</code>).", "Usa <code>??</code> para los valores por defecto: con <code>||</code>, <code>mostrarPrecio: false</code> no funcionaría."],b:"etiqueta",tipo:"editor",t:"generarEtiqueta()",cab:FUNCS[4].cab,pie:["};"],
+ {id:"ge",req:["Siempre empieza por el nombre y la fecha formateada con <code>formatearFecha()</code>.", "Valores por defecto: <code>mostrarLocalidad</code> <code>false</code>, <code>mostrarPrecio</code> <code>true</code> y <code>separador</code> <code>\" · \"</code>.", "Orden de las partes: nombre, fecha, localidad y precio (con <code>formatearPrecio()</code>).", "Usa <code>??</code> para los valores por defecto: con <code>||</code>, <code>mostrarPrecio: false</code> no funcionaría."],b:"etiqueta",tipo:"editor",t:"generarEtiqueta()",esq:ESQ.ge,
   antes:["export interface OpcionesEtiqueta {","  mostrarLocalidad?: boolean;   // si no se indica: false","  mostrarPrecio?: boolean;      // si no se indica: true","  separador?: string;           // si no se indica: \" · \"","}"],
   pista:"Crea un array <code>partes</code> con el nombre y <code>formatearFecha(evento.fecha)</code>. Añade con <code>push()</code> la localidad y el precio formateado si corresponde, y termina con <code>partes.join(separador)</code>. Para los valores predeterminados: <code>opciones.mostrarPrecio ?? true</code>.",
   chk:chkFuncion("ge")},
- {id:"tar",req:["La fecha se muestra con <code>formatearFecha(evento.fecha)</code>.", "El precio, con <code>formatearPrecio(evento.precioEntrada)</code>.", "La disponibilidad, con <code>textoDisponibilidad(evento)</code>.", "La tarjeta recibe la clase <code>agotado</code> solo cuando no quedan entradas.", "Al seleccionar una tarjeta, el mensaje es su etiqueta <b>con la localidad</b>."],b:"integracion",tipo:"huecos",t:"Utilizar las funciones en la tarjeta",lineas:LINEAS_TAR,anchos:[1,1,1,1,1],
+ {id:"tar",req:["La fecha se muestra con <code>formatearFecha(evento.fecha)</code>.", "El precio, con <code>formatearPrecio(evento.precioEntrada)</code>.", "La disponibilidad, con <code>textoDisponibilidad(evento)</code>.", "La tarjeta recibe la clase <code>agotado</code> solo cuando no quedan entradas.", "Al seleccionar una tarjeta, el mensaje es su etiqueta <b>con la localidad</b>."],b:"integracion",tipo:"huecos",t:"Utilizar las funciones en la tarjeta",lineas:LINEAS_TAR,anchos:[1,1,1,1,1],ref:REF_TAR,
   pista:"Cada hueco es una llamada a una de las funciones de <code>formato.ts</code> con el dato adecuado: <code>evento.fecha</code>, <code>evento.precioEntrada</code> o el propio <code>evento</code>. La tarjeta está agotada cuando <code>calcularDisponibles(evento)</code> vale 0.",
   casos:()=>CASOS_TARJETA,
   extra(lista,v){
@@ -1107,24 +1647,6 @@ const RETOS=[
   pista:"Revisa qué prueba falla y vuelve al bloque correspondiente.",
   casos:()=>CASOS_TARJETA.concat([CASO_ALTA])}
 ];
-const porId=Object.fromEntries(RETOS.map(r=>[r.id,r]));
-const PREVIOS=RETOS.filter(r=>r.id!=="fin").map(r=>r.id);
-
-/* ================= Página según el bloque ================= */
-let pestana="fechas";
-function idsBloque(b){return RETOS.filter(r=>r.b===b).map(r=>r.id);}
-function prepararPagina(){
-  const o=cargar(), sobre={};
-  if(pestana==="integracion"&&PREVIOS.every(id=>estado(o,id).ok)){ ejecutar(programa(o)); }
-  else{
-    idsBloque(pestana).forEach(id=>{const e=estado(o,id), v=leerGuardado(porId[id],e.ok?e.resp:e.ultima); if(v)sobre[id]=v;});
-    const r=ejecutar(programa(o,sobre));
-    if(!r.ok)ejecutar(PRE);
-  }
-  LOG=[]; pintarConsola(); pintarArbol(); resaltar([]);
-}
-
-/* ================= Ayuda: interfaz IEvento ================= */
 const AYUDA_IEVENTO=["disponibilidad","etiqueta","integracion"];
 const LINEAS_IEVENTO=[
  "export interface IEvento {",
@@ -1146,286 +1668,26 @@ function htmlIEvento(){
     '<div class="codigo">'+LINEAS_IEVENTO.map(l=>'<span class="l'+(/precioEntrada|aforoTotal|entradasVendidas/.test(l)?"":" atenuada")+'">'+colorTS(l)+'</span>').join("")+'</div>'+
     '<p>Las tres últimas son las que has añadido en el paso 3. Accede a ellas con el punto: <code>evento.aforoTotal</code>.</p></details>';
 }
-/* ================= Interfaz ================= */
-function progreso(){
-  const o=cargar(), hechos=RETOS.filter(r=>estado(o,r.id).ok).length;
-  $("progTxt").textContent=hechos+" de "+RETOS.length+" retos";
-  $("progBar").style.width=(hechos/RETOS.length*100)+"%";
-  return o;
+function programa(o,sobre){
+  const t=huecos(o,"tar",sobre).map(sinTipos);
+  return DATOS+libreria(o,sobre)+APP.replace(/@(\d)@/g,(m,k)=>t[+k]);
 }
-function pintarTabs(o){
-  let h=BLOQUES.map(b=>{
-    const rs=RETOS.filter(r=>r.b===b.id), ok=rs.filter(r=>estado(o,r.id).ok).length;
-    return '<button role="tab" data-tab="'+b.id+'" aria-selected="'+(pestana===b.id)+'">'+b.titulo+' <span class="c">'+ok+'/'+rs.length+'</span></button>';
-  }).join("");
-  h+='<button role="tab" data-tab="libre" aria-selected="'+(pestana==="libre")+'">Consola libre</button>';
-  h+='<button role="tab" data-tab="informe" aria-selected="'+(pestana==="informe")+'">Informe</button>';
-  $("tabs").innerHTML=h;
-}
-const colorTS=s=>esc(s).replace(/(: (?:SubmitEvent|MouseEvent|void|IEvento|HTMLElement|string|number|boolean|OpcionesEtiqueta))/g,'<span class="k">$1</span>').replace(/(&lt;HTML\w*Element&gt;)/g,'<span class="k">$1</span>');
-function botones(r,e,txt){
-  let h='<div class="acc">'+(txt||'<button class="btn pri" data-probar="'+r.id+'">Probar</button>');
-  if(!e.ok&&e.n>=2&&!e.pista)h+='<button class="btn" data-pista="'+r.id+'">Ver una pista</button>';
-  h+='</div><div id="fb-'+r.id+'"></div>';
-  if(e.pista&&!e.ok)h+='<div class="pista">💡 '+r.pista+'</div>';
-  return h;
-}
-/* recuadro con los requisitos y las pruebas de cada reto */
-function cajaReq(r){
-  if(!r.req)return "";
-  let pr=[]; try{pr=PRUEBAS_DE(r)||[];}catch(x){pr=[];}
-  return '<div class="req"><b>✅ Para superar este reto</b><ul>'+r.req.map(x=>'<li>'+x+'</li>').join("")+'</ul>'+
-    (pr.length?'<details><summary>Ver las pruebas que se harán ('+pr.length+')</summary><ol>'+pr.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol></details>':'')+'</div>';
-}
-function PRUEBAS_DE(r){if(CASOS[r.id])return CASOS[r.id].map(c=>c[0]+" → "+describir(c[2]));if(typeof r.casos==="function")return r.casos().map(c=>c.desc);return [];}
-function htmlReto(r,o){
-  const e=estado(o,r.id), guardado=leerGuardado(r,e.ok?e.resp:e.ultima);
-  let h='<div class="reto'+(e.ok?" ok":"")+'" id="reto-'+r.id+'"><h3><span>'+(e.ok?"✔ ":"")+esc(r.t)+'</span><small>'+(e.n?e.n+" intento"+(e.n===1?"":"s"):"sin intentar")+'</small></h3>'+cajaReq(r);
-  if(r.tipo==="huecos"){
-    const vals=guardado||[]; let k=0;
-    h+='<div class="codigo">'+r.lineas.map(l=>{
-      const p=l.split(H); let s=colorTS(p[0]);
-      for(let i=1;i<p.length;i++){const n=k++; s+='<input type="text" spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+r.id+'" data-n="'+n+'" class="'+(r.anchos[n]?"ancho":"")+'" value="'+esc(vals[n]||"")+'" aria-label="Hueco '+(n+1)+'">'+colorTS(p[i]);}
-      return '<span class="l'+(/^\s*\/\//.test(l)?" atenuada":"")+'">'+(s||" ")+'</span>';
-    }).join("")+'</div>';
-    h+=botones(r,e);
-  }else if(r.tipo==="editor"){
-    h+='<div class="codigo">'+(r.antes?r.antes.map(l=>'<span class="l atenuada">'+colorTS(l)+'</span>').join("")+'<span class="l"> </span>':"")+
-      '<span class="l">'+colorTS(r.cab)+'</span><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+r.id+'" aria-label="Cuerpo de '+esc(r.t)+'">'+esc(guardado||ESQ[r.id])+'</textarea>'+
-      r.pie.map((l,i)=>'<span class="l'+(i?" atenuada":"")+'">'+(colorTS(l)||" ")+'</span>').join("")+'</div>';
-    h+=botones(r,e);
-  }else if(r.tipo==="auto"){
-    const faltan=PREVIOS.filter(id=>!estado(o,id).ok);
-    h+='<p>Se ejecutan las seis pruebas del paso 13 sobre el código que has escrito en todos los retos, sin ninguna parte de referencia.</p>';
-    if(faltan.length)h+='<div class="fb neutro">Resuelve antes todos los retos anteriores. Pendientes: '+faltan.map(id=>esc(porId[id].t)).join(", ")+'.</div>';
-    h+=botones(r,e,'<button class="btn pri" data-probar="fin"'+(faltan.length?" disabled":"")+'>Ejecutar las pruebas</button>');
-  }
-  return h+'</div>';
-}
-function pintar(){
-  const o=progreso(); pintarTabs(o); const c=$("contenido");
-  if(pestana==="libre"){
-    c.innerHTML='<p class="intro">Prueba aquí cualquier expresión. Tienes <code>document</code> y las cinco funciones de <code>formato.ts</code> (las tuyas, si ya las has resuelto). Por ejemplo: <code>formatearPrecio(12.5)</code>. No cuenta para el informe.</p>'+
-      '<div class="reto"><div class="codigo"><span class="l"><span class="k">&gt;</span> <input type="text" id="inLibre" class="ancho" style="width:80%" spellcheck="false" autocomplete="off" placeholder=\'formatearFecha("2027-12-25")\' aria-label="Expresión libre"></span></div>'+
-      '<div class="acc"><button class="btn pri" id="btnLibre">Ejecutar</button></div><div id="fbLibre"></div></div>';
-    return;
-  }
-  if(pestana==="informe"){pintarInforme(); return;}
-  const b=BLOQUES.find(x=>x.id===pestana);
-  let h='<p class="intro">'+b.intro+'</p>'+(AYUDA_IEVENTO.includes(pestana)?htmlIEvento():"");
-  if(pestana!=="fechas")h+='<p class="nota">Los retos de otros bloques que aún no hayas resuelto se completan por dentro con una versión de referencia, para que puedas probar este bloque por separado. Las pruebas finales del bloque 5 solo usan tu código.</p>';
-  h+=RETOS.filter(r=>r.b===b.id).map(r=>htmlReto(r,o)).join("");
-  c.innerHTML=h;
-}
-function leer(r){
-  if(r.tipo==="editor")return document.querySelector('textarea[data-reto="'+r.id+'"]').value;
-  if(r.tipo==="auto")return null;
-  return Array.from(document.querySelectorAll('input[data-reto="'+r.id+'"]')).sort((a,b)=>a.dataset.n-b.dataset.n).map(i=>i.value.trim());
-}
-function probar(id){
-  const r=porId[id], v=leer(r), fb=$("fb-"+id), o=cargar();
-  if(r.tipo==="editor"&&!v.replace(/\/\/.*$/gm,"").trim()){fb.innerHTML='<div class="fb neutro">Escribe el código de la función antes de probar.</div>'; return;}
-  if(r.tipo==="huecos"&&v.some(x=>!x)){fb.innerHTML='<div class="fb neutro">Completa todos los huecos antes de probar.</div>'; return;}
-  let ok=false, html="", hl=[];
-  const sobre={}; if(v!==null)sobre[id]=v;
-  const prog=r.tipo==="auto"?programa(o):programa(o,sobre);
-  if(r.chk){ ejecutar(PRE); const c=r.chk(v); ok=c.ok; html=c.html; hl=c.hl||[]; }
-  else{
-    const previo=r.previo?r.previo(v):"";
-    const res=correrCasos(prog,r.casos());
-    if(res.error)html=mensajeError(res.error);
-    else{
-      ok=res.lista.every(x=>x.ok)&&!previo;
-      const extra=r.extra?r.extra(res.lista,v):"";
-      html=(ok?"Correcto: supera todas las pruebas.":(previo?"<p>"+previo+"</p>":"Todavía no supera todas las pruebas.")+(extra?"<p>"+extra+"</p>":""))+tablaCasos(res.lista);
-      if(id==="fin"){const n=res.lista.filter(x=>x.ok).length; v===null; sobre.fin=n+" de "+res.lista.length+" pruebas superadas"+(n<res.lista.length?": fallan «"+res.lista.filter(x=>!x.ok).map(x=>x.desc).join("», «")+"»":"");}
-    }
-  }
-  const texto=id==="fin"?(sobre.fin||"Error al ejecutar el código"):(r.tipo==="editor"?v:JSON.stringify(v));
-  const antes=estado(o,id).ok;
-  tocar(id,e=>{ if(!e.ok){e.n++; e.ultima=texto; if(ok){e.ok=true; e.resp=texto; e.t=ahora();}} });
-  /* la página queda funcionando con el código que se acaba de probar */
-  const vivo=ejecutar(prog); if(!vivo.ok)ejecutar(PRE);
-  LOG=[]; pintarConsola(); pintarArbol(); resaltar(hl);
+function ayudaBloque(p){return AYUDA_IEVENTO.includes(p)?htmlIEvento():"";}
+/* ================= Arranque ================= */
+/* las opciones de los tests se rotan para que la correcta no esté siempre en el mismo sitio */
+RETOS.forEach(r=>{if(r.tipo==="test"&&!r.fijo)r.preguntas=r.preguntas.map((q,i)=>{const n=q[1].length,k=(i*2+1)%n; return [q[0],q[1].map((x,j)=>q[1][(j+k)%n]),(q[2]-k+n)%n,q[3]];});});
+const porId=Object.fromEntries(RETOS.map(r=>[r.id,r]));
+const PREVIOS=LAB.previos||RETOS.filter(r=>r.tipo!=="auto").map(r=>r.id);
+PRE=programa(O_VACIO);
+pestana=(LAB.necesita&&!listo(cargar()))?"partida":BLOQUES.find(b=>!b.partida).id;
+montarPagina().then(()=>{
+  if(!stoOk)$("avisoSto").hidden=false;
   pintar();
-  if(antes&&!ok&&v!==null){
-    if(r.tipo==="editor")document.querySelector('textarea[data-reto="'+id+'"]').value=v;
-    else document.querySelectorAll('input[data-reto="'+id+'"]').forEach(i=>{i.value=v[+i.dataset.n];});
-  }
-  $("fb-"+id).innerHTML='<div class="fb '+(ok?"ok":"ko")+'">'+html+'<p style="margin-top:6px">Las tarjetas de FestWeb se han generado con este código: compruébalo en la página.</p>'+'</div>';
-}
-function describir(v){
-  if(v===null)return "null";
-  if(v===undefined)return "undefined";
-  if(typeof v==="string")return JSON.stringify(v);
-  if(typeof v==="number"||typeof v==="boolean")return String(v);
-  if(typeof v==="object"&&typeof v.length==="number"&&(typeof v.item==="function"||Array.isArray(v))){const a=Array.from(v); return (Array.isArray(v)?"Array":"NodeList")+"("+a.length+") [ "+a.slice(0,6).map(x=>x&&x.nodeType?etiqueta(x):JSON.stringify(x)).join(", ")+(a.length>6?", …":"")+" ]";}
-  if(v&&v.nodeType)return etiqueta(v);
-  if(v&&typeof v==="object"&&"valid" in v&&"customError" in v){const k=[]; for(const p in v)if(v[p]===true)k.push(p); return "ValidityState { "+k.join(", ")+" }";}
-  if(typeof v==="function")return "ƒ "+(v.name||"función")+"()";
-  try{return JSON.stringify(v);}catch(e){return String(v);}
-}
-function libre(){
-  const entrada=$("inLibre").value.trim(); if(!entrada)return;
-  upd(o=>{o.libre++;});
-  let v;
-  try{v=new (win().Function)("document",'"use strict";\n'+libreria(cargar())+'return ('+entrada+'\n);')(doc());}
-  catch(e){resaltar([]); $("fbLibre").innerHTML='<div class="fb ko">'+mensajeError(e)+'</div>'; return;}
-  pintarArbol();
-  const lista=v&&typeof v==="object"&&typeof v.length==="number"&&typeof v.item==="function"?Array.from(v):(v&&v.nodeType===1?[v]:[]);
-  resaltar(lista);
-  $("fbLibre").innerHTML='<div class="fb neutro"><span class="res">→ '+esc(describir(v))+'</span></div>';
-}
-
-/* ================= Informe en PDF ================= */
-function norm(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]/g,"");}
-function nombrePDF(a){const p=a.trim().split(/\s+/).filter(Boolean); return p.length<2?null:"A05.01_Laboratorio_"+norm(p[0])+"_"+norm(p.slice(1).join(""))+".pdf";}
-function pintarInforme(){
-  const o=cargar(), f=nombrePDF(o.alumno);
-  const hechos=RETOS.filter(r=>estado(o,r.id).ok).length, intentos=RETOS.reduce((s,r)=>s+estado(o,r.id).n,0), pistas=RETOS.filter(r=>estado(o,r.id).pista).length;
-  let h='<div class="informe"><p class="intro">El informe recoge <b>qué has escrito en cada reto</b>, los intentos y las pistas usadas. Puedes descargarlo aunque no hayas terminado: los retos pendientes aparecerán como tales.</p>';
-  h+='<table class="res"><tr><th>Bloque</th><th>Resueltos</th><th>Intentos</th></tr>'+BLOQUES.map(b=>{
-    const rs=RETOS.filter(r=>r.b===b.id); return '<tr><td>'+b.titulo+'</td><td>'+rs.filter(r=>estado(o,r.id).ok).length+' de '+rs.length+'</td><td>'+rs.reduce((s,r)=>s+estado(o,r.id).n,0)+'</td></tr>';}).join("")+
-    '<tr><th>Total</th><th>'+hechos+' de '+RETOS.length+'</th><th>'+intentos+'</th></tr></table><p>Pistas utilizadas: <b>'+pistas+'</b></p>';
-  h+='<label for="inAlumno">Nombre y apellidos</label><input type="text" id="inAlumno" value="'+esc(o.alumno)+'" autocomplete="name" placeholder="Nombre Apellido1 Apellido2">';
-  h+='<div class="nombre-pdf" id="nomPdf">'+esc(f||"A05.01_Laboratorio_Nombre_Apellido.pdf")+'</div>';
-  h+='<div class="acc"><button class="btn pri" id="btnPdf"'+(f?"":" disabled")+'>Descargar informe (PDF)</button> <button class="btn" id="btnReiniciar">Borrar mi progreso</button></div><div id="fbInf"></div></div>';
-  $("contenido").innerHTML=h;
-}
-function cp1252(s){
-  const map={"—":"\x97","–":"\x96","“":"\x93","”":"\x94","‘":"\x91","’":"\x92","•":"\x95","…":"\x85","€":"\x80","→":"->","✔":"[x]","«":"\xab","»":"\xbb"};
-  s=String(s).normalize("NFC"); let out="";
-  for(const ch of s){
-    const c=ch.codePointAt(0);
-    if(Object.prototype.hasOwnProperty.call(map,ch))out+=map[ch];
-    else if(c<32)out+=" ";
-    else if(c<127||(c>=160&&c<256))out+=ch;
-    else out+="?";
-  }
-  return out;
-}
-function pdfEsc(s){return s.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");}
-function envolver(texto,size,sangria,mono){
-  const max=Math.floor(495/((mono?0.6:0.53)*size))-(sangria||0);
-  if(mono){const t=cp1252(texto), l=[]; for(let i=0;i<Math.max(1,t.length);i+=max)l.push(t.slice(i,i+max)); return l;}
-  const pal=cp1252(texto).split(" "), l=[]; let act="";
-  pal.forEach(w=>{
-    while(w.length>max){if(act){l.push(act);act="";} l.push(w.slice(0,max)); w=w.slice(max);}
-    if((act+" "+w).trim().length>max){l.push(act);act=w;} else act=(act?act+" ":"")+w;
-  });
-  l.push(act); return l;
-}
-function construyePDF(lineas){
-  const pags=[[]]; let y=792; const M=50;
-  lineas.forEach(L=>{
-    const size=L.s||10, lh=size*1.45, sang=L.i||0, fuente=L.m?"F3":(L.b?"F2":"F1");
-    const partes=L.t===""?[""]:envolver(L.t,size,sang,L.m);
-    partes.forEach(txt=>{
-      if(y-lh<M){pags.push([]); y=792;}
-      y-=lh;
-      pags[pags.length-1].push("BT /"+fuente+" "+size+" Tf "+(M+sang*size*0.53).toFixed(1)+" "+y.toFixed(1)+" Td ("+pdfEsc(txt)+") Tj ET");
-    });
-  });
-  const n=pags.length, total=5+n*2;
-  const lista=[null,"<< /Type /Catalog /Pages 2 0 R >>",null,
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>"];
-  const kids=[];
-  pags.forEach((p,i)=>{
-    const idc=6+i*2, idp=7+i*2, cont=p.join("\n");
-    lista[idc]="<< /Length "+cont.length+" >>\nstream\n"+cont+"\nendstream";
-    lista[idp]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents "+idc+" 0 R >>";
-    kids.push(idp+" 0 R");
-  });
-  lista[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+n+" >>";
-  let pdf="%PDF-1.4\n"; const offs=[];
-  for(let k=1;k<=total;k++){offs[k]=pdf.length; pdf+=k+" 0 obj\n"+lista[k]+"\nendobj\n";}
-  const xref=pdf.length;
-  pdf+="xref\n0 "+(total+1)+"\n0000000000 65535 f \n";
-  for(let q=1;q<=total;q++)pdf+=("0000000000"+offs[q]).slice(-10)+" 00000 n \n";
-  pdf+="trailer\n<< /Size "+(total+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
-  const bytes=new Uint8Array(pdf.length);
-  for(let b=0;b<pdf.length;b++)bytes[b]=pdf.charCodeAt(b)&255;
-  return bytes;
-}
-function hash(s){let h=2166136261; for(let i=0;i<s.length;i++){h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return ("00000000"+(h>>>0).toString(16)).slice(-8).toUpperCase();}
-function informe(o){
-  const L=[], canon=[];
-  const t=(x,s,b,i,m)=>{L.push({t:x,s:s,b:b,i:i,m:m}); canon.push(x);};
-  const hechos=RETOS.filter(r=>estado(o,r.id).ok).length, intentos=RETOS.reduce((s,r)=>s+estado(o,r.id).n,0), pistas=RETOS.filter(r=>estado(o,r.id).pista).length;
-  t("A05.01 · Laboratorio de funciones · Utilidades de formato",14,true);
-  t("Desarrollo Web en Entorno Cliente · UP05",10); t("");
-  t("Alumno/a: "+o.alumno.trim(),11,true);
-  t("Fecha del informe: "+ahora(),10);
-  t("Retos resueltos: "+hechos+" de "+RETOS.length+"   ·   Intentos totales: "+intentos+"   ·   Pistas usadas: "+pistas+"   ·   Pruebas en consola libre: "+o.libre,10);
-  t("");
-  BLOQUES.forEach(b=>{
-    const rs=RETOS.filter(r=>r.b===b.id);
-    t(b.titulo+" ("+rs.filter(r=>estado(o,r.id).ok).length+"/"+rs.length+")",11,true);
-    rs.forEach(r=>{
-      const e=estado(o,r.id);
-      t((e.ok?"[x] ":"[ ] ")+r.t+" — "+(e.ok?"resuelto":"pendiente")+", "+e.n+" intento"+(e.n===1?"":"s")+(e.pista?", con pista":""),10,false,1);
-      const resp=e.ok?e.resp:e.ultima;
-      if(!resp){t("(sin respuesta)",9,false,4,true); return;}
-      if(!e.ok)t("último intento:",9,false,4);
-      if(r.tipo==="huecos"){let a=[]; try{a=JSON.parse(resp);}catch(x){} a.forEach((v,k)=>t((r.id==="sel"?SEL_VAR[k]:"hueco "+(k+1))+": "+v,9,false,4,true));}
-      else if(r.tipo==="editor")resp.split("\n").forEach(l=>t(l||" ",9,false,4,true));
-      else t(resp,9,false,4);
-    });
-    t("");
-  });
-  t("Código de comprobación: "+hash(canon.join("|")),9,true);
-  return L;
-}
-function descargar(){
-  const o=cargar(), f=nombrePDF(o.alumno); if(!f)return;
-  const blob=new Blob([construyePDF(informe(o))],{type:"application/pdf"}), url=URL.createObjectURL(blob);
-  const a=document.createElement("a"); a.href=url; a.download=f; document.body.appendChild(a); a.click();
-  setTimeout(()=>{document.body.removeChild(a); URL.revokeObjectURL(url);},500);
-  $("fbInf").innerHTML='<div class="fb ok">Informe descargado como <code>'+esc(f)+'</code>. Súbelo a Aules.</div>';
-}
-
-/* ================= Eventos ================= */
-document.addEventListener("click",ev=>{
-  const b=ev.target.closest("button"); if(!b)return;
-  if(b.dataset.tab){pestana=b.dataset.tab; pintar(); if(pestana!=="libre"&&pestana!=="informe")prepararPagina(); return;}
-  if(b.dataset.probar){probar(b.dataset.probar); return;}
-  if(b.dataset.pista){const id=b.dataset.pista, r=porId[id], v=leer(r);
-    tocar(id,e=>{e.pista=true;}); pintar();
-    if(v&&r.tipo==="editor")document.querySelector('textarea[data-reto="'+id+'"]').value=v;
-    else if(v)document.querySelectorAll('input[data-reto="'+id+'"]').forEach(i=>{i.value=v[+i.dataset.n];});
-    return;}
-  if(b.id==="btnLibre"){libre(); return;}
-  if(b.id==="btnPdf"){descargar(); return;}
-  if(b.id==="btnLimpiar"){resaltar([]); return;}
-  if(b.id==="btnConsola"){ev.preventDefault(); LOG=[]; pintarConsola(); return;}
-  if(b.id==="btnRestaurar"){prepararPagina(); return;}
-  if(b.id==="btnReiniciar"){
-    if(b.dataset.seguro){guardar({alumno:cargar().alumno,retos:{},libre:0}); pintar();}
-    else{b.dataset.seguro="1"; b.textContent="Pulsa otra vez para confirmar";}
-  }
+  if(pestana==="partida"){ALM=nuevoAlm(); ejecutar(PRE);} else prepararPagina();
+  setTimeout(ajustar,300);
 });
-document.addEventListener("keydown",ev=>{
-  const t=ev.target;
-  if(t.tagName==="TEXTAREA"&&ev.key==="Tab"){ev.preventDefault(); const s=t.selectionStart; t.value=t.value.slice(0,s)+"  "+t.value.slice(t.selectionEnd); t.selectionStart=t.selectionEnd=s+2; return;}
-  if(ev.key!=="Enter")return;
-  if(t.tagName==="TEXTAREA"){ if(ev.ctrlKey||ev.metaKey){ev.preventDefault(); probar(t.dataset.reto);} return; }
-  if(t.dataset&&t.dataset.reto){ev.preventDefault(); probar(t.dataset.reto);}
-  else if(t.id==="inLibre"){ev.preventDefault(); libre();}
-});
-document.addEventListener("input",ev=>{
-  if(ev.target.id!=="inAlumno")return;
-  const v=ev.target.value; upd(o=>{o.alumno=v;});
-  const f=nombrePDF(v); $("nomPdf").textContent=f||"A05.01_Laboratorio_Nombre_Apellido.pdf"; $("btnPdf").disabled=!f;
-});
-$("arbol").addEventListener("mouseover",ev=>{const n=ev.target.closest(".n"); if(n)resaltar([nodos[+n.dataset.i]],true);});
-$("arbol").addEventListener("mouseleave",()=>resaltar([],true));
-window.addEventListener("resize",ajustar);
-
-montarPagina().then(()=>{ if(!stoOk)$("avisoSto").hidden=false; pintar(); prepararPagina(); setTimeout(ajustar,300); });
+window.__lab={cargar,guardar,upd,estado,porId,FN,sinTipos,programa,ejecutar,probarFuncion,correrCasos,PRE:()=>PRE,informe,construyePDF,exportarProyecto,leerProyecto,parteProyecto,tarjetas,titulos,ALM:()=>ALM,probar,pintar,irA:(p)=>{pestana=p; pintar(); if(p!=="libre"&&p!=="informe"&&p!=="partida")prepararPagina();}};
 })();
-
 </script>
 </body>
 </html>

@@ -1,0 +1,138 @@
+
+        <header class="cabecera">
+            <a class="marca" href="#inicio" aria-label="Ir al inicio de FestWeb">
+                <img class="marca__logo" src="data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA0MjAgMTAwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLWxvZ28iDQo+DQogIDx0aXRsZSBpZD0idGl0dWxvLWxvZ28iPkZlc3RXZWI8L3RpdGxlPg0KDQogIDxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiByeD0iMjQiIGZpbGw9IiNkNzZhMjAiIC8+DQoNCiAgPHBhdGgNCiAgICBkPSJNMjggMjJoNTJ2MTRINDR2MTVoMzB2MTRINDR2MjdIMjh6Ig0KICAgIGZpbGw9IiNmZmZmZmYiDQogIC8+DQoNCiAgPGNpcmNsZSBjeD0iNzYiIGN5PSI3NiIgcj0iOSIgZmlsbD0iI2ZmZDRiMyIgLz4NCg0KICA8dGV4dA0KICAgIHg9IjEyMiINCiAgICB5PSI2NiINCiAgICBmb250LWZhbWlseT0iQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiINCiAgICBmb250LXNpemU9IjUwIg0KICAgIGZvbnQtd2VpZ2h0PSI3MDAiDQogICAgZmlsbD0iIzJkMjQxZCINCiAgPg0KICAgIEZlc3RXZWINCiAgPC90ZXh0Pg0KPC9zdmc+" alt="FestWeb"/>
+            </a>
+            <nav class="navegacion" aria-label="Navegación principal">
+                <a href="#inicio">Inicio</a>
+                <a href="#eventos">Eventos</a>
+                <a href="#contacto">Contacto</a>
+            </nav>
+        </header>
+        <main id="inicio">
+            <section class="presentacion">
+                <p class="presentacion__etiqueta">Festivales y experiencias</p>
+                <h1>Encuentra tu próximo evento</h1>
+                <p>Consulta la selección semanal de FestWeb.</p>
+            </section>
+            <section
+  class="seccion-formulario"
+  aria-labelledby="titulo-formulario"
+>
+  <h2 id="titulo-formulario">
+    Añadir un evento
+  </h2>
+
+  <form id="formulario-evento" novalidate action="javascript:void(0)">
+    <div class="campo">
+      <label for="nombre">Nombre</label>
+
+      <input
+        id="nombre"
+        name="nombre"
+        type="text"
+        minlength="3"
+        maxlength="60"
+        required
+      />
+    </div>
+
+    <div class="campo">
+      <label for="categoria">
+        Categoría
+      </label>
+
+      <select
+        id="categoria"
+        name="categoria"
+        required
+      >
+        <option value="">
+          Selecciona una categoría
+        </option>
+
+        <option value="Música">Música</option>
+        <option value="Teatro">Teatro</option>
+        <option value="Deporte">Deporte</option>
+        <option value="Tecnología">Tecnología</option>
+      </select>
+    </div>
+
+    <div class="campo">
+      <label for="localidad">
+        Localidad
+      </label>
+
+      <input
+        id="localidad"
+        name="localidad"
+        type="text"
+        minlength="3"
+        maxlength="60"
+        required
+      />
+    </div>
+
+    <div class="campo">
+      <label for="fecha">Fecha</label>
+
+      <input
+        id="fecha"
+        name="fecha"
+        type="date"
+        required
+      />
+    </div>
+
+    <div class="campo">
+      <label for="precio">Precio de la entrada (€)</label>
+      <input id="precio" name="precio" type="number" min="0" step="0.01" value="0" required />
+    </div>
+
+    <div class="campo">
+      <label for="aforo">Aforo</label>
+      <input id="aforo" name="aforo" type="number" min="1" step="1" required />
+    </div>
+
+    <label class="campo-check">
+      <input
+        id="destacado"
+        name="destacado"
+        type="checkbox"
+      />
+
+      Evento destacado
+    </label>
+
+    <button
+      class="boton-formulario"
+      type="submit"
+    >
+      Añadir evento
+    </button>
+  </form>
+
+  <p
+    id="resultado-formulario"
+    class="resultado-formulario"
+    aria-live="polite"
+  ></p>
+</section>
+
+            <section id="eventos" class="seccion-eventos" aria-labelledby="titulo-eventos">
+            <header class="seccion-eventos__cabecera">
+                <div>
+                    <p class="seccion-eventos__etiqueta">Selección de la semana</p>
+                    <h2 id="titulo-eventos">Próximos eventos</h2>
+                </div>
+                <a href="#catalogo">Ver todos</a>
+            </header>
+            <div id="catalogo" class="catalogo">
+            </div>
+            <p id="mensaje-interaccion" class="mensaje-interaccion" aria-live="polite">Selecciona un evento para consultar sus datos.</p>
+        </section>
+    </main>
+    <footer id="contacto" class="pie-pagina">
+      <p>FestWeb · Desarrollo Web en Entorno Cliente</p>
+    </footer>
+  

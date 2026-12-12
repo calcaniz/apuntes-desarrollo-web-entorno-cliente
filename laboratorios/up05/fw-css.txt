@@ -1,0 +1,274 @@
+:root {
+  font-family:
+    Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  color: #2d241d;
+  background-color: #fffaf5;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+}
+
+/* Cabecera y navegación */
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 1rem clamp(1rem, 5vw, 4rem);
+  border-bottom: 1px solid #ecd9c5;
+  background-color: #ffffff;
+}
+
+.marca__logo {
+  display: block;
+  width: 150px;
+  height: auto;
+}
+
+.navegacion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.navegacion a,
+.seccion-eventos__cabecera a {
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.navegacion a:hover,
+.seccion-eventos__cabecera a:hover {
+  color: #c85a16;
+}
+
+/* Presentación */
+
+.presentacion {
+  padding:
+    clamp(3rem, 8vw, 6rem)
+    clamp(1rem, 8vw, 7rem);
+  color: #ffffff;
+  background: linear-gradient(130deg, #4c2b1a, #d76a20);
+}
+
+.presentacion h1 {
+  max-width: 760px;
+  margin: 0.35rem 0 0.75rem;
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  line-height: 1;
+}
+
+.presentacion__etiqueta,
+.seccion-eventos__etiqueta,
+.evento__categoria {
+  color: #d2611c;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12rem;
+  text-transform: uppercase;
+}
+
+.presentacion__etiqueta {
+  color: #ffd4b3;
+}
+
+/* Sección de eventos */
+
+.seccion-eventos {
+  width: min(1180px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 3rem 0 5rem;
+}
+
+.seccion-eventos__cabecera {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.seccion-eventos__cabecera h2 {
+  margin-top: 0.25rem;
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+}
+
+/* Catálogo */
+
+.catalogo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+}
+
+.evento {
+  overflow: hidden;
+  border: 1px solid #ead9cb;
+  border-radius: 1rem;
+  background-color: #ffffff;
+  box-shadow: 0 12px 30px rgb(78 44 25 / 8%);
+}
+
+.evento.destacado {
+  border-color: #d76a20;
+}
+
+.evento img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.evento__contenido {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1.25rem;
+}
+
+.evento__titulo {
+  font-size: 1.35rem;
+}
+
+.evento__localidad,
+.evento__fecha {
+  color: #6b5a4d;
+}
+
+/* Botones */
+
+.boton-inscripcion {
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 0.55rem;
+  color: #ffffff;
+  background-color: #c85a16;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.boton-inscripcion:hover {
+  background-color: #9d4310;
+}
+
+.boton-inscripcion:focus-visible {
+  outline: 3px solid #f4a261;
+  outline-offset: 3px;
+}
+
+/* Pie de página */
+
+.pie-pagina {
+  padding: 1.5rem;
+  color: #ffffff;
+  background-color: #2d241d;
+  text-align: center;
+}
+
+/* Adaptación para pantallas pequeñas */
+
+@media (max-width: 620px) {
+  .cabecera,
+  .seccion-eventos__cabecera {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+/* A04.03 */
+.evento { transition: transform 0.2s ease, outline 0.2s ease; }
+.evento.seleccionado { outline: 3px solid #d76a20; transform: translateY(-4px); }
+.evento.inscrito { border-color: #248a54; }
+.mensaje-interaccion { margin-top: 1.5rem; padding: 1rem; border-left: 4px solid #d76a20; background-color: #ffffff; }
+.boton-inscripcion:disabled { color: #ffffff; background-color: #248a54; cursor: not-allowed; }
+/* A05.01 */
+.seccion-formulario {
+  width: min(700px, calc(100% - 2rem));
+  margin: 3rem auto;
+  padding: 1.5rem;
+  border: 1px solid #ead9cb;
+  border-radius: 1rem;
+  background-color: #ffffff;
+}
+
+.seccion-formulario h2 {
+  margin-bottom: 1.25rem;
+}
+
+#formulario-evento {
+  display: grid;
+  gap: 1rem;
+}
+
+.campo {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.campo label,
+.campo-check {
+  font-weight: 700;
+}
+
+.campo input,
+.campo select {
+  width: 100%;
+  padding: 0.7rem;
+  border: 1px solid #9b8b7e;
+  border-radius: 0.4rem;
+  font: inherit;
+}
+
+.campo input:focus,
+.campo select:focus {
+  outline: 3px solid #f4a261;
+  outline-offset: 2px;
+}
+
+.campo input:invalid,
+.campo select:invalid {
+  border-color: #a52a2a;
+}
+
+.boton-formulario {
+  padding: 0.8rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: #ffffff;
+  background-color: #c85a16;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.resultado-formulario {
+  min-height: 1.5rem;
+  margin-top: 1rem;
+  font-weight: 700;
+}
+
+.evento__precio { font-weight: 700; }
+.evento__disponibilidad { font-size: 0.9rem; color: #248a54; }
+.evento.agotado .evento__disponibilidad { color: #a52a2a; font-weight: 700; }
+.evento.agotado img { filter: grayscale(1); }
