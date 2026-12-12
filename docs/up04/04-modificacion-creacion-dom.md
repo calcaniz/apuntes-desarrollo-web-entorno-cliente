@@ -1,9 +1,22 @@
 ---
 
-title: UP04 · Modificación y creación dinámica del DOM
+title: UP04 · Modelo de objetos del navegador, DOM y eventos · Modificación y creación dinámica del DOM
 
 ---
 
+!!! abstract "Sesión 2 · Crear y modificar elementos"
+
+    **Apartado:** 4. Modificación y creación dinámica del DOM
+
+    **Al terminar la sesión serás capaz de:**
+
+    - Modificar el texto de un elemento con `textContent` y explicar por qué `innerHTML` no debe recibir datos externos.
+    - Consultar y cambiar atributos, propiedades y atributos `data-` con `dataset`.
+    - Gestionar las clases de un elemento con `classList`.
+    - Crear elementos con `createElement()`, construir estructuras con `append()` e incorporarlas al documento.
+    - Generar elementos a partir de los datos de un objeto.
+
+    **Actividad de la sesión:** A04.02. Generación dinámica del catálogo.
 
 Después de seleccionar un elemento podemos consultar o modificar su contenido, sus atributos y sus clases. También podemos crear nuevos elementos y añadirlos al documento.
 
@@ -49,7 +62,7 @@ if (mensaje !== null) {
 | `textContent` | Inserta contenido como texto. |
 | `innerHTML` | Interpreta el contenido como HTML. |
 
-!!! peligro "Contenido procedente del usuario"
+!!! danger "Contenido procedente del usuario"
 
     No debemos introducir directamente mediante `innerHTML` datos escritos por el usuario o recibidos desde una fuente no confiable. Esto podría permitir la inyección de código HTML malicioso.
 
@@ -296,14 +309,14 @@ La tarjeta se construye en memoria y se incorpora al DOM cuando está completa.
 La información utilizada para construir una tarjeta puede almacenarse en un objeto:
 
 ```ts
-interface Evento {
+interface DatosTarjeta {
   id: number;
   nombre: string;
   categoria: string;
   localidad: string;
 }
 
-const nuevoEvento: Evento = {
+const nuevoEvento: DatosTarjeta = {
   id: 4,
   nombre: "Concert a la Marina",
   categoria: "Música",
@@ -329,9 +342,66 @@ localidad.textContent =
 
 De esta manera separamos los datos de la estructura visual que los representa.
 
-!!! actividad "Preparación de la actividad A04.02"
+En la A04.02 describiremos estos datos con la interfaz `IEvento` de `src/domain` y escribiremos una función que construya la tarjeta de cualquier evento.
 
-    En la siguiente actividad construiremos nuevas tarjetas de FestWeb a partir de varios objetos y las añadiremos dinámicamente al catálogo.
+!!! example "Práctica guiada · Una tarjeta construida desde la consola"
 
+    Hazla en tu proyecto, con la página de FestWeb que incorporaste en la A04.01. En la consola del navegador:
+
+    1. Cambia el título de la primera tarjeta: `document.querySelector(".evento__titulo").textContent = "Festival <b>Mediterránea</b>"`. ¿Se ve la negrita? Repite con `innerHTML` y compara.
+    2. Recarga la página. Ejecuta `document.querySelector(".evento").dataset` y comprueba que `eventoId` vale `"1"`. ¿Es un número o una cadena?
+    3. Ejecuta `document.querySelectorAll(".evento")[1].classList.toggle("destacado")` dos veces y observa la segunda tarjeta.
+    4. Crea una tarjeta: `const t = document.createElement("article"); t.className = "evento"; t.textContent = "Nueva";`. ¿Aparece en la página?
+    5. Incorpórala con `document.querySelector("#catalogo").prepend(t)`. ¿Dónde aparece? Después elimínala con `t.remove()`.
+
+!!! tip "Para practicar más (opcional)"
+
+    Construye en la consola una tarjeta completa con imagen, categoría, título, localidad y botón, como la del apartado 4.8, usando los datos de un evento inventado. Compárala en el panel **Elementos** con las tarjetas originales: ¿tiene las mismas clases?
+
+### Resumen de la sesión 2
+
+- `textContent` trata el valor como **texto**; `innerHTML` lo interpreta como **HTML**. Los datos escritos por la persona usuaria o recibidos de fuera se muestran siempre con `textContent`, para evitar la inyección de código.
+- Los atributos se manejan con `getAttribute()`, `setAttribute()`, `hasAttribute()` y `removeAttribute()`. En los elementos tipados se usan directamente sus propiedades, como `imagen.src` o `boton.disabled`.
+- Los atributos `data-` guardan información en el elemento: `data-evento-id` se lee como `dataset.eventoId` y siempre es una **cadena**.
+- `classList` añade, quita, alterna y comprueba clases. Es preferible cambiar clases que escribir estilos desde el código.
+- `createElement()` crea un elemento **en memoria**: no aparece en la página hasta que se inserta con `append()`, `prepend()`, `before()`, `after()` o `replaceWith()`. `remove()` lo elimina.
+- Las estructuras se construyen completas en memoria y se insertan al final, de una vez.
+- Separar los **datos** (un objeto) de su **representación** (la tarjeta) permite generar la misma estructura para cualquier evento.
+
+### Autoevaluación de la sesión 2
+
+Responde cada pregunta antes de abrir su solución.
+
+??? question "1. Un evento se llama `<img src=x onerror=alert(1)>`. ¿Qué ocurre si se muestra con `innerHTML`? ¿Y con `textContent`?"
+
+    Con `innerHTML` el navegador crea una imagen y ejecuta el código de `onerror`: es una inyección de código. Con `textContent` se muestra el texto tal cual, sin interpretarlo. Los datos externos se muestran siempre con `textContent` (apartados 4.1 y 4.2).
+
+??? question "2. ¿Qué diferencia hay entre `boton.setAttribute("disabled", "")` y `boton.disabled = true`?"
+
+    El resultado es el mismo: el botón queda desactivado. La primera trabaja con el atributo HTML; la segunda, con la propiedad del objeto `HTMLButtonElement`, que es más clara y tiene tipo booleano (apartado 4.3).
+
+??? question "3. Una tarjeta tiene `data-evento-id="2"`. ¿Qué devuelve `tarjeta.dataset.eventoId === 2`? ¿Cómo se corrige?"
+
+    `false`, porque `dataset` siempre guarda cadenas: compara `"2"` con `2`. Hay que convertirlo: `Number(tarjeta.dataset.eventoId) === 2` (apartado 4.4).
+
+??? question "4. ¿Qué hace `tarjeta.classList.toggle("seleccionado")` si la tarjeta ya tiene esa clase?"
+
+    La quita. `toggle()` añade la clase si no está y la elimina si está (apartado 4.5).
+
+??? question "5. Después de ejecutar `const t = document.createElement("article")`, ¿cuántas tarjetas muestra la página?"
+
+    Las mismas que antes. El elemento existe en memoria y se puede modificar, pero no forma parte del documento hasta que se inserta, por ejemplo con `catalogo.append(t)` (apartados 4.6 y 4.7).
+
+??? question "6. ¿Qué error tiene `tarjeta.appendChild = titulo;`?"
+
+    Asigna un valor a la propiedad `appendChild` en lugar de llamar al método. Debe escribirse `tarjeta.appendChild(titulo)` o, mejor, `tarjeta.append(titulo)` (apartado 4.6).
+
+??? question "7. Tienes una tarjeta `t` y quieres colocarla antes de la primera tarjeta del catálogo. ¿Qué método usas?"
+
+    `catalogo.prepend(t)`, que la añade al principio del catálogo. También valdría `primeraTarjeta.before(t)` (apartado 4.7).
+
+??? question "8. ¿Por qué conviene construir la tarjeta completa antes de insertarla en el catálogo?"
+
+    Porque la persona usuaria nunca ve una tarjeta a medio construir y el navegador actualiza la página una sola vez. Además, la construcción queda separada de su colocación en el documento (apartado 4.8).
 
 !!! salto-pagina-pdf ""

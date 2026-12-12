@@ -6,9 +6,9 @@ title: A04.01 · Radiografía de FestWeb
 
 ## A04.01. Radiografía de FestWeb
 
-En esta actividad crearemos un proyecto Vite con TypeScript, incorporaremos una estructura HTML de FestWeb previamente preparada y utilizaremos el BOM y el DOM para inspeccionar y seleccionar sus elementos.
+En esta actividad incorporaremos al repositorio una nueva página de FestWeb, preparada para trabajar con el DOM, y utilizaremos el BOM y el DOM para inspeccionarla y seleccionar sus elementos.
 
-La actividad se realizará mediante **programación guiada** durante la sesión síncrona.
+Es la actividad de la **sesión 1** y pone en práctica los apartados 2 y 3. Se realizará mediante **programación guiada** durante la sesión síncrona.
 
 Antes de escribir el código en el proyecto, ensayaremos los selectores en el **Laboratorio del DOM**, que comprueba cada respuesta al momento y genera un informe en PDF.
 
@@ -17,96 +17,65 @@ Antes de escribir el código en el proyecto, ensayaremos los selectores en el **
 | Elemento { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Descripción { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|
 | Tipo | Actividad formativa guiada |
-| Duración | 1 hora |
+| Sesión | Sesión 1 · El navegador y el DOM (apartados 2 y 3) |
+| Criterios | CE03-b, CE03-c, CE06-a, CE06-b, CE06-c |
+| Duración | 1,5 horas |
 | Agrupamiento | Grupo-clase |
-| Herramientas | Vite, TypeScript, DevTools y Laboratorio del DOM |
-| Resultado | Creación del proyecto y selección de elementos de FestWeb |
+| Herramientas | Vite, TypeScript, Git (Git Flow), DevTools y Laboratorio del DOM |
+| Punto de partida | Repositorio de FestWeb con la versión `v0.3.0` |
+| Resultado | Nueva página de FestWeb y selección de sus elementos desde `main.ts` |
 | Entrega | Informe PDF del laboratorio, en Aules |
 
-### 2. Crear el proyecto
+### 2. Preparar el proyecto
 
-Abre una terminal en el directorio donde guardes las actividades de la unidad y ejecuta:
+Desde `develop`, con `git status` limpio, inicia con Git Flow la funcionalidad `a04-01-radiografia-festweb`. Confirma los cambios al terminar cada paso que modifique el proyecto.
 
-```bash
-npm create vite@latest a04-01-radiografia-festweb -- --template vanilla-ts
-```
+### 3. Incorporar la nueva página de FestWeb
 
-Accede al proyecto e instala sus dependencias:
+La página de la UP01 no tiene los identificadores ni los atributos que necesitamos para trabajar con el DOM. La sustituiremos por una versión preparada para esta unidad:
 
-```bash
-cd a04-01-radiografia-festweb
-npm install
-```
-
-Abre el proyecto con Visual Studio Code:
-
-```bash
-code .
-```
-
-Inicia el servidor de desarrollo:
-
-```bash
-npm run dev
-```
-
-Comprueba que la página inicial de Vite se abre correctamente antes de continuar.
-
-### 3. Descargar e incorporar el esquema de FestWeb
-
-Descarga el esquema preparado para la actividad:
-
-[Descargar esquema de FestWeb](../recursos/esquema-festweb-a0401.zip){ .md-button .md-button--primary download }
+[Descargar la página de FestWeb para la UP04](../recursos/esquema-festweb-a0401.zip){ .md-button .md-button--primary download }
 
 Descomprime el archivo. Dentro encontrarás esta estructura:
 
 ```text
-esquema-festweb/
+esquema-festweb-a0401/
 ├── public/
 │   └── imagenes/
 ├── src/
-│   ├── main.ts
 │   └── style.css
 └── index.html
 ```
 
-Copia su contenido dentro del proyecto Vite:
+1. Sustituye `index.html` y `src/style.css` del proyecto por los del archivo descargado.
+2. Copia la carpeta `public` en la raíz del proyecto. Lo que está en `public` se sirve tal cual: `public/imagenes/medusa.svg` se pide como `/imagenes/medusa.svg`.
+3. Las imágenes de la UP01 ya no se usan: bórralas con `git rm -r src/assets`.
+4. El código de prueba de la UP03 ya ha cumplido su función: las clases siguen en `src/domain`. Deja `src/main.ts` así:
 
-1. Sustituye el archivo `index.html`.
-2. Sustituye `src/main.ts`.
-3. Sustituye `src/style.css`.
-4. Copia la carpeta `imagenes` dentro de `public`.
+    ```ts
+    import "./style.css";
+    import { nombreAplicacion } from "./configuracion";
 
-La estructura final debe ser semejante a esta:
+    console.log(`${nombreAplicacion} se ha cargado`);
+    ```
 
-```text
-a04-01-radiografia-festweb/
-├── public/
-│   └── imagenes/
-├── src/
-│   ├── main.ts
-│   └── style.css
-├── index.html
-├── package.json
-└── tsconfig.json
-```
+5. Comprueba que el nuevo `index.html` carga `/src/main.ts` y arranca el servidor:
 
-Inicia el servidor de desarrollo:
-
-```bash
-npm run dev
-```
+    ```bash
+    npm run dev
+    ```
 
 Antes de continuar, comprueba que:
 
-- FestWeb se muestra correctamente.
-- Las imágenes se cargan.
-- Los estilos se aplican.
-- La consola no contiene errores.
+- FestWeb se muestra con su nueva cabecera y las tres tarjetas del catálogo.
+- Las imágenes se cargan y los estilos se aplican.
+- La consola muestra «FestWeb se ha cargado» y ningún error.
+
+Confirma el cambio, por ejemplo con el mensaje «Incorporar la página de FestWeb para la UP04».
 
 !!! importante "No modificar todavía el HTML"
 
-    El esquema contiene los identificadores, clases y atributos necesarios. En esta actividad aprenderemos a localizar sus elementos sin modificar su estructura.
+    La página contiene los identificadores, clases y atributos que usaremos durante la unidad. En esta actividad aprenderemos a localizar sus elementos sin modificar su estructura.
 
 ### 4. Analizar la estructura HTML
 
@@ -175,7 +144,7 @@ Súbelo a la tarea correspondiente de Aules.
 
 ### 6. Consultar información del navegador
 
-Ahora traslada a tu proyecto lo que has ensayado. Completa las instrucciones para mostrar en la consola:
+Ahora traslada a tu proyecto lo que has ensayado. Escribe el código de los pasos 6 a 10 en `src/main.ts`, debajo del mensaje de carga. Completa las instrucciones para mostrar en la consola:
 
 1. La dirección completa de la página.
 2. El protocolo utilizado.
@@ -315,33 +284,42 @@ console.log("Siguiente:", /* TODO */);
 console.log("Es destacada:", /* TODO */);
 ```
 
-### 11. Resultado esperado
+### 11. Pruebas que debes realizar
 
-Al finalizar la actividad deberás ser capaz de:
+| Prueba { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Resultado esperado { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+|---|---|
+| `npx tsc` | No muestra errores: los elementos que pueden ser `null` se comprueban o se usan con `?.`. |
+| Consola del navegador | La información del navegador y los elementos seleccionados, sin ningún `null`. |
+| Enlaces de navegación | Tres enlaces, con su texto y su dirección. |
+| Títulos de los eventos | Festival Mediterránea, Medusa Festival y Nits al Castell. |
+| Relaciones | La tarjeta del primer botón es la del Festival Mediterránea, su padre es `#catalogo` y está destacada. |
+| Cambiar un selector por otro que no exista | La consola muestra `null` y el código no se detiene gracias a las comprobaciones. |
 
-- Crear un proyecto Vite con TypeScript.
-- Incorporar un esquema HTML previamente preparado.
-- Inspeccionar el documento desde DevTools.
-- Consultar información básica del navegador.
-- Seleccionar uno o varios elementos.
-- Realizar búsquedas dentro de un contenedor.
-- Recorrer relaciones entre elementos del DOM.
-- Detectar y corregir selectores que devuelven `null`.
+### 12. Finalizar la funcionalidad
 
-### 12. Cierre de la actividad
+Con `git status` limpio, finaliza la funcionalidad con Git Flow y comprueba que se ha integrado en `develop`.
 
-Responde oralmente:
+!!! tip "Para practicar más (opcional)"
 
-1. ¿Qué archivo contiene la estructura inicial de FestWeb?
-2. ¿Qué selector utilizarías para localizar un elemento único?
-3. ¿Cómo seleccionarías todas las tarjetas?
-4. ¿Por qué un selector puede devolver `null`?
-5. ¿Qué ventaja tiene buscar dentro de una tarjeta?
-6. ¿Para qué se utiliza `closest()`?
-7. ¿Qué información pertenece al BOM y cuál al DOM?
+    Añade a `main.ts` un manejador temporal que muestre en la consola `window.innerWidth` cada vez que cambie el tamaño de la ventana (`resize`). Compara el valor con `screen.width` (apartados 3.1 y 3.3). Bórralo antes de finalizar la funcionalidad o hazlo en otra rama.
 
-!!! nota "Actividad formativa"
+### 13. Resultado esperado
 
-    Esta actividad no se califica. Su finalidad es preparar la modificación y creación dinámica de elementos del siguiente apartado. El informe del laboratorio permite comprobar el trabajo realizado.
+Al finalizar la actividad:
 
-!!! salto-pagina-pdf ""
+- El repositorio contiene la nueva página de FestWeb, sus estilos y las imágenes de `public/imagenes`; las imágenes de la UP01 ya no están.
+- `main.ts` muestra la información del navegador y selecciona elementos únicos, colecciones, elementos dentro de una tarjeta y relaciones del árbol DOM.
+- `npx tsc` no muestra errores.
+- La rama `feature/a04-01-radiografia-festweb` está integrada en `develop`.
+- El informe del laboratorio está entregado en Aules.
+
+### 14. Cierre de la actividad
+
+Responde brevemente:
+
+1. ¿Qué archivo contiene la estructura inicial de FestWeb? ¿Y qué carpeta contiene las imágenes que se sirven tal cual?
+2. ¿Qué selector utilizarías para localizar un elemento único? ¿Y todas las tarjetas?
+3. ¿Por qué un selector puede devolver `null`? ¿Cómo te obliga TypeScript a tenerlo en cuenta?
+4. ¿Qué ventaja tiene buscar dentro de una tarjeta?
+5. ¿Para qué se utiliza `closest()`?
+6. ¿Qué información pertenece al BOM y cuál al DOM?

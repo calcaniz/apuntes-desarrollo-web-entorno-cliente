@@ -347,11 +347,12 @@ import {
 } from "./utils/colecciones";
 import type { CriterioOrden, FiltrosCatalogo } from "./utils/colecciones";
 
-const campoBusqueda = document.querySelector<HTMLInputElement>("#busqueda")!;
-const selectorCategoria = document.querySelector<HTMLSelectElement>("#filtro-categoria")!;
-const selectorOrden = document.querySelector<HTMLSelectElement>("#orden")!;
-const casillaDisponibles = document.querySelector<HTMLInputElement>("#solo-disponibles")!;
-const resumen = document.querySelector<HTMLParagraphElement>("#resumen-catalogo")!;
+// obtenerElemento() es la función de la A04.03: nunca devuelve null.
+const campoBusqueda = obtenerElemento<HTMLInputElement>("#busqueda");
+const selectorCategoria = obtenerElemento<HTMLSelectElement>("#filtro-categoria");
+const selectorOrden = obtenerElemento<HTMLSelectElement>("#orden");
+const casillaDisponibles = obtenerElemento<HTMLInputElement>("#solo-disponibles");
+const resumen = obtenerElemento<HTMLParagraphElement>("#resumen-catalogo");
 
 const leerFiltros = (): FiltrosCatalogo => ({
   texto: campoBusqueda.value,

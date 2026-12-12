@@ -10,35 +10,27 @@ En esta actividad eliminaremos las tarjetas escritas directamente en el HTML y l
 
 Cada evento se almacenará como un objeto y se transformará en una tarjeta mediante los métodos de creación y modificación del DOM.
 
-Antes de escribir el código en el proyecto, ensayaremos la construcción de la tarjeta en el **Laboratorio del DOM**, que comprueba cada instrucción al momento y genera un informe en PDF.
+Es la actividad de la **sesión 2** y pone en práctica el apartado 4. Antes de escribir el código en el proyecto, ensayaremos la construcción de la tarjeta en el **Laboratorio del DOM**, que comprueba cada instrucción al momento y genera un informe en PDF.
 
 ### 1. Información de la actividad
 
 | Elemento { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Descripción { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|
 | Tipo | Actividad formativa guiada |
-| Duración | 1 hora |
+| Sesión | Sesión 2 · Crear y modificar elementos (apartado 4) |
+| Criterios | CE03-c, CE03-d, CE06-b, CE06-d |
+| Duración | 1,5 horas |
 | Agrupamiento | Grupo-clase |
-| Herramientas | Vite, TypeScript, DevTools y Laboratorio del DOM |
-| Punto de partida | Proyecto utilizado en A04.01 |
-| Resultado | Catálogo generado dinámicamente |
+| Herramientas | Vite, TypeScript, Git (Git Flow), DevTools y Laboratorio del DOM |
+| Punto de partida | Proyecto de la A04.01 |
+| Resultado | Catálogo generado dinámicamente a partir de un array de `IEvento` |
 | Entrega | Informe PDF del laboratorio, en Aules |
 
 ### 2. Preparar el proyecto
 
-Realiza una copia del proyecto de la actividad anterior y cambia el nombre de la carpeta:
+Desde `develop`, inicia con Git Flow la funcionalidad `a04-02-generacion-catalogo`. Confirma los cambios al terminar cada paso que modifique el proyecto.
 
-```text
-a04-02-generacion-catalogo
-```
-
-Abre una terminal dentro del nuevo proyecto e inicia el servidor:
-
-```bash
-npm run dev
-```
-
-Comprueba que FestWeb continúa funcionando correctamente.
+Inicia el servidor con `npm run dev` y comprueba que FestWeb continúa funcionando correctamente.
 
 ### 3. Vaciar el catálogo HTML
 
@@ -58,23 +50,13 @@ Elimina los elementos `<article>` que contiene. El resultado debe ser:
 
 Comprueba que la página sigue cargándose aunque el catálogo aparezca vacío.
 
-### 4. Crear el modelo de dominio
+### 4. Adaptar el modelo al catálogo
 
-Dentro de `src`, crea un directorio llamado `domain`:
-
-```text
-src/
-├── domain/
-│   └── IEvento.ts
-├── main.ts
-└── style.css
-```
-
-El directorio `domain` contendrá las interfaces, tipos y clases que representen los elementos principales de FestWeb.
-
-Crea el archivo `src/domain/IEvento.ts`:
+En la UP03, la interfaz `IEvento` describía los datos que necesitaba la clase `Evento` para gestionar reservas. Ahora la usaremos para otra cosa: describir **lo que muestra cada tarjeta del catálogo**. Sustituye el contenido de `src/domain/IEvento.ts`:
 
 ```ts
+export type CategoriaEvento = "Música" | "Teatro" | "Deporte" | "Tecnología" | "Gastronomía";
+
 export interface IEvento {
   id: number;
   nombre: string;
@@ -87,19 +69,33 @@ export interface IEvento {
 }
 ```
 
-La palabra `export` permite utilizar la interfaz desde otros archivos.
+| Cambio { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Motivo { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+|---|---|
+| `imagen` y `textoAlternativo` | Cada tarjeta muestra una imagen con su texto alternativo. |
+| `categoria: string` | El catálogo incluye categorías nuevas, como «Música electrónica». El tipo `CategoriaEvento` se conserva para la clase `Evento`. |
+| Sin precio, aforo ni recinto | Las tarjetas todavía no los muestran. Volverán a la interfaz en la UP05, cuando el catálogo informe del precio y de las entradas disponibles. |
 
-!!! nota "Importación de tipos"
+La clase `Evento` de la UP03 conserva todos sus datos y su comportamiento, pero ya no cumple esta interfaz. En `src/domain/Evento.ts`, quita `implements IEvento` de la declaración de la clase y deja la importación así:
 
-    Las interfaces solamente se utilizan durante la comprobación de TypeScript. Por ello, las importaremos mediante `import type`.
+```ts
+import type { CategoriaEvento } from "./IEvento";
+```
+
+Ejecuta `npx tsc`: no debe mostrar errores. Confirma el cambio.
+
+!!! nota "Una interfaz describe un uso"
+
+    Una interfaz no tiene por qué describir todo lo que sabemos de un evento, sino lo que necesita una parte concreta del programa. Más adelante podrían convivir varias: una para el catálogo, otra para las reservas…
 
 ### 5. Importar el modelo y preparar los datos
 
-Abre `src/main.ts` e importa la interfaz:
+Abre `src/main.ts` y borra el código de los pasos 6 a 10 de la A04.01: ya ha cumplido su función, sigue guardado en el historial del repositorio y declara constantes, como `catalogo`, `tarjeta` o `boton`, que vamos a necesitar ahora. Deja solo las importaciones y el mensaje de carga.
+
+Importa la interfaz con `import type`, debajo de las importaciones que ya tiene:
 
 ```ts
 import "./style.css";
-
+import { nombreAplicacion } from "./configuracion";
 import type { IEvento } from "./domain/IEvento";
 ```
 
@@ -156,6 +152,7 @@ if (catalogo === null) {
 ```
 
 Lanzamos un error porque la aplicación no puede generar las tarjetas si el contenedor principal no existe.
+
 ### 7. Ensayar en el laboratorio del DOM
 
 Antes de crear las tarjetas en tu proyecto, practica en el laboratorio. Trabaja sobre la página de FestWeb con el catálogo vacío y muestra qué ocurre con cada instrucción.
@@ -201,7 +198,7 @@ Súbelo a la tarea correspondiente de Aules.
 
 ### 8. Crear la primera tarjeta
 
-Ahora traslada a tu proyecto lo que has ensayado. Utiliza el primer evento del listado:
+Ahora traslada a tu proyecto lo que has ensayado, en `main.ts`. Utiliza el primer evento del listado:
 
 ```ts
 const primerEvento = eventos[0];
@@ -262,6 +259,7 @@ Para un evento no destacado se generará:
 !!! importante "Una clase base y otra opcional"
 
     La clase `.evento` debe añadirse siempre. La clase `.destacado` solamente se añade cuando la propiedad `destacado` del objeto contiene `true`.
+
 ### 9. Crear la imagen y el contenido
 
 Crea la imagen de la tarjeta:
@@ -400,12 +398,12 @@ eventos.forEach((evento) => {
 
 El resultado debe contener tres tarjetas generadas completamente desde TypeScript.
 
-### 13. Estructura final del proyecto
+### 13. Estructura del proyecto
 
-La estructura del proyecto debe ser semejante a esta:
+El repositorio debe quedar así:
 
 ```text
-a04-02-generacion-catalogo/
+festweb/
 ├── public/
 │   └── imagenes/
 │       ├── logo-festweb.svg
@@ -414,30 +412,33 @@ a04-02-generacion-catalogo/
 │       └── teatro.svg
 ├── src/
 │   ├── domain/
-│   │   └── IEvento.ts
-│   ├── main.ts
+│   │   ├── IEvento.ts        ← datos del catálogo
+│   │   ├── Evento.ts         ← clases de la UP03
+│   │   ├── Ubicacion.ts
+│   │   ├── Organizador.ts
+│   │   └── Reserva.ts
+│   ├── configuracion.ts
+│   ├── main.ts               ← eventos, crearTarjetaEvento() y recorrido
 │   └── style.css
-├── index.html
+├── index.html                ← catálogo vacío
 ├── package.json
 └── tsconfig.json
 ```
 
-El directorio `domain` podrá ampliarse posteriormente con nuevas interfaces, tipos y clases.
-
-### 14. Comprobaciones finales
+### 14. Pruebas que debes realizar
 
 Utiliza las herramientas de desarrollo para comprobar que:
 
-- El HTML inicial no contiene tarjetas.
-- El catálogo contiene tres elementos `<article>`.
-- Cada tarjeta tiene la clase `.evento`.
-- La primera también tiene la clase `.destacado`.
-- Cada tarjeta contiene su atributo `data-evento-id`.
-- Las imágenes contienen los atributos `src` y `alt`.
-- Los botones tienen `type="button"`.
-- La consola no muestra errores.
+| Prueba { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Resultado esperado { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+|---|---|
+| `npx tsc` | No muestra errores. |
+| Ver el código fuente de la página (`Ctrl + U`) | El catálogo está vacío en el HTML. |
+| Panel **Elementos** | El catálogo contiene tres `<article class="evento">`, cada uno con su `data-evento-id`; solo el primero tiene `.destacado`. |
+| Imágenes | Tienen `src` y `alt`. |
+| Botones | Tienen `type="button"` y `data-accion="inscribir"`. |
+| Consola | No muestra errores. |
 
-Ejecuta también estas comprobaciones:
+Ejecuta también estas comprobaciones en la consola:
 
 ```ts
 console.log(
@@ -458,36 +459,35 @@ Tarjetas generadas: 3
 Eventos destacados: 1
 ```
 
-### 15. Resultado esperado
+Añade un cuarto evento al array, recarga y comprueba que aparece su tarjeta sin tocar el HTML. Después quítalo.
 
-Al finalizar la actividad deberás ser capaz de:
+### 15. Finalizar la funcionalidad
 
-- Organizar interfaces dentro del dominio de la aplicación.
-- Exportar e importar tipos entre archivos.
-- Representar los datos mediante una interfaz.
-- Crear elementos con `document.createElement()`.
-- Modificar texto, atributos, clases y propiedades.
-- Construir estructuras mediante `append()`.
-- Crear atributos personalizados mediante `dataset`.
-- Generar elementos a partir de un listado.
-- Separar los datos de su representación visual.
+Con `git status` limpio, finaliza la funcionalidad con Git Flow y comprueba que se ha integrado en `develop`.
 
-### 16. Cierre de la actividad
+!!! tip "Para practicar más (opcional)"
 
-Responde oralmente:
+    Escribe una función `crearElementoTexto(etiqueta: string, clase: string, texto: string): HTMLElement` que cree un elemento, le añada la clase y le asigne el texto. Úsala en `crearTarjetaEvento()` para la categoría, el título, la localidad y la fecha. ¿Cuántas líneas te ahorras?
+
+### 16. Resultado esperado
+
+Al finalizar la actividad:
+
+- `IEvento` describe los datos del catálogo y la clase `Evento` de la UP03 sigue compilando sin implementarla.
+- El HTML no contiene tarjetas: `main.ts` las genera a partir de un array de tres `IEvento`.
+- `crearTarjetaEvento()` recibe un evento y devuelve su `<article>` completo, sin insertarlo.
+- Los textos se asignan con `textContent`, el identificador con `dataset` y la clase `.destacado` solo cuando corresponde.
+- La rama `feature/a04-02-generacion-catalogo` está integrada en `develop`.
+- El informe del laboratorio está entregado en Aules.
+
+### 17. Cierre de la actividad
+
+Responde brevemente:
 
 1. ¿Por qué hemos eliminado las tarjetas del HTML?
-2. ¿Qué responsabilidad tiene el directorio `domain`?
-3. ¿Para qué utilizamos `export` e `import type`?
-4. ¿Qué hace `document.createElement()`?
-5. ¿Cuándo aparece un elemento creado en el documento?
-6. ¿Para qué utilizamos `dataset.eventoId`?
-7. ¿Qué responsabilidad tiene `crearTarjetaEvento()`?
-8. ¿Por qué utilizamos `textContent` para mostrar los datos?
-9. ¿Qué ventaja tiene generar las tarjetas desde una colección?
-
-!!! nota "Actividad formativa"
-
-    Esta actividad no se califica. Su finalidad es preparar la gestión de eventos e interacción con el usuario del siguiente apartado. El informe del laboratorio permite comprobar el trabajo realizado.
-
-!!! salto-pagina-pdf ""
+2. ¿Por qué hemos cambiado `IEvento` y qué ha pasado con la clase `Evento`?
+3. ¿Cuándo aparece en el documento un elemento creado con `document.createElement()`?
+4. ¿Para qué utilizamos `dataset.eventoId`?
+5. ¿Qué responsabilidad tiene `crearTarjetaEvento()`? ¿Por qué no inserta la tarjeta?
+6. ¿Por qué utilizamos `textContent` para mostrar los datos?
+7. ¿Qué ventaja tiene generar las tarjetas desde una colección?

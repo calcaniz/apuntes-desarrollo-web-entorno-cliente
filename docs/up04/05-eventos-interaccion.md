@@ -1,8 +1,23 @@
 ---
 
-title: UP04 · Eventos e interacción con el usuario
+title: UP04 · Modelo de objetos del navegador, DOM y eventos · Eventos e interacción con el usuario
 
 ---
+
+!!! abstract "Sesión 3 · Eventos"
+
+    **Apartado:** 5. Eventos e interacción con el usuario
+
+    **Al terminar la sesión serás capaz de:**
+
+    - Reconocer los tipos de eventos más habituales y elegir el adecuado para cada interacción.
+    - Registrar y retirar manejadores con `addEventListener()` y `removeEventListener()`.
+    - Usar el objeto del evento y distinguir `target` de `currentTarget`.
+    - Explicar el burbujeo y detenerlo con `stopPropagation()` cuando haga falta.
+    - Aplicar la delegación de eventos con un único manejador en el contenedor.
+    - Cancelar la acción predeterminada con `preventDefault()`.
+
+    **Actividad de la sesión:** A04.03. Catálogo interactivo.
 
 Un evento es una señal que informa de que ha ocurrido una acción en el navegador. Puede originarse por la interacción del usuario, por un cambio en el documento o por el propio funcionamiento de la aplicación.
 
@@ -260,7 +275,7 @@ Al pulsar el botón, la consola mostrará:
 
 Solo hemos realizado una pulsación, pero el mismo evento ha alcanzado los manejadores de sus elementos antecesores.
 
-!!! ejemplo "Una burbuja que asciende"
+!!! info "Una burbuja que asciende"
 
     Podemos imaginar que el evento es una burbuja que nace en el elemento pulsado y asciende por la estructura del documento.
 
@@ -447,9 +462,64 @@ Podemos añadir el estilo correspondiente:
 
 La estructura y los estilos continúan definidos mediante HTML y CSS. TypeScript se limita a gestionar el comportamiento.
 
-!!! actividad "Preparación de la actividad A04.03"
+!!! example "Práctica guiada · El recorrido de un clic"
 
-    En la siguiente actividad añadiremos interacción al catálogo de FestWeb mediante eventos, propagación, delegación y modificación de clases.
+    En tu proyecto, con el catálogo que generaste en la A04.02. En la consola del navegador:
 
+    1. Registra un manejador en el catálogo: `document.querySelector("#catalogo").addEventListener("click", (e) => console.log("target:", e.target, "currentTarget:", e.currentTarget))`.
+    2. Pulsa la imagen, el título y el botón de una tarjeta. ¿Cambia `target`? ¿Y `currentTarget`?
+    3. Registra otro en la primera tarjeta: `document.querySelector(".evento").addEventListener("click", () => console.log("Tarjeta"))`. Pulsa su botón: ¿en qué orden aparecen los mensajes?
+    4. Añade al catálogo el manejador de delegación: `document.querySelector("#catalogo").addEventListener("click", (e) => console.log(e.target.closest(".evento")?.dataset.eventoId))`. Pulsa en distintas partes de cada tarjeta y fuera de ellas.
+    5. Recarga la página para quitar los manejadores.
+
+!!! tip "Para practicar más (opcional)"
+
+    Registra un manejador `keydown` en `document` que muestre `evento.key` en la consola. ¿Qué valor tiene al pulsar `Intro`, `Escape` o una flecha? Úsalo para quitar la clase `seleccionado` de todas las tarjetas al pulsar `Escape` (apartados 5.1 y 5.4).
+
+### Resumen de la sesión 3
+
+- Un **evento** informa de que algo ha ocurrido: un clic, una tecla, un cambio en un campo, el envío de un formulario o la carga del documento. Se elige el evento que mejor representa la interacción.
+- `addEventListener(tipo, manejador)` registra una función que se ejecutará cada vez que ocurra el evento. Con una función con nombre se puede retirar después con `removeEventListener()`.
+- El manejador recibe un **objeto del evento**: `target` es el elemento donde se originó y `currentTarget`, el elemento cuyo manejador se está ejecutando.
+- Los eventos **burbujean**: después de su elemento, llegan a todos sus antecesores. `stopPropagation()` detiene ese recorrido, pero no debe usarse por costumbre.
+- La **delegación** registra un único manejador en el contenedor y averigua con `closest()` qué se ha pulsado. Funciona también con elementos creados después.
+- `preventDefault()` cancela la acción propia del navegador, como seguir un enlace o enviar un formulario. No detiene la propagación.
+- El código cambia **clases**; el aspecto lo deciden los estilos.
+
+### Autoevaluación de la sesión 3
+
+Responde cada pregunta antes de abrir su solución.
+
+??? question "1. ¿Qué evento usarías para reaccionar mientras se escribe en un campo? ¿Y cuando se envía un formulario?"
+
+    `input` para cada cambio del valor mientras se escribe y `submit` para el envío del formulario (apartado 5.1).
+
+??? question "2. ¿Qué error tiene `boton.addEventListener("click", mostrarInscripcion());`?"
+
+    Ejecuta `mostrarInscripcion()` en ese momento y registra como manejador lo que devuelve, que es `undefined`. Hay que pasar la función sin paréntesis: `addEventListener("click", mostrarInscripcion)` (apartados 5.2 y 5.3).
+
+??? question "3. Has registrado un manejador con una función flecha escrita directamente en `addEventListener()`. ¿Puedes retirarlo con `removeEventListener()`?"
+
+    No, porque hay que pasar exactamente la misma función que se registró y no tenemos ninguna referencia a ella. Para poder retirarlo hay que usar una función con nombre (apartado 5.3).
+
+??? question "4. El manejador está en el catálogo y se pulsa el título de una tarjeta. ¿Qué valen `target` y `currentTarget`?"
+
+    `target` es el `h3` del título, donde se originó el clic, y `currentTarget` es el catálogo, cuyo manejador se está ejecutando (apartados 5.4 y 5.5).
+
+??? question "5. Hay manejadores en un botón, en su tarjeta y en el catálogo. Al pulsar el botón, ¿en qué orden se ejecutan?"
+
+    Primero el del botón, después el de la tarjeta y por último el del catálogo: el evento burbujea desde el elemento pulsado hacia sus antecesores (apartado 5.8).
+
+??? question "6. ¿Qué ventajas tiene la delegación frente a registrar un manejador en cada botón?"
+
+    Hay un único manejador, un solo punto de control, y funciona también con las tarjetas que se añadan después, sin registrar nada nuevo (apartado 5.10).
+
+??? question "7. En un manejador delegado, ¿por qué se usa `target.closest(".boton-inscripcion")` y no `target.matches(".boton-inscripcion")`?"
+
+    Porque se puede pulsar un elemento situado dentro del botón, como un icono o un `span`. `matches()` solo comprueba el propio elemento; `closest()` también busca en sus antecesores (apartados 3.9 y 5.10).
+
+??? question "8. ¿Qué diferencia hay entre `preventDefault()` y `stopPropagation()`?"
+
+    `preventDefault()` cancela la acción predeterminada del navegador, como navegar o enviar el formulario. `stopPropagation()` impide que el evento siga subiendo hacia los antecesores. Son independientes (apartados 5.9 y 5.11).
 
 !!! salto-pagina-pdf ""

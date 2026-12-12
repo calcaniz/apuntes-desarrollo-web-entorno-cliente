@@ -6,24 +6,27 @@ title: A04.05 · FestWeb con componentes Vue
 
 ## A04.05. FestWeb con componentes Vue
 
-En esta actividad migraremos el catálogo de FestWeb a Vue. Los eventos se almacenarán como estado reactivo y cada tarjeta se representará mediante un componente reutilizable.
+En esta actividad construiremos el catálogo de FestWeb con Vue. Los eventos se almacenarán como estado reactivo y cada tarjeta se representará mediante un componente reutilizable. Al terminar podremos comparar, con el mismo catálogo, el DOM imperativo de las actividades anteriores y el desarrollo declarativo.
 
-La actividad se realizará mediante **programación guiada** durante la sesión síncrona.
+Es la actividad de la **sesión 5** y pone en práctica el apartado 7. Se realizará mediante **programación guiada** durante la sesión síncrona.
 
 ### 1. Información de la actividad
 
 | Elemento { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Descripción { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|
 | Tipo | Actividad formativa guiada |
-| Duración | 1 hora |
+| Sesión | Sesión 5 · Componentes de Vue (apartado 7) |
+| Criterios | CE05-a, CE05-d, CE06-d, CE06-e |
+| Duración | 2 horas |
 | Agrupamiento | Grupo-clase |
-| Herramientas | Vue 3, TypeScript y Vite |
-| Punto de partida | Recursos visuales de FestWeb |
-| Resultado | Catálogo generado mediante componentes Vue |
+| Herramientas | Vue 3, TypeScript, Vite y Git (Git Flow) |
+| Punto de partida | Imágenes, estilos e interfaz `IEvento` del repositorio de FestWeb (`v0.4.0`) |
+| Resultado | Repositorio `festweb-vue` con el catálogo generado mediante componentes |
+| Entrega | Captura de la aplicación y del historial del repositorio `festweb-vue`, en Aules |
 
-### 2. Crear el proyecto Vue
+### 2. Crear el proyecto y su repositorio
 
-Abre una terminal y ejecuta:
+El proyecto en Vue se crea con su propia plantilla, así que no puede ser una rama del repositorio de FestWeb: tendrá un repositorio propio. Sitúate en la carpeta que **contiene** el repositorio de FestWeb, no dentro de él, y ejecuta:
 
 ```bash
 npm create vue@latest
@@ -33,7 +36,7 @@ Utiliza esta configuración:
 
 | Opción { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Selección { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|:---:|
-| Nombre | `a04-05-festweb-vue` |
+| Nombre | `festweb-vue` |
 | TypeScript | Sí |
 | JSX | No |
 | Vue Router | No |
@@ -42,48 +45,52 @@ Utiliza esta configuración:
 | ESLint | Sí |
 | Prettier | Sí |
 
-Accede al proyecto e instala sus dependencias:
+Accede al proyecto, instala sus dependencias y comprueba que la aplicación inicial se abre:
 
 ```bash
-cd a04-05-festweb-vue
+cd festweb-vue
 npm install
 npm run dev
 ```
 
-Comprueba que la aplicación inicial se abre correctamente.
+Inicializa el repositorio con Git Flow, con los nombres de rama predeterminados, y confirma el proyecto inicial en `develop`:
 
-### 3. Limpiar el proyecto inicial
-
-Elimina los componentes y recursos de demostración que no vayamos a utilizar.
-
-La estructura inicial debe quedar así:
-
-```text
-src/
-├── assets/
-│   └── main.css
-├── components/
-├── domain/
-├── App.vue
-└── main.ts
+```bash
+git init
+git flow init -d
+git add .
+git commit -m "Crear el proyecto de Vue"
 ```
 
-Copia las imágenes utilizadas en las actividades anteriores dentro de `public/imagenes`:
+Inicia la funcionalidad `catalogo-componentes` con Git Flow. Confirma los cambios al terminar cada paso.
+
+### 3. Preparar el proyecto
+
+Elimina los componentes y recursos de demostración: el contenido de `src/components` y los archivos de `src/assets`. Después copia desde el repositorio de FestWeb:
+
+| Desde FestWeb { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | A `festweb-vue` { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+|---|---|
+| `public/imagenes/` | `public/imagenes/` |
+| `src/style.css` | `src/assets/main.css` |
+| `src/domain/IEvento.ts` | `src/domain/IEvento.ts` |
+
+La estructura debe quedar así:
 
 ```text
-public/
-└── imagenes/
-    ├── logo-festweb.svg
-    ├── mediterranea.svg
-    ├── medusa.svg
-    └── teatro.svg
+festweb-vue/
+├── public/
+│   └── imagenes/
+└── src/
+    ├── assets/
+    │   └── main.css
+    ├── components/
+    ├── domain/
+    │   └── IEvento.ts
+    ├── App.vue
+    └── main.ts
 ```
 
-Copia los estilos generales de FestWeb en:
-
-```text
-src/assets/main.css
-```
+La interfaz `IEvento` es la misma que describe los datos del catálogo en la A04.02: el modelo no depende de cómo se construya la interfaz.
 
 ### 4. Configurar el punto de entrada
 
@@ -105,26 +112,7 @@ Este archivo:
 3. Utiliza `App.vue` como componente principal.
 4. Monta la aplicación sobre `#app`.
 
-### 5. Crear el modelo de dominio
-
-Crea el archivo `src/domain/IEvento.ts`:
-
-```ts
-export interface IEvento {
-  id: number;
-  nombre: string;
-  categoria: string;
-  localidad: string;
-  fecha: string;
-  imagen: string;
-  textoAlternativo: string;
-  destacado: boolean;
-}
-```
-
-La interfaz será compartida por el componente principal y las tarjetas.
-
-### 6. Crear `EventoCard.vue`
+### 5. Crear `EventoCard.vue`
 
 Crea `src/components/EventoCard.vue`:
 
@@ -191,7 +179,7 @@ Completa `solicitarInscripcion()` enviando al componente padre el identificador 
 emit(/* TODO */, /* TODO */);
 ```
 
-### 7. Preparar `App.vue`
+### 6. Preparar `App.vue`
 
 Sustituye el contenido de `src/App.vue`:
 
@@ -252,7 +240,7 @@ function gestionarInscripcion(
 </script>
 ```
 
-### 8. Crear la estructura principal
+### 7. Crear la estructura principal
 
 Añade la plantilla de `App.vue`:
 
@@ -331,7 +319,7 @@ Añade la plantilla de `App.vue`:
 </template>
 ```
 
-### 9. Generar las tarjetas
+### 8. Generar las tarjetas
 
 Dentro de `#catalogo`, utiliza `v-for`:
 
@@ -351,7 +339,7 @@ En este bloque:
 - `:evento` envía los datos.
 - `@inscribir` recibe la acción emitida.
 
-### 10. Gestionar la inscripción
+### 9. Gestionar la inscripción
 
 Completa la función de `App.vue`:
 
@@ -379,12 +367,12 @@ function gestionarInscripcion(
 
 Cuando cambia `mensaje.value`, Vue actualiza automáticamente el párrafo de la plantilla.
 
-### 11. Añadir un evento al estado
+### 10. Añadir un evento al estado
 
 Crea temporalmente una función en `App.vue`:
 
 ```ts
-function addEvento(): void {
+function agregarEvento(): void {
   const nuevoEvento: IEvento = {
     id: Date.now(),
     nombre: "Concert a la Marina",
@@ -407,7 +395,7 @@ Añade un botón antes del catálogo:
 <button
   class="boton-formulario"
   type="button"
-  @click="añadirEvento"
+  @click="agregarEvento"
 >
   Añadir evento de prueba
 </button>
@@ -420,7 +408,7 @@ Al pulsarlo debe aparecer una nueva tarjeta sin utilizar:
 - `querySelector()`.
 - `addEventListener()`.
 
-### 12. Comparar ambos enfoques
+### 11. Comparar ambos enfoques
 
 | Operación { .table-content .table-bg-principal .table-cl-secundario } | DOM directo { .table-content .table-bg-principal .table-cl-secundario } | Vue { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|---|
@@ -431,59 +419,43 @@ Al pulsarlo debe aparecer una nueva tarjeta sin utilizar:
 | Gestionar clics | `addEventListener()` | `@click` |
 | Actualizar catálogo | Modificar el DOM | Modificar `eventos` |
 
-### 13. Comprobaciones finales
+### 12. Pruebas que debes realizar
 
-Comprueba que:
+| Prueba { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Resultado esperado { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+|---|---|
+| `npm run type-check` | Termina sin errores de TypeScript. |
+| Página inicial | Tres tarjetas; solo la primera tiene `.destacado`. |
+| Panel **Elementos** | Cada tarjeta tiene su `data-evento-id`, su imagen con `alt` y los datos recibidos mediante `props`. |
+| Pulsar `Inscribirme` | `App.vue` recibe el identificador correcto y el mensaje cambia. |
+| Botón de prueba | Aparece una nueva tarjeta y su botón funciona. |
+| Código de los componentes | No hay `querySelector()`, `createElement()`, `append()` ni `addEventListener()`. |
 
-- La aplicación se inicia sin errores.
-- Se muestran tres tarjetas.
-- La primera recibe la clase `.destacado`.
-- Cada tarjeta muestra los datos recibidos mediante `props`.
-- El botón emite el identificador correcto.
-- `App.vue` recibe el evento.
-- El mensaje cambia tras la inscripción.
-- El botón de prueba añade una nueva tarjeta.
-- No se manipula directamente el DOM.
+### 13. Finalizar la funcionalidad
 
-También puedes ejecutar:
+Con `git status` limpio, finaliza la funcionalidad con Git Flow y comprueba que se ha integrado en `develop`. Haz una captura de la aplicación y otra del historial (`git log --oneline --graph --all`) para la entrega.
 
-```bash
-npm run type-check
-```
+!!! tip "Para practicar más (opcional)"
 
-Este comando debe finalizar sin errores de TypeScript.
+    Lleva a `App.vue` la selección única de la A04.03: guarda en un `ref<number | null>` el identificador de la tarjeta seleccionada y aplícale la clase `seleccionado` con `:class`. ¿Cuántas líneas necesitas en comparación con la versión del DOM?
 
 ### 14. Resultado esperado
 
-Al finalizar la actividad deberás ser capaz de:
+Al finalizar la actividad:
 
-- Crear un proyecto Vue con TypeScript.
-- Organizar una aplicación mediante componentes.
-- Definir propiedades con `defineProps()`.
-- Emitir acciones mediante `defineEmits()`.
-- Mantener estado reactivo con `ref()`.
-- Generar componentes mediante `v-for`.
-- Aplicar atributos y clases de forma declarativa.
-- Comunicar componentes padre e hijo.
-- Actualizar la interfaz modificando el estado.
+- El repositorio `festweb-vue` tiene su propia historia con Git Flow y la funcionalidad integrada en `develop`.
+- `EventoCard.vue` recibe un evento mediante `defineProps()` y emite `inscribir` con su identificador.
+- `App.vue` guarda los eventos en un `ref()`, genera las tarjetas con `v-for` y `:key`, y gestiona la inscripción.
+- Añadir un evento al estado genera su tarjeta sin manipular el DOM.
+- `npm run type-check` no muestra errores.
+- Las capturas están entregadas en Aules.
 
 ### 15. Cierre de la actividad
 
-Responde oralmente:
+Responde brevemente:
 
-1. ¿Qué responsabilidad tiene `EventoCard.vue`?
-2. ¿Qué datos recibe mediante `props`?
-3. ¿Por qué no debe modificar directamente el listado?
-4. ¿Cómo comunica la inscripción a `App.vue`?
-5. ¿Qué función cumple `v-for`?
-6. ¿Para qué utilizamos `key`?
-7. ¿Qué ocurre al modificar `eventos.value`?
-8. ¿Qué sustituye a `addEventListener()`?
-9. ¿Por qué no necesitamos `createElement()`?
-10. ¿Qué ventaja ofrece dividir la interfaz en componentes?
-
-!!! nota "Actividad formativa"
-
-    Esta actividad no se califica. Su finalidad es establecer el puente entre la manipulación directa del DOM y el desarrollo declarativo con Vue.
-
-!!! salto-pagina-pdf ""
+1. ¿Qué responsabilidad tiene `EventoCard.vue`? ¿Qué datos recibe mediante `props`?
+2. ¿Por qué no debe modificar directamente el listado? ¿Cómo comunica la inscripción a `App.vue`?
+3. ¿Qué función cumplen `v-for` y `key`?
+4. ¿Qué ocurre al modificar `eventos.value`?
+5. ¿Qué sustituye a `addEventListener()` y por qué no necesitamos `createElement()`?
+6. ¿Por qué el proyecto de Vue tiene su propio repositorio en lugar de ser una rama del de FestWeb?

@@ -1,8 +1,22 @@
 ---
 
-title: UP04 · Del DOM imperativo a los componentes de Vue
+title: UP04 · Modelo de objetos del navegador, DOM y eventos · Del DOM imperativo a los componentes de Vue
 
 ---
+
+!!! abstract "Sesión 5 · Componentes de Vue"
+
+    **Apartado:** 7. Del DOM imperativo a los componentes de Vue
+
+    **Al terminar la sesión serás capaz de:**
+
+    - Comparar la construcción imperativa de una tarjeta con su plantilla declarativa en Vue.
+    - Crear un componente con `<script setup lang="ts">` que reciba datos mediante propiedades tipadas.
+    - Enlazar atributos y clases con `:` y generar listas con `v-for` y `:key`.
+    - Mantener el estado reactivo con `ref()` y modificarlo para que Vue actualice la interfaz.
+    - Comunicar un componente hijo con su padre emitiendo eventos.
+
+    **Actividad de la sesión:** A04.05. FestWeb con componentes Vue.
 
 Hasta ahora hemos construido la interfaz indicando cada operación que debía realizarse sobre el DOM:
 
@@ -46,7 +60,7 @@ En Vue podemos declararlo directamente en una plantilla:
 
 ### 7.2. Estructura del proyecto
 
-Organizaremos la aplicación de la siguiente forma:
+En la A04.05 crearemos la aplicación en un repositorio nuevo, `festweb-vue`, y la organizaremos de la siguiente forma:
 
 ```text
 src/
@@ -374,7 +388,7 @@ En una aplicación basada en componentes debemos repartir claramente las respons
 
 Los datos descienden desde el padre mediante propiedades y las acciones ascienden desde el hijo mediante eventos.
 
-!!! advertencia "No manipular directamente el DOM"
+!!! warning "No manipular directamente el DOM"
 
     Dentro de una zona controlada por Vue evitaremos utilizar `querySelector()`, `createElement()` o `append()`. Modificaremos el estado y dejaremos que Vue actualice la interfaz.
 
@@ -394,8 +408,65 @@ Los datos descienden desde el padre mediante propiedades y las acciones asciende
 
 Vue no elimina el DOM: proporciona una forma más organizada de gestionarlo.
 
-!!! actividad "Preparación de la actividad A04.05"
+!!! example "Práctica guiada · Un componente en el Vue Playground"
 
-    En la siguiente actividad migraremos el catálogo de FestWeb a componentes Vue y conectaremos `App.vue` con `EventoCard.vue`.
+    El [Vue SFC Playground](https://play.vuejs.org) compila y ejecuta componentes de Vue en el navegador, sin instalar nada.
+
+    1. En `App.vue`, cambia la primera línea por `<script setup lang="ts">` y declara `const entradas = ref(3)` (importa `ref` desde `"vue"`).
+    2. En la plantilla, muestra `{{ entradas }}` y añade un botón con `@click="entradas--"`. Pulsa hasta llegar a 0. ¿Has tocado el DOM en algún momento?
+    3. Desactiva el botón cuando no queden entradas: `:disabled="entradas === 0"`.
+    4. Pulsa **+** para crear `Tarjeta.vue`, con una propiedad `nombre: string` declarada con `defineProps`. Muéstrala en un `<h3>`.
+    5. En `App.vue`, importa la tarjeta y crea tres con `v-for` a partir de un array de nombres, con su `:key`.
+
+!!! tip "Para practicar más (opcional)"
+
+    En la tarjeta del Playground, emite un evento `elegir` con el nombre al pulsar un botón, y muestra en `App.vue` el último nombre elegido (apartados 7.7 y 7.8).
+
+### Resumen de la sesión 5
+
+- Con el DOM creamos, configuramos e insertamos cada elemento; con Vue declaramos una **plantilla** y el framework actualiza el DOM cuando cambia el estado.
+- Un **componente** `.vue` reúne la lógica (`<script setup lang="ts">`), la estructura (`<template>`) y los estilos (`<style scoped>`).
+- Las **propiedades** (`defineProps`) llevan los datos del padre al hijo. El hijo no las modifica.
+- `{{ }}` muestra datos; `:atributo` (abreviatura de `v-bind`) enlaza un atributo con una expresión; `:class="{ destacado: ... }"` aplica una clase según una condición.
+- `v-for` genera un elemento por cada objeto de la lista. `:key` debe ser **único y estable**, como el `id` del evento.
+- `ref()` crea **estado reactivo**: en el código se usa `.value`; en la plantilla, no. Al modificar el estado, Vue vuelve a representar lo necesario.
+- Los hijos **emiten eventos** (`defineEmits`) y el padre los escucha con `@`: los datos bajan como propiedades y las acciones suben como eventos.
+- Dentro de una zona controlada por Vue no se manipula el DOM a mano: se modifica el estado.
+
+### Autoevaluación de la sesión 5
+
+Responde cada pregunta antes de abrir su solución.
+
+??? question "1. Para añadir un evento al catálogo, ¿qué hacías en la A04.04 y qué haces en Vue?"
+
+    En la A04.04 lo añadíamos al array y, además, creábamos su tarjeta con `crearTarjetaEvento()` y la insertábamos con `append()`. En Vue basta con añadirlo al estado reactivo (`eventos.value.push(...)`): el `v-for` genera la tarjeta (apartados 7.1 y 7.9).
+
+??? question "2. ¿Qué diferencia hay entre `src="props.evento.imagen"` y `:src="props.evento.imagen"`?"
+
+    Sin `:`, el atributo recibe literalmente el texto `props.evento.imagen`. Con `:`, Vue evalúa la expresión y asigna la ruta de la imagen del evento (apartado 7.4).
+
+??? question "3. ¿Qué hace `:class="{ destacado: props.evento.destacado }"`?"
+
+    Añade la clase `destacado` cuando `props.evento.destacado` vale `true` y la quita cuando vale `false`. Es el equivalente a `classList.toggle("destacado", ...)` del DOM (apartado 7.4).
+
+??? question "4. ¿Por qué `:key` debe ser el `id` del evento y no su posición en la lista?"
+
+    Porque Vue usa `key` para reconocer cada tarjeta cuando la lista cambia. Si se añade o se borra un evento, las posiciones cambian, pero el `id` de cada evento sigue siendo el mismo (apartado 7.6).
+
+??? question "5. En `<script setup>` escribes `eventos.push(nuevoEvento)` y TypeScript marca un error. ¿Por qué?"
+
+    Porque `eventos` es una referencia creada con `ref()`, no el array. En el código hay que acceder al array con `.value`: `eventos.value.push(nuevoEvento)`. En la plantilla, Vue lo hace automáticamente (apartados 7.5 y 7.8).
+
+??? question "6. ¿Por qué `EventoCard` emite `inscribir` en lugar de modificar el evento que recibe?"
+
+    Porque el estado pertenece al padre, `App.vue`. El hijo recibe los datos como propiedades de solo lectura y comunica la acción con un evento; el padre decide qué hacer con su estado (apartados 7.7 y 7.10).
+
+??? question "7. Dentro de un componente, ¿es buena idea usar `document.querySelector(".evento").classList.add("inscrito")`?"
+
+    No. La zona la controla Vue y el cambio manual se perdería o entraría en conflicto la próxima vez que Vue actualizara la tarjeta. Hay que modificar el estado y reflejarlo en la plantilla, por ejemplo con `:class` (apartados 2.8 y 7.10).
+
+??? question "8. Completa la tabla: `textContent`, `addEventListener()`, bucle con `createElement()`. ¿Qué usa Vue en cada caso?"
+
+    `{{ }}` para mostrar datos, `@evento` (o `v-on`) para escuchar acciones y `v-for` para crear varios elementos (apartado 7.11).
 
 !!! salto-pagina-pdf ""

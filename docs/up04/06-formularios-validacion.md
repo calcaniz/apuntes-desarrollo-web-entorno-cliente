@@ -1,9 +1,22 @@
 ---
 
-title: UP04 · Formularios y validación
+title: UP04 · Modelo de objetos del navegador, DOM y eventos · Formularios y validación
 
 ---
 
+!!! abstract "Sesión 4 · Formularios"
+
+    **Apartado:** 6. Formularios y validación
+
+    **Al terminar la sesión serás capaz de:**
+
+    - Construir formularios accesibles con el control adecuado para cada dato.
+    - Seleccionar el formulario y sus controles con sus tipos de TypeScript.
+    - Procesar el envío con el evento `submit` y `preventDefault()`.
+    - Validar con restricciones de HTML, con la API de validación y con reglas propias mediante `setCustomValidity()`.
+    - Leer los datos con `FormData`, construir un objeto y mostrar errores y confirmaciones.
+
+    **Actividad de la sesión:** A04.04. Alta de eventos.
 
 Los formularios permiten recoger información introducida por el usuario. Para procesarla correctamente debemos:
 
@@ -413,9 +426,65 @@ Se validan los controles
             se limpia el formulario
 ```
 
-!!! actividad "Preparación de la actividad A04.04"
+!!! example "Práctica guiada · La API de validación en la consola"
 
-    En la siguiente actividad construiremos el formulario de alta de eventos y lo conectaremos con el catálogo dinámico de FestWeb.
+    No hace falta un formulario en la página: crearemos un campo en memoria. En la consola del navegador de tu proyecto:
 
+    1. Crea un campo obligatorio: `const campo = document.createElement("input"); campo.required = true;`.
+    2. Consulta `campo.checkValidity()`, `campo.validity.valueMissing` y `campo.validationMessage`.
+    3. Asígnale un valor con `campo.value = "   "` y vuelve a consultar `campo.checkValidity()`. ¿Un nombre formado por espacios supera la restricción `required`?
+    4. Añade una regla propia: `campo.setCustomValidity("Escribe al menos tres caracteres")` y consulta otra vez `checkValidity()`, `validity.customError` y `validationMessage`.
+    5. Ejecuta `campo.value = "Medusa"` y consulta `checkValidity()`. ¿Por qué sigue sin ser válido? Corrígelo con `campo.setCustomValidity("")`.
+
+!!! tip "Para practicar más (opcional)"
+
+    Crea en la consola un campo de tipo `email` (`campo.type = "email"`) y prueba `checkValidity()` con `"festweb"`, `"festweb@"` y `"info@festweb.test"`. ¿Qué propiedad de `validity` indica el error de formato (apartados 6.6 y 6.7)?
+
+### Resumen de la sesión 4
+
+- Cada control tiene su `<label>` asociada con `for` e `id`, y un atributo `name` que identifica el dato. Se elige el control que mejor representa la información: `date` para fechas, `number` para números, `select` para opciones cerradas.
+- Los controles se seleccionan con su tipo (`HTMLFormElement`, `HTMLInputElement`, `HTMLSelectElement`) y se comprueba que existen. Sus valores son **cadenas**.
+- El formulario se procesa con su evento **`submit`**, que funciona con el botón y con `Intro`, y `preventDefault()` evita la recarga de la página.
+- HTML valida con `required`, `minlength`, `min`, `max` o `type`. La **API de validación** ofrece `validity`, `checkValidity()` y `reportValidity()`.
+- Las reglas propias se expresan con `setCustomValidity(mensaje)`. Cuando el dato vuelve a ser válido, hay que llamar a `setCustomValidity("")`.
+- `FormData` lee todos los datos a partir del atributo `name`. Una casilla solo aparece si está marcada.
+- Con los datos válidos se construye el objeto, se añade a la colección y se genera su tarjeta. El formulario solo se reinicia cuando el alta ha ido bien.
+- Los mensajes de error se muestran cerca del control y explican cómo corregir el dato.
+
+### Autoevaluación de la sesión 4
+
+Responde cada pregunta antes de abrir su solución.
+
+??? question "1. ¿Por qué el formulario se procesa con el evento `submit` del formulario y no con el `click` del botón?"
+
+    Porque el formulario también se envía pulsando `Intro` en un campo. `submit` recoge todas las formas de envío; `click` solo detectaría la pulsación del botón (apartado 6.5).
+
+??? question "2. ¿Qué ocurre si el manejador de `submit` no llama a `preventDefault()`?"
+
+    El navegador envía el formulario y recarga la página: se pierden el catálogo generado, los cambios y el mensaje de confirmación (apartado 6.5).
+
+??? question "3. Un campo `required` contiene `"   "`. ¿Es válido? ¿Cómo lo impides?"
+
+    Para el navegador sí, porque no está vacío. Hay que añadir una regla propia que use `trim()` y marque el error con `setCustomValidity()` (apartados 6.6 y 6.8).
+
+??? question "4. El nombre tenía un error personalizado y el usuario lo corrige, pero el formulario sigue sin enviarse. ¿Qué falta?"
+
+    Llamar a `setCustomValidity("")` cuando el dato vuelve a ser válido. Mientras el mensaje personalizado no esté vacío, el control sigue marcado como incorrecto (apartado 6.8).
+
+??? question "5. ¿Qué diferencia hay entre `checkValidity()` y `reportValidity()`?"
+
+    Las dos devuelven si el control o el formulario son válidos. `reportValidity()`, además, muestra a la persona usuaria los mensajes de error del navegador (apartado 6.7).
+
+??? question "6. ¿Qué devuelve `datos.get("destacado")` si la casilla no está marcada? ¿Cómo obtienes un booleano?"
+
+    `null`, porque las casillas sin marcar no se incluyen en `FormData`. El booleano se obtiene con `datos.has("destacado")` (apartado 6.9).
+
+??? question "7. ¿Por qué `datos.get("nombre")` se envuelve en `String(... ?? "")`?"
+
+    Porque `get()` puede devolver `null` si el campo no existe, y su tipo en TypeScript es `FormDataEntryValue | null`. Así obtenemos siempre una cadena, a la que ya se puede aplicar `trim()` (apartado 6.9).
+
+??? question "8. El alta tiene un error en la fecha. ¿Debe reiniciarse el formulario?"
+
+    No. Hay que mostrar el error y conservar los datos para que la persona usuaria solo tenga que corregir la fecha. El formulario se reinicia únicamente cuando el evento se ha añadido (apartados 6.11 y 6.13).
 
 !!! salto-pagina-pdf ""

@@ -8,37 +8,27 @@ title: A04.03 · Catálogo interactivo
 
 En esta actividad añadiremos interacción al catálogo dinámico de FestWeb. Utilizaremos un único manejador en el catálogo para detectar qué tarjeta o botón ha pulsado el usuario.
 
-La actividad se realizará mediante **programación guiada** durante la sesión síncrona.
-
-Antes de escribir el código en el proyecto, ensayaremos la gestión de eventos en el **Laboratorio del DOM**, que registra tu código en la página, lo prueba con pulsaciones y genera un informe en PDF.
+Es la actividad de la **sesión 3** y pone en práctica el apartado 5. Antes de escribir el código en el proyecto, ensayaremos la gestión de eventos en el **Laboratorio del DOM**, que registra tu código en la página, lo prueba con pulsaciones y genera un informe en PDF.
 
 ### 1. Información de la actividad
 
 | Elemento { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Descripción { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|
 | Tipo | Actividad formativa guiada |
-| Duración | 1 hora |
+| Sesión | Sesión 3 · Eventos (apartado 5) |
+| Criterios | CE03-e, CE05-a, CE05-b, CE05-c, CE05-d, CE06-e |
+| Duración | 1,5 horas |
 | Agrupamiento | Grupo-clase |
-| Herramientas | Vite, TypeScript, DevTools y Laboratorio del DOM |
-| Punto de partida | Proyecto utilizado en A04.02 |
+| Herramientas | Vite, TypeScript, Git (Git Flow), DevTools y Laboratorio del DOM |
+| Punto de partida | Proyecto de la A04.02 |
 | Resultado | Catálogo interactivo mediante delegación de eventos |
 | Entrega | Informe PDF del laboratorio, en Aules |
 
 ### 2. Preparar el proyecto
 
-Realiza una copia del proyecto anterior y cambia el nombre de la carpeta:
+Desde `develop`, inicia con Git Flow la funcionalidad `a04-03-catalogo-interactivo`. Confirma los cambios al terminar cada paso que modifique el proyecto.
 
-```text
-a04-03-catalogo-interactivo
-```
-
-Abre una terminal dentro del proyecto e inicia el servidor:
-
-```bash
-npm run dev
-```
-
-Comprueba que las tres tarjetas se generan correctamente desde TypeScript.
+Inicia el servidor con `npm run dev` y comprueba que las tres tarjetas se generan correctamente desde TypeScript.
 
 ### 3. Añadir una zona de mensajes
 
@@ -129,25 +119,35 @@ Súbelo a la tarea correspondiente de Aules.
 
 ### 5. Seleccionar los elementos necesarios
 
-Ahora traslada a tu proyecto lo que has ensayado. En `main.ts`, selecciona el catálogo y la zona de mensajes:
+Ahora traslada a tu proyecto lo que has ensayado, en `main.ts`. Las funciones de esta actividad usarán el catálogo y la zona de mensajes, y aquí aparece un detalle de TypeScript: **dentro de una función declarada con `function` no se conserva la comprobación de `null`** hecha fuera de ella. Como las funciones se elevan, TypeScript considera que podrían ejecutarse antes de la comprobación, y marcaría `mensaje` como posiblemente `null`.
+
+Por eso escribiremos una función que busque el elemento y detenga la aplicación si no existe. Su resultado ya no puede ser `null`. Añádela al principio de `main.ts`, después de las importaciones:
 
 ```ts
-const catalogo =
-  document.querySelector<HTMLElement>("#catalogo");
+function obtenerElemento<T extends Element>(
+  selector: string
+): T {
+  const elemento = document.querySelector<T>(selector);
 
-const mensaje =
-  document.querySelector<HTMLParagraphElement>(
-    "#mensaje-interaccion"
-  );
+  if (elemento === null) {
+    throw new Error(`No se ha encontrado el elemento ${selector}`);
+  }
 
-if (catalogo === null || mensaje === null) {
-  throw new Error(
-    "No se han encontrado los elementos de la interfaz"
-  );
+  return elemento;
 }
 ```
 
-Estas selecciones deben realizarse después de generar las tarjetas.
+Úsala para el catálogo, en lugar de la comprobación que escribiste en la A04.02, y para la zona de mensajes:
+
+```ts
+const catalogo = obtenerElemento<HTMLElement>("#catalogo");
+
+const mensaje = obtenerElemento<HTMLParagraphElement>(
+  "#mensaje-interaccion"
+);
+```
+
+`catalogo` y `mensaje` tienen ahora los tipos `HTMLElement` y `HTMLParagraphElement`, sin `null`, también dentro de las funciones.
 
 ### 6. Registrar un único manejador
 
@@ -294,7 +294,7 @@ Completa `gestionarInteraccionCatalogo()` para que cumpla estas dos reglas:
 * **Selección única.** Al pulsar una tarjeta, la que tuviera la clase `seleccionado` debe perderla, la tarjeta pulsada la recibe y el mensaje muestra el nombre del evento.
 * **Inscripción única.** Al inscribirse en un evento, las demás tarjetas pierden la clase `inscrito` y sus botones vuelven a estar activos con el texto `Inscribirme`.
 
-Pulsar el botón de inscripción no cambia la tarjeta seleccionada: el `return` del paso 7 lo impide.
+Pulsar el botón de inscripción no cambia la tarjeta seleccionada: el `return` del paso 8 lo impide.
 
 ### 11. Comprobar el burbujeo
 
@@ -336,46 +336,45 @@ La aplicación debe funcionar de la siguiente manera:
 8. Pulsar el botón de inscripción no cambia la tarjeta seleccionada.
 9. Los botones creados dinámicamente funcionan sin registrar eventos individuales.
 
-### 13. Comprobaciones finales
+### 13. Pruebas que debes realizar
 
-Comprueba desde DevTools que:
+| Prueba { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Resultado esperado { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+|---|---|
+| `npx tsc` | No muestra errores. |
+| Pulsar dos tarjetas seguidas | Solo la última tiene `.seleccionado` y el mensaje muestra su nombre. |
+| Pulsar `Inscribirme` en una tarjeta | La tarjeta recibe `.inscrito`, el botón se desactiva con el texto `Inscrito` y el mensaje confirma la inscripción. |
+| Inscribirse en otra tarjeta | La inscripción anterior se anula y su botón vuelve a `Inscribirme`. |
+| Pulsar un botón de inscripción | No cambia la tarjeta seleccionada. |
+| Panel **Elementos** › **Event Listeners** del catálogo | Hay un manejador `click`; las tarjetas y los botones no tienen ninguno. |
+| Consola | No muestra errores. |
 
-- El catálogo tiene un único manejador.
-- Las tarjetas no tienen manejadores individuales.
-- Solo existe una tarjeta con la clase `.seleccionado`.
-- Solo existe una tarjeta con la clase `.inscrito`.
-- Solo el botón de esa tarjeta está desactivado.
-- Los atributos `data-evento-id` permiten identificar los eventos.
-- La consola no muestra errores.
+### 14. Finalizar la funcionalidad
 
-### 14. Resultado esperado
+Con `git status` limpio, finaliza la funcionalidad con Git Flow y comprueba que se ha integrado en `develop`.
 
-Al finalizar la actividad deberás ser capaz de:
+!!! tip "Para practicar más (opcional)"
 
-- Registrar un manejador mediante `addEventListener()`.
-- Utilizar el objeto `MouseEvent`.
-- Diferenciar el elemento pulsado del elemento que gestiona el evento.
-- Comprender el burbujeo.
-- Aplicar delegación de eventos.
-- Localizar elementos mediante `closest()`.
-- Identificar datos mediante `dataset`.
-- Modificar clases, propiedades y contenido como respuesta a una acción.
+    Haz que al pulsar `Escape` se quite la selección de la tarjeta y el mensaje vuelva a su texto inicial. ¿En qué elemento registrarás el evento `keydown`? (apartados 5.1 y 5.4).
 
-### 15. Cierre de la actividad
+### 15. Resultado esperado
 
-Responde oralmente:
+Al finalizar la actividad:
 
-1. ¿Dónde se ha registrado el manejador?
-2. ¿Por qué no necesitamos un manejador para cada botón?
-3. ¿Cómo llega el evento desde el botón hasta el catálogo?
-4. ¿Qué contiene `evento.target`?
-5. ¿Para qué utilizamos `closest()`?
-6. ¿Por qué se realiza un `return` después de gestionar el botón?
-7. ¿Cómo identificamos el objeto correspondiente a una tarjeta?
-8. ¿Funcionaría la delegación con una tarjeta añadida posteriormente?
+- `main.ts` obtiene el catálogo y la zona de mensajes con `obtenerElemento()`.
+- Un único manejador `click` en el catálogo distingue con `closest()` si se ha pulsado un botón de inscripción o una tarjeta.
+- La selección y la inscripción son únicas, y el mensaje informa de cada acción con el nombre del evento.
+- Las tarjetas se identifican con `data-evento-id` y su evento se localiza en el array con `find()`.
+- La rama `feature/a04-03-catalogo-interactivo` está integrada en `develop`.
+- El informe del laboratorio está entregado en Aules.
 
-!!! nota "Actividad formativa"
+### 16. Cierre de la actividad
 
-    Esta actividad no se califica. Su finalidad es preparar la gestión de formularios y validación del siguiente apartado. El informe del laboratorio permite comprobar el trabajo realizado.
+Responde brevemente:
 
-!!! salto-pagina-pdf ""
+1. ¿Dónde se ha registrado el manejador? ¿Por qué no necesitamos uno para cada botón?
+2. ¿Cómo llega el evento desde el botón hasta el catálogo?
+3. ¿Qué contiene `evento.target` y para qué utilizamos `closest()`?
+4. ¿Por qué se realiza un `return` después de gestionar el botón?
+5. ¿Cómo identificamos el objeto correspondiente a una tarjeta?
+6. ¿Funcionaría la delegación con una tarjeta añadida posteriormente?
+7. ¿Por qué hemos escrito `obtenerElemento()` en lugar de comprobar `null` con un `if`?

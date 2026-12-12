@@ -1,8 +1,22 @@
 ---
 
-title: UP04 · Introducción a Vue y al entorno del navegador
+title: UP04 · Modelo de objetos del navegador, DOM y eventos · Introducción a Vue y al entorno del navegador
 
 ---
+
+!!! abstract "Sesión 1 · El navegador y el DOM"
+
+    **Apartados:** 2. Introducción a Vue y al entorno del navegador · 3. BOM, árbol DOM y selección de elementos
+
+    **Al terminar la sesión serás capaz de:**
+
+    - Distinguir la manipulación imperativa del DOM del desarrollo declarativo con Vue.
+    - Explicar qué hace el navegador con una página y qué representan el BOM y el DOM.
+    - Consultar la dirección, el historial, el navegador y la pantalla con los objetos de `window`, y abrir ventanas nuevas.
+    - Seleccionar uno o varios elementos con `querySelector()` y `querySelectorAll()`, con su tipo de TypeScript y comprobando `null`.
+    - Buscar dentro de un elemento y recorrer las relaciones del árbol con `parentElement`, `closest()` y `matches()`.
+
+    **Actividad de la sesión:** A04.01. Radiografía de FestWeb.
 
 Hasta ahora hemos utilizado TypeScript para trabajar con datos, funciones, objetos y clases. En esta unidad aplicaremos estos conocimientos a la construcción de interfaces capaces de responder a las acciones del usuario.
 
@@ -46,7 +60,7 @@ Cuando la interfaz contiene muchos elementos y estados, estas operaciones pueden
 
 ### 2.2. Creación de un proyecto Vue
 
-Para crear una aplicación utilizaremos **Vue 3**, **TypeScript**, **npm** y **Vite**.
+Para crear una aplicación utilizaremos **Vue 3**, **TypeScript**, **npm** y **Vite**. Lo pondremos en práctica en la A04.05, al final de la unidad; de momento basta con conocer cómo se crea y qué contiene.
 
 Antes de comenzar debemos tener instalado Node.js, que incluye el gestor de paquetes npm. Podemos comprobarlo desde la terminal:
 
@@ -360,11 +374,11 @@ Durante esta unidad seguiremos esta progresión:
 4. Gestionar eventos y formularios.
 5. Trasladar parte de la solución a componentes Vue.
 
-!!! advertencia "No mezclar los dos enfoques"
+!!! warning "No mezclar los dos enfoques"
 
     Dentro de una zona controlada por Vue evitaremos modificar manualmente el DOM. Los cambios directos pueden entrar en conflicto con el sistema de actualización del framework.
 
-!!! pregunta "Pregunta de partida"
+!!! pregunta "Para pensar"
 
     Si cambia la información de un evento, ¿qué resulta más sencillo: localizar y modificar manualmente sus elementos o cambiar el estado y dejar que Vue actualice la interfaz?
 

@@ -6,39 +6,29 @@ title: A04.04 · Alta de eventos
 
 ## A04.04. Alta de eventos
 
-En esta actividad añadiremos a FestWeb un formulario para crear nuevos eventos. Validaremos los datos y, si son correctos, generaremos una nueva tarjeta dentro del catálogo.
+En esta actividad añadiremos a FestWeb un formulario para crear nuevos eventos. Validaremos los datos y, si son correctos, generaremos una nueva tarjeta dentro del catálogo. Terminaremos publicando la versión `v0.4.0`.
 
-La actividad se realizará mediante **programación guiada** durante la sesión síncrona.
-
-Antes de escribir el código en el proyecto, ensayaremos la validación y el envío del formulario en el **Laboratorio del DOM**, que prueba tu código escribiendo en los campos y enviando el formulario, y genera un informe en PDF.
+Es la actividad de la **sesión 4** y pone en práctica el apartado 6. Antes de escribir el código en el proyecto, ensayaremos la validación y el envío del formulario en el **Laboratorio del DOM**, que prueba tu código escribiendo en los campos y enviando el formulario, y genera un informe en PDF.
 
 ### 1. Información de la actividad
 
 | Elemento { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Descripción { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|
 | Tipo | Actividad formativa guiada |
-| Duración | 1 hora |
+| Sesión | Sesión 4 · Formularios (apartado 6) |
+| Criterios | CE03-e, CE05-c, CE05-d, CE05-e, CE05-f |
+| Duración | 2 horas |
 | Agrupamiento | Grupo-clase |
-| Herramientas | Vite, TypeScript, DevTools y Laboratorio del DOM |
-| Punto de partida | Proyecto utilizado en A04.03 |
-| Resultado | Formulario validado conectado con el catálogo |
-| Entrega | Informe PDF del laboratorio, en Aules |
+| Herramientas | Vite, TypeScript, Git (Git Flow), DevTools y Laboratorio del DOM |
+| Punto de partida | Proyecto de la A04.03 |
+| Resultado | Formulario validado conectado con el catálogo y versión `v0.4.0` publicada |
+| Entrega | Informe PDF del laboratorio y captura del historial del repositorio, en Aules |
 
 ### 2. Preparar el proyecto
 
-Realiza una copia del proyecto anterior y cambia el nombre de la carpeta:
+Desde `develop`, inicia con Git Flow la funcionalidad `a04-04-alta-eventos`. Confirma los cambios al terminar cada paso que modifique el proyecto.
 
-```text
-a04-04-alta-eventos
-```
-
-Inicia el servidor:
-
-```bash
-npm run dev
-```
-
-Comprueba que el catálogo se genera y que la selección e inscripción continúan funcionando.
+Inicia el servidor con `npm run dev` y comprueba que el catálogo se genera y que la selección y la inscripción continúan funcionando.
 
 ### 3. Añadir el formulario
 
@@ -255,41 +245,25 @@ Súbelo a la tarea correspondiente de Aules.
 
 ### 6. Seleccionar el formulario y sus controles
 
-Ahora traslada a tu proyecto lo que has ensayado. En `main.ts`, selecciona los elementos:
+Ahora traslada a tu proyecto lo que has ensayado, en `main.ts`. Como en la A04.03, las validaciones y el manejador del envío son funciones declaradas con `function`, así que obtendremos los elementos con `obtenerElemento()`, que nunca devuelve `null`:
 
 ```ts
-const formulario = document.querySelector<HTMLFormElement>(/*TO DO*/);
+const formulario = obtenerElemento<HTMLFormElement>(/* TODO */);
 
-const campoNombre = document.querySelector<HTMLInputElement>(/*TO DO*/);
+const campoNombre = obtenerElemento<HTMLInputElement>(/* TODO */);
 
-const campoCategoria = document.querySelector<HTMLSelectElement>(/*TO DO*/);
+const campoCategoria = obtenerElemento<HTMLSelectElement>(/* TODO */);
 
-const campoLocalidad = document.querySelector<HTMLInputElement>(/*TO DO*/);
+const campoLocalidad = obtenerElemento<HTMLInputElement>(/* TODO */);
 
-const campoFecha = document.querySelector<HTMLInputElement>(/*TO DO*/);
+const campoFecha = obtenerElemento<HTMLInputElement>(/* TODO */);
 
-const campoDestacado = document.querySelector<HTMLInputElement>(/*TO DO*/);
+const campoDestacado = obtenerElemento<HTMLInputElement>(/* TODO */);
 
-const resultadoFormulario = document.querySelector<HTMLParagraphElement>(/*TO DO*/);
+const resultadoFormulario = obtenerElemento<HTMLParagraphElement>(/* TODO */);
 ```
 
-Comprueba que todos existen:
-
-```ts
-if (
-  formulario === null ||
-  campoNombre === null ||
-  campoCategoria === null ||
-  campoLocalidad === null ||
-  campoFecha === null ||
-  campoDestacado === null ||
-  resultadoFormulario === null
-) {
-  throw new Error(
-    "No se ha encontrado el formulario completo"
-  );
-}
-```
+Si algún selector es incorrecto, la consola mostrará el error con el selector que no se ha encontrado.
 
 ### 7. Validar el nombre
 
@@ -513,49 +487,60 @@ La aplicación debe funcionar de la siguiente manera:
 
 Comprueba los siguientes casos:
 
-| Prueba { .table-content .table-bg-principal .table-cl-secundario } | Resultado esperado { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+| Prueba { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Resultado esperado { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|
+| `npx tsc` | No muestra errores. |
 | Formulario vacío | No se añade el evento. |
 | Nombre con dos caracteres | Se muestra un error. |
 | Nombre formado por espacios | Se muestra un error. |
 | Categoría sin seleccionar | Se muestra un error. |
 | Localidad vacía | Se muestra un error. |
 | Fecha anterior a hoy | Se muestra un error. |
-| Datos válidos | Se genera una nueva tarjeta. |
+| Datos válidos | Se genera una nueva tarjeta con la fecha en formato `dd/mm/aaaa` y el formulario se vacía. |
 | Evento destacado | La tarjeta recibe `.destacado`. |
 | Pulsación en el nuevo botón | Se gestiona la inscripción. |
 
-### 17. Resultado esperado
+### 17. Finalizar la funcionalidad y publicar la versión
 
-Al finalizar la actividad deberás ser capaz de:
+Con `git status` limpio, finaliza la funcionalidad con Git Flow.
 
-- Seleccionar y tipar controles de formulario.
-- Gestionar los eventos `input`, `change` y `submit`.
-- Cancelar el envío mediante `preventDefault()`.
-- Aplicar restricciones de HTML.
-- Crear validaciones personalizadas.
-- Utilizar `checkValidity()` y `reportValidity()`.
-- Leer datos mediante `FormData`.
-- Construir un objeto `IEvento`.
-- Añadir dinámicamente una tarjeta al catálogo.
-- Comunicar errores y confirmaciones al usuario.
+Después publica la versión de la unidad: inicia con Git Flow la versión `up04` (rama `release/up04`) y comprueba que el proyecto se construye. `npm run build` comprueba antes los tipos de todo el proyecto, incluidas las clases de la UP03:
 
-### 18. Cierre de la actividad
+```bash
+npm run build
+npm run preview
+```
 
-Responde oralmente:
+Si todo funciona, finaliza la versión con la etiqueta `v0.4.0`. Comprueba el historial y haz una captura para la entrega:
 
-1. ¿Por qué utilizamos el evento `submit`?
-2. ¿Qué acción cancela `preventDefault()`?
-3. ¿Para qué se utiliza `setCustomValidity()`?
-4. ¿Por qué debemos restaurarlo mediante una cadena vacía?
-5. ¿Qué función cumple `FormData`?
-6. ¿Cómo se obtiene el estado de un `checkbox`?
-7. ¿Por qué añadimos el nuevo evento a la colección?
-8. ¿Por qué funciona su botón sin registrar otro manejador?
-9. ¿Cuándo debe reiniciarse el formulario?
+```bash
+git log --oneline --graph --all
+```
 
-!!! nota "Actividad formativa"
+Deben verse las cuatro ramas `feature/a04-…` integradas en `develop`, y `main` con las etiquetas `v0.1.0` a `v0.4.0`.
 
-    Esta actividad no se califica. Su finalidad es integrar formularios, validación, creación dinámica del DOM y delegación de eventos. El informe del laboratorio permite comprobar el trabajo realizado.
+!!! tip "Para practicar más (opcional)"
 
-!!! salto-pagina-pdf ""
+    Muestra los errores junto a cada campo, como en el apartado 6.12: añade un `<p class="mensaje-error">` debajo de cada control y escribe en él el `validationMessage` del campo cuando no sea válido. Hazlo en una rama nueva, después de publicar la versión.
+
+### 18. Resultado esperado
+
+Al finalizar la actividad:
+
+- `index.html` contiene el formulario de alta, con sus etiquetas y restricciones.
+- Las validaciones propias usan `setCustomValidity()` y se ejecutan al escribir y al enviar.
+- El envío se gestiona con `submit` y `preventDefault()`; solo con datos válidos se construye un `IEvento`, se añade al array y se genera su tarjeta.
+- El botón de la nueva tarjeta funciona gracias a la delegación de la A04.03.
+- `npm run build` termina sin errores y `main` tiene la versión `v0.4.0` etiquetada.
+- El informe del laboratorio y la captura del historial están entregados en Aules.
+
+### 19. Cierre de la actividad
+
+Responde brevemente:
+
+1. ¿Por qué utilizamos el evento `submit` y qué acción cancela `preventDefault()`?
+2. ¿Para qué se utiliza `setCustomValidity()`? ¿Por qué hay que restaurarlo con una cadena vacía?
+3. ¿Cómo se obtiene el estado de un `checkbox` con `FormData`?
+4. ¿Por qué añadimos el nuevo evento al array además de generar su tarjeta?
+5. ¿Por qué funciona su botón sin registrar otro manejador?
+6. ¿Cuándo debe reiniciarse el formulario?

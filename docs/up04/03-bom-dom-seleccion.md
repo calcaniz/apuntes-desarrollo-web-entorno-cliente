@@ -1,6 +1,6 @@
 ---
 
-title: UP04 · BOM, árbol DOM y selección de elementos
+title: UP04 · Modelo de objetos del navegador, DOM y eventos · BOM, árbol DOM y selección de elementos
 
 ---
 
@@ -267,7 +267,7 @@ También podemos utilizar encadenamiento opcional:
 document.querySelector("h1")?.classList.add("destacado");
 ```
 
-!!! advertencia "Aserciones de tipo"
+!!! warning "Aserciones de tipo"
 
     Una aserción afirma que el elemento existe y pertenece a un tipo, pero no realiza ninguna comprobación durante la ejecución.
 
@@ -348,5 +348,73 @@ El panel **Elementos** de las herramientas de desarrollo permite:
 5. Observar los cambios realizados desde TypeScript.
 
 El DOM mostrado puede ser diferente del HTML original si el código ha modificado la página durante la ejecución.
+
+!!! example "Práctica guiada · Radiografía de la página actual"
+
+    Arranca tu proyecto con `npm run dev`. Todavía muestra la página de FestWeb de la UP01: la cambiaremos en la A04.01. Abre la consola del navegador y escribe, una a una, estas instrucciones (la consola ejecuta JavaScript, así que no lleva tipos):
+
+    1. `location.href`, `location.protocol` y `location.port`. ¿Qué parte de la dirección corresponde al servidor de Vite?
+    2. `navigator.language` y `navigator.onLine`. Desconecta la red en el panel **Red** (*Offline*) y vuelve a consultar `navigator.onLine`.
+    3. `document.querySelectorAll(".tarjeta").length`. ¿Cuántas tarjetas tiene la página?
+    4. `document.querySelector(".tarjeta--agotada h3").textContent`. ¿Qué evento está agotado?
+    5. `document.querySelector(".tarjeta--destacada")?.nextElementSibling`. ¿Qué tarjeta devuelve?
+    6. `document.querySelector("#catalogo")`. Devuelve `null`: en esta página no existe ese identificador. En la A04.01 incorporaremos la página preparada para trabajar con el DOM.
+    7. En el panel **Elementos**, selecciona el botón «No disponible» y escribe `$0.closest("article").className` en la consola. `$0` es el último elemento seleccionado en el panel.
+
+!!! tip "Para practicar más (opcional)"
+
+    Escribe en la consola `const v = window.open("https://developer.mozilla.org", "mdn", "width=600,height=400")`. Comprueba qué ocurre si la ventana emergente está bloqueada y cierra después la ventana con `v?.close()` (apartado 3.4).
+
+### Resumen de la sesión 1
+
+- El DOM se puede modificar de forma **imperativa**, indicando cada operación, o **declarativa**, describiendo la interfaz a partir del estado, como hace Vue. Vue también trabaja sobre el DOM: hay que entenderlo antes de automatizarlo.
+- El navegador descarga los recursos, construye el **árbol DOM**, aplica los estilos y ejecuta el código. Vite transforma TypeScript y los componentes `.vue` en JavaScript antes de enviarlos.
+- El **BOM** representa la ventana: `window` es el objeto global y de él dependen `document`, `location`, `history`, `navigator`, `screen` y `console`.
+- Para adaptar la aplicación se **detectan capacidades** (`"geolocation" in navigator`), no navegadores concretos. `window.open()` devuelve `null` si el navegador bloquea la ventana.
+- `getElementById()` y `querySelector()` devuelven **un elemento o `null`**; `querySelectorAll()` devuelve una **colección**, vacía si no hay coincidencias.
+- En TypeScript indicamos el tipo con `querySelector<HTMLInputElement>()` y comprobamos `null` antes de usar el resultado. Una aserción con `as` no comprueba nada durante la ejecución.
+- Las **búsquedas contextualizadas** limitan la selección a un elemento. `parentElement`, `children` y `nextElementSibling` recorren el árbol; `closest()` sube hasta el antecesor que coincide con un selector y `matches()` comprueba si un elemento coincide.
+- El panel **Elementos** muestra el DOM **actual**, que puede ser distinto del HTML original.
+
+### Autoevaluación de la sesión 1
+
+Responde cada pregunta antes de abrir su solución.
+
+??? question "1. ¿Por qué decimos que modificar el DOM con `querySelector()` y `textContent` es un enfoque imperativo?"
+
+    Porque indicamos expresamente qué elemento se localiza, qué cambio se hace y en qué orden. En el enfoque declarativo de Vue describimos cómo debe mostrarse la interfaz según los datos y el framework realiza las modificaciones (apartados 2.1 y 2.8).
+
+??? question "2. `location`, `navigator`, `document` y `screen`: ¿cuál pertenece al DOM y cuáles al BOM?"
+
+    `document` es el punto de entrada al DOM, que representa el documento HTML. `location`, `navigator` y `screen` pertenecen al BOM, que representa la ventana y el navegador. Todos dependen de `window` (apartados 2.6 y 3.1).
+
+??? question "3. Para usar la geolocalización, ¿es mejor comprobar si el navegador es Chrome o comprobar `"geolocation" in navigator`? ¿Por qué?"
+
+    Comprobar la capacidad. Lo que importa es si la funcionalidad existe, no qué navegador la ofrece: identificar navegadores concretos falla con versiones nuevas o con navegadores que no conocemos (apartado 3.3).
+
+??? question "4. `document.querySelector(".evento")` y `document.querySelectorAll(".evento")`: ¿qué devuelve cada una si la página no tiene ninguna tarjeta?"
+
+    `querySelector()` devuelve `null`; `querySelectorAll()` devuelve una colección vacía, con `length` igual a 0. Por eso, antes de usar el resultado de `querySelector()`, hay que comprobar `null` (apartado 3.6).
+
+??? question "5. ¿Qué diferencia hay entre estas dos líneas?"
+
+    ```ts
+    const a = document.querySelector<HTMLInputElement>("#precio");
+    const b = document.querySelector("#precio") as HTMLInputElement;
+    ```
+
+    Las dos indican a TypeScript que el elemento es un `HTMLInputElement`, pero el tipo de `a` es `HTMLInputElement | null`, así que TypeScript obliga a comprobar `null`. Con la aserción, `b` se trata como si siempre existiera: si el selector falla, el error aparecerá al ejecutar (apartado 3.7).
+
+??? question "6. Una página tiene tres tarjetas y cada una contiene un `h3`. ¿Qué ventaja tiene `tarjeta.querySelector("h3")` frente a `document.querySelector("h3")`?"
+
+    La primera busca solo dentro de esa tarjeta, así que obtiene su título. La segunda busca en todo el documento y devuelve siempre el primer `h3` de la página (apartado 3.8).
+
+??? question "7. Al pulsar un botón que está dentro de una tarjeta, ¿cómo obtienes la tarjeta? ¿Por qué no basta con `parentElement`?"
+
+    Con `boton.closest(".evento")`, que sube por los antecesores hasta el primero que coincide con el selector. `parentElement` solo sube un nivel: si el botón está dentro de un contenedor interior, devolvería ese contenedor y no la tarjeta (apartado 3.9).
+
+??? question "8. El panel **Elementos** muestra una tarjeta que no aparece en el `index.html`. ¿Es un error?"
+
+    No. El panel muestra el DOM actual, con los cambios que haya hecho el código durante la ejecución. Es lo que ocurrirá cuando generemos las tarjetas desde TypeScript (apartado 3.10).
 
 !!! salto-pagina-pdf ""

@@ -63,58 +63,77 @@ nav:
   - Inicio: index.md
   - UP01:
       - 1. Relación Curricular: up01/01-index.md
-      - 2. Introducción: up01/02-introduccion.md
-      - 3. Aplicaciones Web: up01/03-aplicaciones-web.md
-      - 4. Arquitectura de una aplicación web: up01/04-arquitectura-de-una-aplicacion-web.md
-      - 5. Ejecución en cliente y servidor: up01/05-ejecucion-cliente-servidor.md
-      - 6. El navegador como entorno de ejecución: up01/06-el-navegador.md
-      - 7. Tecnologías de desarrollo web en cliente: up01/07-tecnologias-desarrollo-web-cliente.md
-      - 8. Programación mediante guiones: up01/08-programacion-mediante-guiones.md
-      - 9. Integración de JavaScript en HTML: up01/09-integracion-javascript-html.md
-      - 10. Herramientas de desarrollo y prueba: up01/10-herramientas-de-desarrollo-y-prueba.md
+      - "Sesión 1 · Aplicaciones web y arquitectura":
+          - 2. Aplicaciones web: up01/02-aplicaciones-web.md
+          - 3. Arquitectura de una aplicación web: up01/03-arquitectura-aplicacion-web.md
+          - 4. Ejecución en cliente y en servidor: up01/04-ejecucion-cliente-servidor.md
+          - A01.01. Anatomía de FestWeb: up01/a0101-anatomia-festweb.md
+      - "Sesión 2 · El navegador y las tecnologías del cliente":
+          - 5. El navegador como entorno de ejecución: up01/05-navegador.md
+          - 6. Tecnologías del desarrollo en cliente: up01/06-tecnologias-cliente.md
+          - 7. Programación mediante guiones: up01/07-programacion-guiones.md
+          - A01.02. FestWeb en el navegador: up01/a0102-festweb-navegador.md
+      - "Sesión 3 · Integración y herramientas":
+          - 8. Integración de JavaScript en HTML: up01/08-integracion-javascript-html.md
+          - 9. Herramientas de desarrollo y prueba: up01/09-herramientas-desarrollo-prueba.md
+          - 10. Control de versiones con Git Flow: up01/10-git-flow.md
+          - A01.03. El repositorio de FestWeb: up01/a0103-repositorio-festweb.md
   - UP02:
-      - 1. Relación Curricular: up02/01-relacion-curricular.md
-      - 2. Introducción: up02/02-introduccion.md
-      - 3. Elección del lenguaje: up02/03-eleccion-lenguaje.md
-      - 4. Primer programa: up02/04-primer-programa.md
-      - 5. Variables y constantes: up02/05-variables-y-constantes.md
-      - 6. Tipos de datos: up02/06-tipos-de-datos.md
-      - A02.01. Datos de un evento de FestWeb: up02/A02.01.md
-      - 7. Operadores y expresiones: up02/07-operadores-y-expresiones.md
-      - 8. Conversión de tipos: up02/08-conversion-de-tipos.md
-      - 9. Ámbito de las variables: up02/09-ambito-de-las-variables.md
-      - A02.02. Datos de un evento de FestWeb: up02/A02.02.md
-      - 10. Estructuras condicionales: up02/10-estructuras-condicionales.md
-      - A02.03. Datos de un evento de FestWeb: up02/A02.03.md
-      - 11. Bucles e iteraciones: up02/11-bucles-e-iteraciones.md
-      - A02.04. Datos de un evento de FestWeb: up02/A02.04.md
-      - 12. Comentarios y legibilidad: up02/12-comentarios-y-legibilidad.md
-      - 13. Depuración y herramientas de apoyo: up02/13-depuracion-y-herramientas-de-apoyo.md
-      - A02.05. Datos de un evento de FestWeb: up02/A02.05.md
+      - 1. Relación Curricular: up02/01-index.md
+      - "Sesión 1 · El lenguaje y los datos":
+          - 2. Elección del lenguaje: up02/02-eleccion-lenguaje.md
+          - 3. Primer programa: up02/03-primer-programa.md
+          - 4. Variables y constantes: up02/04-variables-constantes.md
+          - 5. Tipos de datos: up02/05-tipos-datos.md
+          - A02.01. Datos de un evento: up02/a0201-datos-evento.md
+      - "Sesión 2 · Operadores, conversión y ámbito":
+          - 6. Operadores y expresiones: up02/06-operadores-expresiones.md
+          - 7. Conversión de tipos: up02/07-conversion-tipos.md
+          - 8. Ámbito de las variables: up02/08-ambito-variables.md
+          - A02.02. Cálculo del precio: up02/a0202-calculo-precio.md
+      - "Sesión 3 · Estructuras condicionales":
+          - 9. Estructuras condicionales: up02/09-estructuras-condicionales.md
+          - A02.03. Decisiones en la inscripción: up02/a0203-decisiones-inscripcion.md
+      - "Sesión 4 · Bucles":
+          - 10. Bucles e iteraciones: up02/10-bucles-iteraciones.md
+          - A02.04. Simulación de venta: up02/a0204-simulacion-venta.md
+      - "Sesión 5 · Legibilidad y depuración":
+          - 11. Comentarios y legibilidad: up02/11-comentarios-legibilidad.md
+          - 12. Depuración y herramientas de apoyo: up02/12-depuracion-herramientas.md
+          - A02.05. Revisión y depuración: up02/a0205-revision-depuracion.md
   - UP03:
       - 1. Relación Curricular: up03/01-index.md
-      - 2. Introducción a TypeScript: up03/02-introduccion-typescript.md
-      - 3. Objetos, tipos e interfaces: up03/03-objetos-tipos-interfaces.md
-      - A03.01. Modelado inicial: up03/04-actividad-modelado-inicial.md
-      - 4. Clases, propiedades y constructores: up03/05-clases-propiedades-constructores.md
-      - A03.02. Clase Evento: up03/06-actividad-clase-evento.md
-      - 5. Métodos y encapsulación: up03/07-metodos-encapsulacion.md
-      - A03.03. Comportamiento y reservas: up03/08-actividad-comportamiento-reservas.md
-      - 6. Relación entre objetos: up03/09-relacion-entre-objetos.md
-      - A03.04. Modelo de FestWeb: up03/10-actividad-modelo-festweb.md
+      - "Sesión 1 · TypeScript e interfaces":
+          - 2. Introducción a TypeScript: up03/02-introduccion-typescript.md
+          - 3. Objetos, tipos e interfaces: up03/03-objetos-tipos-interfaces.md
+          - A03.01. Modelado inicial: up03/a0301-modelado-inicial.md
+      - "Sesión 2 · Clases":
+          - 4. Clases, propiedades y constructores: up03/04-clases-propiedades-constructores.md
+          - A03.02. La clase Evento: up03/a0302-clase-evento.md
+      - "Sesión 3 · Métodos y encapsulación":
+          - 5. Métodos y encapsulación: up03/05-metodos-encapsulacion.md
+          - A03.03. Comportamiento y reservas: up03/a0303-comportamiento-reservas.md
+      - "Sesión 4 · Relaciones entre objetos":
+          - 6. Relación entre objetos: up03/06-relacion-entre-objetos.md
+          - A03.04. Modelo de objetos de FestWeb: up03/a0304-modelo-festweb.md
   - UP04:
       - 1. Relación Curricular: up04/01-index.md
-      - 2. Introducción a Vue y al entorno del navegador: up04/02-introduccion-vue-entorno-navegador.md
-      - 3. BOM, árbol DOM y selección de elementos: up04/03-bom-dom-seleccion.md
-      - A04.01. Radiografía de FestWeb: up04/04-actividad-a0401.md
-      - 4. Modificación y creación dinámica del DOM: up04/05-modificacion-creacion-dom.md
-      - A04.02. Generación dinámica del catálogo: up04/06-actividad-a0402.md
-      - 5. Eventos e interacción con el usuario: up04/07-eventos-interaccion.md
-      - A04.03. Catálogo interactivo: up04/08-actividad-a0403.md
-      - 6. Formularios y validación: up04/09-formularios-validacion.md
-      - A04.04. Alta de eventos: up04/10-actividad-a0404.md
-      - 7. Del DOM imperativo a los componentes de Vue: up04/11-componentes-vue-composition-api.md
-      - A04.05. FestWeb con componentes Vue: up04/12-actividad-a0405.md
+      - "Sesión 1 · El navegador y el DOM":
+          - 2. Introducción a Vue y al entorno del navegador: up04/02-introduccion-vue-entorno-navegador.md
+          - 3. BOM, árbol DOM y selección de elementos: up04/03-bom-dom-seleccion.md
+          - A04.01. Radiografía de FestWeb: up04/a0401-radiografia-festweb.md
+      - "Sesión 2 · Crear y modificar elementos":
+          - 4. Modificación y creación dinámica del DOM: up04/04-modificacion-creacion-dom.md
+          - A04.02. Generación dinámica del catálogo: up04/a0402-generacion-catalogo.md
+      - "Sesión 3 · Eventos":
+          - 5. Eventos e interacción con el usuario: up04/05-eventos-interaccion.md
+          - A04.03. Catálogo interactivo: up04/a0403-catalogo-interactivo.md
+      - "Sesión 4 · Formularios":
+          - 6. Formularios y validación: up04/06-formularios-validacion.md
+          - A04.04. Alta de eventos: up04/a0404-alta-eventos.md
+      - "Sesión 5 · Componentes de Vue":
+          - 7. Del DOM imperativo a los componentes de Vue: up04/07-componentes-vue.md
+          - A04.05. FestWeb con componentes Vue: up04/a0405-festweb-vue.md
   - UP05:
       - 1. Relación Curricular: up05/01-index.md
       - "Sesión 1 · Objetos y funciones":
