@@ -1013,7 +1013,7 @@ function pintarTabs(o){
   $("tabs").innerHTML=h;
 }
 const TIPOS_TS="SubmitEvent|MouseEvent|Event|void|IEvento|HTMLElement|HTMLInputElement|HTMLSelectElement|string|number|boolean|unknown|OpcionesEtiqueta|FiltrosCatalogo|CriterioOrden|ResumenCatalogo|EstadoBuscador|readonly IEvento\\[\\]|readonly number\\[\\]|IEvento\\[\\]|number\\[\\]|string\\[\\]|dato is IEvento";
-const colorTS=s=>esc(s).replace(new RegExp("(: (?:"+TIPOS_TS+"))(?![\\w])","g"),'<span class="k">$1</span>').replace(/(&lt;HTML\w*Element&gt;)/g,'<span class="k">$1</span>');
+const colorTS=s=>esc(s).replace(new RegExp("(: (?:"+(typeof TIPOS_EXTRA==="string"?TIPOS_EXTRA+"|":"")+TIPOS_TS+"))(?![\\w])","g"),'<span class="k">$1</span>').replace(/(&lt;HTML\w*Element&gt;)/g,'<span class="k">$1</span>');
 function botones(r,e,txt){
   let h='<div class="acc">'+(txt||'<button class="btn pri" data-probar="'+r.id+'">'+(r.tipo==="test"||r.tipo==="clasificar"?"Comprobar":"Probar")+'</button>');
   if(!e.ok&&e.n>=2&&!e.pista&&r.pista)h+='<button class="btn" data-pista="'+r.id+'">Ver una pista</button>';
@@ -1143,12 +1143,14 @@ function libre(){
 }
 
 /* ================= Cadena de laboratorios ================= */
-const FORMATO="festweb-up05", PROY_KEY="dwec-festweb-up05";
+/* la unidad la fija arranque.js a partir de LAB.unidad */
+let UNIDAD="UP05", FORMATO="", PROY_KEY="", JSON_EJEMPLO="";
+function fijarUnidad(u){UNIDAD=u||"UP05"; FORMATO="festweb-"+UNIDAD.toLowerCase(); PROY_KEY="dwec-festweb-"+UNIDAD.toLowerCase(); JSON_EJEMPLO="FestWeb_"+UNIDAD+"_Nombre_Apellido.json";}
 const NOMBRE_LAB=k=>"A"+k.slice(1,3)+"."+k.slice(3);
 function leerProyecto(){try{const s=localStorage.getItem(PROY_KEY); return s?JSON.parse(s):null;}catch(e){return null;}}
-function nombreJSON(a){const b=nombreBase(a); return b?"FestWeb_UP05_"+b+".json":null;}
+function nombreJSON(a){const b=nombreBase(a); return b?"FestWeb_"+UNIDAD+"_"+b+".json":null;}
 function validarProyecto(d,necesita){
-  if(!d||typeof d!=="object"||d.formato!==FORMATO)return "El archivo no es un archivo del proyecto de FestWeb de la UP05.";
+  if(!d||typeof d!=="object"||d.formato!==FORMATO)return "El archivo no es un archivo del proyecto de FestWeb de la "+UNIDAD+".";
   const falta=necesita.filter(k=>!d[k]);
   if(falta.length)return "El archivo no contiene los datos de la "+falta.map(NOMBRE_LAB).join(" ni de la ")+". Complétala antes, o parte de la versión del profesorado.";
   return "";
@@ -1169,6 +1171,7 @@ function exportarProyecto(){
 }
 function listo(o){return !LAB.necesita||(o.proyecto&&LAB.necesita.every(k=>o.proyecto[k]));}
 function resumenCadena(o){
+  if(typeof resumenCadenaLab==="function")return resumenCadenaLab(o);
   const filas=LAB.cadena.map(id=>'<tr><td><code>'+FN[id].nombre+'()</code></td><td>'+NOMBRE_LAB(FN[id].lab)+'</td><td>'+origenFuncion(o,id)+'</td></tr>').join("");
   return '<table class="res"><tr><th>Función</th><th>Actividad</th><th>Versión que se usa</th></tr>'+filas+'</table>';
 }
@@ -1176,14 +1179,14 @@ function htmlPartida(o){
   const ant=LAB.necesita.map(NOMBRE_LAB).join(" y la ");
   if(listo(o)){
     const inc=LAB.necesita.filter(k=>o.proyecto[k]&&!o.proyecto[k].completo&&!o.proyecto[k].profesorado);
-    return '<div class="panel-cadena"><h2>Punto de partida</h2><p>Trabajas con <b>'+esc(o.origen)+'</b>. Estas son las funciones de las actividades anteriores que utiliza este laboratorio:</p>'+resumenCadena(o)+
+    return '<div class="panel-cadena"><h2>Punto de partida</h2><p>Trabajas con <b>'+esc(o.origen)+'</b>. '+(LAB.textoCadena||'Estas son las funciones de las actividades anteriores que utiliza este laboratorio:')+'</p>'+resumenCadena(o)+
       (inc.length?'<p class="nota" style="color:var(--ko)">La '+inc.map(NOMBRE_LAB).join(" y la ")+' no estaba terminada: las funciones que faltan se sustituyen por la versión de referencia.</p>':'')+
       '<div class="acc"><button class="btn" data-act="p-cambiar">Cambiar el punto de partida</button> <button class="btn pri" data-act="p-empezar">Empezar</button></div></div>';
   }
   const p=leerProyecto(), hay=p&&LAB.necesita.every(k=>p[k]);
   return '<div class="panel-cadena"><h2>Elige el punto de partida</h2><p>Este laboratorio utiliza el código que escribiste en la '+ant+'. Elige de dónde sale:</p><ol>'+
     '<li><b>Desde este navegador.</b> '+(hay?'He encontrado tu trabajo'+(p.alumno?' ('+esc(p.alumno)+')':'')+'. <button class="btn pri" data-act="p-navegador">Usar mi código</button>':'<span class="nota">No hay ninguna '+ant+' guardada en este navegador.</span>')+'</li>'+
-    '<li><b>Desde el archivo del proyecto</b> que descargaste al terminar la actividad anterior (<code>FestWeb_UP05_….json</code>): <input type="file" id="pArchivo" accept=".json,application/json" aria-label="Archivo del proyecto"></li>'+
+    '<li><b>Desde el archivo del proyecto</b> que descargaste al terminar la actividad anterior (<code>FestWeb_'+UNIDAD+'_….json</code>): <input type="file" id="pArchivo" accept=".json,application/json" aria-label="Archivo del proyecto"></li>'+
     '<li><b>Versión del profesorado.</b> Si no hiciste la '+ant+' o has perdido el archivo: se usará la versión de referencia de sus funciones. Constará en tu informe. <button class="btn" data-act="p-defecto">Usar la versión del profesorado</button></li></ol><div id="fbPartida"></div></div>';
 }
 function fijarPartida(datos,origen){
@@ -1219,7 +1222,7 @@ function pintarInforme(){
   h+='<div class="nombre-pdf" id="nomPdf">'+esc(f||LAB.id+"_Laboratorio_Nombre_Apellido.pdf")+'</div>';
   h+='<div class="acc"><button class="btn pri" id="btnPdf"'+(f?"":" disabled")+'>Descargar informe (PDF)</button> <button class="btn" id="btnReiniciar">Borrar mi progreso</button></div><div id="fbInf"></div>';
   h+='<div class="panel-cadena" style="margin-top:14px"><h2>Archivo del proyecto</h2><p>Guarda tu código para '+(LAB.siguiente?'continuar en la <b>'+LAB.siguiente+'</b>':'conservar el trabajo de toda la unidad')+'. Si haces la siguiente actividad en este mismo navegador, no te hará falta: el laboratorio lo encontrará solo.</p>'+
-    '<div class="nombre-pdf" id="nomJson">'+esc(fj||"FestWeb_UP05_Nombre_Apellido.json")+'</div><div class="acc"><button class="btn" id="btnJson"'+(fj?"":" disabled")+'>Descargar el archivo del proyecto</button></div><div id="fbJson"></div></div></div>';
+    '<div class="nombre-pdf" id="nomJson">'+esc(fj||JSON_EJEMPLO)+'</div><div class="acc"><button class="btn" id="btnJson"'+(fj?"":" disabled")+'>Descargar el archivo del proyecto</button></div><div id="fbJson"></div></div></div>';
   $("contenido").innerHTML=h;
 }
 function cp1252(s){
@@ -1286,13 +1289,14 @@ function informe(o){
   const t=(x,s,b,i,m)=>{L.push({t:x,s:s,b:b,i:i,m:m}); canon.push(x);};
   const hechos=RETOS.filter(r=>estado(o,r.id).ok).length, intentos=RETOS.reduce((s,r)=>s+estado(o,r.id).n,0), pistas=RETOS.filter(r=>estado(o,r.id).pista).length;
   t(LAB.id+" · "+LAB.titulo+" · "+LAB.subtitulo,14,true);
-  t("Desarrollo Web en Entorno Cliente · UP05",10); t("");
+  t("Desarrollo Web en Entorno Cliente · "+UNIDAD,10); t("");
   t("Alumno/a: "+o.alumno.trim(),11,true);
   t("Fecha del informe: "+ahora(),10);
   if(LAB.necesita)t("Punto de partida: "+(o.origen||"sin elegir"),10);
   t("Retos resueltos: "+hechos+" de "+RETOS.length+"   ·   Intentos totales: "+intentos+"   ·   Pistas usadas: "+pistas+"   ·   Pruebas en consola libre: "+o.libre,10);
   t("");
-  if(LAB.necesita&&LAB.cadena.length){t("Funciones de actividades anteriores",11,true); LAB.cadena.forEach(id=>t(FN[id].nombre+"(): "+origenFuncion(o,id),9,false,1)); t("");}
+  if(LAB.necesita&&typeof informeCadenaLab==="function"){t(LAB.tituloCadena||"Código de actividades anteriores",11,true); informeCadenaLab(o).forEach(x=>t(x,9,false,1)); t("");}
+  else if(LAB.necesita&&LAB.cadena.length){t("Funciones de actividades anteriores",11,true); LAB.cadena.forEach(id=>t(FN[id].nombre+"(): "+origenFuncion(o,id),9,false,1)); t("");}
   BLOQUES.filter(b=>!b.partida).forEach(b=>{
     const rs=RETOS.filter(r=>r.b===b.id);
     t(b.titulo+" ("+rs.filter(r=>estado(o,r.id).ok).length+"/"+rs.length+")",11,true);
@@ -1360,7 +1364,7 @@ document.addEventListener("input",ev=>{
   const v=ev.target.value; upd(o=>{o.alumno=v;});
   const f=nombrePDF(v), fj=nombreJSON(v);
   $("nomPdf").textContent=f||LAB.id+"_Laboratorio_Nombre_Apellido.pdf"; $("btnPdf").disabled=!f;
-  $("nomJson").textContent=fj||"FestWeb_UP05_Nombre_Apellido.json"; $("btnJson").disabled=!fj;
+  $("nomJson").textContent=fj||JSON_EJEMPLO; $("btnJson").disabled=!fj;
 });
 document.addEventListener("change",ev=>{ if(ev.target.id==="pArchivo")archivoPartida(ev.target); });
 $("arbol").addEventListener("mouseover",ev=>{const n=ev.target.closest(".n"); if(n)resaltar([nodos[+n.dataset.i]],true);});
@@ -1851,6 +1855,7 @@ function programa(o,sobre){
 }
 function ayudaBloque(p){return p==="modulos"?htmlEstructura():"";}
 /* ================= Arranque ================= */
+fijarUnidad(LAB.unidad);
 /* las opciones de los tests se rotan para que la correcta no esté siempre en el mismo sitio */
 RETOS.forEach(r=>{if(r.tipo==="test"&&!r.fijo)r.preguntas=r.preguntas.map((q,i)=>{const n=q[1].length,k=(i*2+1)%n; return [q[0],q[1].map((x,j)=>q[1][(j+k)%n]),(q[2]-k+n)%n,q[3]];});});
 const porId=Object.fromEntries(RETOS.map(r=>[r.id,r]));
