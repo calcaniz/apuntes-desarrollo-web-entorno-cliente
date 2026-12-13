@@ -40,6 +40,7 @@ A lo largo del curso aprenderemos a:
 | **[UP02](up02/01-index.md)** | Fundamentos de JavaScript | RA02 | 26 h |
 | **[UP03](up03/01-index.md)** | Programación con TypeScript | RA04 | 22 h |
 | **[UP04](up04/01-index.md)** | Modelo de objetos del navegador, DOM y eventos | RA03, RA05, RA06 | 22 h |
+| **[UP05](up05/01-index.md)** | Funciones, colecciones, objetos y módulos | RA03, RA04 | 24 h |
 |  | **Total** |  | **200 h** |
 
 ## Nuestro recorrido tecnológico
