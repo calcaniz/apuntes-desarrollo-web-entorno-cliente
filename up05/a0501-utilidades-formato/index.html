@@ -3513,10 +3513,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#11-utilizar-las-utilidades-en-maints" class="md-nav__link">
+  <a href="#11-utilizar-las-utilidades-en-los-componentes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        11. Utilizar las utilidades en main.ts
+        11. Utilizar las utilidades en los componentes
       
     </span>
   </a>
@@ -4303,10 +4303,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#11-utilizar-las-utilidades-en-maints" class="md-nav__link">
+  <a href="#11-utilizar-las-utilidades-en-los-componentes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        11. Utilizar las utilidades en main.ts
+        11. Utilizar las utilidades en los componentes
       
     </span>
   </a>
@@ -4420,15 +4420,15 @@
 </tr>
 <tr>
 <td>Herramientas</td>
-<td>Vite, TypeScript, Git (Git Flow), DevTools y Laboratorio de funciones</td>
+<td>Vue 3, Vite, TypeScript, Git (Git Flow), DevTools y Laboratorio de funciones</td>
 </tr>
 <tr>
 <td>Punto de partida</td>
-<td>Proyecto de la A04.04 (apartado 1.5 de la unidad)</td>
+<td>Proyecto <code>festweb-vue</code> de la A04.05 (apartado 1.5 de la unidad)</td>
 </tr>
 <tr>
 <td>Resultado</td>
-<td>Módulo <code>formato.ts</code> utilizado por las tarjetas del catálogo</td>
+<td>Módulo <code>formato.ts</code> utilizado por <code>EventoCard.vue</code> y <code>App.vue</code></td>
 </tr>
 <tr>
 <td>Entrega</td>
@@ -4437,11 +4437,11 @@
 </tbody>
 </table>
 <h3 id="2-preparar-el-proyecto">2. Preparar el proyecto</h3>
-<p>Desde <code>develop</code>, inicia con Git Flow la funcionalidad <code>a05-01-utilidades-formato</code> (rama <code>feature/a05-01-utilidades-formato</code>). Confirma los cambios al terminar cada paso que modifique el proyecto.</p>
+<p>En el repositorio <code>festweb-vue</code>, desde <code>develop</code>, inicia con Git Flow la funcionalidad <code>a05-01-utilidades-formato</code> (rama <code>feature/a05-01-utilidades-formato</code>). Confirma los cambios al terminar cada paso que modifique el proyecto.</p>
 <p>Inicia el servidor:</p>
 <div class="highlight"><pre><span></span><code>npm<span class="w"> </span>run<span class="w"> </span>dev
 </code></pre></div>
-<p>Comprueba que el catálogo se genera y que el formulario de alta continúa funcionando.</p>
+<p>Comprueba que el catálogo se genera, que el botón <strong>Inscribirme</strong> muestra su mensaje y que el formulario de alta continúa funcionando.</p>
 <h3 id="3-ampliar-la-interfaz-ievento">3. Ampliar la interfaz <code>IEvento</code></h3>
 <p>Para gestionar la venta de entradas, cada evento necesita conocer su precio, su aforo y las entradas vendidas. Añade estas propiedades a <code>src/domain/IEvento.ts</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="k">export</span><span class="w"> </span><span class="kd">interface</span><span class="w"> </span><span class="nx">IEvento</span><span class="w"> </span><span class="p">{</span>
@@ -4463,8 +4463,8 @@
 <p class="admonition-title">Separar el dato de su presentación</p>
 <p>En la A04.04 convertíamos la fecha al construir el objeto. Si guardamos el dato en un formato estándar y lo transformamos solo al mostrarlo, podremos ordenar los eventos por fecha, guardarlos o cambiar su presentación sin modificar los datos.</p>
 </div>
-<p>Actualiza los eventos de <code>main.ts</code>. TypeScript marcará como error cada objeto al que le falten las nuevas propiedades:</p>
-<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">eventos</span><span class="o">:</span><span class="w"> </span><span class="kt">IEvento</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
+<p>Actualiza los eventos de <code>App.vue</code>. TypeScript marcará como error cada objeto al que le falten las nuevas propiedades:</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">eventos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ref</span><span class="o">&lt;</span><span class="nx">IEvento</span><span class="p">[]</span><span class="o">&gt;</span><span class="p">([</span>
 <span class="w">  </span><span class="p">{</span>
 <span class="w">    </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">1</span><span class="p">,</span>
 <span class="w">    </span><span class="nx">nombre</span><span class="o">:</span><span class="w"> </span><span class="s2">"Festival Mediterránea"</span><span class="p">,</span>
@@ -4504,10 +4504,11 @@
 <span class="w">    </span><span class="nx">aforoTotal</span><span class="o">:</span><span class="w"> </span><span class="kt">400</span><span class="p">,</span>
 <span class="w">    </span><span class="nx">entradasVendidas</span><span class="o">:</span><span class="w"> </span><span class="kt">400</span><span class="p">,</span>
 <span class="w">  </span><span class="p">},</span>
-<span class="p">];</span>
+<span class="p">]);</span>
 </code></pre></div>
+<p>Ejecuta <code>npm run type-check</code>: además de los eventos, TypeScript señalará el objeto <code>nuevoEvento</code> del envío del formulario, al que también le faltan las tres propiedades. Lo completaremos en el paso 12.</p>
 <h3 id="4-ampliar-el-formulario-y-los-estilos">4. Ampliar el formulario y los estilos</h3>
-<p>En <code>index.html</code>, añade dos campos al formulario, justo antes de la casilla «Evento destacado»:</p>
+<p>En la plantilla de <code>App.vue</code>, añade dos campos al formulario, justo antes de la casilla «Evento destacado»:</p>
 <div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"campo"</span><span class="p">&gt;</span>
   <span class="p">&lt;</span><span class="nt">label</span> <span class="na">for</span><span class="o">=</span><span class="s">"precio"</span><span class="p">&gt;</span>Precio de la entrada (€)<span class="p">&lt;/</span><span class="nt">label</span><span class="p">&gt;</span>
 
@@ -4535,7 +4536,8 @@
   <span class="p">/&gt;</span>
 <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
 </code></pre></div>
-<p>Añade a <code>style.css</code> los estilos de los nuevos datos de la tarjeta:</p>
+<p>No necesitan atributo <code>ref</code>: no tienen validaciones propias y sus valores se leerán con <code>FormData</code> en el envío, como los demás campos.</p>
+<p>Añade a <code>src/assets/main.css</code> los estilos de los nuevos datos de la tarjeta:</p>
 <div class="highlight"><pre><span></span><code><span class="p">.</span><span class="nc">evento__precio</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="mi">700</span><span class="p">;</span>
 <span class="p">}</span>
@@ -4557,12 +4559,16 @@
 <h3 id="5-crear-el-modulo-de-utilidades">5. Crear el módulo de utilidades</h3>
 <p>Dentro de <code>src</code>, crea el directorio <code>utils</code> y el archivo <code>src/utils/formato.ts</code>:</p>
 <div class="highlight"><pre><span></span><code>src/
+├── assets/
+│   └── main.css
+├── components/
+│   └── EventoCard.vue
 ├── domain/
 │   └── IEvento.ts
 ├── utils/
 │   └── formato.ts
-├── main.ts
-└── style.css
+├── App.vue
+└── main.ts
 </code></pre></div>
 <p>Escribe en él la estructura de las funciones que completarás en los pasos siguientes:</p>
 <div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="kr">type</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">IEvento</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"../domain/IEvento"</span><span class="p">;</span>
@@ -4596,7 +4602,7 @@
 <span class="w">  </span><span class="cm">/* TODO */</span>
 <span class="p">};</span>
 </code></pre></div>
-<p>Cada función recibe datos y devuelve un resultado, sin consultar ni modificar el documento. Por eso podremos probarlas por separado y reutilizarlas en cualquier parte de la aplicación.</p>
+<p>Cada función recibe datos y devuelve un resultado, sin consultar ni modificar el documento y sin depender de Vue. Por eso podremos probarlas por separado y reutilizarlas en cualquier componente.</p>
 <h3 id="6-ensayar-en-el-laboratorio-de-funciones">6. Ensayar en el laboratorio de funciones</h3>
 <p>Antes de programar las funciones en tu proyecto, practica en el laboratorio. Trabaja sobre FestWeb con los datos ampliados del paso 3 y el formulario del paso 4.</p>
 <p><a class="md-button md-button--primary" href="../../assets/up05/laboratorio-formato.html" target="_blank">Abrir el laboratorio en una pestaña nueva</a></p>
@@ -4632,14 +4638,14 @@
 </tr>
 <tr>
 <td>5. Integración</td>
-<td>Utilizar las funciones en la tarjeta y en el mensaje de selección, y ejecutar las pruebas del paso 13.</td>
+<td>Utilizar las funciones en la plantilla de <code>EventoCard.vue</code> y en el mensaje de inscripción de <code>App.vue</code>, y ejecutar las pruebas del paso 13.</td>
 </tr>
 </tbody>
 </table>
 <p>Funcionamiento:</p>
 <ol>
 <li>Cada función se prueba <strong>llamándola con distintos datos</strong>. Verás una tabla con cada llamada, el resultado esperado y el que ha devuelto tu función.</li>
-<li>Después de cada prueba, las tarjetas de FestWeb se vuelven a generar con tu función: comprueba en la página cómo se muestran los datos.</li>
+<li>Después de cada prueba, las tarjetas de FestWeb se vuelven a generar con tu función: comprueba en la página cómo se muestran los datos. La página del laboratorio es una simulación de FestWeb: el código que escribes es el mismo que el de tu proyecto, pero el laboratorio no ejecuta Vue.</li>
 <li>En los editores, ejecuta con <strong>Ctrl + Intro</strong>. Puedes escribir los tipos de TypeScript: el laboratorio los quita antes de ejecutar.</li>
 <li>Las funciones que todavía no hayas resuelto se completan por dentro con una versión de referencia, para que puedas probar cada bloque por separado. Las pruebas finales del bloque 5 solo se activan cuando has resuelto los anteriores, y utilizan únicamente tu código.</li>
 <li>Tras dos intentos fallidos podrás pedir una pista.</li>
@@ -4747,36 +4753,57 @@
 <p class="admonition-title"><code>??</code> no es lo mismo que <code>||</code></p>
 <p><code>opciones.mostrarPrecio || true</code> siempre vale <code>true</code>, incluso cuando la opción es <code>false</code>, porque <code>||</code> sustituye cualquier valor falso. <code>??</code> solo sustituye <code>null</code> y <code>undefined</code>.</p>
 </div>
-<h3 id="11-utilizar-las-utilidades-en-maints">11. Utilizar las utilidades en <code>main.ts</code></h3>
-<p>Importa las funciones al principio de <code>main.ts</code>:</p>
+<h3 id="11-utilizar-las-utilidades-en-los-componentes">11. Utilizar las utilidades en los componentes</h3>
+<p><strong>En <code>EventoCard.vue</code></strong>, importa las funciones que necesita la tarjeta:</p>
 <div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="nx">calcularDisponibles</span><span class="p">,</span>
 <span class="w">  </span><span class="nx">formatearFecha</span><span class="p">,</span>
 <span class="w">  </span><span class="nx">formatearPrecio</span><span class="p">,</span>
-<span class="w">  </span><span class="nx">generarEtiqueta</span><span class="p">,</span>
 <span class="w">  </span><span class="nx">textoDisponibilidad</span><span class="p">,</span>
-<span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"./utils/formato"</span><span class="p">;</span>
+<span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"../utils/formato"</span><span class="p">;</span>
 </code></pre></div>
-<p>En <code>crearTarjetaEvento()</code>:</p>
-<ul>
-<li>Muestra la fecha mediante <code>formatearFecha(evento.fecha)</code>.</li>
-<li>Añade un párrafo con la clase <code>evento__precio</code> y el resultado de <code>formatearPrecio()</code>.</li>
-<li>Añade un párrafo con la clase <code>evento__disponibilidad</code> y el resultado de <code>textoDisponibilidad()</code>.</li>
-<li>Si no quedan entradas disponibles, añade a la tarjeta la clase <code>agotado</code>.</li>
-</ul>
-<div class="highlight"><pre><span></span><code><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="cm">/* TODO: no quedan entradas */</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="nx">tarjeta</span><span class="p">.</span><span class="nx">classList</span><span class="p">.</span><span class="nx">add</span><span class="p">(</span><span class="s2">"agotado"</span><span class="p">);</span>
+<p>Las funciones importadas en <code>&lt;script setup&gt;</code> se pueden llamar directamente desde la plantilla. Completa la plantilla de la tarjeta:</p>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">article</span>
+  <span class="na">class</span><span class="o">=</span><span class="s">"evento"</span>
+  <span class="p">:</span><span class="na">class</span><span class="o">=</span><span class="s">"</span><span class="p">{</span>
+<span class="w">    </span><span class="nx">destacado</span><span class="o">:</span><span class="w"> </span><span class="nx">props</span><span class="p">.</span><span class="nx">evento</span><span class="p">.</span><span class="nx">destacado</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">agotado</span><span class="o">:</span><span class="w"> </span><span class="cm">/* TODO: no quedan entradas */</span><span class="p">,</span>
+<span class="w">  </span><span class="p">}</span><span class="s">"</span>
+  <span class="p">:</span><span class="na">data-evento-id</span><span class="o">=</span><span class="s">"</span><span class="nx">props</span><span class="p">.</span><span class="nx">evento</span><span class="p">.</span><span class="nx">id</span><span class="s">"</span>
+<span class="p">&gt;</span>
+  <span class="cm">&lt;!-- … imagen, categoría, título y localidad como en la A04.05 … --&gt;</span>
+
+  <span class="p">&lt;</span><span class="nt">p</span> <span class="na">class</span><span class="o">=</span><span class="s">"evento__fecha"</span><span class="p">&gt;</span>
+    <span class="cp">{{</span><span class="w"> </span><span class="cm">/* TODO: fecha formateada */</span><span class="w"> </span><span class="cp">}}</span>
+  <span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+
+  <span class="p">&lt;</span><span class="nt">p</span> <span class="na">class</span><span class="o">=</span><span class="s">"evento__precio"</span><span class="p">&gt;</span>
+    <span class="cp">{{</span><span class="w"> </span><span class="cm">/* TODO: precio formateado */</span><span class="w"> </span><span class="cp">}}</span>
+  <span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+
+  <span class="p">&lt;</span><span class="nt">p</span> <span class="na">class</span><span class="o">=</span><span class="s">"evento__disponibilidad"</span><span class="p">&gt;</span>
+    <span class="cp">{{</span><span class="w"> </span><span class="cm">/* TODO: texto de disponibilidad */</span><span class="w"> </span><span class="cp">}}</span>
+  <span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+
+  <span class="cm">&lt;!-- … botón Inscribirme … --&gt;</span>
+<span class="p">&lt;/</span><span class="nt">article</span><span class="p">&gt;</span>
+</code></pre></div>
+<p>La clase <code>agotado</code> se añade con <code>:class</code>, igual que <code>destacado</code>: Vue la aplica cuando la condición es verdadera y la quita cuando es falsa.</p>
+<p><strong>En <code>App.vue</code></strong>, importa <code>generarEtiqueta</code> y haz que el mensaje de inscripción muestre la etiqueta completa del evento, con la localidad:</p>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">generarEtiqueta</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"./utils/formato"</span><span class="p">;</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">gestionarInscripcion</span><span class="p">(</span><span class="nx">eventoId</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// … localizar el evento como en la A04.05 …</span>
+
+<span class="w">  </span><span class="nx">mensaje</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="sb">`Inscripción solicitada: </span><span class="si">${</span><span class="cm">/* TODO */</span><span class="si">}</span><span class="sb">`</span><span class="p">;</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>Al seleccionar una tarjeta, el mensaje debe mostrar la etiqueta completa del evento, con la localidad:</p>
-<div class="highlight"><pre><span></span><code><span class="nx">mensaje</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="cm">/* TODO */</span><span class="p">;</span>
-</code></pre></div>
 <h3 id="12-leer-el-precio-y-el-aforo-del-formulario">12. Leer el precio y el aforo del formulario</h3>
-<p>En el manejador del formulario, lee los nuevos campos. <code>FormData</code> devuelve texto, así que conviértelo con <code>Number()</code>:</p>
+<p>En el manejador del envío, dentro de <code>onMounted()</code>, lee los nuevos campos. <code>FormData</code> devuelve texto, así que conviértelo con <code>Number()</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">precio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Number</span><span class="p">(</span><span class="nx">datos</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"precio"</span><span class="p">));</span>
 <span class="kd">const</span><span class="w"> </span><span class="nx">aforo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Number</span><span class="p">(</span><span class="nx">datos</span><span class="p">.</span><span class="nx">get</span><span class="p">(</span><span class="s2">"aforo"</span><span class="p">));</span>
 </code></pre></div>
-<p>Completa el nuevo evento. La fecha se guarda ahora tal y como llega del formulario:</p>
+<p>Completa el nuevo evento. La fecha se guarda ahora tal y como llega del formulario, sin convertirla:</p>
 <div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">nuevoEvento</span><span class="o">:</span><span class="w"> </span><span class="kt">IEvento</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">Date.now</span><span class="p">(),</span>
 <span class="w">  </span><span class="nx">nombre</span><span class="p">,</span>
@@ -4815,8 +4842,12 @@
 <td><code>Gratuito</code>, <code>Agotado</code> y la tarjeta con la clase <code>agotado</code>.</td>
 </tr>
 <tr>
-<td>Seleccionar el Festival Mediterránea</td>
-<td>El mensaje muestra <code>Festival Mediterránea · 14/08/2027 · Gandia, Valencia · 35,00 €</code>.</td>
+<td>Pulsar <strong>Inscribirme</strong> en el Festival Mediterránea</td>
+<td>El mensaje muestra <code>Inscripción solicitada: Festival Mediterránea · 14/08/2027 · Gandia, Valencia · 35,00 €</code>.</td>
+</tr>
+<tr>
+<td><code>npm run type-check</code></td>
+<td>Termina sin errores.</td>
 </tr>
 <tr>
 <td>Alta de un evento gratuito con aforo 100</td>
@@ -4829,7 +4860,7 @@
 <p>Al finalizar la actividad:</p>
 <ul>
 <li><code>src/utils/formato.ts</code> contiene cinco funciones exportadas, tipadas y sin acceso al documento.</li>
-<li>Los eventos guardan los datos sin formato y las tarjetas los muestran formateados.</li>
+<li>Los eventos guardan los datos sin formato y <code>EventoCard.vue</code> los muestra formateados.</li>
 <li>El formulario permite indicar el precio y el aforo de los nuevos eventos.</li>
 <li>La rama <code>feature/a05-01-utilidades-formato</code> está integrada en <code>develop</code>.</li>
 <li>El informe del laboratorio y el archivo del proyecto están entregados en Aules.</li>
@@ -4837,7 +4868,7 @@
 <h3 id="15-cierre-de-la-actividad">15. Cierre de la actividad</h3>
 <p>Responde brevemente:</p>
 <ol>
-<li>¿Por qué <code>formatearFecha()</code> y <code>formatearPrecio()</code> no deben modificar el documento?</li>
+<li>¿Por qué <code>formatearFecha()</code> y <code>formatearPrecio()</code> no deben modificar el documento? ¿Qué ventaja tiene que se puedan llamar desde la plantilla de cualquier componente?</li>
 <li>¿Qué ventaja tiene guardar la fecha en formato <code>AAAA-MM-DD</code>?</li>
 <li>¿Qué diferencia hay entre <code>opciones.mostrarPrecio ?? true</code> y <code>opciones.mostrarPrecio || true</code>?</li>
 <li>¿Por qué <code>textoDisponibilidad()</code> llama a <code>calcularDisponibles()</code> en lugar de repetir el cálculo?</li>

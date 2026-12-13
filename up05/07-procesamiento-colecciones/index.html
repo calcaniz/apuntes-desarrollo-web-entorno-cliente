@@ -3637,10 +3637,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#710-del-array-a-la-pagina" class="md-nav__link">
+  <a href="#710-del-array-a-la-pagina-computed-y-v-for" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7.10. Del array a la página
+        7.10. Del array a la página: computed() y v-for
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#711-formularios-con-v-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.11. Formularios con v-model
       
     </span>
   </a>
@@ -4230,10 +4241,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#710-del-array-a-la-pagina" class="md-nav__link">
+  <a href="#710-del-array-a-la-pagina-computed-y-v-for" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7.10. Del array a la página
+        7.10. Del array a la página: computed() y v-for
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#711-formularios-con-v-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.11. Formularios con v-model
       
     </span>
   </a>
@@ -4488,16 +4510,150 @@
 </tr>
 </tbody>
 </table>
-<h3 id="710-del-array-a-la-pagina">7.10. Del array a la página</h3>
-<p>En FestWeb, todo lo anterior acaba en la pantalla. El patrón es siempre el mismo: una función <strong>pura</strong> calcula el array que hay que mostrar y otra función lo <strong>pinta</strong>, sustituyendo el contenido del catálogo:</p>
-<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">pintarCatalogo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">lista</span><span class="o">:</span><span class="w"> </span><span class="kt">readonly</span><span class="w"> </span><span class="nx">IEvento</span><span class="p">[])</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">tarjetas</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">lista</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">evento</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">crearTarjetaEvento</span><span class="p">(</span><span class="nx">evento</span><span class="p">));</span>
-<span class="w">  </span><span class="nx">catalogo</span><span class="p">.</span><span class="nx">replaceChildren</span><span class="p">(...</span><span class="nx">tarjetas</span><span class="p">);</span>
-<span class="p">};</span>
+<h3 id="710-del-array-a-la-pagina-computed-y-v-for">7.10. Del array a la página: <code>computed()</code> y <code>v-for</code></h3>
+<p>En FestWeb, todo lo anterior acaba en la pantalla. En Vue no pintamos la lista: la <strong>calculamos</strong> a partir del estado y la plantilla la muestra. Para ello utilizamos una <strong>propiedad calculada</strong>, creada con <code>computed()</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">computed</span><span class="p">,</span><span class="w"> </span><span class="nx">ref</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"vue"</span><span class="p">;</span>
 
-<span class="nx">pintarCatalogo</span><span class="p">(</span><span class="nx">eventos</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">precioEntrada</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">0</span><span class="p">));</span><span class="w">   </span><span class="c1">// Solo los gratuitos.</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">eventos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ref</span><span class="o">&lt;</span><span class="nx">IEvento</span><span class="p">[]</span><span class="o">&gt;</span><span class="p">([</span><span class="cm">/* … */</span><span class="p">]);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">soloGratuitos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ref</span><span class="p">(</span><span class="kc">false</span><span class="p">);</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">eventosVisibles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">computed</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span>
+<span class="w">  </span><span class="nx">soloGratuitos</span><span class="p">.</span><span class="nx">value</span>
+<span class="w">    </span><span class="o">?</span><span class="w"> </span><span class="nx">eventos</span><span class="p">.</span><span class="nx">value</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">precioEntrada</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span>
+<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="nx">eventos</span><span class="p">.</span><span class="nx">value</span>
+<span class="p">);</span>
 </code></pre></div>
-<p><code>replaceChildren()</code> elimina los hijos que tuviera el elemento y añade los que recibe. Con el <em>spread</em>, cada tarjeta del array llega como un argumento separado. Sin argumentos, deja el catálogo vacío.</p>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">EventoCard</span>
+  <span class="na">v-for</span><span class="o">=</span><span class="s">"</span><span class="nx">evento</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="nx">eventosVisibles</span><span class="s">"</span>
+  <span class="p">:</span><span class="na">key</span><span class="o">=</span><span class="s">"</span><span class="nx">evento</span><span class="p">.</span><span class="nx">id</span><span class="s">"</span>
+  <span class="p">:</span><span class="na">evento</span><span class="o">=</span><span class="s">"</span><span class="nx">evento</span><span class="s">"</span>
+<span class="p">/&gt;</span>
+</code></pre></div>
+<p><code>computed()</code> recibe un callback que calcula un valor a partir de otras referencias. Vue recuerda qué referencias ha leído (<code>soloGratuitos</code> y <code>eventos</code>) y vuelve a ejecutar el callback <strong>solo cuando alguna cambia</strong>. Mientras tanto, reutiliza el resultado anterior.</p>
+<table>
+<thead>
+<tr>
+<th class="table-main-column table-content table-bg-principal table-cl-secundario">Elemento</th>
+<th class="table-full-container table-content table-bg-principal table-cl-secundario">Para qué sirve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ref()</code></td>
+<td>Guarda un dato que puede cambiar: los eventos, el texto buscado, una casilla.</td>
+</tr>
+<tr>
+<td><code>computed()</code></td>
+<td>Calcula un dato que <strong>depende</strong> de otros: la lista filtrada, el resumen, las categorías.</td>
+</tr>
+<tr>
+<td><code>v-for</code></td>
+<td>Genera un elemento o un componente por cada elemento del array.</td>
+</tr>
+</tbody>
+</table>
+<p>El patrón separa las dos tareas, como hacíamos con el DOM: una función <strong>pura</strong>, como <code>filter()</code> o las de <code>utils/colecciones.ts</code>, calcula la lista, y Vue se encarga de pintarla. Como el callback de <code>computed()</code> solo <strong>calcula</strong>, no debe modificar nada: ni el estado ni la página.</p>
+<div class="admonition warning">
+<p class="admonition-title"><code>sort()</code> dentro de <code>computed()</code></p>
+<p><code>computed(() =&gt; eventos.value.sort(...))</code> ordena el propio array del estado: modifica lo que debería limitarse a leer. Ordena siempre una copia: <code>[...eventos.value].sort(...)</code> (apartado 7.7).</p>
+</div>
+<h3 id="711-formularios-con-v-model">7.11. Formularios con <code>v-model</code></h3>
+<p>En la A04.05 trasladamos a Vue el formulario de alta obteniendo sus campos con referencias de plantilla dentro de <code>onMounted()</code>. Vue ofrece una forma más directa de conectar un control con el estado: la directiva <strong><code>v-model</code></strong>.</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">busqueda</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ref</span><span class="p">(</span><span class="s2">""</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">soloDisponibles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ref</span><span class="p">(</span><span class="kc">false</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">precio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ref</span><span class="p">(</span><span class="mf">0</span><span class="p">);</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">input</span> <span class="na">v-model</span><span class="o">=</span><span class="s">"</span><span class="nx">busqueda</span><span class="s">"</span> <span class="na">type</span><span class="o">=</span><span class="s">"search"</span> <span class="p">/&gt;</span>
+<span class="p">&lt;</span><span class="nt">input</span> <span class="na">v-model</span><span class="o">=</span><span class="s">"</span><span class="nx">soloDisponibles</span><span class="s">"</span> <span class="na">type</span><span class="o">=</span><span class="s">"checkbox"</span> <span class="p">/&gt;</span>
+<span class="p">&lt;</span><span class="nt">input</span> <span class="na">v-model</span><span class="p">.</span><span class="na">number</span><span class="o">=</span><span class="s">"</span><span class="nx">precio</span><span class="s">"</span> <span class="na">type</span><span class="o">=</span><span class="s">"number"</span> <span class="p">/&gt;</span>
+</code></pre></div>
+<p><code>v-model</code> crea un <strong>enlace bidireccional</strong>: cuando la persona usuaria escribe, Vue actualiza la referencia, y cuando el código cambia la referencia, Vue actualiza el control. Ya no hace falta leer <code>campo.value</code> ni registrar el evento <code>input</code>.</p>
+<table>
+<thead>
+<tr>
+<th class="table-main-column table-content table-bg-principal table-cl-secundario">Control</th>
+<th class="table-full-container table-content table-bg-principal table-cl-secundario">Valor enlazado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;input type="text"&gt;</code>, <code>&lt;input type="search"&gt;</code>, <code>&lt;textarea&gt;</code></td>
+<td>El texto (<code>string</code>). Se actualiza con cada pulsación.</td>
+</tr>
+<tr>
+<td><code>&lt;input type="checkbox"&gt;</code></td>
+<td><code>true</code> o <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>&lt;select&gt;</code></td>
+<td>El <code>value</code> de la opción elegida.</td>
+</tr>
+<tr>
+<td><code>&lt;input type="number"&gt;</code> con <code>v-model.number</code></td>
+<td>Un <code>number</code>. Sin el modificador <code>.number</code> llegaría como texto.</td>
+</tr>
+</tbody>
+</table>
+<p>En la plantilla <strong>no se escribe <code>.value</code></strong>: Vue desenvuelve las referencias automáticamente, igual que en <code>{{ }}</code>.</p>
+<p>Con <code>v-model</code>, el envío del formulario se gestiona en la plantilla con <strong><code>@submit.prevent</code></strong>, que equivale a llamar a <code>preventDefault()</code>, y la validación se expresa como una propiedad calculada:</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">nombre</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ref</span><span class="p">(</span><span class="s2">""</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">intentoEnvio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ref</span><span class="p">(</span><span class="kc">false</span><span class="p">);</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">errorNombre</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">computed</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span>
+<span class="w">  </span><span class="nx">nombre</span><span class="p">.</span><span class="nx">value</span><span class="p">.</span><span class="nx">trim</span><span class="p">().</span><span class="nx">length</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">3</span>
+<span class="w">    </span><span class="o">?</span><span class="w"> </span><span class="s2">"El nombre debe tener al menos 3 caracteres."</span>
+<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="s2">""</span>
+<span class="p">);</span>
+
+<span class="kd">function</span><span class="w"> </span><span class="nx">gestionarEnvio</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">intentoEnvio</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">;</span>
+
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">errorNombre</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="s2">""</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="c1">// Los datos ya están en las referencias: no hace falta FormData.</span>
+<span class="p">}</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">form</span> <span class="na">novalidate</span> <span class="p">@</span><span class="na">submit</span><span class="p">.</span><span class="na">prevent</span><span class="o">=</span><span class="s">"</span><span class="nx">gestionarEnvio</span><span class="s">"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">input</span> <span class="na">id</span><span class="o">=</span><span class="s">"nombre"</span> <span class="na">v-model</span><span class="o">=</span><span class="s">"</span><span class="nx">nombre</span><span class="s">"</span> <span class="na">type</span><span class="o">=</span><span class="s">"text"</span> <span class="p">/&gt;</span>
+  <span class="p">&lt;</span><span class="nt">p</span> <span class="na">v-if</span><span class="o">=</span><span class="s">"</span><span class="nx">intentoEnvio</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nx">errorNombre</span><span class="s">"</span> <span class="na">class</span><span class="o">=</span><span class="s">"error-campo"</span><span class="p">&gt;</span>
+    <span class="cp">{{</span><span class="w"> </span><span class="nx">errorNombre</span><span class="w"> </span><span class="cp">}}</span>
+  <span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">button</span> <span class="na">type</span><span class="o">=</span><span class="s">"submit"</span><span class="p">&gt;</span>Añadir<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">form</span><span class="p">&gt;</span>
+</code></pre></div>
+<p><code>v-if</code> muestra el párrafo solo cuando su condición es verdadera. El mensaje aparece después del primer intento de envío y desaparece en cuanto el nombre es válido, porque <code>errorNombre</code> se recalcula con cada pulsación.</p>
+<table>
+<thead>
+<tr>
+<th class="table-content table-bg-principal table-cl-secundario">Con referencias de plantilla y <code>onMounted()</code></th>
+<th class="table-full-container table-content table-bg-principal table-cl-secundario">Con <code>v-model</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>useTemplateRef()</code> y comprobación de <code>null</code></td>
+<td>No hace falta obtener los campos.</td>
+</tr>
+<tr>
+<td><code>addEventListener("input", validarNombre)</code></td>
+<td>La validación es un <code>computed()</code>.</td>
+</tr>
+<tr>
+<td><code>setCustomValidity()</code> y <code>reportValidity()</code></td>
+<td>El mensaje se muestra con <code>v-if</code> y <code>{{ }}</code>.</td>
+</tr>
+<tr>
+<td><code>new FormData(formulario)</code> y <code>String(datos.get(...))</code></td>
+<td>Los datos ya están tipados en las referencias.</td>
+</tr>
+<tr>
+<td><code>formulario.reset()</code></td>
+<td>Se asignan de nuevo los valores iniciales a las referencias.</td>
+</tr>
+</tbody>
+</table>
 <div class="admonition example">
 <p class="admonition-title">Práctica guiada · Procesar el catálogo desde la consola</p>
 <p>Con el array <code>eventos</code> de las prácticas anteriores en la consola:</p>
@@ -4518,7 +4674,8 @@
 <li>Un array tipado (<code>IEvento[]</code>) solo admite elementos de su tipo. <code>const</code> no impide modificar su contenido. <code>push()</code>, <code>pop()</code>, <code>shift()</code>, <code>unshift()</code>, <code>splice()</code> y <code>sort()</code> <strong>modifican</strong> el array original.</li>
 <li><code>[...array]</code> y <code>{ ...objeto }</code> crean copias <strong>superficiales</strong>. <code>readonly</code> indica que una función no modifica el array que recibe. <code>Set</code> guarda valores sin repetir.</li>
 <li><code>find()</code> busca uno, <code>filter()</code> selecciona varios, <code>map()</code> transforma todos, <code>some()</code> y <code>every()</code> comprueban, <code>reduce()</code> resume en un único valor y <code>sort()</code> ordena con un comparador.</li>
-<li>Los métodos que devuelven arrays se <strong>encadenan</strong>. En la interfaz, una función pura calcula la lista y otra la pinta con <code>replaceChildren()</code>.</li>
+<li>Los métodos que devuelven arrays se <strong>encadenan</strong>. En Vue, <code>computed()</code> calcula la lista a partir del estado, se recalcula solo cuando cambian sus dependencias y <code>v-for</code> la muestra.</li>
+<li><code>v-model</code> enlaza un control de formulario con una referencia en los dos sentidos. En la plantilla no se escribe <code>.value</code>; <code>v-model.number</code> convierte el valor en número y <code>@submit.prevent</code> gestiona el envío sin recargar la página.</li>
 </ul>
 <h3 id="autoevaluacion-de-la-sesion-2">Autoevaluación de la sesión 2</h3>
 <p>Responde cada pregunta antes de abrir su solución.</p>
@@ -4558,6 +4715,14 @@
 <span class="w">  </span><span class="p">.</span><span class="nx">sort</span><span class="p">((</span><span class="nx">a</span><span class="p">,</span><span class="w"> </span><span class="nx">b</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">a</span><span class="p">.</span><span class="nx">localeCompare</span><span class="p">(</span><span class="nx">b</span><span class="p">,</span><span class="w"> </span><span class="s2">"es"</span><span class="p">));</span>
 </code></pre></div>
 <p>Primero se filtra, después se transforma y por último se ordena el array nuevo (apartado 7.8).</p>
+</details>
+<details class="question">
+<summary>9. ¿Qué diferencia hay entre guardar la lista filtrada en un <code>ref()</code> y calcularla con <code>computed()</code>?</summary>
+<p>Con un <code>ref()</code> habría que acordarse de actualizarla cada vez que cambiase el texto buscado, la categoría o los eventos. Con <code>computed()</code>, Vue la recalcula sola cuando cambia cualquiera de las referencias que lee: la lista filtrada nunca queda desactualizada (apartado 7.10).</p>
+</details>
+<details class="question">
+<summary>10. En la plantilla escribes <code>&lt;input v-model="busqueda.value" /&gt;</code>. ¿Qué ocurre? ¿Cómo se escribe?</summary>
+<p>En la plantilla, Vue ya desenvuelve las referencias: <code>busqueda</code> es el texto y <code>busqueda.value</code> no existe, así que el enlace no funciona. Se escribe <code>v-model="busqueda"</code>. El <code>.value</code> solo se usa dentro de <code>&lt;script setup&gt;</code> (apartado 7.11).</p>
 </details>
 
 

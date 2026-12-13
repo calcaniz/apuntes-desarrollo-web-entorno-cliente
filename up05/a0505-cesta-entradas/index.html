@@ -4293,7 +4293,7 @@
 
 <h2 id="a0505-cesta-de-entradas">A05.05. Cesta de entradas</h2>
 <p>FestWeb ya permite buscar eventos y guardar favoritos, pero todavía no se puede preparar una compra. En esta actividad añadirás una <strong>cesta de entradas</strong>: desde cada tarjeta se añaden entradas, la cesta muestra cuántas hay de cada evento y el importe total, y su contenido se conserva al recargar la página.</p>
-<p>Es la <strong>actividad calificable</strong> de la unidad. La realizarás de forma <strong>individual y autónoma</strong>, a partir del proyecto que dejaste en la versión <code>v0.5.0</code>. No incorpora nada nuevo: aplica lo que has practicado en las actividades A05.01 a A05.04.</p>
+<p>Es la <strong>actividad calificable</strong> de la unidad. La realizarás de forma <strong>individual y autónoma</strong>, a partir del proyecto <code>festweb-vue</code> que dejaste en la versión <code>v0.5.0</code>. No incorpora nada nuevo: aplica lo que has practicado en las actividades A05.01 a A05.04.</p>
 <table>
 <thead>
 <tr>
@@ -4312,11 +4312,11 @@
 </tr>
 <tr>
 <td>C. Conectar la interfaz</td>
-<td>Añadir el botón a la tarjeta y conectar la cesta en <code>main.ts</code>, reutilizando lo que ya existe.</td>
+<td>Añadir el botón a la tarjeta y conectar la cesta en <code>App.vue</code>, reutilizando lo que ya existe.</td>
 </tr>
 <tr>
 <td>D. Depurar y documentar</td>
-<td>Corregir los dos fallos del módulo que se te entrega y documentar tu código.</td>
+<td>Corregir los dos fallos del componente que se te entrega y documentar tu código.</td>
 </tr>
 </tbody>
 </table>
@@ -4347,11 +4347,11 @@
 </tr>
 <tr>
 <td>Herramientas</td>
-<td>Vite, TypeScript, Git (Git Flow) y DevTools (Fuentes, Consola y Aplicación)</td>
+<td>Vue 3, Vite, TypeScript, Git (Git Flow), DevTools (Fuentes, Consola y Aplicación) y Vue DevTools</td>
 </tr>
 <tr>
 <td>Punto de partida</td>
-<td>Proyecto de FestWeb con la versión <code>v0.5.0</code></td>
+<td>Proyecto <code>festweb-vue</code> con la versión <code>v0.5.0</code></td>
 </tr>
 <tr>
 <td>Resultado</td>
@@ -4369,15 +4369,7 @@
 </div>
 <h3 id="2-preparar-el-proyecto">2. Preparar el proyecto</h3>
 <p>Desde <code>develop</code>, con <code>git status</code> limpio, inicia con Git Flow la funcionalidad <code>a05-05-cesta-entradas</code>. Confirma los cambios al terminar cada parte.</p>
-<p>En <code>index.html</code>, añade la sección de la cesta justo <strong>después</strong> de la sección de eventos (<code>&lt;section id="eventos"&gt;</code>):</p>
-<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">section</span> <span class="na">id</span><span class="o">=</span><span class="s">"cesta"</span> <span class="na">class</span><span class="o">=</span><span class="s">"cesta"</span> <span class="na">aria-labelledby</span><span class="o">=</span><span class="s">"titulo-cesta"</span><span class="p">&gt;</span>
-  <span class="p">&lt;</span><span class="nt">h2</span> <span class="na">id</span><span class="o">=</span><span class="s">"titulo-cesta"</span><span class="p">&gt;</span>Tu cesta<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
-  <span class="p">&lt;</span><span class="nt">ul</span> <span class="na">id</span><span class="o">=</span><span class="s">"lista-cesta"</span> <span class="na">class</span><span class="o">=</span><span class="s">"cesta__lista"</span><span class="p">&gt;&lt;/</span><span class="nt">ul</span><span class="p">&gt;</span>
-  <span class="p">&lt;</span><span class="nt">p</span> <span class="na">id</span><span class="o">=</span><span class="s">"resumen-cesta"</span> <span class="na">class</span><span class="o">=</span><span class="s">"cesta__resumen"</span> <span class="na">aria-live</span><span class="o">=</span><span class="s">"polite"</span><span class="p">&gt;&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
-  <span class="p">&lt;</span><span class="nt">button</span> <span class="na">id</span><span class="o">=</span><span class="s">"vaciar-cesta"</span> <span class="na">class</span><span class="o">=</span><span class="s">"boton-formulario"</span> <span class="na">type</span><span class="o">=</span><span class="s">"button"</span><span class="p">&gt;</span>Vaciar la cesta<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
-<span class="p">&lt;/</span><span class="nt">section</span><span class="p">&gt;</span>
-</code></pre></div>
-<p>Y en <code>style.css</code>:</p>
+<p>La sección de la cesta la genera el componente que se te entrega en la parte C. De momento, añade sus estilos a <code>src/assets/main.css</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="p">.</span><span class="nc">cesta</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="k">width</span><span class="p">:</span><span class="w"> </span><span class="nf">min</span><span class="p">(</span><span class="mi">700</span><span class="kt">px</span><span class="p">,</span><span class="w"> </span><span class="nb">calc</span><span class="p">(</span><span class="mi">100</span><span class="kt">%</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">2</span><span class="kt">rem</span><span class="p">));</span>
 <span class="w">  </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="kt">rem</span><span class="w"> </span><span class="kc">auto</span><span class="p">;</span>
@@ -4510,76 +4502,126 @@
 <li><code>recuperarCesta()</code> devuelve <strong>siempre</strong> una instancia de <code>Cesta</code>: vacía si no hay nada guardado, si el texto no es JSON válido o si no es un array; y, en otro caso, una cesta construida con las líneas válidas. Nunca debe detener la aplicación.</li>
 </ul>
 <h3 id="5-parte-c-conectar-la-interfaz">5. Parte C · Conectar la interfaz</h3>
-<p><strong>Botón de la tarjeta.</strong> En <code>src/ui/tarjeta.ts</code>, añade a cada tarjeta un botón «Añadir a la cesta» con la clase <code>boton-cesta</code> y <code>data-accion="cesta"</code>. Debe estar desactivado cuando el evento no tenga entradas disponibles: reutiliza la función que ya lo calcula, no repitas la cuenta.</p>
-<p><strong>Módulo de la interfaz de la cesta.</strong> Crea <code>src/ui/cesta.ts</code> con el código que se te entrega. Lo ha escrito otra persona del equipo y <strong>tiene dos fallos</strong>, que corregirás en la parte D. De momento, cópialo tal cual:</p>
-<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="kr">type</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Cesta</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"../domain/Cesta"</span><span class="p">;</span>
-<span class="k">import</span><span class="w"> </span><span class="kr">type</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">IEvento</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"../domain/IEvento"</span><span class="p">;</span>
+<p><strong>Botón de la tarjeta.</strong> En <code>EventoCard.vue</code>, añade un botón «Añadir a la cesta» con la clase <code>boton-cesta</code> que emita un evento <code>cesta</code> con el identificador del evento. Debe estar desactivado (<code>:disabled</code>) cuando el evento no tenga entradas disponibles: reutiliza la función que ya lo calcula, no repitas la cuenta. <code>CatalogoEventos.vue</code> debe reenviar el evento a <code>App.vue</code>, como ya hace con <code>favorito</code>.</p>
+<p><strong>Componente de la cesta.</strong> Crea <code>src/components/CestaEntradas.vue</code> con el código que se te entrega. Lo ha escrito otra persona del equipo y <strong>tiene dos fallos</strong>, que corregirás en la parte D. De momento, cópialo tal cual:</p>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">script</span> <span class="na">setup</span> <span class="na">lang</span><span class="o">=</span><span class="s">"ts"</span><span class="p">&gt;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">computed</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"vue"</span><span class="p">;</span>
+
+<span class="k">import</span><span class="w"> </span><span class="nx">type</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Cesta</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"../domain/Cesta"</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">type</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">IEvento</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"../domain/IEvento"</span><span class="p">;</span>
 <span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">formatearPrecio</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"../utils/formato"</span><span class="p">;</span>
 
 <span class="cm">/**</span>
-<span class="cm"> * Muestra el contenido de la cesta: una línea por evento, con su botón para quitar</span>
-<span class="cm"> * una entrada, y el resumen con el número de entradas y el importe total.</span>
-<span class="cm"> *</span>
-<span class="cm"> * @param lista Lista en la que se muestran las líneas.</span>
-<span class="cm"> * @param resumen Párrafo en el que se muestra el resumen.</span>
-<span class="cm"> * @param cesta Cesta que se muestra.</span>
-<span class="cm"> * @param eventos Eventos del catálogo, para obtener el nombre y el precio de cada línea.</span>
+<span class="cm"> * Muestra el contenido de la cesta: una línea por evento, con su botón para</span>
+<span class="cm"> * quitar una entrada, y el resumen con el número de entradas y el importe total.</span>
 <span class="cm"> */</span>
-<span class="k">export</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">pintarCesta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span>
-<span class="w">  </span><span class="nx">lista</span><span class="o">:</span><span class="w"> </span><span class="kt">HTMLElement</span><span class="p">,</span>
-<span class="w">  </span><span class="nx">resumen</span><span class="o">:</span><span class="w"> </span><span class="kt">HTMLElement</span><span class="p">,</span>
-<span class="w">  </span><span class="nx">cesta</span><span class="o">:</span><span class="w"> </span><span class="kt">Cesta</span><span class="p">,</span>
-<span class="w">  </span><span class="nx">eventos</span><span class="o">:</span><span class="w"> </span><span class="kt">readonly</span><span class="w"> </span><span class="nx">IEvento</span><span class="p">[]</span>
-<span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">elementos</span><span class="o">:</span><span class="w"> </span><span class="kt">HTMLLIElement</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[];</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">props</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">defineProps</span><span class="o">&lt;</span><span class="p">{</span>
+<span class="w">  </span><span class="cm">/** Cesta que se muestra. */</span>
+<span class="w">  </span><span class="nx">cesta</span><span class="o">:</span><span class="w"> </span><span class="nx">Cesta</span><span class="p">;</span>
+<span class="w">  </span><span class="cm">/** Eventos del catálogo, para obtener el nombre y el precio de cada línea. */</span>
+<span class="w">  </span><span class="nx">eventos</span><span class="o">:</span><span class="w"> </span><span class="nx">readonly</span><span class="w"> </span><span class="nx">IEvento</span><span class="p">[];</span>
+<span class="p">}</span><span class="o">&gt;</span><span class="p">();</span>
 
-<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">linea</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">cesta</span><span class="p">.</span><span class="nx">lineas</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">evento</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">eventos</span><span class="p">.</span><span class="nx">find</span><span class="p">((</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">id</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">linea</span><span class="p">.</span><span class="nx">cantidad</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">emit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">defineEmits</span><span class="o">&lt;</span><span class="p">{</span>
+<span class="w">  </span><span class="nx">quitar</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">eventoId</span><span class="o">:</span><span class="w"> </span><span class="nx">number</span><span class="p">];</span>
+<span class="w">  </span><span class="nx">vaciar</span><span class="o">:</span><span class="w"> </span><span class="p">[];</span>
+<span class="p">}</span><span class="o">&gt;</span><span class="p">();</span>
+
+<span class="kr">interface</span><span class="w"> </span><span class="nx">LineaVisible</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">eventoId</span><span class="o">:</span><span class="w"> </span><span class="nx">number</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">texto</span><span class="o">:</span><span class="w"> </span><span class="nx">string</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">lineasVisibles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">computed</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">resultado</span><span class="o">:</span><span class="w"> </span><span class="nx">LineaVisible</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[];</span>
+
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">linea</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">props</span><span class="p">.</span><span class="nx">cesta</span><span class="p">.</span><span class="nx">lineas</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">evento</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">props</span><span class="p">.</span><span class="nx">eventos</span><span class="p">.</span><span class="nx">find</span><span class="p">((</span><span class="nx">e</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">e</span><span class="p">.</span><span class="nx">id</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="nx">linea</span><span class="p">.</span><span class="nx">cantidad</span><span class="p">);</span>
 
 <span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">evento</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="kc">undefined</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">      </span><span class="k">continue</span><span class="p">;</span>
 <span class="w">    </span><span class="p">}</span>
 
-<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">elemento</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">createElement</span><span class="p">(</span><span class="s2">"li"</span><span class="p">);</span>
-<span class="w">    </span><span class="nx">elemento</span><span class="p">.</span><span class="nx">classList</span><span class="p">.</span><span class="nx">add</span><span class="p">(</span><span class="s2">"cesta__linea"</span><span class="p">);</span>
-<span class="w">    </span><span class="nx">elemento</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span>
-<span class="w">      </span><span class="sb">`</span><span class="si">${</span><span class="nx">linea</span><span class="p">.</span><span class="nx">cantidad</span><span class="si">}</span><span class="sb"> × </span><span class="si">${</span><span class="nx">evento</span><span class="p">.</span><span class="nx">nombre</span><span class="si">}</span><span class="sb"> · </span><span class="si">${</span><span class="nx">formatearPrecio</span><span class="p">(</span><span class="nx">linea</span><span class="p">.</span><span class="nx">cantidad</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nx">evento</span><span class="p">.</span><span class="nx">precioEntrada</span><span class="p">)</span><span class="si">}</span><span class="sb"> `</span><span class="p">;</span>
-
-<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">boton</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">createElement</span><span class="p">(</span><span class="s2">"button"</span><span class="p">);</span>
-<span class="w">    </span><span class="nx">boton</span><span class="p">.</span><span class="kr">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"button"</span><span class="p">;</span>
-<span class="w">    </span><span class="nx">boton</span><span class="p">.</span><span class="nx">classList</span><span class="p">.</span><span class="nx">add</span><span class="p">(</span><span class="s2">"cesta__quitar"</span><span class="p">);</span>
-<span class="w">    </span><span class="nx">boton</span><span class="p">.</span><span class="nx">dataset</span><span class="p">.</span><span class="nx">accion</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"quitar"</span><span class="p">;</span>
-<span class="w">    </span><span class="nx">boton</span><span class="p">.</span><span class="nx">dataset</span><span class="p">.</span><span class="nx">eventoId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">String</span><span class="p">(</span><span class="nx">evento</span><span class="p">.</span><span class="nx">id</span><span class="p">);</span>
-<span class="w">    </span><span class="nx">boton</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Quitar una"</span><span class="p">;</span>
-
-<span class="w">    </span><span class="nx">elemento</span><span class="p">.</span><span class="nx">append</span><span class="p">(</span><span class="nx">boton</span><span class="p">);</span>
-<span class="w">    </span><span class="nx">elementos</span><span class="p">.</span><span class="nx">push</span><span class="p">(</span><span class="nx">elemento</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">resultado</span><span class="p">.</span><span class="nx">push</span><span class="p">({</span>
+<span class="w">      </span><span class="nx">eventoId</span><span class="o">:</span><span class="w"> </span><span class="nx">evento</span><span class="p">.</span><span class="nx">id</span><span class="p">,</span>
+<span class="w">      </span><span class="nx">texto</span><span class="o">:</span><span class="w"> </span><span class="sb">`</span><span class="si">${</span><span class="nx">linea</span><span class="p">.</span><span class="nx">cantidad</span><span class="si">}</span><span class="sb"> × </span><span class="si">${</span><span class="nx">evento</span><span class="p">.</span><span class="nx">nombre</span><span class="si">}</span><span class="sb"> · </span><span class="si">${</span><span class="nx">formatearPrecio</span><span class="p">(</span><span class="nx">linea</span><span class="p">.</span><span class="nx">cantidad</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nx">evento</span><span class="p">.</span><span class="nx">precioEntrada</span><span class="p">)</span><span class="si">}</span><span class="sb">`</span><span class="p">,</span>
+<span class="w">    </span><span class="p">});</span>
 <span class="w">  </span><span class="p">}</span>
 
-<span class="w">  </span><span class="nx">lista</span><span class="p">.</span><span class="nx">append</span><span class="p">(...</span><span class="nx">elementos</span><span class="p">);</span>
+<span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="nx">resultado</span><span class="p">;</span>
+<span class="p">});</span>
 
-<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">total</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">cesta</span><span class="p">.</span><span class="nx">totalEntradas</span><span class="p">;</span>
-<span class="w">  </span><span class="nx">resumen</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span>
-<span class="w">    </span><span class="nx">total</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">0</span>
-<span class="w">      </span><span class="o">?</span><span class="w"> </span><span class="s2">"La cesta está vacía."</span>
-<span class="w">      </span><span class="o">:</span><span class="w"> </span><span class="sb">`</span><span class="si">${</span><span class="nx">total</span><span class="si">}</span><span class="sb"> </span><span class="si">${</span><span class="nx">total</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s2">"entrada"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s2">"entradas"</span><span class="si">}</span><span class="sb"> · Total: </span><span class="si">${</span><span class="nx">formatearPrecio</span><span class="p">(</span><span class="nx">cesta</span><span class="p">.</span><span class="nx">calcularImporte</span><span class="p">(</span><span class="nx">eventos</span><span class="p">))</span><span class="si">}</span><span class="sb">`</span><span class="p">;</span>
-<span class="p">};</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">totalEntradas</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">props</span><span class="p">.</span><span class="nx">cesta</span><span class="p">.</span><span class="nx">totalEntradas</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">textoResumen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">computed</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span>
+<span class="w">  </span><span class="nx">totalEntradas</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">0</span>
+<span class="w">    </span><span class="o">?</span><span class="w"> </span><span class="s2">"La cesta está vacía."</span>
+<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="sb">`</span><span class="si">${</span><span class="nx">totalEntradas</span><span class="si">}</span><span class="sb"> </span><span class="si">${</span><span class="nx">totalEntradas</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s2">"entrada"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s2">"entradas"</span><span class="si">}</span><span class="sb"> · Total: </span><span class="si">${</span><span class="nx">formatearPrecio</span><span class="p">(</span><span class="nx">props</span><span class="p">.</span><span class="nx">cesta</span><span class="p">.</span><span class="nx">calcularImporte</span><span class="p">(</span><span class="nx">props</span><span class="p">.</span><span class="nx">eventos</span><span class="p">))</span><span class="si">}</span><span class="sb">`</span>
+<span class="p">);</span>
+<span class="p">&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">template</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">section</span> <span class="na">id</span><span class="o">=</span><span class="s">"cesta"</span> <span class="na">class</span><span class="o">=</span><span class="s">"cesta"</span> <span class="na">aria-labelledby</span><span class="o">=</span><span class="s">"titulo-cesta"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">h2</span> <span class="na">id</span><span class="o">=</span><span class="s">"titulo-cesta"</span><span class="p">&gt;</span>Tu cesta<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+
+    <span class="p">&lt;</span><span class="nt">ul</span> <span class="na">class</span><span class="o">=</span><span class="s">"cesta__lista"</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="nt">li</span>
+        <span class="na">v-for</span><span class="o">=</span><span class="s">"</span><span class="nx">linea</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="nx">lineasVisibles</span><span class="s">"</span>
+        <span class="p">:</span><span class="na">key</span><span class="o">=</span><span class="s">"</span><span class="nx">linea</span><span class="p">.</span><span class="nx">eventoId</span><span class="s">"</span>
+        <span class="na">class</span><span class="o">=</span><span class="s">"cesta__linea"</span>
+      <span class="p">&gt;</span>
+        <span class="cp">{{</span><span class="w"> </span><span class="nx">linea</span><span class="p">.</span><span class="nx">texto</span><span class="w"> </span><span class="cp">}}</span>
+        <span class="p">&lt;</span><span class="nt">button</span>
+          <span class="na">class</span><span class="o">=</span><span class="s">"cesta__quitar"</span>
+          <span class="na">type</span><span class="o">=</span><span class="s">"button"</span>
+          <span class="p">@</span><span class="na">click</span><span class="o">=</span><span class="s">"</span><span class="nx">emit</span><span class="p">(</span><span class="s1">'quitar'</span><span class="p">,</span><span class="w"> </span><span class="nx">linea</span><span class="p">.</span><span class="nx">eventoId</span><span class="p">)</span><span class="s">"</span>
+        <span class="p">&gt;</span>
+          Quitar una
+        <span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+      <span class="p">&lt;/</span><span class="nt">li</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">ul</span><span class="p">&gt;</span>
+
+    <span class="p">&lt;</span><span class="nt">p</span> <span class="na">class</span><span class="o">=</span><span class="s">"cesta__resumen"</span> <span class="na">aria-live</span><span class="o">=</span><span class="s">"polite"</span><span class="p">&gt;</span>
+      <span class="cp">{{</span><span class="w"> </span><span class="nx">textoResumen</span><span class="w"> </span><span class="cp">}}</span>
+    <span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+
+    <span class="p">&lt;</span><span class="nt">button</span>
+      <span class="na">class</span><span class="o">=</span><span class="s">"boton-formulario"</span>
+      <span class="na">type</span><span class="o">=</span><span class="s">"button"</span>
+      <span class="p">@</span><span class="na">click</span><span class="o">=</span><span class="s">"</span><span class="nx">emit</span><span class="p">(</span><span class="s1">'vaciar'</span><span class="p">)</span><span class="s">"</span>
+    <span class="p">&gt;</span>
+      Vaciar la cesta
+    <span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+  <span class="p">&lt;/</span><span class="nt">section</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">template</span><span class="p">&gt;</span>
 </code></pre></div>
-<p><strong><code>main.ts</code>.</strong> Conecta la cesta respetando el reparto del apartado 10.8:</p>
+<p>El componente recibe la cesta y los eventos como propiedades y comunica las acciones con dos eventos, <code>quitar</code> y <code>vaciar</code>: no modifica la cesta, porque el estado pertenece a <code>App.vue</code>.</p>
+<p><strong><code>App.vue</code>.</strong> Conecta la cesta respetando el reparto del apartado 10.8:</p>
 <ol>
-<li>Obtén la lista, el resumen y el botón de vaciar con <code>obtenerElemento()</code>.</li>
-<li>Recupera la cesta <strong>una vez</strong>, al arrancar, y píntala.</li>
-<li>En el manejador de clics del catálogo, distingue el botón <code>data-accion="cesta"</code> como ya haces con el de favorito: añade una entrada del evento de esa tarjeta, con sus entradas disponibles.</li>
-<li>Registra <strong>un único</strong> manejador en la lista de la cesta para los botones «Quitar una» (delegación, apartado 5.10 de la UP04).</li>
-<li>Programa el botón «Vaciar la cesta».</li>
-<li>Cada vez que la cesta cambie, guárdala y vuelve a pintarla. Escribe una función para no repetir esas dos llamadas en cada manejador.</li>
+<li>
+<p>Recupera la cesta <strong>una vez</strong>, al crear el componente, como valor inicial de una referencia:</p>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="kr">type</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Ref</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"vue"</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="kr">type</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">Cesta</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"./domain/Cesta"</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">cesta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ref</span><span class="p">(</span><span class="nx">recuperarCesta</span><span class="p">())</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="nx">Ref</span><span class="o">&lt;</span><span class="nx">Cesta</span><span class="o">&gt;</span><span class="p">;</span>
+</code></pre></div>
+</li>
+<li>
+<p>Escribe la función que añade una entrada del evento cuyo identificador recibe, con sus entradas disponibles, y conéctala con el evento <code>cesta</code> del catálogo.</p>
+</li>
+<li>Muestra <code>&lt;CestaEntradas&gt;</code> después de la sección de eventos y conecta sus eventos <code>quitar</code> y <code>vaciar</code> con los métodos de la cesta.</li>
+<li>Guarda la cesta cada vez que cambie con <strong>un único</strong> <code>watch()</code> (apartado 9.6). Como los métodos de <code>Cesta</code> modifican su contenido interno sin sustituir la instancia, el <code>watch()</code> necesita la opción <code>{ deep: true }</code>.</li>
 </ol>
-<p><code>main.ts</code> no debe contener <code>localStorage</code> ni <code>JSON</code>: solo llama al servicio de almacenamiento.</p>
+<p>No hace falta repintar nada: Vue detecta los cambios que hacen los métodos de la cesta y actualiza el componente. <code>App.vue</code> no debe contener <code>localStorage</code> ni <code>JSON</code>: solo llama al servicio de almacenamiento.</p>
+<div class="admonition nota">
+<p class="admonition-title">¿Por qué <code>as Ref&lt;Cesta&gt;</code>?</p>
+<p>Para detectar los cambios que hacen los métodos de la cesta, Vue la envuelve en un <em>proxy</em> reactivo. Al deducir el tipo de esa referencia, TypeScript describe solo los miembros públicos y pierde la propiedad privada <code>_lineas</code>, así que ya no lo reconoce como una <code>Cesta</code> y no deja pasarlo a la propiedad <code>cesta: Cesta</code> del componente. Con <code>as Ref&lt;Cesta&gt;</code> indicamos que la referencia contiene una cesta: en ejecución, el <em>proxy</em> se comporta exactamente como la instancia.</p>
+</div>
 <h3 id="6-parte-d-depurar-y-documentar">6. Parte D · Depurar y documentar</h3>
-<p><strong>Depuración.</strong> Con la cesta conectada, realiza las pruebas del apartado 7. Detectarás dos fallos causados por <code>src/ui/cesta.ts</code>. Para cada uno:</p>
+<p><strong>Depuración.</strong> Con la cesta conectada, realiza las pruebas del apartado 7. Detectarás dos fallos causados por <code>src/components/CestaEntradas.vue</code>. Para cada uno:</p>
 <ol>
 <li>Describe el <strong>síntoma</strong>: qué haces, qué esperabas y qué ocurre.</li>
-<li>Localiza la <strong>causa</strong> con un punto de interrupción en el panel <strong>Fuentes</strong> (apartado 11.4): detén la ejecución dentro de <code>pintarCesta()</code> y consulta los valores de las variables. Haz una captura en la que se vea el punto de interrupción y los valores que te han revelado el fallo.</li>
+<li>Localiza la <strong>causa</strong> con un punto de interrupción en el panel <strong>Fuentes</strong> (apartado 11.4): detén la ejecución dentro del <code>&lt;script setup&gt;</code> de <code>CestaEntradas.vue</code>, por ejemplo en los callbacks de sus propiedades calculadas, y consulta los valores de las variables. Las <strong>Vue DevTools</strong> te ayudarán a comparar las propiedades que recibe el componente con lo que muestra. Haz una captura en la que se vea el punto de interrupción y los valores que te han revelado el fallo.</li>
 <li>Aplica la <strong>corrección</strong> y confirma que el síntoma desaparece.</li>
 </ol>
 <p>Recoge los dos fallos en la memoria con esta tabla:</p>
@@ -4673,7 +4715,7 @@
 <tr>
 <td>11</td>
 <td>Ejecutar <code>npm run build</code>.</td>
-<td>Termina sin errores.</td>
+<td>Termina sin errores de tipos ni de compilación.</td>
 </tr>
 </tbody>
 </table>
@@ -4704,7 +4746,7 @@
 <ol>
 <li>¿Por qué <code>guardarCesta()</code> guarda <code>cesta.lineas</code> y no la instancia? ¿Qué obtendrías con <code>JSON.parse()</code> si guardases la instancia?</li>
 <li>¿Por qué el getter <code>lineas</code> devuelve una copia? Pon un ejemplo de lo que podría ocurrir si devolviera el array interno.</li>
-<li>Indica dos funciones o módulos que ya existían y que has reutilizado en esta actividad. ¿Qué habría pasado si hubieras escrito de nuevo su código?</li>
+<li>Indica dos funciones, módulos o componentes que ya existían y que has reutilizado en esta actividad. ¿Qué habría pasado si hubieras escrito de nuevo su código?</li>
 <li>¿Por qué <code>agregar()</code> recibe las entradas disponibles como parámetro en lugar de calcularlas con <code>calcularDisponibles()</code>? Piensa en la dirección de las dependencias (apartado 10.7).</li>
 </ol>
 <h3 id="11-criterios-de-calificacion">11. Criterios de calificación</h3>
@@ -4725,12 +4767,12 @@
 </tr>
 <tr>
 <td><strong>CE03-g</strong> · Almacenamiento</td>
-<td>La cesta se guarda cada vez que cambia y se recupera al arrancar. <code>recuperarCesta()</code> valida los datos, descarta las líneas no válidas y nunca detiene la aplicación (pruebas 3, 9 y 10). <code>main.ts</code> no accede al almacenamiento.</td>
+<td>La cesta se recupera al arrancar y se guarda cada vez que cambia, con un <code>watch()</code>. <code>recuperarCesta()</code> valida los datos, descarta las líneas no válidas y nunca detiene la aplicación (pruebas 3, 9 y 10). <code>App.vue</code> no accede al almacenamiento.</td>
 <td style="text-align: center;">2</td>
 </tr>
 <tr>
 <td><strong>CE04-j</strong> · Reutilización</td>
-<td>Reutiliza <code>formatearPrecio()</code>, <code>calcularDisponibles()</code>, <code>obtenerElemento()</code> y el servicio de almacenamiento sin duplicar código. Usa delegación para los botones y una función común para guardar y pintar. Respeta la dirección de las dependencias. Preguntas 3 y 4.</td>
+<td>Reutiliza <code>formatearPrecio()</code>, <code>calcularDisponibles()</code>, los componentes <code>EventoCard</code> y <code>CatalogoEventos</code> y el servicio de almacenamiento sin duplicar código. Los componentes comunican las acciones con eventos y no modifican el estado que reciben. Respeta la dirección de las dependencias. Preguntas 3 y 4.</td>
 <td style="text-align: center;">2</td>
 </tr>
 <tr>

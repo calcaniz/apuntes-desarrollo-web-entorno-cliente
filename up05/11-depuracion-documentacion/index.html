@@ -4272,7 +4272,7 @@
 <tbody>
 <tr>
 <td><strong>De tipos</strong></td>
-<td>Antes de ejecutar: el editor o <code>tsc</code> lo marcan.</td>
+<td>Antes de ejecutar: el editor o <code>vue-tsc</code> lo marcan.</td>
 <td>Enviar un <code>string</code> a un parámetro <code>number</code>.</td>
 </tr>
 <tr>
@@ -4289,21 +4289,22 @@
 </table>
 <p>Los errores de tipos son los más baratos de corregir: TypeScript los detecta por nosotros. Los de lógica son los más caros, porque solo se descubren <strong>probando</strong> el programa con distintos datos.</p>
 <h3 id="112-comprobar-los-tipos-de-todo-el-proyecto">11.2. Comprobar los tipos de todo el proyecto</h3>
-<p>El editor solo marca los errores de los archivos abiertos, y <code>npm run dev</code> arranca la aplicación aunque haya errores de tipos. Para comprobar <strong>todo</strong> el proyecto se ejecuta el compilador de TypeScript sin generar archivos:</p>
-<div class="highlight"><pre><span></span><code>npx<span class="w"> </span>tsc<span class="w"> </span>--noEmit
+<p>El editor solo marca los errores de los archivos abiertos, y <code>npm run dev</code> arranca la aplicación aunque haya errores de tipos. Para comprobar <strong>todo</strong> el proyecto se ejecuta el comprobador de tipos. El compilador de TypeScript, <code>tsc</code>, no entiende los archivos <code>.vue</code>; por eso los proyectos de Vue utilizan <strong><code>vue-tsc</code></strong>, que comprueba también el código y las plantillas de los componentes. La plantilla del proyecto lo incluye en un script:</p>
+<div class="highlight"><pre><span></span><code>npm<span class="w"> </span>run<span class="w"> </span>type-check
 </code></pre></div>
-<p>Si no hay errores, el comando termina sin mostrar nada. Si los hay, indica el archivo, la línea, la columna y el motivo:</p>
-<div class="highlight"><pre><span></span><code>src/ui/tarjeta.ts:14:43 - error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+<p>Si no hay errores, el comando termina sin mostrar ningún error. Si los hay, indica el archivo, la línea, la columna y el motivo:</p>
+<div class="highlight"><pre><span></span><code>src/components/EventoCard.vue:14:43 - error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
 </code></pre></div>
 <p>Antes de entregar un proyecto ejecutaremos además <code>npm run build</code>, que comprueba los tipos y genera la versión de producción en la carpeta <code>dist</code>. Un proyecto que no supera <code>npm run build</code> no está terminado.</p>
 <h3 id="113-leer-un-error-de-ejecucion">11.3. Leer un error de ejecución</h3>
 <p>Cuando se produce un error de ejecución, la consola muestra su <strong>tipo</strong>, su <strong>mensaje</strong> y la <strong>pila de llamadas</strong> (<em>stack trace</em>): la cadena de funciones que se estaban ejecutando, empezando por la última.</p>
-<div class="highlight"><pre><span></span><code>Uncaught TypeError: Cannot read properties of undefined (reading 'nombre')
+<div class="highlight"><pre><span></span><code>[Vue warn]: Unhandled error during execution of component event handler
+Uncaught TypeError: Cannot read properties of undefined (reading 'nombre')
     at generarEtiqueta (formato.ts:42:22)
-    at gestionarInteraccionCatalogo (main.ts:87:31)
-    at HTMLElement.&lt;anonymous&gt; (main.ts:95:3)
+    at gestionarInscripcion (App.vue:87:31)
+    at callWithErrorHandling (runtime-core.esm-bundler.js:199:19)
 </code></pre></div>
-<p>Se lee de arriba abajo: el error ocurrió en <code>generarEtiqueta()</code>, en la línea 42 de <code>formato.ts</code>, que fue llamada desde <code>gestionarInteraccionCatalogo()</code>. Al pulsar el enlace <code>formato.ts:42</code> se abre esa línea. Gracias a los <strong>mapas de código fuente</strong> (<em>source maps</em>) que genera Vite, veremos nuestro código TypeScript, no el JavaScript convertido.</p>
+<p>Se lee de arriba abajo. El aviso de Vue indica <strong>dónde</strong> se produjo: en un manejador de eventos de un componente. Después, el error ocurrió en <code>generarEtiqueta()</code>, en la línea 42 de <code>formato.ts</code>, que fue llamada desde <code>gestionarInscripcion()</code>, en <code>App.vue</code>. Las líneas que siguen, de archivos de Vue como <code>runtime-core</code>, son el código del framework que llamó a nuestro manejador: normalmente no hace falta revisarlas. Al pulsar el enlace <code>formato.ts:42</code> se abre esa línea. Gracias a los <strong>mapas de código fuente</strong> (<em>source maps</em>) que genera Vite, veremos nuestro código TypeScript, no el JavaScript convertido.</p>
 <table>
 <thead>
 <tr>
@@ -4318,7 +4319,11 @@
 </tr>
 <tr>
 <td class="table-cl-secundario table-text-bold"><code>TypeError: Cannot read properties of undefined</code></td>
-<td>Un <code>find()</code> o un índice que no encontró nada, o un <code>querySelector()</code> que devolvió <code>null</code>.</td>
+<td>Un <code>find()</code> o un índice que no encontró nada.</td>
+</tr>
+<tr>
+<td class="table-cl-secundario table-text-bold"><code>TypeError: Cannot read properties of null</code></td>
+<td>Una referencia de plantilla usada antes de <code>onMounted()</code>, o un <code>querySelector()</code> que no encontró el elemento.</td>
 </tr>
 <tr>
 <td class="table-cl-secundario table-text-bold"><code>TypeError: x is not a function</code></td>
@@ -4379,6 +4384,7 @@
 </table>
 <p>Con el botón derecho sobre el número de línea se puede crear un <strong>punto de interrupción condicional</strong>, que solo detiene el programa si se cumple una expresión, por ejemplo <code>evento.id === 3</code>. Es muy útil dentro de los callbacks de <code>filter()</code> o <code>map()</code>, que se ejecutan una vez por cada elemento.</p>
 <p>La instrucción <code>debugger;</code> escrita en el código tiene el mismo efecto que un punto de interrupción, pero solo cuando las herramientas de desarrollo están abiertas. Hay que eliminarla después.</p>
+<p>Los puntos de interrupción funcionan igual en los componentes: busca <code>App.vue</code> o <code>EventoCard.vue</code> con <code>Ctrl + P</code> y marca una línea de su <code>&lt;script setup&gt;</code>, por ejemplo dentro del callback de un <code>computed()</code>. Además, el proyecto incluye las <strong>Vue DevTools</strong> (<code>vite-plugin-vue-devtools</code>): pulsa el botón de Vue en la parte inferior de la página, o <code>Alt + Mayús + D</code>, para ver el árbol de componentes y el valor actual de cada <code>ref()</code>, cada <code>computed()</code> y cada propiedad.</p>
 <h3 id="115-la-consola-mas-alla-de-consolelog">11.5. La consola, más allá de <code>console.log()</code></h3>
 <table>
 <thead>
@@ -4447,6 +4453,14 @@
 <tr>
 <td>Una búsqueda no encuentra «medusa».</td>
 <td>Se comparan textos sin convertirlos a minúsculas (apartado 2.1).</td>
+</tr>
+<tr>
+<td>La interfaz no cambia aunque el dato sí ha cambiado.</td>
+<td>Se ha copiado el valor de una referencia o de una propiedad en una constante normal: se calcula una sola vez. Hay que leerlo dentro de un <code>computed()</code> o directamente en la plantilla (apartado 7.10).</td>
+</tr>
+<tr>
+<td>Un <code>v-model</code> no actualiza nada o <code>x.value</code> es <code>undefined</code>.</td>
+<td>Sobra <code>.value</code> en la plantilla o falta en <code>&lt;script setup&gt;</code> (apartado 7.11).</td>
 </tr>
 </tbody>
 </table>
@@ -4538,33 +4552,33 @@
 <h3 id="resumen-de-la-sesion-4">Resumen de la sesión 4</h3>
 <ul>
 <li>Un <strong>módulo</strong> agrupa una responsabilidad y decide qué exporta. Lo que no se exporta es privado. Cada módulo se ejecuta una sola vez y tiene su propio ámbito.</li>
-<li>FestWeb se organiza en <code>domain</code>, <code>datos</code>, <code>utils</code> (funciones puras), <code>services</code> (almacenamiento), <code>ui</code> (página) y <code>main.ts</code>, que solo coordina.</li>
+<li>FestWeb se organiza en <code>domain</code>, <code>datos</code>, <code>utils</code> (funciones puras), <code>services</code> (almacenamiento) y <code>components</code> (interfaz), y <code>App.vue</code> guarda el estado y coordina. Los componentes <code>.vue</code> se importan con su extensión y sin llaves.</li>
 <li>Se usan <strong>exportaciones con nombre</strong> e <code>import type</code> para los tipos. Las rutas de importación son relativas al archivo.</li>
-<li>Las dependencias van en una sola dirección: <code>utils</code> nunca importa <code>ui</code>. Las <strong>dependencias circulares</strong> indican responsabilidades mal repartidas.</li>
-<li>Hay errores de <strong>tipos</strong> (<code>npx tsc --noEmit</code>), de <strong>ejecución</strong> (consola y pila de llamadas) y de <strong>lógica</strong> (puntos de interrupción y pruebas). <code>npm run build</code> debe terminar sin errores antes de entregar.</li>
-<li>Los <strong>puntos de interrupción</strong>, normales o condicionales, permiten detener el programa y consultar el valor de cada variable. <code>console.table()</code> muestra colecciones como tablas.</li>
+<li>Las dependencias van en una sola dirección: <code>utils</code> nunca importa un componente y un hijo nunca importa a su padre. Las <strong>dependencias circulares</strong> indican responsabilidades mal repartidas.</li>
+<li>Hay errores de <strong>tipos</strong> (<code>npm run type-check</code>, con <code>vue-tsc</code>), de <strong>ejecución</strong> (consola y pila de llamadas) y de <strong>lógica</strong> (puntos de interrupción y pruebas). <code>npm run build</code> debe terminar sin errores antes de entregar.</li>
+<li>Los <strong>puntos de interrupción</strong>, normales o condicionales, permiten detener el programa y consultar el valor de cada variable. <code>console.table()</code> muestra colecciones como tablas y las Vue DevTools, el estado de cada componente.</li>
 <li>Los comentarios explican el <strong>porqué</strong>. Las funciones exportadas se documentan con <strong>TSDoc</strong>: descripción, <code>@param</code>, <code>@returns</code> y, si ayuda, <code>@example</code>.</li>
 </ul>
 <h3 id="autoevaluacion-de-la-sesion-4">Autoevaluación de la sesión 4</h3>
 <p>Responde cada pregunta antes de abrir su solución.</p>
 <details class="question">
-<summary>1. <code>formato.ts</code> contiene una constante <code>SEPARADOR</code> sin <code>export</code>. ¿Puede usarla <code>tarjeta.ts</code>? ¿Es un problema?</summary>
+<summary>1. <code>formato.ts</code> contiene una constante <code>SEPARADOR</code> sin <code>export</code>. ¿Puede usarla <code>EventoCard.vue</code>? ¿Es un problema?</summary>
 <p>No puede usarla: lo que no se exporta es privado del módulo. No es un problema, sino una ventaja: es un detalle interno de <code>formato.ts</code> que nadie debería usar ni cambiar desde fuera (apartados 10.1 y 10.3).</p>
 </details>
 <details class="question">
-<summary>2. ¿En qué carpeta situarías una función que calcula el precio medio de una lista de eventos? ¿Y una que muestra ese precio en un párrafo de la página?</summary>
-<p>La primera en <code>utils</code> (por ejemplo, <code>colecciones.ts</code>), porque es una función pura. La segunda en <code>ui</code>, porque modifica el documento. La de <code>ui</code> importará la de <code>utils</code>, nunca al revés (apartados 10.2 y 10.7).</p>
+<summary>2. ¿En qué carpeta situarías una función que calcula el precio medio de una lista de eventos? ¿Y el código que muestra ese precio en un párrafo de la página?</summary>
+<p>La función, en <code>utils</code> (por ejemplo, <code>colecciones.ts</code>), porque es una función pura. Mostrarlo corresponde a un componente de <code>components</code>, que importará la función de <code>utils</code>, nunca al revés (apartados 10.2 y 10.7).</p>
 </details>
 <details class="question">
-<summary>3. <code>colecciones.ts</code> importa <code>pintarCatalogo</code> de <code>ui/catalogo.ts</code>, y <code>catalogo.ts</code> importa <code>filtrarEventos</code> de <code>colecciones.ts</code>. ¿Qué problema hay?</summary>
-<p>Una dependencia circular, y además en la dirección equivocada: un módulo de <code>utils</code> no debe depender de la interfaz. <code>colecciones.ts</code> debe limitarse a calcular y devolver datos; quien pinta es <code>catalogo.ts</code> o <code>main.ts</code> (apartado 10.7).</p>
+<summary>3. <code>colecciones.ts</code> importa <code>CatalogoEventos.vue</code>, y <code>CatalogoEventos.vue</code> importa <code>calcularResumen</code> de <code>colecciones.ts</code>. ¿Qué problema hay?</summary>
+<p>Una dependencia circular, y además en la dirección equivocada: un módulo de <code>utils</code> no debe depender de la interfaz. <code>colecciones.ts</code> debe limitarse a calcular y devolver datos; quien los muestra es el componente (apartado 10.7).</p>
 </details>
 <details class="question">
 <summary>4. <code>npm run dev</code> funciona y la página se ve bien. ¿Garantiza eso que el proyecto no tiene errores de tipos?</summary>
-<p>No. Vite arranca la aplicación aunque haya errores de tipos en archivos que no tienes abiertos. Hay que ejecutar <code>npx tsc --noEmit</code> o <code>npm run build</code> (apartado 11.2).</p>
+<p>No. Vite arranca la aplicación aunque haya errores de tipos en archivos que no tienes abiertos. Hay que ejecutar <code>npm run type-check</code> o <code>npm run build</code> (apartado 11.2).</p>
 </details>
 <details class="question">
-<summary>5. Al pulsar una tarjeta aparece <code>TypeError: Cannot read properties of undefined (reading 'nombre') at generarEtiqueta (formato.ts:42)</code>. ¿Por dónde empezarías a buscar?</summary>
+<summary>5. Al pulsar «Inscribirme» aparece <code>TypeError: Cannot read properties of undefined (reading 'nombre') at generarEtiqueta (formato.ts:42)</code>. ¿Por dónde empezarías a buscar?</summary>
 <p>El error está en <code>generarEtiqueta()</code>, que ha recibido <code>undefined</code> en lugar de un evento. Siguiendo la pila de llamadas, se revisa quién la llamó: probablemente un <code>find()</code> que no encontró el evento y cuyo resultado no se comprobó (apartado 11.3).</p>
 </details>
 <details class="question">

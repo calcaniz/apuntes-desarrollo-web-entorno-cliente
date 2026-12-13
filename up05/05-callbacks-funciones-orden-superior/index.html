@@ -4158,7 +4158,8 @@
 <li>Escribir funciones de orden superior y funciones que crean otras funciones.</li>
 <li>Crear arrays tipados, modificarlos y copiarlos sin alterar el original.</li>
 <li>Buscar, filtrar, transformar, resumir y ordenar colecciones de eventos.</li>
-<li>Encadenar métodos de los arrays y mostrar el resultado en la página.</li>
+<li>Encadenar métodos de los arrays y mostrar el resultado en la página con <code>computed()</code> y <code>v-for</code>.</li>
+<li>Enlazar los controles de un formulario con el estado mediante <code>v-model</code>.</li>
 </ul>
 <p><strong>Actividad de la sesión:</strong> A05.02. Buscador del catálogo.</p>
 </div>
@@ -4187,6 +4188,7 @@
 </tbody>
 </table>
 <p>Si escribiéramos <code>addEventListener("click", gestionarInteraccionCatalogo())</code>, la función se ejecutaría una sola vez al cargar la página, y <code>addEventListener()</code> recibiría <code>undefined</code>. TypeScript lo detectaría como error de tipos.</p>
+<p>Vue también funciona con callbacks. En la A04.05, <code>onMounted(() =&gt; { ... })</code> recibe la función que Vue ejecutará cuando el componente esté en la página, y en esta sesión <code>computed(() =&gt; ...)</code> recibirá la función que calcula un valor a partir del estado (apartado 7.10).</p>
 <h3 id="52-escribir-una-funcion-que-recibe-un-callback">5.2. Escribir una función que recibe un callback</h3>
 <p>Imaginemos que necesitamos contar los eventos gratuitos, los agotados o los de una localidad. Podríamos escribir tres funciones casi iguales, que solo se diferencian en la condición. Es mejor escribir <strong>una</strong> función que recorra los eventos y reciba la condición como callback:</p>
 <div class="highlight"><pre><span></span><code><span class="kr">type</span><span class="w"> </span><span class="nx">Criterio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">evento</span><span class="o">:</span><span class="w"> </span><span class="kt">IEvento</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="kt">boolean</span><span class="p">;</span>

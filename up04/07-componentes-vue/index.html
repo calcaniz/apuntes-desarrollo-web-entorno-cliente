@@ -3215,10 +3215,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#710-responsabilidades-de-cada-componente" class="md-nav__link">
+  <a href="#710-acceder-al-dom-onmounted-y-referencias-de-plantilla" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7.10. Responsabilidades de cada componente
+        7.10. Acceder al DOM: onMounted y referencias de plantilla
       
     </span>
   </a>
@@ -3226,10 +3226,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#711-comparacion-final" class="md-nav__link">
+  <a href="#711-responsabilidades-de-cada-componente" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7.11. Comparación final
+        7.11. Responsabilidades de cada componente
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#712-comparacion-final" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.12. Comparación final
       
     </span>
   </a>
@@ -4241,10 +4252,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#710-responsabilidades-de-cada-componente" class="md-nav__link">
+  <a href="#710-acceder-al-dom-onmounted-y-referencias-de-plantilla" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7.10. Responsabilidades de cada componente
+        7.10. Acceder al DOM: onMounted y referencias de plantilla
       
     </span>
   </a>
@@ -4252,10 +4263,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#711-comparacion-final" class="md-nav__link">
+  <a href="#711-responsabilidades-de-cada-componente" class="md-nav__link">
     <span class="md-ellipsis">
       
-        7.11. Comparación final
+        7.11. Responsabilidades de cada componente
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#712-comparacion-final" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.12. Comparación final
       
     </span>
   </a>
@@ -4313,6 +4335,7 @@
 <li>Enlazar atributos y clases con <code>:</code> y generar listas con <code>v-for</code> y <code>:key</code>.</li>
 <li>Mantener el estado reactivo con <code>ref()</code> y modificarlo para que Vue actualice la interfaz.</li>
 <li>Comunicar un componente hijo con su padre emitiendo eventos.</li>
+<li>Acceder a los controles de un formulario con referencias de plantilla dentro de <code>onMounted()</code>.</li>
 </ul>
 <p><strong>Actividad de la sesión:</strong> A04.05. FestWeb con componentes Vue.</p>
 </div>
@@ -4642,7 +4665,73 @@ App.vue
 <li>Actualiza el DOM.</li>
 </ol>
 <p>No utilizamos <code>createElement()</code>, <code>append()</code> ni <code>querySelector()</code>.</p>
-<h3 id="710-responsabilidades-de-cada-componente">7.10. Responsabilidades de cada componente</h3>
+<h3 id="710-acceder-al-dom-onmounted-y-referencias-de-plantilla">7.10. Acceder al DOM: <code>onMounted</code> y referencias de plantilla</h3>
+<p>En ocasiones necesitamos trabajar con un elemento concreto del DOM: por ejemplo, para reutilizar las validaciones de un formulario que ya programamos en la A04.04 con <code>setCustomValidity()</code>, <code>checkValidity()</code> y <code>FormData</code>. En Vue no lo buscamos con <code>querySelector()</code>: lo marcamos en la plantilla con el atributo <code>ref</code> y lo obtenemos con <code>useTemplateRef()</code>.</p>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">script</span> <span class="na">setup</span> <span class="na">lang</span><span class="o">=</span><span class="s">"ts"</span><span class="p">&gt;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">onMounted</span><span class="p">,</span><span class="w"> </span><span class="nx">useTemplateRef</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"vue"</span><span class="p">;</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">refNombre</span><span class="w"> </span><span class="o">=</span>
+<span class="w">  </span><span class="nx">useTemplateRef</span><span class="o">&lt;</span><span class="nx">HTMLInputElement</span><span class="o">&gt;</span><span class="p">(</span><span class="s2">"campoNombre"</span><span class="p">);</span>
+
+<span class="nx">onMounted</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">campoNombre</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">refNombre</span><span class="p">.</span><span class="nx">value</span><span class="p">;</span>
+
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">campoNombre</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">throw</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="ne">Error</span><span class="p">(</span><span class="s2">"No se ha encontrado el campo del nombre"</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+
+<span class="w">  </span><span class="nx">campoNombre</span><span class="p">.</span><span class="nx">addEventListener</span><span class="p">(</span><span class="s2">"input"</span><span class="p">,</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">nombre</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">campoNombre</span><span class="p">.</span><span class="nx">value</span><span class="p">.</span><span class="nx">trim</span><span class="p">();</span>
+
+<span class="w">    </span><span class="nx">campoNombre</span><span class="p">.</span><span class="nx">setCustomValidity</span><span class="p">(</span>
+<span class="w">      </span><span class="nx">nombre</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mf">3</span>
+<span class="w">        </span><span class="o">?</span><span class="w"> </span><span class="s2">"El nombre debe tener al menos 3 caracteres."</span>
+<span class="w">        </span><span class="o">:</span><span class="w"> </span><span class="s2">""</span>
+<span class="w">    </span><span class="p">);</span>
+<span class="w">  </span><span class="p">});</span>
+<span class="p">});</span>
+<span class="p">&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">template</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">input</span>
+    <span class="na">id</span><span class="o">=</span><span class="s">"nombre"</span>
+    <span class="na">ref</span><span class="o">=</span><span class="s">"campoNombre"</span>
+    <span class="na">name</span><span class="o">=</span><span class="s">"nombre"</span>
+    <span class="na">type</span><span class="o">=</span><span class="s">"text"</span>
+    <span class="na">required</span>
+  <span class="p">/&gt;</span>
+<span class="p">&lt;/</span><span class="nt">template</span><span class="p">&gt;</span>
+</code></pre></div>
+<p>Mientras se ejecuta <code>&lt;script setup&gt;</code>, la plantilla todavía no se ha convertido en elementos del DOM: <code>refNombre.value</code> vale <code>null</code>. <strong><code>onMounted()</code></strong> registra una función que Vue ejecuta cuando el componente ya está montado en la página; a partir de ese momento la referencia contiene el <code>HTMLInputElement</code>.</p>
+<table>
+<thead>
+<tr>
+<th class="table-main-column table-content table-bg-principal table-cl-secundario">Elemento</th>
+<th class="table-full-container table-content table-bg-principal table-cl-secundario">Función</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ref="campoNombre"</code></td>
+<td>Marca el elemento en la plantilla con un nombre.</td>
+</tr>
+<tr>
+<td><code>useTemplateRef&lt;T&gt;("campoNombre")</code></td>
+<td>Crea la referencia al elemento con ese nombre. Su valor es <code>T \| null</code>.</td>
+</tr>
+<tr>
+<td><code>onMounted(() =&gt; { ... })</code></td>
+<td>Ejecuta el código cuando los elementos ya existen en el DOM.</td>
+</tr>
+</tbody>
+</table>
+<p>Dentro de <code>onMounted()</code> comprobamos una sola vez que la referencia no es <code>null</code> y definimos las validaciones como funciones flecha (<code>const validarNombre = () =&gt; { ... }</code>): así TypeScript conserva el estrechamiento de tipo, igual que con <code>obtenerElemento()</code> en la A04.03.</p>
+<div class="admonition importante">
+<p class="admonition-title">Un puente con el código de la A04.04</p>
+<p>Esta técnica nos permite trasladar a Vue el formulario de alta sin reescribirlo. Es un recurso puntual: la forma habitual en Vue de conectar un formulario con el estado es <strong><code>v-model</code></strong>, que estudiaremos en la UP05 y que sustituirá a estas referencias.</p>
+</div>
+<div class="admonition salto-pagina-pdf"></div>
+<h3 id="711-responsabilidades-de-cada-componente">7.11. Responsabilidades de cada componente</h3>
 <p>En una aplicación basada en componentes debemos repartir claramente las responsabilidades:</p>
 <table>
 <thead>
@@ -4673,10 +4762,10 @@ App.vue
 <p>Los datos descienden desde el padre mediante propiedades y las acciones ascienden desde el hijo mediante eventos.</p>
 <div class="admonition warning">
 <p class="admonition-title">No manipular directamente el DOM</p>
-<p>Dentro de una zona controlada por Vue evitaremos utilizar <code>querySelector()</code>, <code>createElement()</code> o <code>append()</code>. Modificaremos el estado y dejaremos que Vue actualice la interfaz.</p>
+<p>Dentro de una zona controlada por Vue evitaremos utilizar <code>querySelector()</code>, <code>createElement()</code> o <code>append()</code>. Modificaremos el estado y dejaremos que Vue actualice la interfaz. Cuando necesitemos un elemento concreto, como un campo del formulario, lo obtendremos con una referencia de plantilla y no modificaremos su estructura.</p>
 </div>
 <div class="admonition salto-pagina-pdf"></div>
-<h3 id="711-comparacion-final">7.11. Comparación final</h3>
+<h3 id="712-comparacion-final">7.12. Comparación final</h3>
 <table>
 <thead>
 <tr>
@@ -4748,6 +4837,7 @@ App.vue
 <li><code>v-for</code> genera un elemento por cada objeto de la lista. <code>:key</code> debe ser <strong>único y estable</strong>, como el <code>id</code> del evento.</li>
 <li><code>ref()</code> crea <strong>estado reactivo</strong>: en el código se usa <code>.value</code>; en la plantilla, no. Al modificar el estado, Vue vuelve a representar lo necesario.</li>
 <li>Los hijos <strong>emiten eventos</strong> (<code>defineEmits</code>) y el padre los escucha con <code>@</code>: los datos bajan como propiedades y las acciones suben como eventos.</li>
+<li>Para acceder a un elemento concreto se usa una <strong>referencia de plantilla</strong> (<code>ref="nombre"</code> y <code>useTemplateRef()</code>); su valor solo existe a partir de <strong><code>onMounted()</code></strong>.</li>
 <li>Dentro de una zona controlada por Vue no se manipula el DOM a mano: se modifica el estado.</li>
 </ul>
 <h3 id="autoevaluacion-de-la-sesion-5">Autoevaluación de la sesión 5</h3>
@@ -4774,15 +4864,19 @@ App.vue
 </details>
 <details class="question">
 <summary>6. ¿Por qué <code>EventoCard</code> emite <code>inscribir</code> en lugar de modificar el evento que recibe?</summary>
-<p>Porque el estado pertenece al padre, <code>App.vue</code>. El hijo recibe los datos como propiedades de solo lectura y comunica la acción con un evento; el padre decide qué hacer con su estado (apartados 7.7 y 7.10).</p>
+<p>Porque el estado pertenece al padre, <code>App.vue</code>. El hijo recibe los datos como propiedades de solo lectura y comunica la acción con un evento; el padre decide qué hacer con su estado (apartados 7.7 y 7.11).</p>
 </details>
 <details class="question">
 <summary>7. Dentro de un componente, ¿es buena idea usar <code>document.querySelector(".evento").classList.add("inscrito")</code>?</summary>
-<p>No. La zona la controla Vue y el cambio manual se perdería o entraría en conflicto la próxima vez que Vue actualizara la tarjeta. Hay que modificar el estado y reflejarlo en la plantilla, por ejemplo con <code>:class</code> (apartados 2.8 y 7.10).</p>
+<p>No. La zona la controla Vue y el cambio manual se perdería o entraría en conflicto la próxima vez que Vue actualizara la tarjeta. Hay que modificar el estado y reflejarlo en la plantilla, por ejemplo con <code>:class</code> (apartados 2.8 y 7.11).</p>
 </details>
 <details class="question">
-<summary>8. Completa la tabla: <code>textContent</code>, <code>addEventListener()</code>, bucle con <code>createElement()</code>. ¿Qué usa Vue en cada caso?</summary>
-<p><code>{{ }}</code> para mostrar datos, <code>@evento</code> (o <code>v-on</code>) para escuchar acciones y <code>v-for</code> para crear varios elementos (apartado 7.11).</p>
+<summary>8. En <code>&lt;script setup&gt;</code> escribes <code>refNombre.value.focus()</code> fuera de cualquier función y la consola muestra que <code>refNombre.value</code> es <code>null</code>. ¿Por qué? ¿Dónde debe ir?</summary>
+<p>Porque <code>&lt;script setup&gt;</code> se ejecuta antes de que la plantilla se haya montado en el DOM: el elemento todavía no existe. El código que necesita el elemento debe ir dentro de <code>onMounted()</code> (apartado 7.10).</p>
+</details>
+<details class="question">
+<summary>9. Completa la tabla: <code>textContent</code>, <code>addEventListener()</code>, bucle con <code>createElement()</code>. ¿Qué usa Vue en cada caso?</summary>
+<p><code>{{ }}</code> para mostrar datos, <code>@evento</code> (o <code>v-on</code>) para escuchar acciones y <code>v-for</code> para crear varios elementos (apartado 7.12).</p>
 </details>
 <div class="admonition salto-pagina-pdf"></div>
 

@@ -3881,10 +3881,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#108-maints-coordina" class="md-nav__link">
+  <a href="#108-appvue-coordina" class="md-nav__link">
     <span class="md-ellipsis">
       
-        10.8. main.ts coordina
+        10.8. App.vue coordina
       
     </span>
   </a>
@@ -4164,10 +4164,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#108-maints-coordina" class="md-nav__link">
+  <a href="#108-appvue-coordina" class="md-nav__link">
     <span class="md-ellipsis">
       
-        10.8. main.ts coordina
+        10.8. App.vue coordina
       
     </span>
   </a>
@@ -4198,7 +4198,7 @@
 <p><strong>Apartados:</strong> 10. Módulos · 11. Depuración y documentación</p>
 <p><strong>Al terminar la sesión serás capaz de:</strong></p>
 <ul>
-<li>Dividir una aplicación en módulos con una responsabilidad clara.</li>
+<li>Dividir una aplicación en módulos y componentes con una responsabilidad clara.</li>
 <li>Exportar e importar funciones, constantes y tipos.</li>
 <li>Organizar las dependencias entre módulos y evitar las dependencias circulares.</li>
 <li>Comprobar los tipos del proyecto y localizar errores con las herramientas del navegador.</li>
@@ -4206,8 +4206,8 @@
 </ul>
 <p><strong>Actividad de la sesión:</strong> A05.04. Módulos, depuración y documentación.</p>
 </div>
-<p>Después de las tres primeras actividades, FestWeb tiene funciones de formato, de colecciones y de almacenamiento, pero <code>main.ts</code> sigue creciendo: contiene los datos iniciales, la creación de las tarjetas, el buscador, los favoritos y el formulario. Cuando un archivo hace tantas cosas, cuesta encontrar dónde está cada parte, y cualquier cambio puede romper otra.</p>
-<p>Un <strong>módulo</strong> es un archivo que agrupa el código de <strong>una responsabilidad</strong> y decide qué ofrece al resto de la aplicación. Ya usamos módulos en la UP04: <code>IEvento.ts</code> exportaba la interfaz y <code>main.ts</code> la importaba. Ahora organizaremos FestWeb completo de esta forma.</p>
+<p>Después de las tres primeras actividades, FestWeb tiene funciones de formato, de colecciones y de almacenamiento, pero <code>App.vue</code> sigue creciendo: contiene los datos iniciales, el buscador, el resumen del catálogo, los favoritos y el formulario. Cuando un archivo hace tantas cosas, cuesta encontrar dónde está cada parte, y cualquier cambio puede romper otra.</p>
+<p>Un <strong>módulo</strong> es un archivo que agrupa el código de <strong>una responsabilidad</strong> y decide qué ofrece al resto de la aplicación. Ya usamos módulos en la UP04: <code>IEvento.ts</code> exportaba la interfaz y <code>EventoCard.vue</code> la importaba. Cada componente <code>.vue</code> es también un módulo. Ahora organizaremos FestWeb completo de esta forma.</p>
 <h3 id="101-que-aporta-dividir-en-modulos">10.1. Qué aporta dividir en módulos</h3>
 <ul>
 <li><strong>Cada archivo se entiende por sí mismo.</strong> Para cambiar el formato de los precios, abrimos <code>formato.ts</code> y no necesitamos leer nada más.</li>
@@ -4218,7 +4218,13 @@
 <h3 id="102-la-estructura-de-festweb">10.2. La estructura de FestWeb</h3>
 <p>Al terminar la unidad, el proyecto quedará organizado así:</p>
 <div class="highlight"><pre><span></span><code>src/
-├── main.ts                        Punto de entrada: arranca y coordina.
+├── main.ts                        Punto de entrada: crea la aplicación de Vue.
+├── App.vue                        Componente principal: estado y coordinación.
+├── assets/
+│   └── main.css                   Estilos generales.
+├── components/
+│   ├── EventoCard.vue             Tarjeta de un evento (A04.05).
+│   └── CatalogoEventos.vue        Resumen y tarjetas del catálogo.
 ├── domain/
 │   └── IEvento.ts                 Interfaz del evento (UP04).
 ├── datos/
@@ -4226,16 +4232,13 @@
 ├── utils/
 │   ├── formato.ts                 Fechas, precios y textos (A05.01).
 │   └── colecciones.ts             Filtrar, ordenar y resumir eventos (A05.02).
-├── services/
-│   └── almacenamiento.ts          Guardar y recuperar datos (A05.03).
-└── ui/
-    ├── tarjeta.ts                 Crear la tarjeta de un evento.
-    └── catalogo.ts                Pintar el catálogo y el resumen.
+└── services/
+    └── almacenamiento.ts          Guardar y recuperar datos (A05.03).
 </code></pre></div>
 <table>
 <thead>
 <tr>
-<th class="table-main-column table-content table-bg-principal table-cl-secundario">Carpeta</th>
+<th class="table-main-column table-content table-bg-principal table-cl-secundario">Carpeta o archivo</th>
 <th class="table-full-container table-content table-bg-principal table-cl-secundario">Responsabilidad</th>
 </tr>
 </thead>
@@ -4250,19 +4253,23 @@
 </tr>
 <tr>
 <td class="table-cl-secundario table-text-bold"><code>utils</code></td>
-<td>Funciones puras reutilizables: no acceden al documento ni al almacenamiento.</td>
+<td>Funciones puras reutilizables: no acceden al documento, al almacenamiento ni a Vue.</td>
 </tr>
 <tr>
 <td class="table-cl-secundario table-text-bold"><code>services</code></td>
 <td>Comunicación con el exterior: almacenamiento y, más adelante, servidores.</td>
 </tr>
 <tr>
-<td class="table-cl-secundario table-text-bold"><code>ui</code></td>
-<td>Funciones que crean o modifican elementos de la página.</td>
+<td class="table-cl-secundario table-text-bold"><code>components</code></td>
+<td>Componentes que muestran una parte de la interfaz a partir de sus propiedades y comunican las acciones con eventos.</td>
+</tr>
+<tr>
+<td class="table-cl-secundario table-text-bold"><code>App.vue</code></td>
+<td>Guarda el estado, lo recupera y lo guarda en el almacenamiento, y conecta los componentes.</td>
 </tr>
 <tr>
 <td class="table-cl-secundario table-text-bold"><code>main.ts</code></td>
-<td>Obtiene los elementos, registra los manejadores y conecta las piezas.</td>
+<td>Crea la aplicación a partir de <code>App.vue</code> y la monta en la página.</td>
 </tr>
 </tbody>
 </table>
@@ -4282,10 +4289,10 @@
 <span class="p">};</span>
 </code></pre></div>
 <p>Desde otro archivo se <strong>importan</strong> solo los elementos necesarios, entre llaves y con el mismo nombre con el que se exportaron:</p>
-<div class="highlight"><pre><span></span><code><span class="c1">// src/ui/tarjeta.ts</span>
+<div class="highlight"><pre><span></span><code><span class="c1">// src/components/EventoCard.vue, dentro de &lt;script setup lang="ts"&gt;</span>
 <span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">formatearFecha</span><span class="p">,</span><span class="w"> </span><span class="nx">formatearPrecio</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"../utils/formato"</span><span class="p">;</span>
 </code></pre></div>
-<p>La ruta es <strong>relativa</strong> al archivo que importa: <code>./</code> es su misma carpeta y <code>../</code>, la carpeta superior. Con Vite no hace falta escribir la extensión <code>.ts</code>.</p>
+<p>La ruta es <strong>relativa</strong> al archivo que importa: <code>./</code> es su misma carpeta y <code>../</code>, la carpeta superior. Con Vite no hace falta escribir la extensión <code>.ts</code>, pero sí la de los componentes: <code>.vue</code>.</p>
 <p>Si un nombre importado choca con otro, se puede renombrar localmente con <code>as</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">formatearPrecio</span><span class="w"> </span><span class="kr">as</span><span class="w"> </span><span class="nx">precioEnEuros</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"../utils/formato"</span><span class="p">;</span>
 </code></pre></div>
@@ -4295,10 +4302,13 @@
 <span class="kd">const</span><span class="w"> </span><span class="nx">eventosIniciales</span><span class="o">:</span><span class="w"> </span><span class="kt">IEvento</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="cm">/* … */</span><span class="w"> </span><span class="p">];</span>
 <span class="k">export</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="nx">eventosIniciales</span><span class="p">;</span>
 
-<span class="c1">// src/main.ts</span>
+<span class="c1">// src/App.vue</span>
 <span class="k">import</span><span class="w"> </span><span class="nx">eventos</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"./datos/eventosIniciales"</span><span class="p">;</span>
 </code></pre></div>
-<p>En FestWeb usaremos siempre <strong>exportaciones con nombre</strong>: un módulo puede exportar varias cosas, el editor las autocompleta y el nombre es el mismo en todos los archivos, lo que facilita buscarlo.</p>
+<p>Ya la hemos usado sin darnos cuenta: cada componente <code>.vue</code> tiene una exportación predeterminada, el propio componente. Por eso se importa sin llaves y con su extensión:</p>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="nx">EventoCard</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"./components/EventoCard.vue"</span><span class="p">;</span>
+</code></pre></div>
+<p>En nuestros módulos de TypeScript usaremos siempre <strong>exportaciones con nombre</strong>: un módulo puede exportar varias cosas, el editor las autocompleta y el nombre es el mismo en todos los archivos, lo que facilita buscarlo.</p>
 <h3 id="105-importar-solo-tipos">10.5. Importar solo tipos</h3>
 <p>Cuando se importa algo que solo es un tipo (una interfaz o un alias), se utiliza <code>import type</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="kr">type</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">IEvento</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"../domain/IEvento"</span><span class="p">;</span>
@@ -4309,49 +4319,57 @@
 <p>Los módulos funcionan siempre en <strong>modo estricto</strong>, y las variables declaradas en ellos no pasan a ser globales. Por eso, para probar una función de un módulo en la consola del navegador, no basta con escribir su nombre: no existe fuera del módulo.</p>
 <h3 id="107-la-direccion-de-las-dependencias">10.7. La dirección de las dependencias</h3>
 <p>Las importaciones deben ir siempre en la misma dirección: de lo más concreto a lo más general.</p>
-<div class="highlight"><pre><span></span><code>main.ts  ──►  ui  ──►  utils  ──►  domain
-   │                     ▲
-   └──►  services  ──────┘
+<div class="highlight"><pre><span></span><code>main.ts  ──►  App.vue  ──►  components  ──►  utils  ──►  domain
+                 │                            ▲
+                 └──►  services  ─────────────┘
 </code></pre></div>
 <ul>
-<li><code>main.ts</code> puede importar cualquier módulo: es quien conecta las piezas.</li>
-<li><code>ui</code> usa <code>utils</code> para dar formato, pero <code>utils</code> <strong>nunca</strong> importa <code>ui</code>: las funciones puras no saben que existe una página.</li>
+<li><code>main.ts</code> solo importa <code>App.vue</code> (y los estilos generales).</li>
+<li><code>App.vue</code> puede importar cualquier módulo: es quien conecta las piezas.</li>
+<li>Los componentes usan <code>utils</code> para dar formato, pero <code>utils</code> <strong>nunca</strong> importa un componente: las funciones puras no saben que existe una página.</li>
+<li>Un componente hijo no importa a su padre: recibe los datos como propiedades y le comunica las acciones con eventos (UP04, apartados 7.7 y 7.8).</li>
 <li><code>services</code> no sabe nada de la interfaz: guarda y devuelve datos.</li>
 </ul>
 <p>Si dos módulos se importan mutuamente (A importa B y B importa A), se produce una <strong>dependencia circular</strong>. El programa puede fallar al arrancar, porque uno de los dos módulos se usa antes de terminar de ejecutarse, y es la señal de que las responsabilidades están mal repartidas. La solución suele ser mover lo que comparten a un tercer módulo del que dependan ambos.</p>
-<h3 id="108-maints-coordina">10.8. <code>main.ts</code> coordina</h3>
-<p>Con la aplicación dividida, <code>main.ts</code> se reduce a su verdadera tarea: arrancar la aplicación y conectar las piezas.</p>
-<div class="highlight"><pre><span></span><code><span class="c1">// src/main.ts</span>
-<span class="k">import</span><span class="w"> </span><span class="s2">"./style.css"</span><span class="p">;</span>
+<h3 id="108-appvue-coordina">10.8. <code>App.vue</code> coordina</h3>
+<p>Con la aplicación dividida, <code>App.vue</code> se reduce a su verdadera tarea: guardar el estado y conectar las piezas. Cada parte de la interfaz vive en su componente y cada cálculo, en su módulo.</p>
+<div class="highlight"><pre><span></span><code><span class="cm">&lt;!-- src/App.vue --&gt;</span>
+<span class="p">&lt;</span><span class="nt">script</span> <span class="na">setup</span> <span class="na">lang</span><span class="o">=</span><span class="s">"ts"</span><span class="p">&gt;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">computed</span><span class="p">,</span><span class="w"> </span><span class="nx">ref</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"vue"</span><span class="p">;</span>
+
+<span class="k">import</span><span class="w"> </span><span class="nx">CatalogoEventos</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"./components/CatalogoEventos.vue"</span><span class="p">;</span>
 <span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">eventosIniciales</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"./datos/eventosIniciales"</span><span class="p">;</span>
-<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">filtrarEventos</span><span class="p">,</span><span class="w"> </span><span class="nx">ordenarEventos</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"./utils/colecciones"</span><span class="p">;</span>
 <span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">recuperarEventos</span><span class="p">,</span><span class="w"> </span><span class="nx">recuperarFavoritos</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"./services/almacenamiento"</span><span class="p">;</span>
-<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">pintarCatalogo</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"./ui/catalogo"</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">filtrarEventos</span><span class="p">,</span><span class="w"> </span><span class="nx">ordenarEventos</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"./utils/colecciones"</span><span class="p">;</span>
 
-<span class="kd">const</span><span class="w"> </span><span class="nx">catalogo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="o">&lt;</span><span class="nx">HTMLElement</span><span class="o">&gt;</span><span class="p">(</span><span class="s2">"#catalogo"</span><span class="p">)</span><span class="o">!</span><span class="p">;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">eventos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ref</span><span class="p">(</span><span class="nx">recuperarEventos</span><span class="p">(</span><span class="nx">eventosIniciales</span><span class="p">));</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">favoritos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ref</span><span class="p">(</span><span class="nx">recuperarFavoritos</span><span class="p">());</span>
 
-<span class="kd">let</span><span class="w"> </span><span class="nx">eventos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">recuperarEventos</span><span class="p">(</span><span class="nx">eventosIniciales</span><span class="p">);</span>
-<span class="kd">let</span><span class="w"> </span><span class="nx">favoritos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">recuperarFavoritos</span><span class="p">();</span>
+<span class="c1">// filtros y orden: el estado del buscador (A05.02).</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">eventosVisibles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">computed</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span>
+<span class="w">  </span><span class="nx">ordenarEventos</span><span class="p">(</span><span class="nx">filtrarEventos</span><span class="p">(</span><span class="nx">eventos</span><span class="p">.</span><span class="nx">value</span><span class="p">,</span><span class="w"> </span><span class="nx">filtros</span><span class="p">.</span><span class="nx">value</span><span class="p">),</span><span class="w"> </span><span class="nx">orden</span><span class="p">.</span><span class="nx">value</span><span class="p">)</span>
+<span class="p">);</span>
+<span class="p">&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
 
-<span class="c1">// leerFiltros() y leerOrden() leen los controles del buscador (A05.02).</span>
-<span class="kd">const</span><span class="w"> </span><span class="nx">actualizarVista</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">lista</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ordenarEventos</span><span class="p">(</span><span class="nx">filtrarEventos</span><span class="p">(</span><span class="nx">eventos</span><span class="p">,</span><span class="w"> </span><span class="nx">leerFiltros</span><span class="p">()),</span><span class="w"> </span><span class="nx">leerOrden</span><span class="p">());</span>
-<span class="w">  </span><span class="nx">pintarCatalogo</span><span class="p">(</span><span class="nx">catalogo</span><span class="p">,</span><span class="w"> </span><span class="nx">lista</span><span class="p">,</span><span class="w"> </span><span class="nx">favoritos</span><span class="p">);</span>
-<span class="p">};</span>
-
-<span class="nx">actualizarVista</span><span class="p">();</span>
+<span class="p">&lt;</span><span class="nt">template</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">CatalogoEventos</span>
+    <span class="p">:</span><span class="na">eventos</span><span class="o">=</span><span class="s">"</span><span class="nx">eventosVisibles</span><span class="s">"</span>
+    <span class="p">:</span><span class="na">favoritos</span><span class="o">=</span><span class="s">"</span><span class="nx">favoritos</span><span class="s">"</span>
+    <span class="p">@</span><span class="na">favorito</span><span class="o">=</span><span class="s">"</span><span class="nx">cambiarFavorito</span><span class="s">"</span>
+  <span class="p">/&gt;</span>
+<span class="p">&lt;/</span><span class="nt">template</span><span class="p">&gt;</span>
 </code></pre></div>
-<p>Leyendo solo <code>main.ts</code> se entiende qué hace la aplicación. Para saber <strong>cómo</strong> lo hace, se abre el módulo correspondiente.</p>
+<p><code>CatalogoEventos.vue</code> no busca los eventos ni sabe si vienen del almacenamiento: los recibe como propiedad, igual que una función recibe sus parámetros. Leyendo solo <code>App.vue</code> se entiende qué hace la aplicación. Para saber <strong>cómo</strong> lo hace, se abre el módulo o el componente correspondiente.</p>
 <div class="admonition example">
-<p class="admonition-title">Práctica guiada · Tu primer módulo de interfaz</p>
-<p>En tu proyecto de FestWeb (el de la A05.01 o el de la actividad en la que estés):</p>
+<p class="admonition-title">Práctica guiada · Tu primer módulo de datos</p>
+<p>En tu proyecto <code>festweb-vue</code> (el de la actividad en la que estés):</p>
 <ol>
-<li>Crea la carpeta <code>src/ui</code> y el archivo <code>src/ui/tarjeta.ts</code>.</li>
-<li>Mueve a él la función <code>crearTarjetaEvento()</code> de <code>main.ts</code> y añade <code>export</code> delante.</li>
-<li>En <code>tarjeta.ts</code> aparecerán errores en rojo: la función usa <code>IEvento</code> y las funciones de formato. Añade las importaciones que necesite, con <code>import type</code> para la interfaz.</li>
-<li>En <code>main.ts</code>, importa <code>crearTarjetaEvento</code> desde <code>./ui/tarjeta</code> y comprueba que la página funciona igual.</li>
-<li>Abre la pestaña <strong>Red</strong> (<em>Network</em>) de las herramientas de desarrollo y recarga. Filtra por <code>ts</code>: verás que Vite sirve cada módulo como un archivo separado.</li>
-<li>Quita el <code>export</code> de <code>crearTarjetaEvento()</code>. ¿Qué error muestra el editor en <code>main.ts</code>? Vuelve a ponerlo.</li>
+<li>Crea la carpeta <code>src/datos</code> y el archivo <code>src/datos/eventosIniciales.ts</code>.</li>
+<li>Mueve a él el array de eventos de <code>App.vue</code>, declarado como <code>export const eventosIniciales: IEvento[] = [ … ];</code>.</li>
+<li>En <code>eventosIniciales.ts</code> aparecerá un error en rojo: el archivo usa <code>IEvento</code>. Añade la importación con <code>import type</code>.</li>
+<li>En <code>App.vue</code>, importa <code>eventosIniciales</code> desde <code>./datos/eventosIniciales</code>, úsalo como valor inicial de <code>eventos</code> y comprueba que la página funciona igual.</li>
+<li>Abre la pestaña <strong>Red</strong> (<em>Network</em>) de las herramientas de desarrollo y recarga. Verás que Vite sirve cada módulo como un archivo separado, también <code>App.vue</code> y <code>EventoCard.vue</code>.</li>
+<li>Quita el <code>export</code> de <code>eventosIniciales</code>. ¿Qué error muestra el editor en <code>App.vue</code>? Vuelve a ponerlo.</li>
 </ol>
 </div>
 

@@ -4294,9 +4294,9 @@
   <h1>A05.04. Módulos, depuración y documentación</h1>
 
 <h2 id="a0504-modulos-depuracion-y-documentacion">A05.04. Módulos, depuración y documentación</h2>
-<p>FestWeb ya hace todo lo que se pedía en la unidad: formatea los datos, busca, filtra, ordena y recuerda. Pero casi todo el código sigue en <code>main.ts</code>, que ya tiene varios cientos de líneas. En esta última actividad no añadiremos funciones nuevas: haremos que el proyecto sea <strong>fácil de entender, de corregir y de mantener</strong>.</p>
+<p>FestWeb ya hace todo lo que se pedía en la unidad: formatea los datos, busca, filtra, ordena y recuerda. Pero casi todo el código sigue en <code>App.vue</code>, que ya tiene varios cientos de líneas. En esta última actividad no añadiremos funciones nuevas: haremos que el proyecto sea <strong>fácil de entender, de corregir y de mantener</strong>.</p>
 <ul>
-<li>Repartiremos el código en módulos con una responsabilidad clara.</li>
+<li>Repartiremos el código en módulos y componentes con una responsabilidad clara.</li>
 <li>Usaremos las herramientas de depuración para localizar y corregir fallos.</li>
 <li>Documentaremos las funciones públicas con TSDoc.</li>
 <li>Comprobaremos con pruebas de aceptación que, tras todos esos cambios, la aplicación sigue funcionando igual.</li>
@@ -4333,7 +4333,7 @@
 </tr>
 <tr>
 <td>Herramientas</td>
-<td>Vite, TypeScript, Git (Git Flow), DevTools (Fuentes y Consola) y Laboratorio de calidad</td>
+<td>Vue 3, Vite, TypeScript, Git (Git Flow), DevTools (Fuentes y Consola) y Laboratorio de calidad</td>
 </tr>
 <tr>
 <td>Punto de partida</td>
@@ -4386,9 +4386,15 @@
 </table>
 <p>Cuando termines, descarga el PDF (<code>A05.04_Laboratorio_Nombre_Apellido.pdf</code>) y el archivo del proyecto. Este último ya contiene el trabajo de toda la unidad.</p>
 <h3 id="3-reorganizar-el-proyecto-en-modulos">3. Reorganizar el proyecto en módulos</h3>
-<p>El objetivo es la estructura del apartado 10.2. <code>utils/formato.ts</code>, <code>utils/colecciones.ts</code> y <code>services/almacenamiento.ts</code> ya existen; faltan los datos y la interfaz:</p>
+<p>El objetivo es la estructura del apartado 10.2. <code>utils/formato.ts</code>, <code>utils/colecciones.ts</code> y <code>services/almacenamiento.ts</code> ya existen; faltan los datos y el componente del catálogo:</p>
 <div class="highlight"><pre><span></span><code>src/
-├── main.ts                        Punto de entrada: arranca y coordina.
+├── main.ts
+├── App.vue                        Estado y coordinación.
+├── assets/
+│   └── main.css
+├── components/
+│   ├── EventoCard.vue
+│   └── CatalogoEventos.vue        ← nuevo
 ├── domain/
 │   └── IEvento.ts
 ├── datos/
@@ -4396,16 +4402,13 @@
 ├── utils/
 │   ├── formato.ts
 │   └── colecciones.ts
-├── services/
-│   └── almacenamiento.ts
-└── ui/
-    ├── tarjeta.ts                 ← nuevo
-    └── catalogo.ts                ← nuevo
+└── services/
+    └── almacenamiento.ts
 </code></pre></div>
 <p>Haz los cambios <strong>de uno en uno</strong> y comprueba después de cada uno que la página sigue funcionando. Si algo deja de funcionar, sabrás exactamente qué cambio lo ha provocado.</p>
 <ol>
 <li>
-<p><strong>Datos.</strong> Mueve el array <code>eventosIniciales</code> a <code>src/datos/eventosIniciales.ts</code> y expórtalo:</p>
+<p><strong>Datos.</strong> Mueve el array <code>eventosIniciales</code> a <code>src/datos/eventosIniciales.ts</code> y expórtalo (si lo hiciste en la práctica guiada del apartado 10.8, ya lo tienes):</p>
 <div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="kr">type</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">IEvento</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"../domain/IEvento"</span><span class="p">;</span>
 
 <span class="k">export</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">eventosIniciales</span><span class="o">:</span><span class="w"> </span><span class="kt">IEvento</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
@@ -4414,45 +4417,71 @@
 </code></pre></div>
 </li>
 <li>
-<p><strong>Tarjeta.</strong> Mueve <code>crearTarjetaEvento()</code> a <code>src/ui/tarjeta.ts</code>, expórtala e importa lo que necesita (las funciones de formato y el tipo <code>IEvento</code>).</p>
-</li>
-<li>
-<p><strong>Catálogo.</strong> Crea <code>src/ui/catalogo.ts</code> con las funciones que pintan. Reciben como parámetro el elemento en el que pintan, en lugar de buscarlo ellas:</p>
-<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="kr">type</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">IEvento</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"../domain/IEvento"</span><span class="p">;</span>
+<p><strong>Catálogo.</strong> Crea <code>src/components/CatalogoEventos.vue</code> con el resumen y las tarjetas. Recibe como propiedades la lista que debe mostrar y los favoritos, en lugar de calcularlos, y reenvía a <code>App.vue</code> los eventos de las tarjetas:</p>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">script</span> <span class="na">setup</span> <span class="na">lang</span><span class="o">=</span><span class="s">"ts"</span><span class="p">&gt;</span>
+<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">computed</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"vue"</span><span class="p">;</span>
+
+<span class="k">import</span><span class="w"> </span><span class="nx">type</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">IEvento</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"../domain/IEvento"</span><span class="p">;</span>
 <span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">calcularResumen</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"../utils/colecciones"</span><span class="p">;</span>
 <span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">formatearPrecio</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"../utils/formato"</span><span class="p">;</span>
-<span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">crearTarjetaEvento</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"./tarjeta"</span><span class="p">;</span>
+<span class="k">import</span><span class="w"> </span><span class="nx">EventoCard</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"./EventoCard.vue"</span><span class="p">;</span>
 
-<span class="k">export</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">pintarCatalogo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span>
-<span class="w">  </span><span class="nx">contenedor</span><span class="o">:</span><span class="w"> </span><span class="kt">HTMLElement</span><span class="p">,</span>
-<span class="w">  </span><span class="nx">lista</span><span class="o">:</span><span class="w"> </span><span class="kt">readonly</span><span class="w"> </span><span class="nx">IEvento</span><span class="p">[],</span>
-<span class="w">  </span><span class="nx">favoritos</span><span class="o">:</span><span class="w"> </span><span class="kt">readonly</span><span class="w"> </span><span class="kt">number</span><span class="p">[]</span>
-<span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="nx">contenedor</span><span class="p">.</span><span class="nx">replaceChildren</span><span class="p">(</span>
-<span class="w">    </span><span class="p">...</span><span class="nx">lista</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">evento</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">crearTarjetaEvento</span><span class="p">(</span><span class="nx">evento</span><span class="p">,</span><span class="w"> </span><span class="nx">favoritos</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">evento</span><span class="p">.</span><span class="nx">id</span><span class="p">)))</span>
-<span class="w">  </span><span class="p">);</span>
-<span class="p">};</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">props</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">defineProps</span><span class="o">&lt;</span><span class="p">{</span>
+<span class="w">  </span><span class="nx">eventos</span><span class="o">:</span><span class="w"> </span><span class="nx">readonly</span><span class="w"> </span><span class="nx">IEvento</span><span class="p">[];</span>
+<span class="w">  </span><span class="nx">favoritos</span><span class="o">:</span><span class="w"> </span><span class="nx">readonly</span><span class="w"> </span><span class="nx">number</span><span class="p">[];</span>
+<span class="p">}</span><span class="o">&gt;</span><span class="p">();</span>
 
-<span class="k">export</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">pintarResumen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">parrafo</span><span class="o">:</span><span class="w"> </span><span class="kt">HTMLElement</span><span class="p">,</span><span class="w"> </span><span class="nx">lista</span><span class="o">:</span><span class="w"> </span><span class="kt">readonly</span><span class="w"> </span><span class="nx">IEvento</span><span class="p">[])</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="c1">// … el cuerpo de la A05.02, escribiendo en «parrafo» …</span>
-<span class="p">};</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">emit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">defineEmits</span><span class="o">&lt;</span><span class="p">{</span>
+<span class="w">  </span><span class="nx">inscribir</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">eventoId</span><span class="o">:</span><span class="w"> </span><span class="nx">number</span><span class="p">];</span>
+<span class="w">  </span><span class="nx">favorito</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">eventoId</span><span class="o">:</span><span class="w"> </span><span class="nx">number</span><span class="p">];</span>
+<span class="p">}</span><span class="o">&gt;</span><span class="p">();</span>
+
+<span class="kd">const</span><span class="w"> </span><span class="nx">textoResumen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">computed</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// … el cuerpo de la A05.02, con props.eventos como lista …</span>
+<span class="p">});</span>
+<span class="p">&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
+
+<span class="p">&lt;</span><span class="nt">template</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="nt">p</span> <span class="na">id</span><span class="o">=</span><span class="s">"resumen-catalogo"</span> <span class="na">class</span><span class="o">=</span><span class="s">"resumen-catalogo"</span> <span class="na">aria-live</span><span class="o">=</span><span class="s">"polite"</span><span class="p">&gt;</span>
+    <span class="cp">{{</span><span class="w"> </span><span class="nx">textoResumen</span><span class="w"> </span><span class="cp">}}</span>
+  <span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+
+  <span class="p">&lt;</span><span class="nt">div</span> <span class="na">id</span><span class="o">=</span><span class="s">"catalogo"</span> <span class="na">class</span><span class="o">=</span><span class="s">"catalogo"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">EventoCard</span>
+      <span class="na">v-for</span><span class="o">=</span><span class="s">"</span><span class="nx">evento</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="nx">props</span><span class="p">.</span><span class="nx">eventos</span><span class="s">"</span>
+      <span class="p">:</span><span class="na">key</span><span class="o">=</span><span class="s">"</span><span class="nx">evento</span><span class="p">.</span><span class="nx">id</span><span class="s">"</span>
+      <span class="p">:</span><span class="na">evento</span><span class="o">=</span><span class="s">"</span><span class="nx">evento</span><span class="s">"</span>
+      <span class="p">:</span><span class="na">es-favorito</span><span class="o">=</span><span class="s">"</span><span class="nx">props</span><span class="p">.</span><span class="nx">favoritos</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">evento</span><span class="p">.</span><span class="nx">id</span><span class="p">)</span><span class="s">"</span>
+      <span class="p">@</span><span class="na">inscribir</span><span class="o">=</span><span class="s">"</span><span class="p">(</span><span class="nx">id</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">emit</span><span class="p">(</span><span class="s1">'inscribir'</span><span class="p">,</span><span class="w"> </span><span class="nx">id</span><span class="p">)</span><span class="s">"</span>
+      <span class="p">@</span><span class="na">favorito</span><span class="o">=</span><span class="s">"</span><span class="p">(</span><span class="nx">id</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">emit</span><span class="p">(</span><span class="s1">'favorito'</span><span class="p">,</span><span class="w"> </span><span class="nx">id</span><span class="p">)</span><span class="s">"</span>
+    <span class="p">/&gt;</span>
+  <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">template</span><span class="p">&gt;</span>
 </code></pre></div>
 </li>
 <li>
-<p><strong><code>main.ts</code>.</strong> Queda con lo que le corresponde (apartado 10.8): obtener los elementos de la página, declarar el estado, registrar los manejadores y llamar a los demás módulos.</p>
+<p><strong><code>App.vue</code>.</strong> Sustituye el párrafo del resumen y el <code>&lt;div id="catalogo"&gt;</code> por el componente nuevo, y borra <code>textoResumen</code> y las importaciones que ya no use:</p>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">CatalogoEventos</span>
+  <span class="p">:</span><span class="na">eventos</span><span class="o">=</span><span class="s">"</span><span class="nx">eventosVisibles</span><span class="s">"</span>
+  <span class="p">:</span><span class="na">favoritos</span><span class="o">=</span><span class="s">"</span><span class="nx">favoritos</span><span class="s">"</span>
+  <span class="p">@</span><span class="na">inscribir</span><span class="o">=</span><span class="s">"</span><span class="nx">gestionarInscripcion</span><span class="s">"</span>
+  <span class="p">@</span><span class="na">favorito</span><span class="o">=</span><span class="s">"</span><span class="nx">cambiarFavorito</span><span class="s">"</span>
+<span class="p">/&gt;</span>
+</code></pre></div>
+<p><code>App.vue</code> queda con lo que le corresponde (apartado 10.8): el estado, su recuperación y su guardado, las propiedades calculadas del buscador, el formulario y la conexión entre componentes.</p>
 </li>
 </ol>
 <p>Antes de mover cada pieza, ensaya en el bloque 1 del laboratorio a qué módulo pertenece y cómo se escribe la ruta de cada <code>import</code>.</p>
 <div class="admonition warning">
 <p class="admonition-title">La dirección de las dependencias</p>
-<p><code>main.ts</code> importa de todos; <code>ui</code> y <code>services</code> importan de <code>utils</code> y de <code>domain</code>; <code>utils</code> solo importa de <code>utils</code> y de <code>domain</code>. Si alguna vez necesitas importar «hacia arriba» (por ejemplo, algo de <code>ui</code> dentro de <code>colecciones.ts</code>), la pieza está en el módulo equivocado (apartado 10.7).</p>
+<p><code>main.ts</code> solo importa <code>App.vue</code>; <code>App.vue</code> importa de todos; los componentes y <code>services</code> importan de <code>utils</code> y de <code>domain</code>; <code>utils</code> solo importa de <code>utils</code> y de <code>domain</code>. Un componente hijo nunca importa a su padre. Si alguna vez necesitas importar «hacia arriba» (por ejemplo, un componente dentro de <code>colecciones.ts</code>), la pieza está en el módulo equivocado (apartado 10.7).</p>
 </div>
 <p>Confirma los cambios cada vez que extraigas un módulo y la aplicación vuelva a funcionar: si una extracción se complica, podrás volver al último <em>commit</em> que funcionaba.</p>
 <h3 id="4-comprobar-las-importaciones-y-los-tipos">4. Comprobar las importaciones y los tipos</h3>
-<p>El servidor de desarrollo de Vite <strong>no</strong> comprueba los tipos de todo el proyecto: solo transforma cada archivo para el navegador. Después de mover código, comprueba el proyecto completo (apartado 11.2):</p>
-<div class="highlight"><pre><span></span><code>npx<span class="w"> </span>tsc<span class="w"> </span>--noEmit
+<p>El servidor de desarrollo de Vite <strong>no</strong> comprueba los tipos de todo el proyecto: solo transforma cada archivo para el navegador. Después de mover código, comprueba el proyecto completo, componentes incluidos, con <code>vue-tsc</code> (apartado 11.2):</p>
+<div class="highlight"><pre><span></span><code>npm<span class="w"> </span>run<span class="w"> </span>type-check
 </code></pre></div>
-<p>Corrige todos los errores hasta que el comando no muestre nada. Los más habituales tras reorganizar:</p>
+<p>Corrige todos los errores hasta que el comando termine sin mostrar ninguno. Los más habituales tras reorganizar:</p>
 <table>
 <thead>
 <tr>
@@ -4462,16 +4491,16 @@
 </thead>
 <tbody>
 <tr>
-<td><code>Cannot find module './ui/tarjeta'</code></td>
-<td>La ruta no lleva al archivo: revisa <code>./</code> y <code>../</code> desde la carpeta del archivo que importa.</td>
+<td><code>Cannot find module './components/CatalogoEventos'</code></td>
+<td>La ruta no lleva al archivo: revisa <code>./</code> y <code>../</code> desde la carpeta del archivo que importa, y recuerda que los componentes se importan con su extensión <code>.vue</code>.</td>
 </tr>
 <tr>
 <td><code>Module '"./utils/formato"' has no exported member 'formatearFecha'</code></td>
 <td>Falta <code>export</code> en la declaración.</td>
 </tr>
 <tr>
-<td><code>Cannot find name 'formatearPrecio'</code></td>
-<td>La función se usa en un módulo que no la importa.</td>
+<td><code>Cannot find name 'formatearPrecio'</code> o <code>Property 'formatearPrecio' does not exist</code></td>
+<td>La función se usa en un módulo, o en la plantilla de un componente, que no la importa.</td>
 </tr>
 <tr>
 <td><code>'IEvento' is a type and must be imported using a type-only import</code></td>
@@ -4479,22 +4508,23 @@
 </tr>
 </tbody>
 </table>
-<p>Revisa también que no queda en <code>main.ts</code> ningún <code>import</code> que ya no se use: el editor los muestra atenuados.</p>
+<p>Revisa también que no queda en <code>App.vue</code> ningún <code>import</code> que ya no se use: el editor los muestra atenuados.</p>
 <h3 id="5-depurar-con-puntos-de-interrupcion">5. Depurar con puntos de interrupción</h3>
 <p>Practica en tu proyecto las herramientas del apartado 11.4. Abre las DevTools en la pestaña <strong>Fuentes</strong> (<em>Sources</em>) y localiza <code>src/utils/colecciones.ts</code> (Vite sirve los archivos originales gracias a los <em>source maps</em>).</p>
 <ol>
 <li>Pon un punto de interrupción en la primera línea de <code>filtrarEventos()</code>.</li>
-<li>Escribe una letra en el buscador. La ejecución se detiene: consulta en el panel <strong>Ámbito</strong> (<em>Scope</em>) el valor de <code>filtros</code> y la longitud de <code>eventos</code>.</li>
+<li>Escribe una letra en el buscador. <code>v-model</code> actualiza <code>busqueda</code>, Vue recalcula <code>eventosVisibles</code> y la ejecución se detiene: consulta en el panel <strong>Ámbito</strong> (<em>Scope</em>) el valor de <code>filtros</code> y la longitud de <code>eventos</code>.</li>
 <li>Avanza paso a paso con <strong>F10</strong> hasta que se calcule <code>texto</code> y comprueba su valor.</li>
 <li>Quita el punto y pon uno <strong>condicional</strong> dentro del callback de <code>filter()</code> con la condición <code>evento.id === 6</code>. Vuelve a escribir en el buscador: solo se detiene con las Jornadas Web.</li>
 <li>Quita todos los puntos de interrupción y continúa la ejecución con <strong>F8</strong>.</li>
 </ol>
 <p>Para inspeccionar colecciones, <code>console.table(eventos)</code> muestra el array como una tabla, mucho más legible que <code>console.log()</code> (apartado 11.5). Borra estas líneas cuando termines.</p>
+<p>Abre también las <strong>Vue DevTools</strong> (apartado 11.4) y selecciona <code>App</code> en el árbol de componentes: consulta el valor de <code>favoritos</code> y de <code>eventosVisibles</code>, marca un favorito y observa cómo cambian. Selecciona después un <code>EventoCard</code> y comprueba qué propiedades ha recibido.</p>
 <h3 id="6-corregir-fallos-a-partir-de-su-sintoma">6. Corregir fallos a partir de su síntoma</h3>
-<p>El bloque 2 del laboratorio contiene cuatro funciones de una versión anterior de FestWeb. Cada una tiene un fallo de los que recoge la tabla del apartado 11.6 y viene acompañada del <strong>síntoma</strong> que se observó: un mensaje de la consola, un error de <code>tsc</code> o un comportamiento extraño.</p>
+<p>El bloque 2 del laboratorio contiene cuatro funciones de una versión anterior de FestWeb. Cada una tiene un fallo de los que recoge la tabla del apartado 11.6 y viene acompañada del <strong>síntoma</strong> que se observó: un mensaje de la consola, un error de <code>vue-tsc</code> o un comportamiento extraño.</p>
 <p>Sigue siempre el mismo método:</p>
 <ol>
-<li><strong>Lee el síntoma completo.</strong> En una traza de error, la primera línea dice <strong>qué</strong> ha pasado y las siguientes, <strong>dónde</strong>: la función y la línea en la que se produjo y las que la llamaron (apartado 11.3).</li>
+<li><strong>Lee el síntoma completo.</strong> En una traza de error, el mensaje dice <strong>qué</strong> ha pasado y las líneas siguientes, <strong>dónde</strong>: la función y la línea en la que se produjo y las que la llamaron (apartado 11.3).</li>
 <li><strong>Formula una hipótesis</strong> sobre la causa y compruébala: con la tabla del apartado 11.6, con un punto de interrupción o con una llamada en la consola.</li>
 <li><strong>Corrige</strong> el mínimo código necesario.</li>
 <li><strong>Vuelve a probar</strong> el caso que fallaba y también los que ya funcionaban.</li>
@@ -4508,21 +4538,21 @@
 <li><code>@returns</code>, incluidos los casos especiales: lista vacía, valor por defecto, <code>"Gratuito"</code>.</li>
 <li>Si ayuda, un <code>@example</code>.</li>
 </ul>
-<p>Ensaya antes en el bloque 3 del laboratorio, que comprueba la estructura de tus bloques. Después, pasa el ratón sobre una llamada a <code>filtrarEventos()</code> en <code>main.ts</code>: el editor muestra tu documentación.</p>
+<p>Ensaya antes en el bloque 3 del laboratorio, que comprueba la estructura de tus bloques. Después, pasa el ratón sobre una llamada a <code>filtrarEventos()</code> en <code>App.vue</code>: el editor muestra tu documentación.</p>
 <p>Aprovecha para repasar los comentarios del proyecto con los criterios del apartado 11.7: borra los que repiten el código y el código comentado, y conserva los que explican <strong>por qué</strong>.</p>
 <h3 id="8-pruebas-de-aceptacion">8. Pruebas de aceptación</h3>
 <p>Las <strong>pruebas de aceptación</strong> comprueban la aplicación completa desde el punto de vista de quien la usa. Después de reorganizar, su resultado debe ser exactamente el mismo que antes: si una falla, el último cambio ha roto algo.</p>
 <ol>
 <li>Ejecuta el bloque 4 del laboratorio. Lanza las pruebas del buscador de la A05.02 y las de persistencia de la A05.03 sobre <strong>tus</strong> funciones de las tres actividades.</li>
-<li>Repite en tu proyecto las tablas de pruebas del paso 10 de la A05.02 y del paso 10 de la A05.03.</li>
+<li>Repite en tu proyecto las tablas de pruebas del paso 11 de la A05.02 y del paso 10 de la A05.03.</li>
 </ol>
 <p>Si una prueba del laboratorio falla por una función de una actividad anterior, corrígela en el laboratorio de esa actividad, descarga de nuevo el archivo del proyecto y vuelve a cargarlo aquí desde <strong>0. Punto de partida</strong>.</p>
 <p>Cuando todas las pruebas sean correctas, confirma los últimos cambios y finaliza la funcionalidad para integrarla en <code>develop</code>.</p>
 <h3 id="9-compilar-la-version-de-la-unidad">9. Compilar la versión de la unidad</h3>
-<p>Con las cuatro actividades en <code>develop</code>, inicia con Git Flow la versión <code>up05</code> (rama <code>release/up05</code>) y genera la versión que se publicaría en un servidor:</p>
+<p>Con las cuatro actividades en <code>develop</code>, inicia con Git Flow la versión <code>up05</code> (rama <code>release/up05</code>) del repositorio <code>festweb-vue</code> y genera la versión que se publicaría en un servidor:</p>
 <div class="highlight"><pre><span></span><code>npm<span class="w"> </span>run<span class="w"> </span>build
 </code></pre></div>
-<p>El comando comprueba los tipos de todo el proyecto (como <code>tsc --noEmit</code>) y, si no hay errores, genera la carpeta <code>dist</code> con el HTML, el CSS y un único archivo JavaScript optimizado con todos tus módulos. Haz una captura de la salida del terminal para la entrega.</p>
+<p>El comando comprueba los tipos de todo el proyecto (<code>type-check</code>) y, si no hay errores, genera la carpeta <code>dist</code> con el HTML, el CSS y un único archivo JavaScript optimizado con todos tus módulos, tus componentes y la parte de Vue que utilizan. Las plantillas ya van compiladas: el navegador no necesita interpretarlas. Haz una captura de la salida del terminal para la entrega.</p>
 <p>Comprueba que la versión compilada funciona:</p>
 <div class="highlight"><pre><span></span><code>npm<span class="w"> </span>run<span class="w"> </span>preview
 </code></pre></div>
@@ -4531,8 +4561,8 @@
 <p>Al finalizar la actividad:</p>
 <ul>
 <li>El proyecto sigue la estructura del apartado 10.2 y las dependencias van siempre en la misma dirección.</li>
-<li><code>main.ts</code> solo obtiene elementos, declara el estado, registra manejadores y llama a los demás módulos.</li>
-<li><code>npx tsc --noEmit</code> y <code>npm run build</code> terminan sin errores.</li>
+<li><code>CatalogoEventos.vue</code> muestra el resumen y las tarjetas a partir de sus propiedades, y <code>App.vue</code> solo guarda el estado y conecta las piezas.</li>
+<li><code>npm run type-check</code> y <code>npm run build</code> terminan sin errores.</li>
 <li>Todas las funciones exportadas tienen su bloque TSDoc y no quedan comentarios inútiles ni código comentado.</li>
 <li>Las pruebas de aceptación dan el mismo resultado que antes de reorganizar.</li>
 <li><code>develop</code> contiene las cuatro actividades integradas y <code>main</code> tiene la versión <code>v0.5.0</code> etiquetada.</li>
@@ -4542,7 +4572,7 @@
 <p>Responde brevemente:</p>
 <ol>
 <li>¿Qué módulo de FestWeb cambiarías si los eventos pasaran a guardarse en un servidor? ¿Y si cambiara el diseño de las tarjetas? ¿Por qué es una ventaja que la respuesta sea un solo módulo?</li>
-<li>¿Por qué <code>pintarCatalogo()</code> recibe el contenedor como parámetro en lugar de buscarlo con <code>document.querySelector()</code>?</li>
+<li>¿Por qué <code>CatalogoEventos.vue</code> recibe la lista de eventos como propiedad en lugar de recuperarla del almacenamiento y filtrarla él mismo?</li>
 <li>¿Cuál de los cuatro fallos del laboratorio habría detectado TypeScript antes de ejecutar la aplicación? ¿Qué tienen en común los otros tres?</li>
 <li>Elige una función de tu proyecto y explica qué información de su bloque TSDoc no se podría deducir leyendo solo su firma.</li>
 </ol>

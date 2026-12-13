@@ -906,7 +906,7 @@ function probar(id){
   else{
     const previo=r.previo?r.previo(v):"";
     const res=correrCasos(prog,r.casos());
-    if(res.error)html=mensajeError(res.error);
+    if(res.error){ html=mensajeError(res.error); const ex=r.extraError?r.extraError(v,res.error):""; if(ex)html+="<p>"+ex+"</p>"; }
     else{
       ok=res.lista.every(x=>x.ok)&&!previo;
       const extra=r.extra?r.extra(res.lista,v):"";

@@ -3813,10 +3813,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#9-conectar-el-almacenamiento-en-maints" class="md-nav__link">
+  <a href="#9-conectar-el-almacenamiento-en-appvue" class="md-nav__link">
     <span class="md-ellipsis">
       
-        9. Conectar el almacenamiento en main.ts
+        9. Conectar el almacenamiento en App.vue
       
     </span>
   </a>
@@ -4248,10 +4248,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#9-conectar-el-almacenamiento-en-maints" class="md-nav__link">
+  <a href="#9-conectar-el-almacenamiento-en-appvue" class="md-nav__link">
     <span class="md-ellipsis">
       
-        9. Conectar el almacenamiento en main.ts
+        9. Conectar el almacenamiento en App.vue
       
     </span>
   </a>
@@ -4322,7 +4322,7 @@
 <li>Los eventos dados de alta también se conservarán.</li>
 <li>La búsqueda se mantendrá al recargar, pero no al abrir una pestaña nueva.</li>
 </ul>
-<p>Es la actividad de la <strong>sesión 3</strong> y pone en práctica los apartados 8 y 9: JSON, validación de los datos leídos, <code>localStorage</code> y <code>sessionStorage</code>. Se realizará mediante <strong>programación guiada</strong> durante la sesión síncrona.</p>
+<p>Es la actividad de la <strong>sesión 3</strong> y pone en práctica los apartados 8 y 9: JSON, validación de los datos leídos, <code>localStorage</code>, <code>sessionStorage</code> y <code>watch()</code>. Se realizará mediante <strong>programación guiada</strong> durante la sesión síncrona.</p>
 <h3 id="1-informacion-de-la-actividad">1. Información de la actividad</h3>
 <table>
 <thead>
@@ -4354,7 +4354,7 @@
 </tr>
 <tr>
 <td>Herramientas</td>
-<td>Vite, TypeScript, Git (Git Flow), DevTools (pestaña Aplicación) y Laboratorio de almacenamiento</td>
+<td>Vue 3, Vite, TypeScript, Git (Git Flow), DevTools (pestaña Aplicación) y Laboratorio de almacenamiento</td>
 </tr>
 <tr>
 <td>Punto de partida</td>
@@ -4372,12 +4372,12 @@
 </table>
 <h3 id="2-preparar-el-proyecto-y-el-laboratorio">2. Preparar el proyecto y el laboratorio</h3>
 <p>Desde <code>develop</code>, inicia con Git Flow la funcionalidad <code>a05-03-favoritos-persistencia</code> (rama <code>feature/a05-03-favoritos-persistencia</code>). Confirma los cambios al terminar cada paso que modifique el proyecto.</p>
-<p>A partir de ahora, los ocho eventos de <code>main.ts</code> son solo los <strong>iniciales</strong>: los que se muestran la primera vez, cuando todavía no hay nada guardado. Cambia el nombre del array para que lo diga:</p>
+<p>A partir de ahora, los ocho eventos de <code>App.vue</code> son solo los <strong>iniciales</strong>: los que se muestran la primera vez, cuando todavía no hay nada guardado. Sácalos del <code>ref()</code> y cambia el nombre del array para que lo diga:</p>
 <div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">eventosIniciales</span><span class="o">:</span><span class="w"> </span><span class="kt">IEvento</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span>
 <span class="w">  </span><span class="c1">// … los ocho eventos de la A05.02 …</span>
 <span class="p">];</span>
 </code></pre></div>
-<p>TypeScript marcará los lugares donde se usaba <code>eventos</code>. No los corrijas todavía: en el paso 9 declararemos una variable <code>eventos</code> nueva, con los eventos recuperados del almacenamiento.</p>
+<p>TypeScript marcará los lugares donde se usaba <code>eventos</code>. No los corrijas todavía: en el paso 9 declararemos de nuevo la referencia <code>eventos</code>, con los eventos recuperados del almacenamiento.</p>
 <p>Abre el laboratorio y elige el punto de partida, como en la A05.02. Esta vez el laboratorio necesita tus funciones de la A05.01 <strong>y</strong> de la A05.02.</p>
 <p><a class="md-button md-button--primary" href="../../assets/up05/laboratorio-almacenamiento.html" target="_blank">Abrir el laboratorio en una pestaña nueva</a></p>
 <iframe src="../../assets/up05/laboratorio-almacenamiento.html"
@@ -4411,7 +4411,7 @@
 </tr>
 <tr>
 <td>5. Integración</td>
-<td>Conectar el almacenamiento en <code>main.ts</code> y ejecutar las pruebas del paso 10.</td>
+<td>Conectar el almacenamiento en <code>App.vue</code> y ejecutar las pruebas del paso 10.</td>
 </tr>
 </tbody>
 </table>
@@ -4513,29 +4513,47 @@
 <p><code>recuperarBusqueda()</code> devuelve una copia de <code>BUSQUEDA_INICIAL</code> si no hay nada guardado o no es un objeto. Si lo es, completa con los valores iniciales lo que falte: <code>{ ...BUSQUEDA_INICIAL, ...datos }</code> (apartado 6.7).</p>
 <p><code>extends</code> indica que <code>EstadoBuscador</code> tiene todas las propiedades de <code>FiltrosCatalogo</code> más <code>orden</code>. El <code>import type</code> va al principio del archivo, junto al de <code>IEvento</code>.</p>
 <h3 id="8-el-boton-de-favorito">8. El botón de favorito</h3>
-<p><code>crearTarjetaEvento()</code> recibe ahora un segundo parámetro que indica si el evento es favorito. Añade el botón al final del contenido de la tarjeta:</p>
-<div class="highlight"><pre><span></span><code><span class="kd">function</span><span class="w"> </span><span class="nx">crearTarjetaEvento</span><span class="p">(</span><span class="nx">evento</span><span class="o">:</span><span class="w"> </span><span class="kt">IEvento</span><span class="p">,</span><span class="w"> </span><span class="nx">esFavorito</span><span class="o">:</span><span class="w"> </span><span class="kt">boolean</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="nx">HTMLElement</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="c1">// … tarjeta, imagen y contenido como antes …</span>
+<p><code>EventoCard.vue</code> necesita saber si su evento es favorito y avisar a <code>App.vue</code> cuando se pulse el botón. Añade una propiedad y un evento:</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">props</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">defineProps</span><span class="o">&lt;</span><span class="p">{</span>
+<span class="w">  </span><span class="nx">evento</span><span class="o">:</span><span class="w"> </span><span class="kt">IEvento</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">esFavorito</span><span class="o">:</span><span class="w"> </span><span class="kt">boolean</span><span class="p">;</span>
+<span class="p">}</span><span class="o">&gt;</span><span class="p">();</span>
 
-<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">botonFavorito</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">createElement</span><span class="p">(</span><span class="s2">"button"</span><span class="p">);</span>
-<span class="w">  </span><span class="nx">botonFavorito</span><span class="p">.</span><span class="kr">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"button"</span><span class="p">;</span>
-<span class="w">  </span><span class="nx">botonFavorito</span><span class="p">.</span><span class="nx">classList</span><span class="p">.</span><span class="nx">add</span><span class="p">(</span><span class="s2">"boton-favorito"</span><span class="p">);</span>
-<span class="w">  </span><span class="nx">botonFavorito</span><span class="p">.</span><span class="nx">dataset</span><span class="p">.</span><span class="nx">accion</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"favorito"</span><span class="p">;</span>
-<span class="w">  </span><span class="nx">botonFavorito</span><span class="p">.</span><span class="nx">setAttribute</span><span class="p">(</span><span class="s2">"aria-pressed"</span><span class="p">,</span><span class="w"> </span><span class="nb">String</span><span class="p">(</span><span class="nx">esFavorito</span><span class="p">));</span>
-<span class="w">  </span><span class="nx">botonFavorito</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">esFavorito</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s2">"★ En favoritos"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s2">"☆ Añadir a favoritos"</span><span class="p">;</span>
-
-<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">esFavorito</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="nx">tarjeta</span><span class="p">.</span><span class="nx">classList</span><span class="p">.</span><span class="nx">add</span><span class="p">(</span><span class="s2">"favorito"</span><span class="p">);</span>
-<span class="w">  </span><span class="p">}</span>
-
-<span class="w">  </span><span class="c1">// … añade botonFavorito al contenido …</span>
-<span class="p">}</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">emit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">defineEmits</span><span class="o">&lt;</span><span class="p">{</span>
+<span class="w">  </span><span class="nx">inscribir</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">eventoId</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">];</span>
+<span class="w">  </span><span class="nx">favorito</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">eventoId</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">];</span>
+<span class="p">}</span><span class="o">&gt;</span><span class="p">();</span>
 </code></pre></div>
-<p><code>aria-pressed</code> convierte el botón en un <strong>interruptor</strong> accesible: los lectores de pantalla anuncian si está activado o no.</p>
-<p>En <code>index.html</code>, añade el contador de favoritos justo después del párrafo del resumen:</p>
-<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">p</span> <span class="na">id</span><span class="o">=</span><span class="s">"contador-favoritos"</span> <span class="na">class</span><span class="o">=</span><span class="s">"contador-favoritos"</span> <span class="na">aria-live</span><span class="o">=</span><span class="s">"polite"</span><span class="p">&gt;&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<p>En la plantilla, añade la clase <code>favorito</code> al <code>:class</code> de la tarjeta y el botón después de <strong>Inscribirme</strong>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">article</span>
+  <span class="na">class</span><span class="o">=</span><span class="s">"evento"</span>
+  <span class="p">:</span><span class="na">class</span><span class="o">=</span><span class="s">"</span><span class="p">{</span>
+<span class="w">    </span><span class="nx">destacado</span><span class="o">:</span><span class="w"> </span><span class="nx">props</span><span class="p">.</span><span class="nx">evento</span><span class="p">.</span><span class="nx">destacado</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">agotado</span><span class="o">:</span><span class="w"> </span><span class="nx">calcularDisponibles</span><span class="p">(</span><span class="nx">props</span><span class="p">.</span><span class="nx">evento</span><span class="p">)</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">0</span><span class="p">,</span>
+<span class="w">    </span><span class="nx">favorito</span><span class="o">:</span><span class="w"> </span><span class="nx">props</span><span class="p">.</span><span class="nx">esFavorito</span><span class="p">,</span>
+<span class="w">  </span><span class="p">}</span><span class="s">"</span>
+  <span class="p">:</span><span class="na">data-evento-id</span><span class="o">=</span><span class="s">"</span><span class="nx">props</span><span class="p">.</span><span class="nx">evento</span><span class="p">.</span><span class="nx">id</span><span class="s">"</span>
+<span class="p">&gt;</span>
+  <span class="cm">&lt;!-- … --&gt;</span>
+
+  <span class="p">&lt;</span><span class="nt">button</span>
+    <span class="na">class</span><span class="o">=</span><span class="s">"boton-favorito"</span>
+    <span class="na">type</span><span class="o">=</span><span class="s">"button"</span>
+    <span class="p">:</span><span class="na">aria-pressed</span><span class="o">=</span><span class="s">"</span><span class="nx">props</span><span class="p">.</span><span class="nx">esFavorito</span><span class="s">"</span>
+    <span class="p">@</span><span class="na">click</span><span class="o">=</span><span class="s">"</span><span class="nx">emit</span><span class="p">(</span><span class="s1">'favorito'</span><span class="p">,</span><span class="w"> </span><span class="nx">props</span><span class="p">.</span><span class="nx">evento</span><span class="p">.</span><span class="nx">id</span><span class="p">)</span><span class="s">"</span>
+  <span class="p">&gt;</span>
+    <span class="cp">{{</span><span class="w"> </span><span class="nx">props</span><span class="p">.</span><span class="nx">esFavorito</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s2">"★ En favoritos"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="s2">"☆ Añadir a favoritos"</span><span class="w"> </span><span class="cp">}}</span>
+  <span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">article</span><span class="p">&gt;</span>
 </code></pre></div>
-<p>Y en <code>style.css</code>:</p>
+<p><code>aria-pressed</code> convierte el botón en un <strong>interruptor</strong> accesible: los lectores de pantalla anuncian si está activado o no. Vue escribe el atributo como <code>"true"</code> o <code>"false"</code>.</p>
+<p>La tarjeta no decide nada: recibe si es favorita y comunica el clic. Quien guarda la lista de favoritos es <code>App.vue</code> (UP04, apartado 7.11).</p>
+<p>En la plantilla de <code>App.vue</code>, añade el contador de favoritos justo después del párrafo del resumen:</p>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">p</span> <span class="na">id</span><span class="o">=</span><span class="s">"contador-favoritos"</span> <span class="na">class</span><span class="o">=</span><span class="s">"contador-favoritos"</span> <span class="na">aria-live</span><span class="o">=</span><span class="s">"polite"</span><span class="p">&gt;</span>
+  <span class="cp">{{</span><span class="w"> </span><span class="nx">textoFavoritos</span><span class="w"> </span><span class="cp">}}</span>
+<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+</code></pre></div>
+<p>Y en <code>src/assets/main.css</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="p">.</span><span class="nc">boton-favorito</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="k">margin-top</span><span class="p">:</span><span class="w"> </span><span class="mf">0.6</span><span class="kt">rem</span><span class="p">;</span>
 <span class="w">  </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mf">0.35</span><span class="kt">rem</span><span class="w"> </span><span class="mf">0.7</span><span class="kt">rem</span><span class="p">;</span>
@@ -4565,9 +4583,11 @@
 <span class="w">  </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#7a3d10</span><span class="p">;</span>
 <span class="p">}</span>
 </code></pre></div>
-<h3 id="9-conectar-el-almacenamiento-en-maints">9. Conectar el almacenamiento en <code>main.ts</code></h3>
-<p>Importa las funciones del servicio y declara el <strong>estado</strong> de la aplicación. Se recupera una vez, al arrancar:</p>
-<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span>
+<h3 id="9-conectar-el-almacenamiento-en-appvue">9. Conectar el almacenamiento en <code>App.vue</code></h3>
+<p>Importa las funciones del servicio y declara el <strong>estado</strong> de la aplicación. Se recupera una vez, al crear el componente, como valor inicial de cada referencia:</p>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">computed</span><span class="p">,</span><span class="w"> </span><span class="nx">ref</span><span class="p">,</span><span class="w"> </span><span class="nx">watch</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"vue"</span><span class="p">;</span>
+
+<span class="k">import</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="nx">guardarBusqueda</span><span class="p">,</span>
 <span class="w">  </span><span class="nx">guardarEventos</span><span class="p">,</span>
 <span class="w">  </span><span class="nx">guardarFavoritos</span><span class="p">,</span>
@@ -4576,61 +4596,54 @@
 <span class="w">  </span><span class="nx">recuperarFavoritos</span><span class="p">,</span>
 <span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"./services/almacenamiento"</span><span class="p">;</span>
 
-<span class="kd">let</span><span class="w"> </span><span class="nx">eventos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="cm">/* TODO: recuperar, con eventosIniciales como predeterminados */</span><span class="p">;</span>
-<span class="kd">let</span><span class="w"> </span><span class="nx">favoritos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="cm">/* TODO */</span><span class="p">;</span>
-<span class="kd">const</span><span class="w"> </span><span class="nx">busqueda</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="cm">/* TODO */</span><span class="p">;</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">eventos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ref</span><span class="o">&lt;</span><span class="nx">IEvento</span><span class="p">[]</span><span class="o">&gt;</span><span class="p">(</span><span class="cm">/* TODO: recuperar, con eventosIniciales como predeterminados */</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">favoritos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ref</span><span class="o">&lt;</span><span class="kt">number</span><span class="p">[]</span><span class="o">&gt;</span><span class="p">(</span><span class="cm">/* TODO */</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">busquedaGuardada</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="cm">/* TODO */</span><span class="p">;</span>
 </code></pre></div>
-<p>Antes de pintar por primera vez, deja los controles del buscador como estaban:</p>
-<div class="highlight"><pre><span></span><code><span class="nx">campoBusqueda</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">busqueda</span><span class="p">.</span><span class="nx">texto</span><span class="p">;</span>
-<span class="nx">casillaDisponibles</span><span class="p">.</span><span class="nx">checked</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">busqueda</span><span class="p">.</span><span class="nx">soloDisponibles</span><span class="p">;</span>
-<span class="nx">selectorOrden</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">busqueda</span><span class="p">.</span><span class="nx">orden</span><span class="p">;</span>
-<span class="nx">rellenarCategorias</span><span class="p">();</span>
-<span class="nx">selectorCategoria</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">busqueda</span><span class="p">.</span><span class="nx">categoria</span><span class="p">;</span>
+<p>Inicializa las referencias del buscador con la búsqueda recuperada:</p>
+<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">busqueda</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ref</span><span class="p">(</span><span class="nx">busquedaGuardada</span><span class="p">.</span><span class="nx">texto</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">categoriaElegida</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ref</span><span class="p">(</span><span class="nx">busquedaGuardada</span><span class="p">.</span><span class="nx">categoria</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">soloDisponibles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ref</span><span class="p">(</span><span class="nx">busquedaGuardada</span><span class="p">.</span><span class="nx">soloDisponibles</span><span class="p">);</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">orden</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ref</span><span class="o">&lt;</span><span class="nx">CriterioOrden</span><span class="o">&gt;</span><span class="p">(</span><span class="nx">busquedaGuardada</span><span class="p">.</span><span class="nx">orden</span><span class="p">);</span>
 </code></pre></div>
-<p>La categoría se restaura <strong>después</strong> de <code>rellenarCategorias()</code>, porque hasta entonces el selector solo tiene la opción «Todas».</p>
-<p>Se <strong>guarda</strong> cada vez que el estado cambia. Completa la función que cambia un favorito y añade a <code>aplicarFiltros()</code> el guardado de la búsqueda y el contador:</p>
+<p>No hace falta restaurar los controles uno a uno: <code>v-model</code> los muestra con el valor inicial de sus referencias.</p>
+<p>Se <strong>guarda</strong> cada vez que el estado cambia. Completa la función que cambia un favorito y la propiedad calculada del contador:</p>
 <div class="highlight"><pre><span></span><code><span class="kd">function</span><span class="w"> </span><span class="nx">cambiarFavorito</span><span class="p">(</span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="nx">favoritos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="cm">/* TODO */</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">favoritos</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="cm">/* TODO */</span><span class="p">;</span>
 <span class="w">  </span><span class="cm">/* TODO: guardar los favoritos */</span><span class="p">;</span>
-<span class="w">  </span><span class="nx">aplicarFiltros</span><span class="p">();</span>
 <span class="p">}</span>
 
-<span class="kd">function</span><span class="w"> </span><span class="nx">pintarContador</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="nx">contador</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span>
-<span class="w">    </span><span class="nx">favoritos</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s2">"★ 1 favorito"</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="sb">`★ </span><span class="si">${</span><span class="nx">favoritos</span><span class="p">.</span><span class="nx">length</span><span class="si">}</span><span class="sb"> favoritos`</span><span class="p">;</span>
-<span class="p">}</span>
-
-<span class="kd">function</span><span class="w"> </span><span class="nx">aplicarFiltros</span><span class="p">()</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">filtros</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">leerFiltros</span><span class="p">();</span>
-<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">orden</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">leerOrden</span><span class="p">();</span>
-<span class="w">  </span><span class="kd">const</span><span class="w"> </span><span class="nx">lista</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ordenarEventos</span><span class="p">(</span><span class="nx">filtrarEventos</span><span class="p">(</span><span class="nx">eventos</span><span class="p">,</span><span class="w"> </span><span class="nx">filtros</span><span class="p">),</span><span class="w"> </span><span class="nx">orden</span><span class="p">);</span>
-
-<span class="w">  </span><span class="nx">catalogo</span><span class="p">.</span><span class="nx">replaceChildren</span><span class="p">(</span>
-<span class="w">    </span><span class="p">...</span><span class="nx">lista</span><span class="p">.</span><span class="nx">map</span><span class="p">((</span><span class="nx">evento</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">crearTarjetaEvento</span><span class="p">(</span><span class="nx">evento</span><span class="p">,</span><span class="w"> </span><span class="nx">favoritos</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">evento</span><span class="p">.</span><span class="nx">id</span><span class="p">)))</span>
-<span class="w">  </span><span class="p">);</span>
-<span class="w">  </span><span class="nx">pintarResumen</span><span class="p">(</span><span class="nx">lista</span><span class="p">);</span>
-<span class="w">  </span><span class="nx">pintarContador</span><span class="p">();</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">textoFavoritos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">computed</span><span class="p">(()</span><span class="w"> </span><span class="p">=&gt;</span>
+<span class="w">  </span><span class="nx">favoritos</span><span class="p">.</span><span class="nx">value</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="mf">1</span>
+<span class="w">    </span><span class="o">?</span><span class="w"> </span><span class="s2">"★ 1 favorito"</span>
+<span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="sb">`★ </span><span class="si">${</span><span class="nx">favoritos</span><span class="p">.</span><span class="nx">value</span><span class="p">.</span><span class="nx">length</span><span class="si">}</span><span class="sb"> favoritos`</span>
+<span class="p">);</span>
+</code></pre></div>
+<p>No hay que repintar nada: al asignar la lista nueva a <code>favoritos.value</code>, Vue actualiza el contador y las tarjetas.</p>
+<p>La búsqueda cambia desde cuatro controles enlazados con <code>v-model</code>, así que no hay ningún manejador nuestro en el que guardarla. Vigila con <code>watch()</code> las referencias de las que depende (apartado 9.6) y guárdala en el callback:</p>
+<div class="highlight"><pre><span></span><code><span class="nx">watch</span><span class="p">([</span><span class="nx">filtros</span><span class="p">,</span><span class="w"> </span><span class="nx">orden</span><span class="p">],</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="cm">/* TODO: guardar la búsqueda (los filtros y el orden) */</span><span class="p">;</span>
-<span class="p">}</span>
+<span class="p">});</span>
 </code></pre></div>
-<p>Para guardar la búsqueda, junta los filtros y el orden en un solo objeto con el operador de propagación: <code>{ ...filtros, orden }</code>.</p>
-<p>En el manejador de clics del catálogo, distingue el botón de favorito del resto de la tarjeta, como hacíamos con el botón de inscripción en la UP04:</p>
-<div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Number</span><span class="p">(</span><span class="nx">tarjeta</span><span class="p">.</span><span class="nx">dataset</span><span class="p">.</span><span class="nx">eventoId</span><span class="p">);</span>
-
-<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">evento</span><span class="p">.</span><span class="nx">target</span><span class="p">.</span><span class="nx">closest</span><span class="p">(</span><span class="s2">"[data-accion='favorito']"</span><span class="p">)</span><span class="w"> </span><span class="o">!==</span><span class="w"> </span><span class="kc">null</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="nx">cambiarFavorito</span><span class="p">(</span><span class="nx">id</span><span class="p">);</span>
-<span class="w">  </span><span class="k">return</span><span class="p">;</span>
-<span class="p">}</span>
+<p>Para guardar la búsqueda, junta los filtros y el orden en un solo objeto con el operador de propagación: <code>{ ...filtros.value, orden: orden.value }</code>.</p>
+<p>En la plantilla, pasa a cada tarjeta si es favorita y escucha su evento:</p>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">EventoCard</span>
+  <span class="na">v-for</span><span class="o">=</span><span class="s">"</span><span class="nx">evento</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="nx">eventosVisibles</span><span class="s">"</span>
+  <span class="p">:</span><span class="na">key</span><span class="o">=</span><span class="s">"</span><span class="nx">evento</span><span class="p">.</span><span class="nx">id</span><span class="s">"</span>
+  <span class="p">:</span><span class="na">evento</span><span class="o">=</span><span class="s">"</span><span class="nx">evento</span><span class="s">"</span>
+  <span class="p">:</span><span class="na">es-favorito</span><span class="o">=</span><span class="s">"</span><span class="nx">favoritos</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">evento</span><span class="p">.</span><span class="nx">id</span><span class="p">)</span><span class="s">"</span>
+  <span class="p">@</span><span class="na">inscribir</span><span class="o">=</span><span class="s">"</span><span class="nx">gestionarInscripcion</span><span class="s">"</span>
+  <span class="p">@</span><span class="na">favorito</span><span class="o">=</span><span class="s">"</span><span class="nx">cambiarFavorito</span><span class="s">"</span>
+<span class="p">/&gt;</span>
 </code></pre></div>
-<p>Por último, en el envío del formulario, crea la lista nueva de eventos y guárdala:</p>
-<div class="highlight"><pre><span></span><code><span class="nx">eventos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[...</span><span class="nx">eventos</span><span class="p">,</span><span class="w"> </span><span class="nx">nuevoEvento</span><span class="p">];</span>
+<p>En la plantilla, las propiedades se escriben en <em>kebab-case</em>: <code>esFavorito</code> se enlaza como <code>:es-favorito</code>.</p>
+<p>Por último, en <code>gestionarAltaEvento()</code>, crea la lista nueva de eventos y guárdala:</p>
+<div class="highlight"><pre><span></span><code><span class="nx">eventos</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[...</span><span class="nx">eventos</span><span class="p">.</span><span class="nx">value</span><span class="p">,</span><span class="w"> </span><span class="nx">nuevoEvento</span><span class="p">];</span>
 <span class="cm">/* TODO: guardar los eventos */</span><span class="p">;</span>
-<span class="nx">rellenarCategorias</span><span class="p">();</span>
-<span class="nx">aplicarFiltros</span><span class="p">();</span>
 </code></pre></div>
 <div class="admonition tip">
-<p class="admonition-title"><code>main.ts</code> no sabe nada de JSON ni de claves</p>
-<p>Fíjate en que <code>main.ts</code> no contiene ni un <code>localStorage</code> ni un <code>JSON.stringify()</code>: solo llama a <code>guardarX()</code> y <code>recuperarX()</code>. Si algún día los datos se guardasen en un servidor, solo cambiaría <code>almacenamiento.ts</code>.</p>
+<p class="admonition-title"><code>App.vue</code> no sabe nada de JSON ni de claves</p>
+<p>Fíjate en que <code>App.vue</code> no contiene ni un <code>localStorage</code> ni un <code>JSON.stringify()</code>: solo llama a <code>guardarX()</code> y <code>recuperarX()</code>. Si algún día los datos se guardasen en un servidor, solo cambiaría <code>almacenamiento.ts</code>.</p>
 </div>
 <h3 id="10-pruebas-que-debes-realizar">10. Pruebas que debes realizar</h3>
 <p>Abre las DevTools en la pestaña <strong>Aplicación</strong> › <strong>Almacenamiento local</strong> (en Firefox, <strong>Almacenamiento</strong>) para ver los datos mientras pruebas:</p>
@@ -4678,7 +4691,7 @@
 <ul>
 <li><code>src/services/almacenamiento.ts</code> es el único módulo que accede a <code>localStorage</code> y <code>sessionStorage</code>, y sus claves no se exportan.</li>
 <li>Cada dato guardado tiene su pareja <code>guardarX()</code> / <code>recuperarX()</code>, y ninguna <code>recuperarX()</code> lanza errores con datos dañados.</li>
-<li><code>main.ts</code> recupera el estado al arrancar y lo guarda cada vez que cambia.</li>
+<li><code>App.vue</code> recupera el estado al crearse, como valor inicial de sus referencias, y lo guarda cada vez que cambia: desde <code>cambiarFavorito()</code>, desde el alta y con un <code>watch()</code> para la búsqueda.</li>
 <li>La rama <code>feature/a05-03-favoritos-persistencia</code> está integrada en <code>develop</code>.</li>
 <li>El informe del laboratorio y el archivo del proyecto actualizado están entregados en Aules.</li>
 </ul>
@@ -4688,7 +4701,8 @@
 <li>¿Por qué los favoritos se guardan en <code>localStorage</code> y la búsqueda en <code>sessionStorage</code>? Pon un ejemplo de otro dato de FestWeb para cada uno.</li>
 <li>¿Qué ocurriría al recargar si <code>recuperarFavoritos()</code> no tuviera el bloque <code>try...catch</code> y alguien hubiera escrito <code>hola</code> en <code>festweb-favoritos</code>?</li>
 <li>¿Por qué <code>recuperarEventos()</code> devuelve una copia de los predeterminados y no el array original?</li>
-<li>¿Qué datos de FestWeb <strong>no</strong> deberían guardarse nunca en <code>localStorage</code>? ¿Por qué? (Apartado 9.7.)</li>
+<li>¿Qué datos de FestWeb <strong>no</strong> deberían guardarse nunca en <code>localStorage</code>? ¿Por qué? (Apartado 9.8.)</li>
+<li>¿Por qué los favoritos se guardan desde <code>cambiarFavorito()</code> y la búsqueda con un <code>watch()</code>? ¿Podrías guardar también los favoritos con un <code>watch()</code>?</li>
 </ol>
 
 

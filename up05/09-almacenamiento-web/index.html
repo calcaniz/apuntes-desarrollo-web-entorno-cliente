@@ -3740,10 +3740,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#96-consultar-el-almacenamiento-en-el-navegador" class="md-nav__link">
+  <a href="#96-guardar-cada-cambio-con-watch" class="md-nav__link">
     <span class="md-ellipsis">
       
-        9.6. Consultar el almacenamiento en el navegador
+        9.6. Guardar cada cambio con watch()
       
     </span>
   </a>
@@ -3751,10 +3751,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#97-limitaciones-y-seguridad" class="md-nav__link">
+  <a href="#97-consultar-el-almacenamiento-en-el-navegador" class="md-nav__link">
     <span class="md-ellipsis">
       
-        9.7. Limitaciones y seguridad
+        9.7. Consultar el almacenamiento en el navegador
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#98-limitaciones-y-seguridad" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.8. Limitaciones y seguridad
       
     </span>
   </a>
@@ -4153,10 +4164,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#96-consultar-el-almacenamiento-en-el-navegador" class="md-nav__link">
+  <a href="#96-guardar-cada-cambio-con-watch" class="md-nav__link">
     <span class="md-ellipsis">
       
-        9.6. Consultar el almacenamiento en el navegador
+        9.6. Guardar cada cambio con watch()
       
     </span>
   </a>
@@ -4164,10 +4175,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#97-limitaciones-y-seguridad" class="md-nav__link">
+  <a href="#97-consultar-el-almacenamiento-en-el-navegador" class="md-nav__link">
     <span class="md-ellipsis">
       
-        9.7. Limitaciones y seguridad
+        9.7. Consultar el almacenamiento en el navegador
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#98-limitaciones-y-seguridad" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.8. Limitaciones y seguridad
       
     </span>
   </a>
@@ -4341,22 +4363,58 @@
 <span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="p">[...</span><span class="nx">favoritos</span><span class="p">,</span><span class="w"> </span><span class="nx">id</span><span class="p">];</span><span class="w">                                  </span><span class="c1">// Si no estaba, se añade.</span>
 <span class="p">};</span>
 
-<span class="c1">// main.ts: el estado vive aquí.</span>
-<span class="kd">let</span><span class="w"> </span><span class="nx">favoritos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">recuperarFavoritos</span><span class="p">();</span><span class="w">          </span><span class="c1">// Al arrancar.</span>
+<span class="c1">// App.vue: el estado vive aquí.</span>
+<span class="kd">const</span><span class="w"> </span><span class="nx">favoritos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ref</span><span class="o">&lt;</span><span class="kt">number</span><span class="p">[]</span><span class="o">&gt;</span><span class="p">(</span><span class="nx">recuperarFavoritos</span><span class="p">());</span><span class="w">   </span><span class="c1">// Al arrancar.</span>
 
-<span class="kd">const</span><span class="w"> </span><span class="nx">cambiarFavorito</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="nx">favoritos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">alternarFavorito</span><span class="p">(</span><span class="nx">favoritos</span><span class="p">,</span><span class="w"> </span><span class="nx">id</span><span class="p">);</span>
-<span class="w">  </span><span class="nx">guardarFavoritos</span><span class="p">(</span><span class="nx">favoritos</span><span class="p">);</span><span class="w">                 </span><span class="c1">// Cada vez que cambia.</span>
-<span class="p">};</span>
+<span class="kd">function</span><span class="w"> </span><span class="nx">cambiarFavorito</span><span class="p">(</span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">)</span><span class="o">:</span><span class="w"> </span><span class="ow">void</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">favoritos</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">alternarFavorito</span><span class="p">(</span><span class="nx">favoritos</span><span class="p">.</span><span class="nx">value</span><span class="p">,</span><span class="w"> </span><span class="nx">id</span><span class="p">);</span>
+<span class="w">  </span><span class="nx">guardarFavoritos</span><span class="p">(</span><span class="nx">favoritos</span><span class="p">.</span><span class="nx">value</span><span class="p">);</span><span class="w">                     </span><span class="c1">// Cada vez que cambia.</span>
+<span class="p">}</span>
 </code></pre></div>
-<p>Fíjate en el reparto: <code>alternarFavorito()</code> calcula la lista nueva sin tocar nada de fuera (se puede probar sin navegador), y <code>main.ts</code> decide cuándo se guarda.</p>
-<h3 id="96-consultar-el-almacenamiento-en-el-navegador">9.6. Consultar el almacenamiento en el navegador</h3>
+<p>Fíjate en el reparto: <code>alternarFavorito()</code> calcula la lista nueva sin tocar nada de fuera (se puede probar sin navegador), y <code>App.vue</code>, que guarda el estado, decide cuándo se guarda. Al asignar el resultado a <code>favoritos.value</code>, Vue actualiza las tarjetas y el contador sin que tengamos que pintar nada.</p>
+<h3 id="96-guardar-cada-cambio-con-watch">9.6. Guardar cada cambio con <code>watch()</code></h3>
+<p>Cuando un dato puede cambiar desde muchos sitios, es fácil olvidar una llamada a <code>guardarX()</code>. Por ejemplo, la búsqueda cambia cada vez que se escribe en el buscador, se elige una categoría, se marca la casilla o se cambia el orden, y todos esos controles están enlazados con <code>v-model</code>: no hay ningún manejador nuestro en el que llamar a <code>guardarBusqueda()</code>.</p>
+<p>Vue permite <strong>vigilar</strong> una o varias referencias con <code>watch()</code> y ejecutar un callback cada vez que cambian:</p>
+<div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">watch</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"vue"</span><span class="p">;</span>
+
+<span class="nx">watch</span><span class="p">([</span><span class="nx">filtros</span><span class="p">,</span><span class="w"> </span><span class="nx">orden</span><span class="p">],</span><span class="w"> </span><span class="p">()</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nx">guardarBusqueda</span><span class="p">({</span><span class="w"> </span><span class="p">...</span><span class="nx">filtros</span><span class="p">.</span><span class="nx">value</span><span class="p">,</span><span class="w"> </span><span class="nx">orden</span><span class="o">:</span><span class="w"> </span><span class="kt">orden.value</span><span class="w"> </span><span class="p">});</span>
+<span class="p">});</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th class="table-main-column table-content table-bg-principal table-cl-secundario">Uso</th>
+<th class="table-full-container table-content table-bg-principal table-cl-secundario">Qué vigila</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>watch(busqueda, callback)</code></td>
+<td>Una referencia o una propiedad calculada.</td>
+</tr>
+<tr>
+<td><code>watch([filtros, orden], callback)</code></td>
+<td>Varias: el callback se ejecuta cuando cambia cualquiera.</td>
+</tr>
+<tr>
+<td><code>watch(cesta, callback, { deep: true })</code></td>
+<td>También los cambios <strong>internos</strong> de un objeto o de un array, como un <code>push()</code> o una propiedad modificada.</td>
+</tr>
+</tbody>
+</table>
+<p><code>computed()</code> y <code>watch()</code> se complementan. <code>computed()</code> <strong>calcula un valor</strong> a partir del estado y no debe tener efectos. <code>watch()</code> <strong>reacciona a un cambio</strong> con un efecto: guardar en el almacenamiento, escribir en la consola o enviar datos a un servidor.</p>
+<div class="admonition tip">
+<p class="admonition-title">Recuperar al arrancar, vigilar para guardar</p>
+<p>El valor inicial de cada referencia sale de <code>recuperarX()</code>. Después, un <code>watch()</code> sobre esa referencia llama a <code>guardarX()</code>. Con esas dos líneas, el dato sobrevive a la recarga sin que ningún manejador tenga que acordarse de guardarlo.</p>
+</div>
+<h3 id="97-consultar-el-almacenamiento-en-el-navegador">9.7. Consultar el almacenamiento en el navegador</h3>
 <p>Las herramientas de desarrollo muestran el contenido del almacenamiento y permiten editarlo o borrarlo, algo muy útil para probar los casos del apartado 9.4:</p>
 <ul>
 <li><strong>Chrome y Edge:</strong> pestaña <strong>Aplicación</strong> (<em>Application</em>) › <strong>Almacenamiento</strong> › <strong>Almacenamiento local</strong> o <strong>Almacenamiento de sesión</strong>.</li>
 <li><strong>Firefox:</strong> pestaña <strong>Almacenamiento</strong> › <strong>Almacenamiento local</strong> o <strong>Almacenamiento de sesión</strong>.</li>
 </ul>
-<h3 id="97-limitaciones-y-seguridad">9.7. Limitaciones y seguridad</h3>
+<h3 id="98-limitaciones-y-seguridad">9.8. Limitaciones y seguridad</h3>
 <p>Web Storage es adecuado para <strong>pequeñas cantidades de información no sensible</strong>. Sus limitaciones:</p>
 <ul>
 <li>Solo guarda cadenas. Todo lo demás debe pasar por JSON.</li>
@@ -4388,7 +4446,7 @@
 <li><code>JSON.parse()</code> devuelve <code>any</code> y <code>as</code> no comprueba nada. Los datos recuperados se tratan como <code>unknown</code> y se <strong>validan</strong> con <code>Array.isArray()</code> y predicados de tipo (<code>dato is IEvento</code>).</li>
 <li><code>localStorage</code> conserva los datos de forma permanente y <code>sessionStorage</code>, mientras la pestaña esté abierta. Ambos guardan parejas clave-valor de tipo <strong>cadena</strong>, separadas por origen.</li>
 <li>Al recuperar hay que prever que la clave no exista (<code>null</code>), que el texto no sea JSON (<code>try...catch</code>) y que los datos no tengan la forma esperada (validación). En ninguno de los tres casos debe detenerse la aplicación.</li>
-<li>Cada dato guardado tiene su pareja <code>guardarX()</code> / <code>recuperarX()</code>. Se recupera al arrancar y se guarda cada vez que cambia.</li>
+<li>Cada dato guardado tiene su pareja <code>guardarX()</code> / <code>recuperarX()</code>. Se recupera al arrancar, como valor inicial de su <code>ref()</code>, y se guarda cada vez que cambia: desde el manejador que lo modifica o con un <code>watch()</code> que vigila la referencia.</li>
 <li>Web Storage no es para datos sensibles: cualquier código de la página puede leerlo.</li>
 </ul>
 <h3 id="autoevaluacion-de-la-sesion-3">Autoevaluación de la sesión 3</h3>
@@ -4423,7 +4481,11 @@
 </details>
 <details class="question">
 <summary>8. Un compañero propone guardar el token de sesión del usuario en <code>localStorage</code> «porque es cómodo». ¿Qué le responderías?</summary>
-<p>Que no debe hacerse: cualquier código JavaScript que se ejecute en la página, incluido un ataque XSS o una librería comprometida, puede leer <code>localStorage</code> y robar el token (apartado 9.7).</p>
+<p>Que no debe hacerse: cualquier código JavaScript que se ejecute en la página, incluido un ataque XSS o una librería comprometida, puede leer <code>localStorage</code> y robar el token (apartado 9.8).</p>
+</details>
+<details class="question">
+<summary>9. Los controles del buscador están enlazados con <code>v-model</code>. ¿Cómo consigues que la búsqueda se guarde cada vez que cambia, sin escribir un manejador para cada control?</summary>
+<p>Con un <code>watch()</code> que vigile las referencias del buscador y llame a <code>guardarBusqueda()</code> en su callback: <code>watch([filtros, orden], () =&gt; guardarBusqueda({ ...filtros.value, orden: orden.value }))</code>. Se ejecuta cada vez que cambia cualquiera de ellas (apartado 9.6).</p>
 </details>
 
 

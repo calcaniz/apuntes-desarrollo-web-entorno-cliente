@@ -4264,24 +4264,37 @@
 </table>
 <div class="admonition salto-pagina-pdf"></div>
 <h3 id="14-presentacion-de-la-unidad">1.4. Presentación de la unidad</h3>
-<p>Al terminar la UP04, FestWeb ya genera su catálogo desde un array de eventos, responde a los clics y añade eventos nuevos desde un formulario validado. Pero todo ese código vive en un único archivo, <code>main.ts</code>, que crea los datos, construye las tarjetas, valida el formulario y gestiona la interacción. Cada nueva función hace el archivo más largo y más difícil de entender.</p>
-<p>En esta unidad <strong>organizaremos y reutilizaremos el código</strong>: lo dividiremos en funciones con una sola tarea, procesaremos colecciones de eventos sin escribir bucles a mano, guardaremos la información para que no se pierda al recargar y repartiremos el programa en módulos con responsabilidades claras.</p>
+<p>Al terminar la UP04, FestWeb ya es una aplicación de Vue: genera su catálogo con el componente <code>EventoCard</code> a partir de un array reactivo de eventos, responde a los clics y añade eventos nuevos desde un formulario validado. Pero casi todo ese código vive en un único componente, <code>App.vue</code>, que guarda los datos, valida el formulario y gestiona la interacción. Cada nueva función hace el archivo más largo y más difícil de entender.</p>
+<p>En esta unidad <strong>organizaremos y reutilizaremos el código</strong>: lo dividiremos en funciones con una sola tarea, procesaremos colecciones de eventos sin escribir bucles a mano, guardaremos la información para que no se pierda al recargar y repartiremos el programa en módulos y componentes con responsabilidades claras.</p>
 <div class="admonition pregunta">
 <p class="admonition-title">Pregunta de partida</p>
-<p>Si FestWeb tuviera cientos de eventos, ¿sería razonable programar cada búsqueda, cada cálculo y cada cambio de formato directamente dentro de <code>main.ts</code>?</p>
+<p>Si FestWeb tuviera cientos de eventos, ¿sería razonable programar cada búsqueda, cada cálculo y cada cambio de formato directamente dentro de <code>App.vue</code>?</p>
 </div>
 <p>Al terminar la unidad seremos capaces de:</p>
 <ul>
 <li>Utilizar los objetos predefinidos de JavaScript: <code>String</code>, <code>Number</code>, <code>Math</code>, <code>Date</code>, <code>Object</code> y <code>JSON</code>.</li>
 <li>Crear funciones tipadas con parámetros opcionales, valores predeterminados, objetos de opciones y funciones flecha.</li>
 <li>Utilizar callbacks y funciones de orden superior.</li>
-<li>Crear arrays y procesarlos con <code>find()</code>, <code>filter()</code>, <code>map()</code>, <code>reduce()</code> y <code>sort()</code>.</li>
-<li>Guardar y recuperar datos con JSON y Web Storage, sin que unos datos dañados detengan la aplicación.</li>
-<li>Dividir la aplicación en módulos, depurarla con las herramientas del navegador y documentarla con TSDoc.</li>
+<li>Crear arrays y procesarlos con <code>find()</code>, <code>filter()</code>, <code>map()</code>, <code>reduce()</code> y <code>sort()</code>, y mostrar el resultado con <code>computed()</code> y <code>v-for</code>.</li>
+<li>Enlazar los formularios con el estado mediante <code>v-model</code>.</li>
+<li>Guardar y recuperar datos con JSON y Web Storage, sin que unos datos dañados detengan la aplicación, y guardar cada cambio con <code>watch()</code>.</li>
+<li>Dividir la aplicación en módulos y componentes, depurarla con las herramientas del navegador y documentarla con TSDoc.</li>
 </ul>
 <div class="admonition salto-pagina-pdf"></div>
 <h3 id="15-punto-de-partida">1.5. Punto de partida</h3>
-<p>La unidad continúa el proyecto de FestWeb de la <strong>A04.04</strong>: el proyecto de Vite y TypeScript <strong>sin framework</strong>, con el catálogo generado desde el DOM y el formulario de alta. El proyecto en Vue de la A04.05 se retomará más adelante: los conceptos de esta unidad (funciones, colecciones, almacenamiento y módulos) son los mismos con o sin framework, y se ven con más claridad sin él.</p>
+<p>La unidad continúa el proyecto <strong><code>festweb-vue</code></strong> de la <strong>A04.05</strong>, en su propio repositorio. Ese es su punto de partida:</p>
+<div class="highlight"><pre><span></span><code>festweb-vue/src/
+├── assets/
+│   └── main.css          Estilos de FestWeb.
+├── components/
+│   └── EventoCard.vue    Tarjeta de un evento: recibe el evento y emite «inscribir».
+├── domain/
+│   └── IEvento.ts        Interfaz del evento.
+├── App.vue               Estado (eventos y mensaje), catálogo y formulario de alta.
+└── main.ts               Crea la aplicación de Vue.
+</code></pre></div>
+<p><code>App.vue</code> guarda los eventos en un <code>ref()</code> y genera las tarjetas con <code>v-for</code>. El formulario de alta es el de la A04.04: sus controles se obtienen con referencias de plantilla dentro de <code>onMounted()</code>, donde se registran las validaciones y el envío. En la A05.02 lo migraremos a <code>v-model</code>.</p>
+<p>Los conceptos de esta unidad (funciones, colecciones, almacenamiento y módulos) son de TypeScript y no dependen del framework: las funciones de <code>utils</code> y <code>services</code> que escribiremos se podrían usar igual en una aplicación sin Vue. Vue se encarga de la interfaz: mostrar el estado y avisarnos de las acciones de la persona usuaria.</p>
 <p>Los eventos se describen con la interfaz <code>IEvento</code>, situada en <code>src/domain/IEvento.ts</code>. En la A05.01 la ampliaremos con tres propiedades para gestionar la venta de entradas; los ejemplos de estos apuntes ya utilizan la interfaz ampliada:</p>
 <div class="highlight"><pre><span></span><code><span class="k">export</span><span class="w"> </span><span class="kd">interface</span><span class="w"> </span><span class="nx">IEvento</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="nx">id</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">;</span>
@@ -4344,7 +4357,8 @@
 <ul>
 <li>Los tipos de TypeScript, las interfaces y la diferencia entre <code>let</code> y <code>const</code> (UP02 y UP03).</li>
 <li>Las clases, sus propiedades privadas y sus <em>getters</em> (UP03).</li>
-<li>La creación de elementos con <code>createElement()</code>, la delegación de eventos y la validación de formularios (UP04).</li>
+<li>Los componentes de Vue: propiedades con <code>defineProps()</code>, eventos con <code>defineEmits()</code>, estado con <code>ref()</code>, listas con <code>v-for</code> y referencias de plantilla con <code>onMounted()</code> (UP04, apartado 7).</li>
+<li>La validación de formularios con <code>setCustomValidity()</code> y <code>checkValidity()</code> (UP04).</li>
 </ul>
 <div class="admonition salto-pagina-pdf"></div>
 <h3 id="16-organizacion-de-la-unidad">1.6. Organización de la unidad</h3>
@@ -4397,12 +4411,12 @@
 </div>
 <div class="admonition info">
 <p class="admonition-title">Actividades encadenadas</p>
-<p>Las cuatro actividades construyen <strong>el mismo proyecto</strong>, en el mismo repositorio: cada una parte de lo que la anterior integró en <code>develop</code>. Los laboratorios también están encadenados: cada uno utiliza el código que escribiste en el anterior. Por ejemplo, el buscador de la A05.02 muestra los precios con <strong>tu</strong> <code>formatearPrecio()</code> de la A05.01.</p>
+<p>Las cuatro actividades construyen <strong>el mismo proyecto</strong>, <code>festweb-vue</code>, en el mismo repositorio: cada una parte de lo que la anterior integró en <code>develop</code>. Los laboratorios también están encadenados: cada uno utiliza el código que escribiste en el anterior. Por ejemplo, el buscador de la A05.02 muestra los precios con <strong>tu</strong> <code>formatearPrecio()</code> de la A05.01.</p>
 <p>Al terminar cada laboratorio descargarás el <strong>archivo del proyecto</strong> (<code>FestWeb_UP05_Nombre_Apellido.json</code>). Guarda siempre la última versión: el laboratorio siguiente puede cargarlo si cambias de ordenador. Si te falta una actividad, puedes continuar con la versión del profesorado; el informe lo indicará.</p>
 </div>
 <div class="admonition info">
 <p class="admonition-title">Ramas de la unidad</p>
-<p>Como en las unidades anteriores, cada actividad se desarrolla en su rama de Git Flow: <code>feature/a05-01-utilidades-formato</code>, <code>feature/a05-02-buscador-catalogo</code>, <code>feature/a05-03-favoritos-persistencia</code> y <code>feature/a05-04-modulos-calidad</code>. Al terminar la A05.04 se cierra la versión de la unidad con la rama <code>release/up05</code> y la etiqueta <code>v0.5.0</code>. La A05.05 se desarrolla en <code>feature/a05-05-cesta-entradas</code> y se publica como <code>v0.5.1</code>.</p>
+<p>Como en las unidades anteriores, cada actividad se desarrolla en su rama de Git Flow, ahora en el repositorio <code>festweb-vue</code>: <code>feature/a05-01-utilidades-formato</code>, <code>feature/a05-02-buscador-catalogo</code>, <code>feature/a05-03-favoritos-persistencia</code> y <code>feature/a05-04-modulos-calidad</code>. Al terminar la A05.04 se cierra la versión de la unidad con la rama <code>release/up05</code> y la etiqueta <code>v0.5.0</code>. La A05.05 se desarrolla en <code>feature/a05-05-cesta-entradas</code> y se publica como <code>v0.5.1</code>.</p>
 </div>
 <div class="admonition tip">
 <p class="admonition-title">Cómo trabajar cada sesión</p>
