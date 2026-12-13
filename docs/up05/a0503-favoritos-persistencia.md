@@ -12,7 +12,7 @@ Hasta ahora, FestWeb lo olvida todo al recargar la página: los eventos dados de
 - Los eventos dados de alta también se conservarán.
 - La búsqueda se mantendrá al recargar, pero no al abrir una pestaña nueva.
 
-Es la actividad de la **sesión 3** y pone en práctica los apartados 8 y 9: JSON, validación de los datos leídos, `localStorage` y `sessionStorage`. Se realizará mediante **programación guiada** durante la sesión síncrona.
+Es la actividad de la **sesión 3** y pone en práctica los apartados 8 y 9: JSON, validación de los datos leídos, `localStorage`, `sessionStorage` y `watch()`. Se realizará mediante **programación guiada** durante la sesión síncrona.
 
 ### 1. Información de la actividad
 
@@ -23,7 +23,7 @@ Es la actividad de la **sesión 3** y pone en práctica los apartados 8 y 9: JSO
 | Criterios | CE03-g, CE04-d, CE04-e |
 | Duración | 1,5 horas |
 | Agrupamiento | Grupo-clase |
-| Herramientas | Vite, TypeScript, Git (Git Flow), DevTools (pestaña Aplicación) y Laboratorio de almacenamiento |
+| Herramientas | Vue 3, Vite, TypeScript, Git (Git Flow), DevTools (pestaña Aplicación) y Laboratorio de almacenamiento |
 | Punto de partida | Proyecto de la A05.02 y su archivo del proyecto |
 | Resultado | Módulo `services/almacenamiento.ts`, favoritos en las tarjetas y datos que sobreviven a la recarga |
 | Entrega | Informe PDF del laboratorio y archivo del proyecto actualizado, en Aules |
@@ -32,7 +32,7 @@ Es la actividad de la **sesión 3** y pone en práctica los apartados 8 y 9: JSO
 
 Desde `develop`, inicia con Git Flow la funcionalidad `a05-03-favoritos-persistencia` (rama `feature/a05-03-favoritos-persistencia`). Confirma los cambios al terminar cada paso que modifique el proyecto.
 
-A partir de ahora, los ocho eventos de `main.ts` son solo los **iniciales**: los que se muestran la primera vez, cuando todavía no hay nada guardado. Cambia el nombre del array para que lo diga:
+A partir de ahora, los ocho eventos de `App.vue` son solo los **iniciales**: los que se muestran la primera vez, cuando todavía no hay nada guardado. Sácalos del `ref()` y cambia el nombre del array para que lo diga:
 
 ```ts
 const eventosIniciales: IEvento[] = [
@@ -40,7 +40,7 @@ const eventosIniciales: IEvento[] = [
 ];
 ```
 
-TypeScript marcará los lugares donde se usaba `eventos`. No los corrijas todavía: en el paso 9 declararemos una variable `eventos` nueva, con los eventos recuperados del almacenamiento.
+TypeScript marcará los lugares donde se usaba `eventos`. No los corrijas todavía: en el paso 9 declararemos de nuevo la referencia `eventos`, con los eventos recuperados del almacenamiento.
 
 Abre el laboratorio y elige el punto de partida, como en la A05.02. Esta vez el laboratorio necesita tus funciones de la A05.01 **y** de la A05.02.
 
@@ -57,7 +57,7 @@ Abre el laboratorio y elige el punto de partida, como en la A05.02. Esta vez el 
 | 2. JSON y validación | Responder a cuatro preguntas sobre JSON y escribir `esEventoValido()`. |
 | 3. Eventos | Escribir `guardarEventos()` y `recuperarEventos()`. |
 | 4. Búsqueda | Escribir `guardarBusqueda()` y `recuperarBusqueda()`. |
-| 5. Integración | Conectar el almacenamiento en `main.ts` y ejecutar las pruebas del paso 10. |
+| 5. Integración | Conectar el almacenamiento en `App.vue` y ejecutar las pruebas del paso 10. |
 
 Este laboratorio tiene un panel nuevo a la izquierda, **Almacenamiento del navegador (simulado)**, que muestra en todo momento qué hay guardado en `localStorage` y `sessionStorage`. El botón **Recargar la página** vuelve a ejecutar el programa conservando el almacenamiento, igual que al pulsar F5. Las pruebas usan un almacenamiento simulado que empieza vacío en cada caso, así que no afectan a tus datos reales.
 
@@ -185,36 +185,58 @@ export const recuperarBusqueda = (): EstadoBuscador => {
 
 ### 8. El botón de favorito
 
-`crearTarjetaEvento()` recibe ahora un segundo parámetro que indica si el evento es favorito. Añade el botón al final del contenido de la tarjeta:
+`EventoCard.vue` necesita saber si su evento es favorito y avisar a `App.vue` cuando se pulse el botón. Añade una propiedad y un evento:
 
 ```ts
-function crearTarjetaEvento(evento: IEvento, esFavorito: boolean): HTMLElement {
-  // … tarjeta, imagen y contenido como antes …
+const props = defineProps<{
+  evento: IEvento;
+  esFavorito: boolean;
+}>();
 
-  const botonFavorito = document.createElement("button");
-  botonFavorito.type = "button";
-  botonFavorito.classList.add("boton-favorito");
-  botonFavorito.dataset.accion = "favorito";
-  botonFavorito.setAttribute("aria-pressed", String(esFavorito));
-  botonFavorito.textContent = esFavorito ? "★ En favoritos" : "☆ Añadir a favoritos";
-
-  if (esFavorito) {
-    tarjeta.classList.add("favorito");
-  }
-
-  // … añade botonFavorito al contenido …
-}
+const emit = defineEmits<{
+  inscribir: [eventoId: number];
+  favorito: [eventoId: number];
+}>();
 ```
 
-`aria-pressed` convierte el botón en un **interruptor** accesible: los lectores de pantalla anuncian si está activado o no.
+En la plantilla, añade la clase `favorito` al `:class` de la tarjeta y el botón después de **Inscribirme**:
 
-En `index.html`, añade el contador de favoritos justo después del párrafo del resumen:
+```vue
+<article
+  class="evento"
+  :class="{
+    destacado: props.evento.destacado,
+    agotado: calcularDisponibles(props.evento) === 0,
+    favorito: props.esFavorito,
+  }"
+  :data-evento-id="props.evento.id"
+>
+  <!-- … -->
 
-```html
-<p id="contador-favoritos" class="contador-favoritos" aria-live="polite"></p>
+  <button
+    class="boton-favorito"
+    type="button"
+    :aria-pressed="props.esFavorito"
+    @click="emit('favorito', props.evento.id)"
+  >
+    {{ props.esFavorito ? "★ En favoritos" : "☆ Añadir a favoritos" }}
+  </button>
+</article>
 ```
 
-Y en `style.css`:
+`aria-pressed` convierte el botón en un **interruptor** accesible: los lectores de pantalla anuncian si está activado o no. Vue escribe el atributo como `"true"` o `"false"`.
+
+La tarjeta no decide nada: recibe si es favorita y comunica el clic. Quien guarda la lista de favoritos es `App.vue` (UP04, apartado 7.11).
+
+En la plantilla de `App.vue`, añade el contador de favoritos justo después del párrafo del resumen:
+
+```vue
+<p id="contador-favoritos" class="contador-favoritos" aria-live="polite">
+  {{ textoFavoritos }}
+</p>
+```
+
+Y en `src/assets/main.css`:
 
 ```css
 .boton-favorito {
@@ -247,11 +269,13 @@ Y en `style.css`:
 }
 ```
 
-### 9. Conectar el almacenamiento en `main.ts`
+### 9. Conectar el almacenamiento en `App.vue`
 
-Importa las funciones del servicio y declara el **estado** de la aplicación. Se recupera una vez, al arrancar:
+Importa las funciones del servicio y declara el **estado** de la aplicación. Se recupera una vez, al crear el componente, como valor inicial de cada referencia:
 
 ```ts
+import { computed, ref, watch } from "vue";
+
 import {
   guardarBusqueda,
   guardarEventos,
@@ -261,76 +285,74 @@ import {
   recuperarFavoritos,
 } from "./services/almacenamiento";
 
-let eventos = /* TODO: recuperar, con eventosIniciales como predeterminados */;
-let favoritos = /* TODO */;
-const busqueda = /* TODO */;
+const eventos = ref<IEvento[]>(/* TODO: recuperar, con eventosIniciales como predeterminados */);
+const favoritos = ref<number[]>(/* TODO */);
+const busquedaGuardada = /* TODO */;
 ```
 
-Antes de pintar por primera vez, deja los controles del buscador como estaban:
+Inicializa las referencias del buscador con la búsqueda recuperada:
 
 ```ts
-campoBusqueda.value = busqueda.texto;
-casillaDisponibles.checked = busqueda.soloDisponibles;
-selectorOrden.value = busqueda.orden;
-rellenarCategorias();
-selectorCategoria.value = busqueda.categoria;
+const busqueda = ref(busquedaGuardada.texto);
+const categoriaElegida = ref(busquedaGuardada.categoria);
+const soloDisponibles = ref(busquedaGuardada.soloDisponibles);
+const orden = ref<CriterioOrden>(busquedaGuardada.orden);
 ```
 
-La categoría se restaura **después** de `rellenarCategorias()`, porque hasta entonces el selector solo tiene la opción «Todas».
+No hace falta restaurar los controles uno a uno: `v-model` los muestra con el valor inicial de sus referencias.
 
-Se **guarda** cada vez que el estado cambia. Completa la función que cambia un favorito y añade a `aplicarFiltros()` el guardado de la búsqueda y el contador:
+Se **guarda** cada vez que el estado cambia. Completa la función que cambia un favorito y la propiedad calculada del contador:
 
 ```ts
 function cambiarFavorito(id: number): void {
-  favoritos = /* TODO */;
+  favoritos.value = /* TODO */;
   /* TODO: guardar los favoritos */;
-  aplicarFiltros();
 }
 
-function pintarContador(): void {
-  contador.textContent =
-    favoritos.length === 1 ? "★ 1 favorito" : `★ ${favoritos.length} favoritos`;
-}
+const textoFavoritos = computed(() =>
+  favoritos.value.length === 1
+    ? "★ 1 favorito"
+    : `★ ${favoritos.value.length} favoritos`
+);
+```
 
-function aplicarFiltros(): void {
-  const filtros = leerFiltros();
-  const orden = leerOrden();
-  const lista = ordenarEventos(filtrarEventos(eventos, filtros), orden);
+No hay que repintar nada: al asignar la lista nueva a `favoritos.value`, Vue actualiza el contador y las tarjetas.
 
-  catalogo.replaceChildren(
-    ...lista.map((evento) => crearTarjetaEvento(evento, favoritos.includes(evento.id)))
-  );
-  pintarResumen(lista);
-  pintarContador();
+La búsqueda cambia desde cuatro controles enlazados con `v-model`, así que no hay ningún manejador nuestro en el que guardarla. Vigila con `watch()` las referencias de las que depende (apartado 9.6) y guárdala en el callback:
+
+```ts
+watch([filtros, orden], () => {
   /* TODO: guardar la búsqueda (los filtros y el orden) */;
-}
+});
 ```
 
-Para guardar la búsqueda, junta los filtros y el orden en un solo objeto con el operador de propagación: `{ ...filtros, orden }`.
+Para guardar la búsqueda, junta los filtros y el orden en un solo objeto con el operador de propagación: `{ ...filtros.value, orden: orden.value }`.
 
-En el manejador de clics del catálogo, distingue el botón de favorito del resto de la tarjeta, como hacíamos con el botón de inscripción en la UP04:
+En la plantilla, pasa a cada tarjeta si es favorita y escucha su evento:
 
-```ts
-const id = Number(tarjeta.dataset.eventoId);
-
-if (evento.target.closest("[data-accion='favorito']") !== null) {
-  cambiarFavorito(id);
-  return;
-}
+```vue
+<EventoCard
+  v-for="evento in eventosVisibles"
+  :key="evento.id"
+  :evento="evento"
+  :es-favorito="favoritos.includes(evento.id)"
+  @inscribir="gestionarInscripcion"
+  @favorito="cambiarFavorito"
+/>
 ```
 
-Por último, en el envío del formulario, crea la lista nueva de eventos y guárdala:
+En la plantilla, las propiedades se escriben en *kebab-case*: `esFavorito` se enlaza como `:es-favorito`.
+
+Por último, en `gestionarAltaEvento()`, crea la lista nueva de eventos y guárdala:
 
 ```ts
-eventos = [...eventos, nuevoEvento];
+eventos.value = [...eventos.value, nuevoEvento];
 /* TODO: guardar los eventos */;
-rellenarCategorias();
-aplicarFiltros();
 ```
 
-!!! tip "`main.ts` no sabe nada de JSON ni de claves"
+!!! tip "`App.vue` no sabe nada de JSON ni de claves"
 
-    Fíjate en que `main.ts` no contiene ni un `localStorage` ni un `JSON.stringify()`: solo llama a `guardarX()` y `recuperarX()`. Si algún día los datos se guardasen en un servidor, solo cambiaría `almacenamiento.ts`.
+    Fíjate en que `App.vue` no contiene ni un `localStorage` ni un `JSON.stringify()`: solo llama a `guardarX()` y `recuperarX()`. Si algún día los datos se guardasen en un servidor, solo cambiaría `almacenamiento.ts`.
 
 ### 10. Pruebas que debes realizar
 
@@ -354,7 +376,7 @@ Al finalizar la actividad:
 
 - `src/services/almacenamiento.ts` es el único módulo que accede a `localStorage` y `sessionStorage`, y sus claves no se exportan.
 - Cada dato guardado tiene su pareja `guardarX()` / `recuperarX()`, y ninguna `recuperarX()` lanza errores con datos dañados.
-- `main.ts` recupera el estado al arrancar y lo guarda cada vez que cambia.
+- `App.vue` recupera el estado al crearse, como valor inicial de sus referencias, y lo guarda cada vez que cambia: desde `cambiarFavorito()`, desde el alta y con un `watch()` para la búsqueda.
 - La rama `feature/a05-03-favoritos-persistencia` está integrada en `develop`.
 - El informe del laboratorio y el archivo del proyecto actualizado están entregados en Aules.
 
@@ -365,4 +387,5 @@ Responde brevemente:
 1. ¿Por qué los favoritos se guardan en `localStorage` y la búsqueda en `sessionStorage`? Pon un ejemplo de otro dato de FestWeb para cada uno.
 2. ¿Qué ocurriría al recargar si `recuperarFavoritos()` no tuviera el bloque `try...catch` y alguien hubiera escrito `hola` en `festweb-favoritos`?
 3. ¿Por qué `recuperarEventos()` devuelve una copia de los predeterminados y no el array original?
-4. ¿Qué datos de FestWeb **no** deberían guardarse nunca en `localStorage`? ¿Por qué? (Apartado 9.7.)
+4. ¿Qué datos de FestWeb **no** deberían guardarse nunca en `localStorage`? ¿Por qué? (Apartado 9.8.)
+5. ¿Por qué los favoritos se guardan desde `cambiarFavorito()` y la búsqueda con un `watch()`? ¿Podrías guardar también los favoritos con un `watch()`?

@@ -122,25 +122,51 @@ const alternarFavorito = (favoritos: readonly number[], id: number): number[] =>
   return [...favoritos, id];                                  // Si no estaba, se añade.
 };
 
-// main.ts: el estado vive aquí.
-let favoritos = recuperarFavoritos();          // Al arrancar.
+// App.vue: el estado vive aquí.
+const favoritos = ref<number[]>(recuperarFavoritos());   // Al arrancar.
 
-const cambiarFavorito = (id: number): void => {
-  favoritos = alternarFavorito(favoritos, id);
-  guardarFavoritos(favoritos);                 // Cada vez que cambia.
-};
+function cambiarFavorito(id: number): void {
+  favoritos.value = alternarFavorito(favoritos.value, id);
+  guardarFavoritos(favoritos.value);                     // Cada vez que cambia.
+}
 ```
 
-Fíjate en el reparto: `alternarFavorito()` calcula la lista nueva sin tocar nada de fuera (se puede probar sin navegador), y `main.ts` decide cuándo se guarda.
+Fíjate en el reparto: `alternarFavorito()` calcula la lista nueva sin tocar nada de fuera (se puede probar sin navegador), y `App.vue`, que guarda el estado, decide cuándo se guarda. Al asignar el resultado a `favoritos.value`, Vue actualiza las tarjetas y el contador sin que tengamos que pintar nada.
 
-### 9.6. Consultar el almacenamiento en el navegador
+### 9.6. Guardar cada cambio con `watch()`
+
+Cuando un dato puede cambiar desde muchos sitios, es fácil olvidar una llamada a `guardarX()`. Por ejemplo, la búsqueda cambia cada vez que se escribe en el buscador, se elige una categoría, se marca la casilla o se cambia el orden, y todos esos controles están enlazados con `v-model`: no hay ningún manejador nuestro en el que llamar a `guardarBusqueda()`.
+
+Vue permite **vigilar** una o varias referencias con `watch()` y ejecutar un callback cada vez que cambian:
+
+```ts
+import { watch } from "vue";
+
+watch([filtros, orden], () => {
+  guardarBusqueda({ ...filtros.value, orden: orden.value });
+});
+```
+
+| Uso { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Qué vigila { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+|---|---|
+| `watch(busqueda, callback)` | Una referencia o una propiedad calculada. |
+| `watch([filtros, orden], callback)` | Varias: el callback se ejecuta cuando cambia cualquiera. |
+| `watch(cesta, callback, { deep: true })` | También los cambios **internos** de un objeto o de un array, como un `push()` o una propiedad modificada. |
+
+`computed()` y `watch()` se complementan. `computed()` **calcula un valor** a partir del estado y no debe tener efectos. `watch()` **reacciona a un cambio** con un efecto: guardar en el almacenamiento, escribir en la consola o enviar datos a un servidor.
+
+!!! tip "Recuperar al arrancar, vigilar para guardar"
+
+    El valor inicial de cada referencia sale de `recuperarX()`. Después, un `watch()` sobre esa referencia llama a `guardarX()`. Con esas dos líneas, el dato sobrevive a la recarga sin que ningún manejador tenga que acordarse de guardarlo.
+
+### 9.7. Consultar el almacenamiento en el navegador
 
 Las herramientas de desarrollo muestran el contenido del almacenamiento y permiten editarlo o borrarlo, algo muy útil para probar los casos del apartado 9.4:
 
 - **Chrome y Edge:** pestaña **Aplicación** (*Application*) › **Almacenamiento** › **Almacenamiento local** o **Almacenamiento de sesión**.
 - **Firefox:** pestaña **Almacenamiento** › **Almacenamiento local** o **Almacenamiento de sesión**.
 
-### 9.7. Limitaciones y seguridad
+### 9.8. Limitaciones y seguridad
 
 Web Storage es adecuado para **pequeñas cantidades de información no sensible**. Sus limitaciones:
 
@@ -173,7 +199,7 @@ Web Storage es adecuado para **pequeñas cantidades de información no sensible*
 - `JSON.parse()` devuelve `any` y `as` no comprueba nada. Los datos recuperados se tratan como `unknown` y se **validan** con `Array.isArray()` y predicados de tipo (`dato is IEvento`).
 - `localStorage` conserva los datos de forma permanente y `sessionStorage`, mientras la pestaña esté abierta. Ambos guardan parejas clave-valor de tipo **cadena**, separadas por origen.
 - Al recuperar hay que prever que la clave no exista (`null`), que el texto no sea JSON (`try...catch`) y que los datos no tengan la forma esperada (validación). En ninguno de los tres casos debe detenerse la aplicación.
-- Cada dato guardado tiene su pareja `guardarX()` / `recuperarX()`. Se recupera al arrancar y se guarda cada vez que cambia.
+- Cada dato guardado tiene su pareja `guardarX()` / `recuperarX()`. Se recupera al arrancar, como valor inicial de su `ref()`, y se guarda cada vez que cambia: desde el manejador que lo modifica o con un `watch()` que vigila la referencia.
 - Web Storage no es para datos sensibles: cualquier código de la página puede leerlo.
 
 ### Autoevaluación de la sesión 3
@@ -210,4 +236,8 @@ Responde cada pregunta antes de abrir su solución.
 
 ??? question "8. Un compañero propone guardar el token de sesión del usuario en `localStorage` «porque es cómodo». ¿Qué le responderías?"
 
-    Que no debe hacerse: cualquier código JavaScript que se ejecute en la página, incluido un ataque XSS o una librería comprometida, puede leer `localStorage` y robar el token (apartado 9.7).
+    Que no debe hacerse: cualquier código JavaScript que se ejecute en la página, incluido un ataque XSS o una librería comprometida, puede leer `localStorage` y robar el token (apartado 9.8).
+
+??? question "9. Los controles del buscador están enlazados con `v-model`. ¿Cómo consigues que la búsqueda se guarde cada vez que cambia, sin escribir un manejador para cada control?"
+
+    Con un `watch()` que vigile las referencias del buscador y llame a `guardarBusqueda()` en su callback: `watch([filtros, orden], () => guardarBusqueda({ ...filtros.value, orden: orden.value }))`. Se ejecuta cada vez que cambia cualquiera de ellas (apartado 9.6).

@@ -8,7 +8,7 @@ title: A04.05 · FestWeb con componentes Vue
 
 En esta actividad construiremos el catálogo de FestWeb con Vue. Los eventos se almacenarán como estado reactivo y cada tarjeta se representará mediante un componente reutilizable. Al terminar podremos comparar, con el mismo catálogo, el DOM imperativo de las actividades anteriores y el desarrollo declarativo.
 
-Es la actividad de la **sesión 5** y pone en práctica el apartado 7. Se realizará mediante **programación guiada** durante la sesión síncrona.
+Es la actividad de la **sesión 5** y pone en práctica el apartado 7. Terminaremos trasladando a Vue el formulario de alta de la A04.04: este proyecto será el punto de partida de la UP05. Se realizará mediante **programación guiada** durante la sesión síncrona.
 
 ### 1. Información de la actividad
 
@@ -21,7 +21,7 @@ Es la actividad de la **sesión 5** y pone en práctica el apartado 7. Se realiz
 | Agrupamiento | Grupo-clase |
 | Herramientas | Vue 3, TypeScript, Vite y Git (Git Flow) |
 | Punto de partida | Imágenes, estilos e interfaz `IEvento` del repositorio de FestWeb (`v0.4.0`) |
-| Resultado | Repositorio `festweb-vue` con el catálogo generado mediante componentes |
+| Resultado | Repositorio `festweb-vue` con el catálogo generado mediante componentes y el formulario de alta |
 | Entrega | Captura de la aplicación y del historial del repositorio `festweb-vue`, en Aules |
 
 ### 2. Crear el proyecto y su repositorio
@@ -367,48 +367,247 @@ function gestionarInscripcion(
 
 Cuando cambia `mensaje.value`, Vue actualiza automáticamente el párrafo de la plantilla.
 
-### 10. Añadir un evento al estado
+### 10. Añadir el formulario de alta
 
-Crea temporalmente una función en `App.vue`:
+El catálogo ya se genera a partir del estado. Ahora trasladaremos a Vue el formulario de alta de la A04.04, reutilizando sus validaciones.
 
-```ts
-function agregarEvento(): void {
-  const nuevoEvento: IEvento = {
-    id: Date.now(),
-    nombre: "Concert a la Marina",
-    categoria: "Música",
-    localidad: "València",
-    fecha: "28 de agosto de 2027",
-    imagen: "/imagenes/mediterranea.svg",
-    textoAlternativo:
-      "Imagen del Concert a la Marina",
-    destacado: false,
-  };
+En la plantilla de `App.vue`, añade la sección del formulario antes de la sección `#eventos`. Es el mismo marcado de la A04.04 con dos cambios:
 
-  eventos.value.push(nuevoEvento);
-}
-```
-
-Añade un botón antes del catálogo:
+- El formulario y los campos que validamos llevan un atributo `ref` con el nombre con el que los obtendremos desde el código.
+- El párrafo del resultado ya no necesita `id`: muestra el estado `resultadoFormulario` con `{{ }}`.
 
 ```vue
-<button
-  class="boton-formulario"
-  type="button"
-  @click="agregarEvento"
+<section
+  class="seccion-formulario"
+  aria-labelledby="titulo-formulario"
 >
-  Añadir evento de prueba
-</button>
+  <h2 id="titulo-formulario">
+    Añadir un evento
+  </h2>
+
+  <form
+    id="formulario-evento"
+    ref="formulario"
+    novalidate
+  >
+    <div class="campo">
+      <label for="nombre">Nombre</label>
+
+      <input
+        id="nombre"
+        ref="campoNombre"
+        name="nombre"
+        type="text"
+        minlength="3"
+        maxlength="60"
+        required
+      />
+    </div>
+
+    <div class="campo">
+      <label for="categoria">
+        Categoría
+      </label>
+
+      <select
+        id="categoria"
+        name="categoria"
+        required
+      >
+        <option value="">
+          Selecciona una categoría
+        </option>
+
+        <option value="Música">Música</option>
+        <option value="Teatro">Teatro</option>
+        <option value="Deporte">Deporte</option>
+        <option value="Tecnología">Tecnología</option>
+      </select>
+    </div>
+
+    <div class="campo">
+      <label for="localidad">
+        Localidad
+      </label>
+
+      <input
+        id="localidad"
+        ref="campoLocalidad"
+        name="localidad"
+        type="text"
+        minlength="3"
+        maxlength="60"
+        required
+      />
+    </div>
+
+    <div class="campo">
+      <label for="fecha">Fecha</label>
+
+      <input
+        id="fecha"
+        ref="campoFecha"
+        name="fecha"
+        type="date"
+        required
+      />
+    </div>
+
+    <label class="campo-check">
+      <input
+        id="destacado"
+        name="destacado"
+        type="checkbox"
+      />
+
+      Evento destacado
+    </label>
+
+    <button
+      class="boton-formulario"
+      type="submit"
+    >
+      Añadir evento
+    </button>
+  </form>
+
+  <p
+    class="resultado-formulario"
+    aria-live="polite"
+  >
+    {{ resultadoFormulario }}
+  </p>
+</section>
 ```
 
-Al pulsarlo debe aparecer una nueva tarjeta sin utilizar:
+Los estilos del formulario ya están en `src/assets/main.css`, porque lo copiaste desde FestWeb.
 
-- `document.createElement()`.
-- `append()`.
-- `querySelector()`.
-- `addEventListener()`.
+### 11. Obtener los controles con `onMounted`
 
-### 11. Comparar ambos enfoques
+En el `<script setup>` de `App.vue`, amplía la importación de Vue y declara el estado del resultado y las referencias de plantilla (apartado 7.10):
+
+```ts
+import {
+  onMounted,
+  ref,
+  useTemplateRef,
+} from "vue";
+
+const resultadoFormulario = ref("");
+
+const refFormulario =
+  useTemplateRef<HTMLFormElement>("formulario");
+
+const refNombre =
+  useTemplateRef<HTMLInputElement>(/* TODO */);
+
+const refLocalidad =
+  useTemplateRef<HTMLInputElement>(/* TODO */);
+
+const refFecha =
+  useTemplateRef<HTMLInputElement>(/* TODO */);
+```
+
+El texto que recibe `useTemplateRef()` debe coincidir con el atributo `ref` de la plantilla.
+
+Mientras se ejecuta `<script setup>`, la plantilla todavía no está en el DOM y las referencias valen `null`. Por eso todo el código del formulario irá dentro de `onMounted()`:
+
+```ts
+onMounted(() => {
+  const formulario = refFormulario.value;
+  const campoNombre = refNombre.value;
+  const campoLocalidad = refLocalidad.value;
+  const campoFecha = refFecha.value;
+
+  if (
+    formulario === null ||
+    campoNombre === null ||
+    campoLocalidad === null ||
+    campoFecha === null
+  ) {
+    throw new Error(
+      "No se ha encontrado el formulario completo"
+    );
+  }
+
+  // TODO: validaciones (paso 12).
+
+  // TODO: envío del formulario (paso 13).
+});
+```
+
+Después de la comprobación, TypeScript sabe que ninguna de las cuatro constantes es `null`. Para que lo siga sabiendo dentro de las validaciones, las definiremos **dentro de `onMounted()` como funciones flecha**.
+
+### 12. Trasladar las validaciones
+
+Copia las validaciones de la A04.04 dentro de `onMounted()`, como funciones flecha, y registra sus eventos:
+
+```ts
+const validarNombre = (): void => {
+  // Igual que en la A04.04.
+};
+
+const validarLocalidad = (): void => {
+  // Igual que en la A04.04.
+};
+
+const hoy =
+  new Date().toLocaleDateString("sv-SE");
+
+campoFecha.min = hoy;
+
+const validarFecha = (): void => {
+  // Igual que en la A04.04.
+};
+
+campoNombre.addEventListener("input", validarNombre);
+campoLocalidad.addEventListener("input", validarLocalidad);
+campoFecha.addEventListener("change", validarFecha);
+```
+
+La lógica no cambia: solo ha cambiado la forma de obtener los elementos.
+
+### 13. Gestionar el envío
+
+Registra, también dentro de `onMounted()`, el manejador del envío:
+
+```ts
+formulario.addEventListener(
+  "submit",
+  (evento: SubmitEvent) => {
+    evento.preventDefault();
+
+    validarNombre();
+    validarLocalidad();
+    validarFecha();
+
+    if (!formulario.checkValidity()) {
+      formulario.reportValidity();
+      return;
+    }
+
+    // TODO: obtener los datos con FormData (igual que en la A04.04).
+
+    // TODO: construir nuevoEvento: IEvento (igual que en la A04.04).
+
+    eventos.value.push(nuevoEvento);
+
+    resultadoFormulario.value =
+      `El evento "${nuevoEvento.nombre}" se ha añadido correctamente.`;
+
+    formulario.reset();
+    campoNombre.focus();
+  }
+);
+```
+
+Compara este final con el de la A04.04: ya no llamamos a `crearTarjetaEvento()` ni a `append()`. Basta con añadir el evento al estado: el `v-for` genera su tarjeta, y su botón **Inscribirme** funciona porque `@inscribir` forma parte de la plantilla.
+
+!!! importante "Un paso intermedio"
+
+    Usamos `onMounted()` y referencias de plantilla para reutilizar el código de la A04.04. En la A05.02 migraremos el formulario a **`v-model`**, la forma habitual en Vue de enlazar los campos con el estado.
+
+### 14. Comparar ambos enfoques
 
 | Operación { .table-content .table-bg-principal .table-cl-secundario } | DOM directo { .table-content .table-bg-principal .table-cl-secundario } | Vue { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|---|
@@ -418,8 +617,9 @@ Al pulsarlo debe aparecer una nueva tarjeta sin utilizar:
 | Aplicar clases | `classList` | `:class` |
 | Gestionar clics | `addEventListener()` | `@click` |
 | Actualizar catálogo | Modificar el DOM | Modificar `eventos` |
+| Obtener un control | `querySelector()` | `ref` y `useTemplateRef()` en `onMounted()` |
 
-### 12. Pruebas que debes realizar
+### 15. Pruebas que debes realizar
 
 | Prueba { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Resultado esperado { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|
@@ -427,10 +627,14 @@ Al pulsarlo debe aparecer una nueva tarjeta sin utilizar:
 | Página inicial | Tres tarjetas; solo la primera tiene `.destacado`. |
 | Panel **Elementos** | Cada tarjeta tiene su `data-evento-id`, su imagen con `alt` y los datos recibidos mediante `props`. |
 | Pulsar `Inscribirme` | `App.vue` recibe el identificador correcto y el mensaje cambia. |
-| Botón de prueba | Aparece una nueva tarjeta y su botón funciona. |
-| Código de los componentes | No hay `querySelector()`, `createElement()`, `append()` ni `addEventListener()`. |
+| Enviar el formulario vacío | No se añade ningún evento y el navegador muestra los mensajes de validación. |
+| Nombre o localidad con solo espacios | Se muestra el mensaje personalizado. |
+| Fecha anterior a hoy | No se puede enviar. |
+| Alta correcta | Aparece una nueva tarjeta con la fecha en formato `dd/mm/aaaa`, se muestra el mensaje y el formulario se vacía. |
+| Inscribirme en el evento nuevo | El mensaje muestra su nombre. |
+| Código de los componentes | No hay `querySelector()`, `createElement()` ni `append()`. Los únicos `addEventListener()` están dentro de `onMounted()`. |
 
-### 13. Finalizar la funcionalidad
+### 16. Finalizar la funcionalidad
 
 Con `git status` limpio, finaliza la funcionalidad con Git Flow y comprueba que se ha integrado en `develop`. Haz una captura de la aplicación y otra del historial (`git log --oneline --graph --all`) para la entrega.
 
@@ -438,18 +642,18 @@ Con `git status` limpio, finaliza la funcionalidad con Git Flow y comprueba que 
 
     Lleva a `App.vue` la selección única de la A04.03: guarda en un `ref<number | null>` el identificador de la tarjeta seleccionada y aplícale la clase `seleccionado` con `:class`. ¿Cuántas líneas necesitas en comparación con la versión del DOM?
 
-### 14. Resultado esperado
+### 17. Resultado esperado
 
 Al finalizar la actividad:
 
 - El repositorio `festweb-vue` tiene su propia historia con Git Flow y la funcionalidad integrada en `develop`.
 - `EventoCard.vue` recibe un evento mediante `defineProps()` y emite `inscribir` con su identificador.
 - `App.vue` guarda los eventos en un `ref()`, genera las tarjetas con `v-for` y `:key`, y gestiona la inscripción.
-- Añadir un evento al estado genera su tarjeta sin manipular el DOM.
+- El formulario de alta obtiene sus controles con referencias de plantilla dentro de `onMounted()`, conserva las validaciones de la A04.04 y añade el evento al estado sin crear su tarjeta a mano.
 - `npm run type-check` no muestra errores.
 - Las capturas están entregadas en Aules.
 
-### 15. Cierre de la actividad
+### 18. Cierre de la actividad
 
 Responde brevemente:
 
@@ -457,5 +661,6 @@ Responde brevemente:
 2. ¿Por qué no debe modificar directamente el listado? ¿Cómo comunica la inscripción a `App.vue`?
 3. ¿Qué función cumplen `v-for` y `key`?
 4. ¿Qué ocurre al modificar `eventos.value`?
-5. ¿Qué sustituye a `addEventListener()` y por qué no necesitamos `createElement()`?
-6. ¿Por qué el proyecto de Vue tiene su propio repositorio en lugar de ser una rama del de FestWeb?
+5. ¿Qué sustituye a `addEventListener()` en las tarjetas y por qué no necesitamos `createElement()`?
+6. ¿Por qué el código del formulario debe ir dentro de `onMounted()`? ¿Qué valor tienen las referencias antes?
+7. ¿Por qué el proyecto de Vue tiene su propio repositorio en lugar de ser una rama del de FestWeb?

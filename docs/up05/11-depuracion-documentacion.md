@@ -10,7 +10,7 @@ Un programa que «parece que funciona» no está terminado. Hay que comprobar qu
 
 | Tipo { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Cuándo aparece { .table-content .table-bg-principal .table-cl-secundario } | Ejemplo { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|---|
-| **De tipos** | Antes de ejecutar: el editor o `tsc` lo marcan. | Enviar un `string` a un parámetro `number`. |
+| **De tipos** | Antes de ejecutar: el editor o `vue-tsc` lo marcan. | Enviar un `string` a un parámetro `number`. |
 | **De ejecución** | Al ejecutar: aparece un error en la consola y la ejecución se detiene. | `TypeError: Cannot read properties of undefined`. |
 | **De lógica** | Nunca avisa: el programa funciona, pero el resultado es incorrecto. | Un `sort()` que desordena el catálogo original. |
 
@@ -18,16 +18,16 @@ Los errores de tipos son los más baratos de corregir: TypeScript los detecta po
 
 ### 11.2. Comprobar los tipos de todo el proyecto
 
-El editor solo marca los errores de los archivos abiertos, y `npm run dev` arranca la aplicación aunque haya errores de tipos. Para comprobar **todo** el proyecto se ejecuta el compilador de TypeScript sin generar archivos:
+El editor solo marca los errores de los archivos abiertos, y `npm run dev` arranca la aplicación aunque haya errores de tipos. Para comprobar **todo** el proyecto se ejecuta el comprobador de tipos. El compilador de TypeScript, `tsc`, no entiende los archivos `.vue`; por eso los proyectos de Vue utilizan **`vue-tsc`**, que comprueba también el código y las plantillas de los componentes. La plantilla del proyecto lo incluye en un script:
 
 ```bash
-npx tsc --noEmit
+npm run type-check
 ```
 
-Si no hay errores, el comando termina sin mostrar nada. Si los hay, indica el archivo, la línea, la columna y el motivo:
+Si no hay errores, el comando termina sin mostrar ningún error. Si los hay, indica el archivo, la línea, la columna y el motivo:
 
 ```text
-src/ui/tarjeta.ts:14:43 - error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+src/components/EventoCard.vue:14:43 - error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
 ```
 
 Antes de entregar un proyecto ejecutaremos además `npm run build`, que comprueba los tipos y genera la versión de producción en la carpeta `dist`. Un proyecto que no supera `npm run build` no está terminado.
@@ -37,18 +37,20 @@ Antes de entregar un proyecto ejecutaremos además `npm run build`, que comprueb
 Cuando se produce un error de ejecución, la consola muestra su **tipo**, su **mensaje** y la **pila de llamadas** (*stack trace*): la cadena de funciones que se estaban ejecutando, empezando por la última.
 
 ```text
+[Vue warn]: Unhandled error during execution of component event handler
 Uncaught TypeError: Cannot read properties of undefined (reading 'nombre')
     at generarEtiqueta (formato.ts:42:22)
-    at gestionarInteraccionCatalogo (main.ts:87:31)
-    at HTMLElement.<anonymous> (main.ts:95:3)
+    at gestionarInscripcion (App.vue:87:31)
+    at callWithErrorHandling (runtime-core.esm-bundler.js:199:19)
 ```
 
-Se lee de arriba abajo: el error ocurrió en `generarEtiqueta()`, en la línea 42 de `formato.ts`, que fue llamada desde `gestionarInteraccionCatalogo()`. Al pulsar el enlace `formato.ts:42` se abre esa línea. Gracias a los **mapas de código fuente** (*source maps*) que genera Vite, veremos nuestro código TypeScript, no el JavaScript convertido.
+Se lee de arriba abajo. El aviso de Vue indica **dónde** se produjo: en un manejador de eventos de un componente. Después, el error ocurrió en `generarEtiqueta()`, en la línea 42 de `formato.ts`, que fue llamada desde `gestionarInscripcion()`, en `App.vue`. Las líneas que siguen, de archivos de Vue como `runtime-core`, son el código del framework que llamó a nuestro manejador: normalmente no hace falta revisarlas. Al pulsar el enlace `formato.ts:42` se abre esa línea. Gracias a los **mapas de código fuente** (*source maps*) que genera Vite, veremos nuestro código TypeScript, no el JavaScript convertido.
 
 | Error { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Causa habitual { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|
 | `ReferenceError: x is not defined` { .table-cl-secundario .table-text-bold } | Un nombre mal escrito o un elemento que no se ha importado. |
-| `TypeError: Cannot read properties of undefined` { .table-cl-secundario .table-text-bold } | Un `find()` o un índice que no encontró nada, o un `querySelector()` que devolvió `null`. |
+| `TypeError: Cannot read properties of undefined` { .table-cl-secundario .table-text-bold } | Un `find()` o un índice que no encontró nada. |
+| `TypeError: Cannot read properties of null` { .table-cl-secundario .table-text-bold } | Una referencia de plantilla usada antes de `onMounted()`, o un `querySelector()` que no encontró el elemento. |
 | `TypeError: x is not a function` { .table-cl-secundario .table-text-bold } | Se llama a algo que no es una función: un objeto recuperado de JSON sin sus métodos, o un resultado en lugar de un callback. |
 | `SyntaxError: Unexpected token` { .table-cl-secundario .table-text-bold } | Un `JSON.parse()` sobre un texto que no es JSON. |
 
@@ -76,6 +78,8 @@ Con el programa detenido:
 Con el botón derecho sobre el número de línea se puede crear un **punto de interrupción condicional**, que solo detiene el programa si se cumple una expresión, por ejemplo `evento.id === 3`. Es muy útil dentro de los callbacks de `filter()` o `map()`, que se ejecutan una vez por cada elemento.
 
 La instrucción `debugger;` escrita en el código tiene el mismo efecto que un punto de interrupción, pero solo cuando las herramientas de desarrollo están abiertas. Hay que eliminarla después.
+
+Los puntos de interrupción funcionan igual en los componentes: busca `App.vue` o `EventoCard.vue` con `Ctrl + P` y marca una línea de su `<script setup>`, por ejemplo dentro del callback de un `computed()`. Además, el proyecto incluye las **Vue DevTools** (`vite-plugin-vue-devtools`): pulsa el botón de Vue en la parte inferior de la página, o `Alt + Mayús + D`, para ver el árbol de componentes y el valor actual de cada `ref()`, cada `computed()` y cada propiedad.
 
 ### 11.5. La consola, más allá de `console.log()`
 
@@ -106,6 +110,8 @@ Cuando un resultado es incorrecto, conviene repasar primero esta lista. Son los 
 | Los números se ordenan como `0, 120, 35`. | `sort()` sin comparador (apartado 7.7). |
 | Un cambio en una copia afecta al original. | Copia superficial: se copió el array, pero no los objetos (apartado 6.7). |
 | Una búsqueda no encuentra «medusa». | Se comparan textos sin convertirlos a minúsculas (apartado 2.1). |
+| La interfaz no cambia aunque el dato sí ha cambiado. | Se ha copiado el valor de una referencia o de una propiedad en una constante normal: se calcula una sola vez. Hay que leerlo dentro de un `computed()` o directamente en la plantilla (apartado 7.10). |
+| Un `v-model` no actualiza nada o `x.value` es `undefined`. | Sobra `.value` en la plantilla o falta en `<script setup>` (apartado 7.11). |
 
 ### 11.7. Comentarios que aportan
 
@@ -185,34 +191,34 @@ Herramientas como **Prettier**, que da formato al código automáticamente, y **
 ### Resumen de la sesión 4
 
 - Un **módulo** agrupa una responsabilidad y decide qué exporta. Lo que no se exporta es privado. Cada módulo se ejecuta una sola vez y tiene su propio ámbito.
-- FestWeb se organiza en `domain`, `datos`, `utils` (funciones puras), `services` (almacenamiento), `ui` (página) y `main.ts`, que solo coordina.
+- FestWeb se organiza en `domain`, `datos`, `utils` (funciones puras), `services` (almacenamiento) y `components` (interfaz), y `App.vue` guarda el estado y coordina. Los componentes `.vue` se importan con su extensión y sin llaves.
 - Se usan **exportaciones con nombre** e `import type` para los tipos. Las rutas de importación son relativas al archivo.
-- Las dependencias van en una sola dirección: `utils` nunca importa `ui`. Las **dependencias circulares** indican responsabilidades mal repartidas.
-- Hay errores de **tipos** (`npx tsc --noEmit`), de **ejecución** (consola y pila de llamadas) y de **lógica** (puntos de interrupción y pruebas). `npm run build` debe terminar sin errores antes de entregar.
-- Los **puntos de interrupción**, normales o condicionales, permiten detener el programa y consultar el valor de cada variable. `console.table()` muestra colecciones como tablas.
+- Las dependencias van en una sola dirección: `utils` nunca importa un componente y un hijo nunca importa a su padre. Las **dependencias circulares** indican responsabilidades mal repartidas.
+- Hay errores de **tipos** (`npm run type-check`, con `vue-tsc`), de **ejecución** (consola y pila de llamadas) y de **lógica** (puntos de interrupción y pruebas). `npm run build` debe terminar sin errores antes de entregar.
+- Los **puntos de interrupción**, normales o condicionales, permiten detener el programa y consultar el valor de cada variable. `console.table()` muestra colecciones como tablas y las Vue DevTools, el estado de cada componente.
 - Los comentarios explican el **porqué**. Las funciones exportadas se documentan con **TSDoc**: descripción, `@param`, `@returns` y, si ayuda, `@example`.
 
 ### Autoevaluación de la sesión 4
 
 Responde cada pregunta antes de abrir su solución.
 
-??? question "1. `formato.ts` contiene una constante `SEPARADOR` sin `export`. ¿Puede usarla `tarjeta.ts`? ¿Es un problema?"
+??? question "1. `formato.ts` contiene una constante `SEPARADOR` sin `export`. ¿Puede usarla `EventoCard.vue`? ¿Es un problema?"
 
     No puede usarla: lo que no se exporta es privado del módulo. No es un problema, sino una ventaja: es un detalle interno de `formato.ts` que nadie debería usar ni cambiar desde fuera (apartados 10.1 y 10.3).
 
-??? question "2. ¿En qué carpeta situarías una función que calcula el precio medio de una lista de eventos? ¿Y una que muestra ese precio en un párrafo de la página?"
+??? question "2. ¿En qué carpeta situarías una función que calcula el precio medio de una lista de eventos? ¿Y el código que muestra ese precio en un párrafo de la página?"
 
-    La primera en `utils` (por ejemplo, `colecciones.ts`), porque es una función pura. La segunda en `ui`, porque modifica el documento. La de `ui` importará la de `utils`, nunca al revés (apartados 10.2 y 10.7).
+    La función, en `utils` (por ejemplo, `colecciones.ts`), porque es una función pura. Mostrarlo corresponde a un componente de `components`, que importará la función de `utils`, nunca al revés (apartados 10.2 y 10.7).
 
-??? question "3. `colecciones.ts` importa `pintarCatalogo` de `ui/catalogo.ts`, y `catalogo.ts` importa `filtrarEventos` de `colecciones.ts`. ¿Qué problema hay?"
+??? question "3. `colecciones.ts` importa `CatalogoEventos.vue`, y `CatalogoEventos.vue` importa `calcularResumen` de `colecciones.ts`. ¿Qué problema hay?"
 
-    Una dependencia circular, y además en la dirección equivocada: un módulo de `utils` no debe depender de la interfaz. `colecciones.ts` debe limitarse a calcular y devolver datos; quien pinta es `catalogo.ts` o `main.ts` (apartado 10.7).
+    Una dependencia circular, y además en la dirección equivocada: un módulo de `utils` no debe depender de la interfaz. `colecciones.ts` debe limitarse a calcular y devolver datos; quien los muestra es el componente (apartado 10.7).
 
 ??? question "4. `npm run dev` funciona y la página se ve bien. ¿Garantiza eso que el proyecto no tiene errores de tipos?"
 
-    No. Vite arranca la aplicación aunque haya errores de tipos en archivos que no tienes abiertos. Hay que ejecutar `npx tsc --noEmit` o `npm run build` (apartado 11.2).
+    No. Vite arranca la aplicación aunque haya errores de tipos en archivos que no tienes abiertos. Hay que ejecutar `npm run type-check` o `npm run build` (apartado 11.2).
 
-??? question "5. Al pulsar una tarjeta aparece `TypeError: Cannot read properties of undefined (reading 'nombre') at generarEtiqueta (formato.ts:42)`. ¿Por dónde empezarías a buscar?"
+??? question "5. Al pulsar «Inscribirme» aparece `TypeError: Cannot read properties of undefined (reading 'nombre') at generarEtiqueta (formato.ts:42)`. ¿Por dónde empezarías a buscar?"
 
     El error está en `generarEtiqueta()`, que ha recibido `undefined` en lugar de un evento. Siguiendo la pila de llamadas, se revisa quién la llamó: probablemente un `find()` que no encontró el evento y cuyo resultado no se comprobó (apartado 11.3).
 

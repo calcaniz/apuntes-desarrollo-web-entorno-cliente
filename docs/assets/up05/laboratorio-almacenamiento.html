@@ -1106,7 +1106,7 @@ function probar(id){
   else{
     const previo=r.previo?r.previo(v):"";
     const res=correrCasos(prog,r.casos());
-    if(res.error)html=mensajeError(res.error);
+    if(res.error){ html=mensajeError(res.error); const ex=r.extraError?r.extraError(v,res.error):""; if(ex)html+="<p>"+ex+"</p>"; }
     else{
       ok=res.lista.every(x=>x.ok)&&!previo;
       const extra=r.extra?r.extra(res.lista,v):"";
@@ -1398,6 +1398,13 @@ const HTML_BUSCADOR=`<div class="buscador" role="search" aria-label="Buscar even
 </div>
 <p id="resumen-catalogo" class="resumen-catalogo" aria-live="polite"></p>
 `;
+/* simulación mínima de la reactividad de Vue para los programas de los laboratorios:
+   ref() guarda el valor en .value y computed() lo recalcula en cada lectura. Tras cada cambio,
+   la simulación vuelve a «pintar» la plantilla, donde las referencias se usan ya desenvueltas. */
+const VUE_SIM=[
+'const ref = (valor) => ({ value: valor });',
+'const computed = (calcular) => ({ get value() { return calcular(); } });',
+''].join("\n");
 /* datos y ayudantes de las pruebas */
 const E=EVENTOS_UP05;
 const nom=l=>Array.isArray(l)?l.map(e=>e&&e.nombre):l;
@@ -1434,7 +1441,7 @@ const CASOS_BUS=[
   {desc:"Ordenar por nombre: Carrera Nocturna del Turia primero y Teatre al Carrer el último",hacer:()=>elegir("orden","nombre"),ver:()=>({ok:igual(titulos(),POR_NOMBRE),obt:enLista(titulos())})},
   {desc:"Buscar «zzz»: ninguna tarjeta y el resumen «No hay eventos que coincidan con la búsqueda.»",hacer:()=>escribir("busqueda","zzz"),
    ver:()=>({ok:tarjetas().length===0&&resumenTxt()==="No hay eventos que coincidan con la búsqueda.",obt:enLista(titulos())+" · «"+resumenTxt()+"»"})},
-  {desc:"Seleccionar la primera tarjeta: «Jazz al Port · 10/07/2027 · València · 22,00 €»",hacer:()=>pulsar(tarjetas()[0]),ver:()=>({ok:mensajeTxt()==="Jazz al Port · 10/07/2027 · València · 22,00 €",obt:"«"+mensajeTxt()+"»"})}
+  {desc:"Pulsar «Inscribirme» en la primera tarjeta: «Inscripción solicitada: Jazz al Port · 10/07/2027 · València · 22,00 €»",hacer:()=>pulsar(tarjetas()[0],".boton-inscripcion"),ver:()=>({ok:mensajeTxt()==="Inscripción solicitada: Jazz al Port · 10/07/2027 · València · 22,00 €",obt:"«"+mensajeTxt()+"»"})}
 ];
 /* ================= Aplicación completa con persistencia (A05.03 y A05.04) ================= */
 const DATOS="const eventosIniciales = [\n"+EVENTOS_UP05.map(e=>"  "+JSON.stringify(e)).join(",\n")+"\n];\n";
@@ -1446,7 +1453,8 @@ const CSS_FESTWEB=CSS_BUSCADOR+`
 `;
 function paginaFestWeb(html){return html.replace('<div id="catalogo"',HTML_BUSCADOR+'<p id="contador-favoritos" class="contador-favoritos" aria-live="polite"></p>\n<div id="catalogo"');}
 
-/* aplicación: estado inicial (@0@ @1@ @2@), tarjeta con favorito, buscador, favoritos (@3@ @4@), búsqueda (@5@) y alta (@6@) */
+/* simulación de App.vue (sin Vue): estado inicial (@0@ @1@ @2@), favoritos (@3@ @4@), watch de la búsqueda (@5@) y alta (@6@).
+   vigilarBusqueda() hace el papel de watch([filtros, orden], …): se llama cada vez que cambia un control del buscador. */
 const APP=[
 'const catalogo = document.querySelector("#catalogo");',
 'const mensaje = document.querySelector("#mensaje-interaccion");',
@@ -1456,26 +1464,58 @@ const APP=[
 'const casillaDisponibles = document.querySelector("#solo-disponibles");',
 'const resumen = document.querySelector("#resumen-catalogo");',
 'const contador = document.querySelector("#contador-favoritos");',
-'let eventos = @0@;',
-'let favoritos = @1@;',
-'const busqueda = @2@;',
+'const eventos = ref(@0@);',
+'const favoritos = ref(@1@);',
+'const busquedaGuardada = @2@;',
+'const busqueda = ref(busquedaGuardada.texto);',
+'const categoriaElegida = ref(busquedaGuardada.categoria);',
+'const soloDisponibles = ref(busquedaGuardada.soloDisponibles);',
+'const orden = ref(busquedaGuardada.orden);',
+'const categorias = computed(() => obtenerCategorias(eventos.value));',
+'const filtros = computed(() => ({ texto: busqueda.value, categoria: categoriaElegida.value, soloDisponibles: soloDisponibles.value }));',
+'const eventosVisibles = computed(() => ordenarEventos(filtrarEventos(eventos.value, filtros.value), orden.value));',
+'const textoResumen = computed(() => {',
+'  const lista = eventosVisibles.value;',
+'  if (lista.length === 0) { return "No hay eventos que coincidan con la búsqueda."; }',
+'  const datos = calcularResumen(lista);',
+'  const palabra = datos.total === 1 ? "evento" : "eventos";',
+'  return `${datos.total} ${palabra} · ${datos.entradas} entradas disponibles · precio medio ${formatearPrecio(datos.precioMedio)}`;',
+'});',
+'const textoFavoritos = computed(() => favoritos.value.length === 1 ? "★ 1 favorito" : `★ ${favoritos.value.length} favoritos`);',
+'function vigilarBusqueda() {',
+'  @5@;',
+'}',
+'function cambiarFavorito(id) {',
+'  favoritos.value = @3@;',
+'  @4@;',
+'  pintar();',
+'}',
+'function gestionarInscripcion(eventoId) {',
+'  const eventoSeleccionado = eventos.value.find((evento) => evento.id === eventoId);',
+'  if (eventoSeleccionado === undefined) { mensaje.textContent = "No se ha podido identificar el evento."; return; }',
+'  mensaje.textContent = `Inscripción solicitada: ${generarEtiqueta(eventoSeleccionado, { mostrarLocalidad: true })}`;',
+'}',
 'function crearTarjetaEvento(evento, esFavorito) {',
 '  const tarjeta = document.createElement("article");',
 '  tarjeta.classList.add("evento");',
 '  tarjeta.dataset.eventoId = evento.id.toString();',
 '  if (evento.destacado) { tarjeta.classList.add("destacado"); }',
+'  if (calcularDisponibles(evento) === 0) { tarjeta.classList.add("agotado"); }',
 '  if (esFavorito) { tarjeta.classList.add("favorito"); }',
 '  const imagen = document.createElement("img");',
 '  imagen.src = evento.imagen; imagen.alt = evento.textoAlternativo;',
 '  const contenido = document.createElement("div");',
 '  contenido.classList.add("evento__contenido");',
 '  const crear = (etiqueta, clase, texto) => { const e = document.createElement(etiqueta); e.classList.add(clase); e.textContent = texto; return e; };',
+'  const botonInscripcion = document.createElement("button");',
+'  botonInscripcion.type = "button"; botonInscripcion.classList.add("boton-inscripcion"); botonInscripcion.textContent = "Inscribirme";',
+'  botonInscripcion.addEventListener("click", () => gestionarInscripcion(evento.id));',
 '  const botonFavorito = document.createElement("button");',
 '  botonFavorito.type = "button";',
 '  botonFavorito.classList.add("boton-favorito");',
-'  botonFavorito.dataset.accion = "favorito";',
 '  botonFavorito.setAttribute("aria-pressed", String(esFavorito));',
 '  botonFavorito.textContent = esFavorito ? "★ En favoritos" : "☆ Añadir a favoritos";',
+'  botonFavorito.addEventListener("click", () => cambiarFavorito(evento.id));',
 '  contenido.append(',
 '    crear("p", "evento__categoria", evento.categoria),',
 '    crear("h3", "evento__titulo", evento.nombre),',
@@ -1483,73 +1523,27 @@ const APP=[
 '    crear("p", "evento__fecha", formatearFecha(evento.fecha)),',
 '    crear("p", "evento__precio", formatearPrecio(evento.precioEntrada)),',
 '    crear("p", "evento__disponibilidad", textoDisponibilidad(evento)),',
+'    botonInscripcion,',
 '    botonFavorito',
 '  );',
-'  if (calcularDisponibles(evento) === 0) { tarjeta.classList.add("agotado"); }',
 '  tarjeta.append(imagen, contenido);',
 '  return tarjeta;',
 '}',
-'function leerFiltros() {',
-'  return { texto: campoBusqueda.value, categoria: selectorCategoria.value, soloDisponibles: casillaDisponibles.checked };',
+'function pintar() {',
+'  campoBusqueda.value = busqueda.value;',
+'  selectorCategoria.replaceChildren(new Option("Todas", ""), ...categorias.value.map((categoria) => new Option(categoria, categoria)));',
+'  selectorCategoria.value = categoriaElegida.value;',
+'  selectorOrden.value = orden.value;',
+'  casillaDisponibles.checked = soloDisponibles.value;',
+'  resumen.textContent = textoResumen.value;',
+'  contador.textContent = textoFavoritos.value;',
+'  catalogo.replaceChildren(...eventosVisibles.value.map((evento) => crearTarjetaEvento(evento, favoritos.value.includes(evento.id))));',
 '}',
-'function leerOrden() {',
-'  return selectorOrden.value;',
-'}',
-'function rellenarCategorias() {',
-'  const categorias = obtenerCategorias(eventos);',
-'  const actual = selectorCategoria.value;',
-'  selectorCategoria.replaceChildren(new Option("Todas", ""), ...categorias.map((categoria) => new Option(categoria, categoria)));',
-'  selectorCategoria.value = categorias.includes(actual) ? actual : "";',
-'}',
-'function pintarResumen(lista) {',
-'  if (lista.length === 0) { resumen.textContent = "No hay eventos que coincidan con la búsqueda."; return; }',
-'  const datos = calcularResumen(lista);',
-'  const palabra = datos.total === 1 ? "evento" : "eventos";',
-'  resumen.textContent = `${datos.total} ${palabra} · ${datos.entradas} entradas disponibles · precio medio ${formatearPrecio(datos.precioMedio)}`;',
-'}',
-'function pintarContador() {',
-'  contador.textContent = favoritos.length === 1 ? "★ 1 favorito" : `★ ${favoritos.length} favoritos`;',
-'}',
-'function aplicarFiltros() {',
-'  const filtros = leerFiltros();',
-'  const orden = leerOrden();',
-'  const lista = ordenarEventos(filtrarEventos(eventos, filtros), orden);',
-'  catalogo.replaceChildren(...lista.map((evento) => crearTarjetaEvento(evento, favoritos.includes(evento.id))));',
-'  pintarResumen(lista);',
-'  pintarContador();',
-'  @5@;',
-'}',
-'function cambiarFavorito(id) {',
-'  favoritos = @3@;',
-'  @4@;',
-'  aplicarFiltros();',
-'}',
-'campoBusqueda.value = busqueda.texto;',
-'casillaDisponibles.checked = busqueda.soloDisponibles;',
-'selectorOrden.value = busqueda.orden;',
-'rellenarCategorias();',
-'selectorCategoria.value = busqueda.categoria;',
-'campoBusqueda.addEventListener("input", aplicarFiltros);',
-'selectorCategoria.addEventListener("change", aplicarFiltros);',
-'selectorOrden.addEventListener("change", aplicarFiltros);',
-'casillaDisponibles.addEventListener("change", aplicarFiltros);',
-'aplicarFiltros();',
-'catalogo.addEventListener("click", (evento) => {',
-'  if (!(evento.target instanceof Element)) { return; }',
-'  const tarjeta = evento.target.closest(".evento");',
-'  if (tarjeta === null) { return; }',
-'  const id = Number(tarjeta.dataset.eventoId);',
-'  if (evento.target.closest("[data-accion=\'favorito\']") !== null) {',
-'    cambiarFavorito(id);',
-'    return;',
-'  }',
-'  catalogo.querySelector(".seleccionado")?.classList.remove("seleccionado");',
-'  tarjeta.classList.add("seleccionado");',
-'  const eventoSeleccionado = eventos.find((e) => e.id === id);',
-'  if (eventoSeleccionado !== undefined) {',
-'    mensaje.textContent = generarEtiqueta(eventoSeleccionado, { mostrarLocalidad: true });',
-'  }',
-'});',
+'campoBusqueda.addEventListener("input", () => { busqueda.value = campoBusqueda.value; vigilarBusqueda(); pintar(); });',
+'selectorCategoria.addEventListener("change", () => { categoriaElegida.value = selectorCategoria.value; vigilarBusqueda(); pintar(); });',
+'selectorOrden.addEventListener("change", () => { orden.value = selectorOrden.value; vigilarBusqueda(); pintar(); });',
+'casillaDisponibles.addEventListener("change", () => { soloDisponibles.value = casillaDisponibles.checked; vigilarBusqueda(); pintar(); });',
+'pintar();',
 'const formulario = document.querySelector("#formulario-evento");',
 'const campoNombre = document.querySelector("#nombre");',
 'const campoLocalidad = document.querySelector("#localidad");',
@@ -1577,15 +1571,14 @@ const APP=[
 '  const datos = new FormData(formulario);',
 '  const nombre = String(datos.get("nombre") ?? "").trim();',
 '  const nuevoEvento = { id: Date.now(), nombre, categoria: String(datos.get("categoria") ?? ""), localidad: String(datos.get("localidad") ?? "").trim(), fecha: String(datos.get("fecha") ?? ""), imagen: "/imagenes/mediterranea.svg", textoAlternativo: "Imagen de " + nombre, destacado: datos.has("destacado"), precioEntrada: Number(datos.get("precio")), aforoTotal: Number(datos.get("aforo")), entradasVendidas: 0 };',
-'  eventos = [...eventos, nuevoEvento];',
+'  eventos.value = [...eventos.value, nuevoEvento];',
 '  @6@;',
-'  rellenarCategorias();',
-'  aplicarFiltros();',
+'  pintar();',
 '  resultadoFormulario.textContent = `El evento "${nuevoEvento.nombre}" se ha añadido correctamente.`;',
 '  formulario.reset();',
 '});',''].join("\n");
 
-const REF_PER=['recuperarEventos(eventosIniciales)','recuperarFavoritos()','recuperarBusqueda()','alternarFavorito(favoritos, id)','guardarFavoritos(favoritos)','guardarBusqueda({ ...filtros, orden })','guardarEventos(eventos)'];
+const REF_PER=['recuperarEventos(eventosIniciales)','recuperarFavoritos()','recuperarBusqueda()','alternarFavorito(favoritos.value, id)','guardarFavoritos(favoritos.value)','guardarBusqueda({ ...filtros.value, orden: orden.value })','guardarEventos(eventos.value)'];
 /* pruebas sobre la página */
 const tarjetaDe=n=>tarjetas().find(t=>txt(t,".evento__titulo")===n);
 const pulsado=n=>{const t=tarjetaDe(n), b=t&&t.querySelector(".boton-favorito"); return b?b.getAttribute("aria-pressed"):"(sin tarjeta)";};
@@ -1627,32 +1620,26 @@ const LAB={id:"A05.03",parte:"a0503",titulo:"Laboratorio de almacenamiento",subt
   bloqueFinal:"integracion",siguiente:"A05.04",ejemploLibre:'recuperarFavoritos()'};
 
 const LINEAS_PER=[
- '// main.ts · estado inicial: se recupera una vez, al arrancar',
- 'let eventos = '+H+';',
- 'let favoritos = '+H+';',
- 'const busqueda = '+H+';',
+ '// src/App.vue · estado inicial: se recupera una vez, al crear el componente',
+ 'const eventos = ref<IEvento[]>('+H+');',
+ 'const favoritos = ref<number[]>('+H+');',
+ 'const busquedaGuardada = '+H+';',
+ '',
+ 'const busqueda = ref(busquedaGuardada.texto);',
+ '// … categoriaElegida, soloDisponibles y orden, igual …',
  '',
  'function cambiarFavorito(id: number): void {',
- '  favoritos = '+H+';',
+ '  favoritos.value = '+H+';',
  '  '+H+';',
- '  aplicarFiltros();',
  '}',
  '',
- 'function aplicarFiltros(): void {',
- '  const filtros = leerFiltros();',
- '  const orden = leerOrden();',
- '  const lista = ordenarEventos(filtrarEventos(eventos, filtros), orden);',
- '  pintarCatalogo(lista);   // tarjetas con el botón de favorito',
- '  pintarResumen(lista);',
- '  pintarContador();',
+ 'watch([filtros, orden], () => {',
  '  '+H+';   // la búsqueda, para esta sesión',
- '}',
+ '});',
  '',
- '// En el envío del formulario, tras crear nuevoEvento:',
- 'eventos = [...eventos, nuevoEvento];',
- H+';',
- 'rellenarCategorias();',
- 'aplicarFiltros();'
+ '// En gestionarAltaEvento(), tras crear nuevoEvento:',
+ 'eventos.value = [...eventos.value, nuevoEvento];',
+ H+';'
 ];
 
 const ESQ={
@@ -1774,7 +1761,7 @@ const BLOQUES=[
  {id:"json",titulo:"2. JSON y validación",intro:"Responde a las preguntas sobre JSON y escribe <code>esEventoValido()</code>, el predicado de tipo que comprueba si un dato leído es un evento. (Paso 5.)"},
  {id:"eventos",titulo:"3. Eventos",intro:"Escribe <code>guardarEventos()</code> y <code>recuperarEventos()</code>: así los eventos dados de alta sobreviven a la recarga. (Paso 6.)"},
  {id:"sesion",titulo:"4. Búsqueda",intro:"Escribe <code>guardarBusqueda()</code> y <code>recuperarBusqueda()</code>. La búsqueda se guarda en <code>sessionStorage</code>: se conserva al recargar, pero no al abrir una pestaña nueva. (Paso 7.)"},
- {id:"integracion",titulo:"5. Integración",intro:"Conecta el almacenamiento con <code>main.ts</code> y ejecuta las pruebas del paso 10. Usa <b>Recargar la página</b> (a la izquierda) para comprobar a mano que los datos se conservan. (Pasos 8 a 10.)"}
+ {id:"integracion",titulo:"5. Integración",intro:"Conecta el almacenamiento con <code>App.vue</code> y ejecuta las pruebas del paso 10. La página de la izquierda simula FestWeb: tu código es el mismo que el del proyecto, pero el laboratorio no ejecuta Vue. Usa <b>Recargar la página</b> (a la izquierda) para comprobar a mano que los datos se conservan. (Pasos 8 a 10.)"}
 ];
 const RETOS=[
  {id:"af",b:"favoritos",tipo:"editor",t:"alternarFavorito()",esq:ESQ.af,
@@ -1827,13 +1814,15 @@ const RETOS=[
   pista:"<code>{ ...BUSQUEDA_INICIAL }</code> es una copia; <code>{ ...BUSQUEDA_INICIAL, ...datos }</code> es la copia completada con lo leído. Para saber si es un objeto: <code>typeof datos === \"object\" &amp;&amp; datos !== null &amp;&amp; !Array.isArray(datos)</code>.",
   chk:chkFuncion("rb")},
  {id:"per",b:"integracion",tipo:"huecos",t:"Conectar el almacenamiento",lineas:LINEAS_PER,anchos:[1,1,1,1,1,1,1],ref:REF_PER,
-  req:["Al arrancar, los eventos, los favoritos y la búsqueda se <b>recuperan</b> (con <code>eventosIniciales</code> como predeterminados).","Al pulsar un favorito, la lista se calcula con <code>alternarFavorito()</code> y se <b>guarda</b>.","Cada vez que se aplican los filtros, se guarda la búsqueda (los filtros y el orden).","Al dar de alta un evento, se guardan los eventos."],
-  pista:"Recuperar al arrancar, guardar cuando cambia el estado. Para la búsqueda, junta los filtros y el orden en un objeto: <code>{ ...filtros, orden }</code>.",
+  req:["Al arrancar, los eventos, los favoritos y la búsqueda se <b>recuperan</b> (con <code>eventosIniciales</code> como predeterminados).","Al pulsar un favorito, la lista se calcula con <code>alternarFavorito()</code> y se <b>guarda</b>.","Cada vez que cambia el buscador, el <code>watch()</code> guarda la búsqueda (los filtros y el orden).","Al dar de alta un evento, se guardan los eventos."],
+  pista:"Recuperar al crear el componente, guardar cuando cambia el estado. En <code>&lt;script setup&gt;</code> las referencias se leen con <code>.value</code>. Para la búsqueda, junta los filtros y el orden en un objeto: <code>{ ...filtros.value, orden: orden.value }</code>.",
   casos:()=>CASOS_PER,
+  extraError:v=>/\b(favoritos|eventos|filtros|orden)\b(?!\.value|Iniciales|\s*:)/.test(v.slice(3).join(" "))?"<code>favoritos</code>, <code>eventos</code>, <code>filtros</code> y <code>orden</code> son referencias: en <code>&lt;script setup&gt;</code> su valor está en <code>.value</code>.":"",
   extra(l,v){
-    if(/localStorage|sessionStorage/.test(v.join(" ")))return "En <code>main.ts</code> no se usa <code>localStorage</code> directamente: llama a las funciones de <code>services/almacenamiento.ts</code>.";
-    if(/^\s*alternarFavorito\(\s*id\s*\)\s*$/.test(v[3]))return "<code>alternarFavorito()</code> es pura: recibe la lista actual y el id, <code>alternarFavorito(favoritos, id)</code>.";
-    if(!/orden/.test(v[5]))return "La búsqueda guardada debe incluir también el orden: <code>{ ...filtros, orden }</code>.";
+    if(/localStorage|sessionStorage/.test(v.join(" ")))return "En <code>App.vue</code> no se usa <code>localStorage</code> directamente: llama a las funciones de <code>services/almacenamiento.ts</code>.";
+    if(/^\s*alternarFavorito\(\s*id\s*\)\s*$/.test(v[3]))return "<code>alternarFavorito()</code> es pura: recibe la lista actual y el id, <code>alternarFavorito(favoritos.value, id)</code>.";
+    if(/\b(favoritos|eventos|filtros|orden)\b(?!\.value|Iniciales|\s*:)/.test(v.slice(3).join(" ")))return "<code>favoritos</code>, <code>eventos</code>, <code>filtros</code> y <code>orden</code> son referencias: en <code>&lt;script setup&gt;</code> su valor está en <code>.value</code>.";
+    if(!/orden/.test(v[5]))return "La búsqueda guardada debe incluir también el orden: <code>{ ...filtros.value, orden: orden.value }</code>.";
     return "";
   }},
  {id:"fin",b:"integracion",tipo:"auto",t:"Pruebas del paso 10",
@@ -1844,7 +1833,7 @@ const RETOS=[
 
 function programa(o,sobre){
   const t=huecos(o,"per",sobre).map(sinTipos);
-  return DATOS+libreria(o,sobre)+APP.replace(/@(\d)@/g,(m,k)=>t[+k]);
+  return DATOS+libreria(o,sobre)+VUE_SIM+APP.replace(/@(\d)@/g,(m,k)=>t[+k]);
 }
 function ayudaBloque(p){return p==="json"||p==="eventos"?htmlDatos("eventosIniciales"):"";}
 /* ================= Arranque ================= */

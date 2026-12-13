@@ -14,7 +14,8 @@ title: UP05 · Funciones, colecciones, objetos y módulos · Callbacks y funcion
     - Escribir funciones de orden superior y funciones que crean otras funciones.
     - Crear arrays tipados, modificarlos y copiarlos sin alterar el original.
     - Buscar, filtrar, transformar, resumir y ordenar colecciones de eventos.
-    - Encadenar métodos de los arrays y mostrar el resultado en la página.
+    - Encadenar métodos de los arrays y mostrar el resultado en la página con `computed()` y `v-for`.
+    - Enlazar los controles de un formulario con el estado mediante `v-model`.
 
     **Actividad de la sesión:** A05.02. Buscador del catálogo.
 
@@ -36,6 +37,8 @@ catalogo.addEventListener("click", gestionarInteraccionCatalogo);
 | `gestionarInteraccionCatalogo()` { .table-cl-secundario .table-text-bold } | La ejecución de la función: se envía su resultado. |
 
 Si escribiéramos `addEventListener("click", gestionarInteraccionCatalogo())`, la función se ejecutaría una sola vez al cargar la página, y `addEventListener()` recibiría `undefined`. TypeScript lo detectaría como error de tipos.
+
+Vue también funciona con callbacks. En la A04.05, `onMounted(() => { ... })` recibe la función que Vue ejecutará cuando el componente esté en la página, y en esta sesión `computed(() => ...)` recibirá la función que calcula un valor a partir del estado (apartado 7.10).
 
 ### 5.2. Escribir una función que recibe un callback
 

@@ -205,20 +205,114 @@ El orden importa: filtrar antes de transformar evita trabajar con elementos que 
 | Un único resultado: total, media, máximo… | `reduce()` | El valor del acumulador. |
 | Cambiar el orden. | `sort()` | El **mismo** array, ordenado. |
 
-### 7.10. Del array a la página
+### 7.10. Del array a la página: `computed()` y `v-for`
 
-En FestWeb, todo lo anterior acaba en la pantalla. El patrón es siempre el mismo: una función **pura** calcula el array que hay que mostrar y otra función lo **pinta**, sustituyendo el contenido del catálogo:
+En FestWeb, todo lo anterior acaba en la pantalla. En Vue no pintamos la lista: la **calculamos** a partir del estado y la plantilla la muestra. Para ello utilizamos una **propiedad calculada**, creada con `computed()`:
 
 ```ts
-const pintarCatalogo = (lista: readonly IEvento[]): void => {
-  const tarjetas = lista.map((evento) => crearTarjetaEvento(evento));
-  catalogo.replaceChildren(...tarjetas);
-};
+import { computed, ref } from "vue";
 
-pintarCatalogo(eventos.filter((e) => e.precioEntrada === 0));   // Solo los gratuitos.
+const eventos = ref<IEvento[]>([/* … */]);
+const soloGratuitos = ref(false);
+
+const eventosVisibles = computed(() =>
+  soloGratuitos.value
+    ? eventos.value.filter((e) => e.precioEntrada === 0)
+    : eventos.value
+);
 ```
 
-`replaceChildren()` elimina los hijos que tuviera el elemento y añade los que recibe. Con el *spread*, cada tarjeta del array llega como un argumento separado. Sin argumentos, deja el catálogo vacío.
+```vue
+<EventoCard
+  v-for="evento in eventosVisibles"
+  :key="evento.id"
+  :evento="evento"
+/>
+```
+
+`computed()` recibe un callback que calcula un valor a partir de otras referencias. Vue recuerda qué referencias ha leído (`soloGratuitos` y `eventos`) y vuelve a ejecutar el callback **solo cuando alguna cambia**. Mientras tanto, reutiliza el resultado anterior.
+
+| Elemento { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Para qué sirve { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+|---|---|
+| `ref()` | Guarda un dato que puede cambiar: los eventos, el texto buscado, una casilla. |
+| `computed()` | Calcula un dato que **depende** de otros: la lista filtrada, el resumen, las categorías. |
+| `v-for` | Genera un elemento o un componente por cada elemento del array. |
+
+El patrón separa las dos tareas, como hacíamos con el DOM: una función **pura**, como `filter()` o las de `utils/colecciones.ts`, calcula la lista, y Vue se encarga de pintarla. Como el callback de `computed()` solo **calcula**, no debe modificar nada: ni el estado ni la página.
+
+!!! warning "`sort()` dentro de `computed()`"
+
+    `computed(() => eventos.value.sort(...))` ordena el propio array del estado: modifica lo que debería limitarse a leer. Ordena siempre una copia: `[...eventos.value].sort(...)` (apartado 7.7).
+
+### 7.11. Formularios con `v-model`
+
+En la A04.05 trasladamos a Vue el formulario de alta obteniendo sus campos con referencias de plantilla dentro de `onMounted()`. Vue ofrece una forma más directa de conectar un control con el estado: la directiva **`v-model`**.
+
+```ts
+const busqueda = ref("");
+const soloDisponibles = ref(false);
+const precio = ref(0);
+```
+
+```vue
+<input v-model="busqueda" type="search" />
+<input v-model="soloDisponibles" type="checkbox" />
+<input v-model.number="precio" type="number" />
+```
+
+`v-model` crea un **enlace bidireccional**: cuando la persona usuaria escribe, Vue actualiza la referencia, y cuando el código cambia la referencia, Vue actualiza el control. Ya no hace falta leer `campo.value` ni registrar el evento `input`.
+
+| Control { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Valor enlazado { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+|---|---|
+| `<input type="text">`, `<input type="search">`, `<textarea>` | El texto (`string`). Se actualiza con cada pulsación. |
+| `<input type="checkbox">` | `true` o `false`. |
+| `<select>` | El `value` de la opción elegida. |
+| `<input type="number">` con `v-model.number` | Un `number`. Sin el modificador `.number` llegaría como texto. |
+
+En la plantilla **no se escribe `.value`**: Vue desenvuelve las referencias automáticamente, igual que en `{{ }}`.
+
+Con `v-model`, el envío del formulario se gestiona en la plantilla con **`@submit.prevent`**, que equivale a llamar a `preventDefault()`, y la validación se expresa como una propiedad calculada:
+
+```ts
+const nombre = ref("");
+const intentoEnvio = ref(false);
+
+const errorNombre = computed(() =>
+  nombre.value.trim().length < 3
+    ? "El nombre debe tener al menos 3 caracteres."
+    : ""
+);
+
+function gestionarEnvio(): void {
+  intentoEnvio.value = true;
+
+  if (errorNombre.value !== "") {
+    return;
+  }
+
+  // Los datos ya están en las referencias: no hace falta FormData.
+}
+```
+
+```vue
+<form novalidate @submit.prevent="gestionarEnvio">
+  <input id="nombre" v-model="nombre" type="text" />
+  <p v-if="intentoEnvio && errorNombre" class="error-campo">
+    {{ errorNombre }}
+  </p>
+  <button type="submit">Añadir</button>
+</form>
+```
+
+`v-if` muestra el párrafo solo cuando su condición es verdadera. El mensaje aparece después del primer intento de envío y desaparece en cuanto el nombre es válido, porque `errorNombre` se recalcula con cada pulsación.
+
+| Con referencias de plantilla y `onMounted()` { .table-content .table-bg-principal .table-cl-secundario } | Con `v-model` { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+|---|---|
+| `useTemplateRef()` y comprobación de `null` | No hace falta obtener los campos. |
+| `addEventListener("input", validarNombre)` | La validación es un `computed()`. |
+| `setCustomValidity()` y `reportValidity()` | El mensaje se muestra con `v-if` y `{{ }}`. |
+| `new FormData(formulario)` y `String(datos.get(...))` | Los datos ya están tipados en las referencias. |
+| `formulario.reset()` | Se asignan de nuevo los valores iniciales a las referencias. |
 
 !!! example "Práctica guiada · Procesar el catálogo desde la consola"
 
@@ -240,7 +334,8 @@ pintarCatalogo(eventos.filter((e) => e.precioEntrada === 0));   // Solo los grat
 - Un array tipado (`IEvento[]`) solo admite elementos de su tipo. `const` no impide modificar su contenido. `push()`, `pop()`, `shift()`, `unshift()`, `splice()` y `sort()` **modifican** el array original.
 - `[...array]` y `{ ...objeto }` crean copias **superficiales**. `readonly` indica que una función no modifica el array que recibe. `Set` guarda valores sin repetir.
 - `find()` busca uno, `filter()` selecciona varios, `map()` transforma todos, `some()` y `every()` comprueban, `reduce()` resume en un único valor y `sort()` ordena con un comparador.
-- Los métodos que devuelven arrays se **encadenan**. En la interfaz, una función pura calcula la lista y otra la pinta con `replaceChildren()`.
+- Los métodos que devuelven arrays se **encadenan**. En Vue, `computed()` calcula la lista a partir del estado, se recalcula solo cuando cambian sus dependencias y `v-for` la muestra.
+- `v-model` enlaza un control de formulario con una referencia en los dos sentidos. En la plantilla no se escribe `.value`; `v-model.number` convierte el valor en número y `@submit.prevent` gestiona el envío sin recargar la página.
 
 ### Autoevaluación de la sesión 2
 
@@ -284,3 +379,11 @@ Responde cada pregunta antes de abrir su solución.
     ```
 
     Primero se filtra, después se transforma y por último se ordena el array nuevo (apartado 7.8).
+
+??? question "9. ¿Qué diferencia hay entre guardar la lista filtrada en un `ref()` y calcularla con `computed()`?"
+
+    Con un `ref()` habría que acordarse de actualizarla cada vez que cambiase el texto buscado, la categoría o los eventos. Con `computed()`, Vue la recalcula sola cuando cambia cualquiera de las referencias que lee: la lista filtrada nunca queda desactualizada (apartado 7.10).
+
+??? question "10. En la plantilla escribes `<input v-model="busqueda.value" />`. ¿Qué ocurre? ¿Cómo se escribe?"
+
+    En la plantilla, Vue ya desenvuelve las referencias: `busqueda` es el texto y `busqueda.value` no existe, así que el enlace no funciona. Se escribe `v-model="busqueda"`. El `.value` solo se usa dentro de `<script setup>` (apartado 7.11).

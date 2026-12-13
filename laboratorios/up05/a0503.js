@@ -4,32 +4,26 @@ const LAB={id:"A05.03",parte:"a0503",titulo:"Laboratorio de almacenamiento",subt
   bloqueFinal:"integracion",siguiente:"A05.04",ejemploLibre:'recuperarFavoritos()'};
 
 const LINEAS_PER=[
- '// main.ts · estado inicial: se recupera una vez, al arrancar',
- 'let eventos = '+H+';',
- 'let favoritos = '+H+';',
- 'const busqueda = '+H+';',
+ '// src/App.vue · estado inicial: se recupera una vez, al crear el componente',
+ 'const eventos = ref<IEvento[]>('+H+');',
+ 'const favoritos = ref<number[]>('+H+');',
+ 'const busquedaGuardada = '+H+';',
+ '',
+ 'const busqueda = ref(busquedaGuardada.texto);',
+ '// … categoriaElegida, soloDisponibles y orden, igual …',
  '',
  'function cambiarFavorito(id: number): void {',
- '  favoritos = '+H+';',
+ '  favoritos.value = '+H+';',
  '  '+H+';',
- '  aplicarFiltros();',
  '}',
  '',
- 'function aplicarFiltros(): void {',
- '  const filtros = leerFiltros();',
- '  const orden = leerOrden();',
- '  const lista = ordenarEventos(filtrarEventos(eventos, filtros), orden);',
- '  pintarCatalogo(lista);   // tarjetas con el botón de favorito',
- '  pintarResumen(lista);',
- '  pintarContador();',
+ 'watch([filtros, orden], () => {',
  '  '+H+';   // la búsqueda, para esta sesión',
- '}',
+ '});',
  '',
- '// En el envío del formulario, tras crear nuevoEvento:',
- 'eventos = [...eventos, nuevoEvento];',
- H+';',
- 'rellenarCategorias();',
- 'aplicarFiltros();'
+ '// En gestionarAltaEvento(), tras crear nuevoEvento:',
+ 'eventos.value = [...eventos.value, nuevoEvento];',
+ H+';'
 ];
 
 const ESQ={
@@ -151,7 +145,7 @@ const BLOQUES=[
  {id:"json",titulo:"2. JSON y validación",intro:"Responde a las preguntas sobre JSON y escribe <code>esEventoValido()</code>, el predicado de tipo que comprueba si un dato leído es un evento. (Paso 5.)"},
  {id:"eventos",titulo:"3. Eventos",intro:"Escribe <code>guardarEventos()</code> y <code>recuperarEventos()</code>: así los eventos dados de alta sobreviven a la recarga. (Paso 6.)"},
  {id:"sesion",titulo:"4. Búsqueda",intro:"Escribe <code>guardarBusqueda()</code> y <code>recuperarBusqueda()</code>. La búsqueda se guarda en <code>sessionStorage</code>: se conserva al recargar, pero no al abrir una pestaña nueva. (Paso 7.)"},
- {id:"integracion",titulo:"5. Integración",intro:"Conecta el almacenamiento con <code>main.ts</code> y ejecuta las pruebas del paso 10. Usa <b>Recargar la página</b> (a la izquierda) para comprobar a mano que los datos se conservan. (Pasos 8 a 10.)"}
+ {id:"integracion",titulo:"5. Integración",intro:"Conecta el almacenamiento con <code>App.vue</code> y ejecuta las pruebas del paso 10. La página de la izquierda simula FestWeb: tu código es el mismo que el del proyecto, pero el laboratorio no ejecuta Vue. Usa <b>Recargar la página</b> (a la izquierda) para comprobar a mano que los datos se conservan. (Pasos 8 a 10.)"}
 ];
 const RETOS=[
  {id:"af",b:"favoritos",tipo:"editor",t:"alternarFavorito()",esq:ESQ.af,
@@ -204,13 +198,15 @@ const RETOS=[
   pista:"<code>{ ...BUSQUEDA_INICIAL }</code> es una copia; <code>{ ...BUSQUEDA_INICIAL, ...datos }</code> es la copia completada con lo leído. Para saber si es un objeto: <code>typeof datos === \"object\" &amp;&amp; datos !== null &amp;&amp; !Array.isArray(datos)</code>.",
   chk:chkFuncion("rb")},
  {id:"per",b:"integracion",tipo:"huecos",t:"Conectar el almacenamiento",lineas:LINEAS_PER,anchos:[1,1,1,1,1,1,1],ref:REF_PER,
-  req:["Al arrancar, los eventos, los favoritos y la búsqueda se <b>recuperan</b> (con <code>eventosIniciales</code> como predeterminados).","Al pulsar un favorito, la lista se calcula con <code>alternarFavorito()</code> y se <b>guarda</b>.","Cada vez que se aplican los filtros, se guarda la búsqueda (los filtros y el orden).","Al dar de alta un evento, se guardan los eventos."],
-  pista:"Recuperar al arrancar, guardar cuando cambia el estado. Para la búsqueda, junta los filtros y el orden en un objeto: <code>{ ...filtros, orden }</code>.",
+  req:["Al arrancar, los eventos, los favoritos y la búsqueda se <b>recuperan</b> (con <code>eventosIniciales</code> como predeterminados).","Al pulsar un favorito, la lista se calcula con <code>alternarFavorito()</code> y se <b>guarda</b>.","Cada vez que cambia el buscador, el <code>watch()</code> guarda la búsqueda (los filtros y el orden).","Al dar de alta un evento, se guardan los eventos."],
+  pista:"Recuperar al crear el componente, guardar cuando cambia el estado. En <code>&lt;script setup&gt;</code> las referencias se leen con <code>.value</code>. Para la búsqueda, junta los filtros y el orden en un objeto: <code>{ ...filtros.value, orden: orden.value }</code>.",
   casos:()=>CASOS_PER,
+  extraError:v=>/\b(favoritos|eventos|filtros|orden)\b(?!\.value|Iniciales|\s*:)/.test(v.slice(3).join(" "))?"<code>favoritos</code>, <code>eventos</code>, <code>filtros</code> y <code>orden</code> son referencias: en <code>&lt;script setup&gt;</code> su valor está en <code>.value</code>.":"",
   extra(l,v){
-    if(/localStorage|sessionStorage/.test(v.join(" ")))return "En <code>main.ts</code> no se usa <code>localStorage</code> directamente: llama a las funciones de <code>services/almacenamiento.ts</code>.";
-    if(/^\s*alternarFavorito\(\s*id\s*\)\s*$/.test(v[3]))return "<code>alternarFavorito()</code> es pura: recibe la lista actual y el id, <code>alternarFavorito(favoritos, id)</code>.";
-    if(!/orden/.test(v[5]))return "La búsqueda guardada debe incluir también el orden: <code>{ ...filtros, orden }</code>.";
+    if(/localStorage|sessionStorage/.test(v.join(" ")))return "En <code>App.vue</code> no se usa <code>localStorage</code> directamente: llama a las funciones de <code>services/almacenamiento.ts</code>.";
+    if(/^\s*alternarFavorito\(\s*id\s*\)\s*$/.test(v[3]))return "<code>alternarFavorito()</code> es pura: recibe la lista actual y el id, <code>alternarFavorito(favoritos.value, id)</code>.";
+    if(/\b(favoritos|eventos|filtros|orden)\b(?!\.value|Iniciales|\s*:)/.test(v.slice(3).join(" ")))return "<code>favoritos</code>, <code>eventos</code>, <code>filtros</code> y <code>orden</code> son referencias: en <code>&lt;script setup&gt;</code> su valor está en <code>.value</code>.";
+    if(!/orden/.test(v[5]))return "La búsqueda guardada debe incluir también el orden: <code>{ ...filtros.value, orden: orden.value }</code>.";
     return "";
   }},
  {id:"fin",b:"integracion",tipo:"auto",t:"Pruebas del paso 10",
@@ -221,6 +217,6 @@ const RETOS=[
 
 function programa(o,sobre){
   const t=huecos(o,"per",sobre).map(sinTipos);
-  return DATOS+libreria(o,sobre)+APP.replace(/@(\d)@/g,(m,k)=>t[+k]);
+  return DATOS+libreria(o,sobre)+VUE_SIM+APP.replace(/@(\d)@/g,(m,k)=>t[+k]);
 }
 function ayudaBloque(p){return p==="json"||p==="eventos"?htmlDatos("eventosIniciales"):"";}

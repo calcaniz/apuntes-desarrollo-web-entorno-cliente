@@ -67,7 +67,7 @@ pruebas/runtest.sh <laboratorio.html> <prueba.js>
 | `t-nav.js` | Partida desde el navegador. Con `PROF=<carpeta>` se comparte el perfil y se prueba la cadena completa |
 | `t-arch.js` | Carga del archivo JSON y rechazo de un archivo incompleto (UP05). Ejecutar con `VT=20000` |
 | `t-var.js` | Variantes de respuesta en el navegador |
-| `t-variantes-a0503.js`, `t-variantes-a0504.js` | Errores verosímiles de la UP05 que deben fallar con una pista |
+| `t-variantes-a0501.js` … `t-variantes-a0504.js` | Errores verosímiles de la UP05 que deben fallar con una pista (también cuando el código lanza un error: `extraError`) |
 | `t-programas.js` | En Node: `node pruebas/t-programas.js aNNNN variantes.json` prueba los retos de programas de la UP02 y la UP03 con variantes `{reto, esperado, codigo, nota}` |
 | `prueba-sintipos.js` | En Node: la eliminación de tipos funciona con todas las referencias de la UP05 |
 

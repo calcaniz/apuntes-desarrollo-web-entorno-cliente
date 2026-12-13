@@ -7,7 +7,8 @@ window.__VARS=[
  ["b4",'return eventos.sort((a, b) => a.precioEntrada - b.precioEntrada).slice(0, cantidad);'],
  ["doc1",'/**\n * Resumen.\n * @param lista Los eventos\n */'],
  ["doc2",'// Añade o quita un favorito de la lista\n'],
- ["imp",["datos/eventosIniciales","./utils/colecciones.ts","./services/almacenamiento","./ui/catalogo","./tarjeta","type","./utils/formato","../domain/IEvento","export"]]
+ ["imp",["datos/eventosIniciales","./utils/colecciones.ts","./services/almacenamiento","./components/CatalogoEventos.vue","./EventoCard.vue","type","./utils/formato","../domain/IEvento","export"]],
+ ["imp",["./datos/eventosIniciales","./utils/colecciones","./services/almacenamiento","./components/CatalogoEventos","./EventoCard","type","../utils/formato","../domain/IEvento","export"]]
 ];
 (async function(){
 const out=[]; const S=ms=>new Promise(r=>setTimeout(r,ms));

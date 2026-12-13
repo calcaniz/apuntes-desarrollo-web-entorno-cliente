@@ -1,6 +1,6 @@
-const R=['recuperarEventos(eventosIniciales)','recuperarFavoritos()','recuperarBusqueda()','alternarFavorito(favoritos, id)','guardarFavoritos(favoritos)','guardarBusqueda({ ...filtros, orden })','guardarEventos(eventos)'];
+const R=['recuperarEventos(eventosIniciales)','recuperarFavoritos()','recuperarBusqueda()','alternarFavorito(favoritos.value, id)','guardarFavoritos(favoritos.value)','guardarBusqueda({ ...filtros.value, orden: orden.value })','guardarEventos(eventos.value)'];
 const m=(i,v)=>{const c=R.slice(); c[i]=v; return c;};
-window.__VARS=[["per",m(4,'void 0')],["per",m(5,'guardarBusqueda(filtros)')],["per",m(0,'eventosIniciales')],["per",m(3,'alternarFavorito(id)')],["per",m(4,'localStorage.setItem("festweb-favoritos", favoritos)')]];
+window.__VARS=[["per",m(4,'void 0')],["per",m(5,'guardarBusqueda(filtros.value)')],["per",m(3,'alternarFavorito(favoritos, id)')],["per",m(6,'guardarEventos(eventos)')],["per",m(0,'eventosIniciales')],["per",m(3,'alternarFavorito(id)')],["per",m(4,'localStorage.setItem("festweb-favoritos", favoritos.value)')]];
 (async function(){
 const out=[]; const S=ms=>new Promise(r=>setTimeout(r,ms));
 try{

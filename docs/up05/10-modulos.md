@@ -10,7 +10,7 @@ title: UP05 · Funciones, colecciones, objetos y módulos · Módulos
 
     **Al terminar la sesión serás capaz de:**
 
-    - Dividir una aplicación en módulos con una responsabilidad clara.
+    - Dividir una aplicación en módulos y componentes con una responsabilidad clara.
     - Exportar e importar funciones, constantes y tipos.
     - Organizar las dependencias entre módulos y evitar las dependencias circulares.
     - Comprobar los tipos del proyecto y localizar errores con las herramientas del navegador.
@@ -18,9 +18,9 @@ title: UP05 · Funciones, colecciones, objetos y módulos · Módulos
 
     **Actividad de la sesión:** A05.04. Módulos, depuración y documentación.
 
-Después de las tres primeras actividades, FestWeb tiene funciones de formato, de colecciones y de almacenamiento, pero `main.ts` sigue creciendo: contiene los datos iniciales, la creación de las tarjetas, el buscador, los favoritos y el formulario. Cuando un archivo hace tantas cosas, cuesta encontrar dónde está cada parte, y cualquier cambio puede romper otra.
+Después de las tres primeras actividades, FestWeb tiene funciones de formato, de colecciones y de almacenamiento, pero `App.vue` sigue creciendo: contiene los datos iniciales, el buscador, el resumen del catálogo, los favoritos y el formulario. Cuando un archivo hace tantas cosas, cuesta encontrar dónde está cada parte, y cualquier cambio puede romper otra.
 
-Un **módulo** es un archivo que agrupa el código de **una responsabilidad** y decide qué ofrece al resto de la aplicación. Ya usamos módulos en la UP04: `IEvento.ts` exportaba la interfaz y `main.ts` la importaba. Ahora organizaremos FestWeb completo de esta forma.
+Un **módulo** es un archivo que agrupa el código de **una responsabilidad** y decide qué ofrece al resto de la aplicación. Ya usamos módulos en la UP04: `IEvento.ts` exportaba la interfaz y `EventoCard.vue` la importaba. Cada componente `.vue` es también un módulo. Ahora organizaremos FestWeb completo de esta forma.
 
 ### 10.1. Qué aporta dividir en módulos
 
@@ -35,7 +35,13 @@ Al terminar la unidad, el proyecto quedará organizado así:
 
 ```text
 src/
-├── main.ts                        Punto de entrada: arranca y coordina.
+├── main.ts                        Punto de entrada: crea la aplicación de Vue.
+├── App.vue                        Componente principal: estado y coordinación.
+├── assets/
+│   └── main.css                   Estilos generales.
+├── components/
+│   ├── EventoCard.vue             Tarjeta de un evento (A04.05).
+│   └── CatalogoEventos.vue        Resumen y tarjetas del catálogo.
 ├── domain/
 │   └── IEvento.ts                 Interfaz del evento (UP04).
 ├── datos/
@@ -43,21 +49,19 @@ src/
 ├── utils/
 │   ├── formato.ts                 Fechas, precios y textos (A05.01).
 │   └── colecciones.ts             Filtrar, ordenar y resumir eventos (A05.02).
-├── services/
-│   └── almacenamiento.ts          Guardar y recuperar datos (A05.03).
-└── ui/
-    ├── tarjeta.ts                 Crear la tarjeta de un evento.
-    └── catalogo.ts                Pintar el catálogo y el resumen.
+└── services/
+    └── almacenamiento.ts          Guardar y recuperar datos (A05.03).
 ```
 
-| Carpeta { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Responsabilidad { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+| Carpeta o archivo { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Responsabilidad { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|
 | `domain` { .table-cl-secundario .table-text-bold } | Tipos que describen los datos de la aplicación. |
 | `datos` { .table-cl-secundario .table-text-bold } | Datos iniciales o de ejemplo. |
-| `utils` { .table-cl-secundario .table-text-bold } | Funciones puras reutilizables: no acceden al documento ni al almacenamiento. |
+| `utils` { .table-cl-secundario .table-text-bold } | Funciones puras reutilizables: no acceden al documento, al almacenamiento ni a Vue. |
 | `services` { .table-cl-secundario .table-text-bold } | Comunicación con el exterior: almacenamiento y, más adelante, servidores. |
-| `ui` { .table-cl-secundario .table-text-bold } | Funciones que crean o modifican elementos de la página. |
-| `main.ts` { .table-cl-secundario .table-text-bold } | Obtiene los elementos, registra los manejadores y conecta las piezas. |
+| `components` { .table-cl-secundario .table-text-bold } | Componentes que muestran una parte de la interfaz a partir de sus propiedades y comunican las acciones con eventos. |
+| `App.vue` { .table-cl-secundario .table-text-bold } | Guarda el estado, lo recupera y lo guarda en el almacenamiento, y conecta los componentes. |
+| `main.ts` { .table-cl-secundario .table-text-bold } | Crea la aplicación a partir de `App.vue` y la monta en la página. |
 
 La estructura debe adaptarse al tamaño del proyecto: no crees carpetas que todavía no tengan una finalidad clara. Y los nombres de los módulos deben expresar su responsabilidad: un archivo `funciones.ts` o `varios.ts` es la señal de un módulo que acumula cosas sin relación.
 
@@ -82,11 +86,11 @@ export const formatearFecha = (fecha: string): string => {
 Desde otro archivo se **importan** solo los elementos necesarios, entre llaves y con el mismo nombre con el que se exportaron:
 
 ```ts
-// src/ui/tarjeta.ts
+// src/components/EventoCard.vue, dentro de <script setup lang="ts">
 import { formatearFecha, formatearPrecio } from "../utils/formato";
 ```
 
-La ruta es **relativa** al archivo que importa: `./` es su misma carpeta y `../`, la carpeta superior. Con Vite no hace falta escribir la extensión `.ts`.
+La ruta es **relativa** al archivo que importa: `./` es su misma carpeta y `../`, la carpeta superior. Con Vite no hace falta escribir la extensión `.ts`, pero sí la de los componentes: `.vue`.
 
 Si un nombre importado choca con otro, se puede renombrar localmente con `as`:
 
@@ -103,11 +107,17 @@ Un módulo puede tener además **una** exportación predeterminada, que se impor
 const eventosIniciales: IEvento[] = [ /* … */ ];
 export default eventosIniciales;
 
-// src/main.ts
+// src/App.vue
 import eventos from "./datos/eventosIniciales";
 ```
 
-En FestWeb usaremos siempre **exportaciones con nombre**: un módulo puede exportar varias cosas, el editor las autocompleta y el nombre es el mismo en todos los archivos, lo que facilita buscarlo.
+Ya la hemos usado sin darnos cuenta: cada componente `.vue` tiene una exportación predeterminada, el propio componente. Por eso se importa sin llaves y con su extensión:
+
+```ts
+import EventoCard from "./components/EventoCard.vue";
+```
+
+En nuestros módulos de TypeScript usaremos siempre **exportaciones con nombre**: un módulo puede exportar varias cosas, el editor las autocompleta y el nombre es el mismo en todos los archivos, lo que facilita buscarlo.
 
 ### 10.5. Importar solo tipos
 
@@ -130,52 +140,60 @@ Los módulos funcionan siempre en **modo estricto**, y las variables declaradas 
 Las importaciones deben ir siempre en la misma dirección: de lo más concreto a lo más general.
 
 ```text
-main.ts  ──►  ui  ──►  utils  ──►  domain
-   │                     ▲
-   └──►  services  ──────┘
+main.ts  ──►  App.vue  ──►  components  ──►  utils  ──►  domain
+                 │                            ▲
+                 └──►  services  ─────────────┘
 ```
 
-- `main.ts` puede importar cualquier módulo: es quien conecta las piezas.
-- `ui` usa `utils` para dar formato, pero `utils` **nunca** importa `ui`: las funciones puras no saben que existe una página.
+- `main.ts` solo importa `App.vue` (y los estilos generales).
+- `App.vue` puede importar cualquier módulo: es quien conecta las piezas.
+- Los componentes usan `utils` para dar formato, pero `utils` **nunca** importa un componente: las funciones puras no saben que existe una página.
+- Un componente hijo no importa a su padre: recibe los datos como propiedades y le comunica las acciones con eventos (UP04, apartados 7.7 y 7.8).
 - `services` no sabe nada de la interfaz: guarda y devuelve datos.
 
 Si dos módulos se importan mutuamente (A importa B y B importa A), se produce una **dependencia circular**. El programa puede fallar al arrancar, porque uno de los dos módulos se usa antes de terminar de ejecutarse, y es la señal de que las responsabilidades están mal repartidas. La solución suele ser mover lo que comparten a un tercer módulo del que dependan ambos.
 
-### 10.8. `main.ts` coordina
+### 10.8. `App.vue` coordina
 
-Con la aplicación dividida, `main.ts` se reduce a su verdadera tarea: arrancar la aplicación y conectar las piezas.
+Con la aplicación dividida, `App.vue` se reduce a su verdadera tarea: guardar el estado y conectar las piezas. Cada parte de la interfaz vive en su componente y cada cálculo, en su módulo.
 
-```ts
-// src/main.ts
-import "./style.css";
+```vue
+<!-- src/App.vue -->
+<script setup lang="ts">
+import { computed, ref } from "vue";
+
+import CatalogoEventos from "./components/CatalogoEventos.vue";
 import { eventosIniciales } from "./datos/eventosIniciales";
-import { filtrarEventos, ordenarEventos } from "./utils/colecciones";
 import { recuperarEventos, recuperarFavoritos } from "./services/almacenamiento";
-import { pintarCatalogo } from "./ui/catalogo";
+import { filtrarEventos, ordenarEventos } from "./utils/colecciones";
 
-const catalogo = document.querySelector<HTMLElement>("#catalogo")!;
+const eventos = ref(recuperarEventos(eventosIniciales));
+const favoritos = ref(recuperarFavoritos());
 
-let eventos = recuperarEventos(eventosIniciales);
-let favoritos = recuperarFavoritos();
+// filtros y orden: el estado del buscador (A05.02).
+const eventosVisibles = computed(() =>
+  ordenarEventos(filtrarEventos(eventos.value, filtros.value), orden.value)
+);
+</script>
 
-// leerFiltros() y leerOrden() leen los controles del buscador (A05.02).
-const actualizarVista = (): void => {
-  const lista = ordenarEventos(filtrarEventos(eventos, leerFiltros()), leerOrden());
-  pintarCatalogo(catalogo, lista, favoritos);
-};
-
-actualizarVista();
+<template>
+  <CatalogoEventos
+    :eventos="eventosVisibles"
+    :favoritos="favoritos"
+    @favorito="cambiarFavorito"
+  />
+</template>
 ```
 
-Leyendo solo `main.ts` se entiende qué hace la aplicación. Para saber **cómo** lo hace, se abre el módulo correspondiente.
+`CatalogoEventos.vue` no busca los eventos ni sabe si vienen del almacenamiento: los recibe como propiedad, igual que una función recibe sus parámetros. Leyendo solo `App.vue` se entiende qué hace la aplicación. Para saber **cómo** lo hace, se abre el módulo o el componente correspondiente.
 
-!!! example "Práctica guiada · Tu primer módulo de interfaz"
+!!! example "Práctica guiada · Tu primer módulo de datos"
 
-    En tu proyecto de FestWeb (el de la A05.01 o el de la actividad en la que estés):
+    En tu proyecto `festweb-vue` (el de la actividad en la que estés):
 
-    1. Crea la carpeta `src/ui` y el archivo `src/ui/tarjeta.ts`.
-    2. Mueve a él la función `crearTarjetaEvento()` de `main.ts` y añade `export` delante.
-    3. En `tarjeta.ts` aparecerán errores en rojo: la función usa `IEvento` y las funciones de formato. Añade las importaciones que necesite, con `import type` para la interfaz.
-    4. En `main.ts`, importa `crearTarjetaEvento` desde `./ui/tarjeta` y comprueba que la página funciona igual.
-    5. Abre la pestaña **Red** (*Network*) de las herramientas de desarrollo y recarga. Filtra por `ts`: verás que Vite sirve cada módulo como un archivo separado.
-    6. Quita el `export` de `crearTarjetaEvento()`. ¿Qué error muestra el editor en `main.ts`? Vuelve a ponerlo.
+    1. Crea la carpeta `src/datos` y el archivo `src/datos/eventosIniciales.ts`.
+    2. Mueve a él el array de eventos de `App.vue`, declarado como `export const eventosIniciales: IEvento[] = [ … ];`.
+    3. En `eventosIniciales.ts` aparecerá un error en rojo: el archivo usa `IEvento`. Añade la importación con `import type`.
+    4. En `App.vue`, importa `eventosIniciales` desde `./datos/eventosIniciales`, úsalo como valor inicial de `eventos` y comprueba que la página funciona igual.
+    5. Abre la pestaña **Red** (*Network*) de las herramientas de desarrollo y recarga. Verás que Vite sirve cada módulo como un archivo separado, también `App.vue` y `EventoCard.vue`.
+    6. Quita el `export` de `eventosIniciales`. ¿Qué error muestra el editor en `App.vue`? Vuelve a ponerlo.

@@ -15,6 +15,7 @@ title: UP05 · Funciones, colecciones, objetos y módulos · JSON
     - Validar los datos recuperados antes de utilizarlos.
     - Guardar, recuperar y eliminar información con `localStorage` y `sessionStorage`.
     - Evitar que unos datos ausentes o dañados detengan la aplicación.
+    - Guardar automáticamente el estado de un componente cuando cambia, con `watch()`.
 
     **Actividad de la sesión:** A05.03. Favoritos y datos guardados.
 

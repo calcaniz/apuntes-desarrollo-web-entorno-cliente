@@ -26,6 +26,13 @@ const HTML_BUSCADOR=`<div class="buscador" role="search" aria-label="Buscar even
 </div>
 <p id="resumen-catalogo" class="resumen-catalogo" aria-live="polite"></p>
 `;
+/* simulación mínima de la reactividad de Vue para los programas de los laboratorios:
+   ref() guarda el valor en .value y computed() lo recalcula en cada lectura. Tras cada cambio,
+   la simulación vuelve a «pintar» la plantilla, donde las referencias se usan ya desenvueltas. */
+const VUE_SIM=[
+'const ref = (valor) => ({ value: valor });',
+'const computed = (calcular) => ({ get value() { return calcular(); } });',
+''].join("\n");
 /* datos y ayudantes de las pruebas */
 const E=EVENTOS_UP05;
 const nom=l=>Array.isArray(l)?l.map(e=>e&&e.nombre):l;
@@ -62,5 +69,5 @@ const CASOS_BUS=[
   {desc:"Ordenar por nombre: Carrera Nocturna del Turia primero y Teatre al Carrer el último",hacer:()=>elegir("orden","nombre"),ver:()=>({ok:igual(titulos(),POR_NOMBRE),obt:enLista(titulos())})},
   {desc:"Buscar «zzz»: ninguna tarjeta y el resumen «No hay eventos que coincidan con la búsqueda.»",hacer:()=>escribir("busqueda","zzz"),
    ver:()=>({ok:tarjetas().length===0&&resumenTxt()==="No hay eventos que coincidan con la búsqueda.",obt:enLista(titulos())+" · «"+resumenTxt()+"»"})},
-  {desc:"Seleccionar la primera tarjeta: «Jazz al Port · 10/07/2027 · València · 22,00 €»",hacer:()=>pulsar(tarjetas()[0]),ver:()=>({ok:mensajeTxt()==="Jazz al Port · 10/07/2027 · València · 22,00 €",obt:"«"+mensajeTxt()+"»"})}
+  {desc:"Pulsar «Inscribirme» en la primera tarjeta: «Inscripción solicitada: Jazz al Port · 10/07/2027 · València · 22,00 €»",hacer:()=>pulsar(tarjetas()[0],".boton-inscripcion"),ver:()=>({ok:mensajeTxt()==="Inscripción solicitada: Jazz al Port · 10/07/2027 · València · 22,00 €",obt:"«"+mensajeTxt()+"»"})}
 ];

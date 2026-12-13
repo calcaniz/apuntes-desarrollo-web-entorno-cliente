@@ -8,9 +8,11 @@ const DATOS=[
 '  { id: 3, nombre: "Nits al Castell", categoria: "Teatro", localidad: "Xàtiva, Valencia", fecha: "2027-08-21", imagen: "/imagenes/teatro.svg", textoAlternativo: "Representación teatral al aire libre", destacado: false, precioEntrada: 0, aforoTotal: 400, entradasVendidas: 400 }',
 '];',''].join("\n");
 
-/* resto de la aplicación: tarjeta (con los huecos @0@…@4@), catálogo, interacción y formulario */
+/* simulación de FestWeb (sin Vue): tarjeta de EventoCard.vue (huecos @0@…@3@), inscripción de App.vue (@4@) y formulario.
+   props imita el objeto de propiedades del componente, para que valga tanto props.evento como evento. */
 const APP=[
 'function crearTarjetaEvento(evento) {',
+'  const props = { evento };',
 '  const tarjeta = document.createElement("article");',
 '  tarjeta.classList.add("evento");',
 '  tarjeta.dataset.eventoId = evento.id.toString();',
@@ -26,12 +28,12 @@ const APP=[
 '    crear("p", "evento__categoria", evento.categoria),',
 '    crear("h3", "evento__titulo", evento.nombre),',
 '    crear("p", "evento__localidad", evento.localidad),',
-'    crear("p", "evento__fecha", @0@),',
-'    crear("p", "evento__precio", @1@),',
-'    crear("p", "evento__disponibilidad", @2@),',
+'    crear("p", "evento__fecha", @1@),',
+'    crear("p", "evento__precio", @2@),',
+'    crear("p", "evento__disponibilidad", @3@),',
 '    boton',
 '  );',
-'  if (@3@) {',
+'  if (@0@) {',
 '    tarjeta.classList.add("agotado");',
 '  }',
 '  tarjeta.append(imagen, contenido);',
@@ -40,31 +42,16 @@ const APP=[
 'const catalogo = document.querySelector("#catalogo");',
 'const mensaje = document.querySelector("#mensaje-interaccion");',
 'eventos.forEach((evento) => catalogo.append(crearTarjetaEvento(evento)));',
-'function gestionarInscripcion(tarjeta, boton) {',
-'  const eventoSeleccionado = eventos.find((evento) => evento.id === Number(tarjeta.dataset.eventoId));',
+'function gestionarInscripcion(eventoId) {',
+'  const eventoSeleccionado = eventos.find((evento) => evento.id === eventoId);',
 '  if (eventoSeleccionado === undefined) { mensaje.textContent = "No se ha podido identificar el evento."; return; }',
-'  tarjeta.classList.add("inscrito"); boton.disabled = true; boton.textContent = "Inscrito";',
-'  mensaje.textContent = "Te has inscrito en " + eventoSeleccionado.nombre;',
+'  mensaje.textContent = `Inscripción solicitada: ${@4@}`;',
 '}',
 'function gestionarInteraccionCatalogo(evento) {',
 '  if (!(evento.target instanceof Element)) { return; }',
 '  const boton = evento.target.closest(".boton-inscripcion");',
-'  if (boton !== null) {',
-'    const tarjetaBoton = boton.closest(".evento");',
-'    if (tarjetaBoton === null) { return; }',
-'    catalogo.querySelectorAll(".evento.inscrito").forEach((t) => t.classList.remove("inscrito"));',
-'    catalogo.querySelectorAll(".boton-inscripcion").forEach((b) => { b.disabled = false; b.textContent = "Inscribirme"; });',
-'    gestionarInscripcion(tarjetaBoton, boton);',
-'    return;',
-'  }',
-'  const tarjeta = evento.target.closest(".evento");',
-'  if (tarjeta === null) { return; }',
-'  catalogo.querySelector(".seleccionado")?.classList.remove("seleccionado");',
-'  tarjeta.classList.add("seleccionado");',
-'  const eventoSeleccionado = eventos.find((evento) => evento.id === Number(tarjeta.dataset.eventoId));',
-'  if (eventoSeleccionado !== undefined) {',
-'    mensaje.textContent = @4@;',
-'  }',
+'  const tarjeta = boton === null ? null : boton.closest(".evento");',
+'  if (tarjeta !== null) { gestionarInscripcion(Number(tarjeta.dataset.eventoId)); }',
 '}',
 'catalogo.addEventListener("click", gestionarInteraccionCatalogo);',
 'const formulario = document.querySelector("#formulario-evento");',
@@ -107,7 +94,7 @@ const APP=[
 '  campoNombre.focus();',
 '});',''].join("\n");
 
-const REF_TAR=['formatearFecha(evento.fecha)','formatearPrecio(evento.precioEntrada)','textoDisponibilidad(evento)','calcularDisponibles(evento) === 0','generarEtiqueta(eventoSeleccionado, { mostrarLocalidad: true })'];
+const REF_TAR=['calcularDisponibles(props.evento) === 0','formatearFecha(props.evento.fecha)','formatearPrecio(props.evento.precioEntrada)','textoDisponibilidad(props.evento)','generarEtiqueta(eventoSeleccionado, { mostrarLocalidad: true })'];
 const ESQ={
   ff:'// Si la fecha está vacía, devuelve "Fecha por confirmar".\n\n// Separa la fecha por "-", invierte sus partes y únelas con "/".\n',
   fp:'// Si el precio es 0, devuelve "Gratuito".\n\n// Dos decimales, coma decimal y " €" al final.\n',
@@ -116,30 +103,24 @@ const ESQ={
   ge:'// Valores predeterminados de las opciones, con ??.\n\n// La etiqueta siempre empieza por el nombre y la fecha formateada.\n\n// Añade la localidad y el precio según las opciones.\n\n// Une las partes con el separador.\n'
 };
 const LINEAS_TAR=[
- 'function crearTarjetaEvento(evento: IEvento): HTMLElement {',
- '  // … tarjeta, imagen, contenido y botón como en la A04.04 …',
- '  contenido.append(',
- '    crear("p", "evento__categoria", evento.categoria),',
- '    crear("h3", "evento__titulo", evento.nombre),',
- '    crear("p", "evento__localidad", evento.localidad),',
- '    crear("p", "evento__fecha", '+H+'),',
- '    crear("p", "evento__precio", '+H+'),',
- '    crear("p", "evento__disponibilidad", '+H+'),',
- '    boton',
- '  );',
+ '<!-- src/components/EventoCard.vue · plantilla -->',
+ '<article',
+ '  class="evento"',
+ '  :class="{',
+ '    destacado: props.evento.destacado,',
+ '    agotado: '+H+',',
+ '  }"',
+ '  :data-evento-id="props.evento.id"',
+ '>',
+ '  <!-- … imagen, categoría, título y localidad … -->',
+ '  <p class="evento__fecha">{{ '+H+' }}</p>',
+ '  <p class="evento__precio">{{ '+H+' }}</p>',
+ '  <p class="evento__disponibilidad">{{ '+H+' }}</p>',
+ '  <!-- … botón Inscribirme … -->',
+ '</article>',
  '',
- '  if ('+H+') {',
- '    tarjeta.classList.add("agotado");',
- '  }',
- '  // …',
- '}',
- '',
- '// En gestionarInteraccionCatalogo(), al seleccionar una tarjeta:',
- 'const eventoSeleccionado = eventos.find((evento) => evento.id === Number(tarjeta.dataset.eventoId));',
- '',
- 'if (eventoSeleccionado !== undefined) {',
- '  mensaje.textContent = '+H+';',
- '}'
+ '// src/App.vue · gestionarInscripcion(), tras localizar el evento:',
+ 'mensaje.value = `Inscripción solicitada: ${'+H+'}`;'
 ];
 
 const EV={
@@ -229,6 +210,7 @@ const AYUDA={
     return "";
   }
 };
+const pistaValueTar=v=>/\.value/.test(v.slice(0,4).join(" "))?"En la plantilla no se escribe <code>.value</code>, y <code>props.evento</code> no es una referencia: es la propiedad que recibe el componente.":"";
 const ALTA={nombre:"Feria de Cullera",categoria:"Música",localidad:"Cullera",fecha:fechaLocal(30),precio:"0",aforo:"100"};
 const CASOS_TARJETA=[
   {desc:"Festival Mediterránea: 14/08/2027 · 35,00 € · 1800 entradas disponibles",hacer:()=>{},
@@ -239,8 +221,8 @@ const CASOS_TARJETA=[
    ver:()=>{const t=tarjetas()[2]; return {ok:txt(t,".evento__precio")==="Gratuito"&&txt(t,".evento__disponibilidad")==="Agotado"&&t.classList.contains("agotado"),obt:resumenTarjeta(t)};}},
   {desc:"Solo la tarjeta de Nits al Castell tiene la clase agotado",hacer:()=>{},
    ver:()=>{const a=tarjetas().filter(t=>t.classList.contains("agotado")).map(t=>txt(t,".evento__titulo")); return {ok:a.length===1&&a[0]==="Nits al Castell",obt:a.length?"con .agotado: "+a.join(", "):"ninguna tarjeta tiene .agotado"};}},
-  {desc:"Seleccionar el Festival Mediterránea: el mensaje muestra «Festival Mediterránea · 14/08/2027 · Gandia, Valencia · 35,00 €»",hacer:()=>pulsar(tarjetas()[0]),
-   ver:()=>({ok:mensajeTxt()==="Festival Mediterránea · 14/08/2027 · Gandia, Valencia · 35,00 €",obt:"«"+mensajeTxt()+"»"})}
+  {desc:"Pulsar «Inscribirme» en el Festival Mediterránea: el mensaje muestra «Inscripción solicitada: Festival Mediterránea · 14/08/2027 · Gandia, Valencia · 35,00 €»",hacer:()=>pulsar(tarjetas()[0],".boton-inscripcion"),
+   ver:()=>({ok:mensajeTxt()==="Inscripción solicitada: Festival Mediterránea · 14/08/2027 · Gandia, Valencia · 35,00 €",obt:"«"+mensajeTxt()+"»"})}
 ];
 const CASO_ALTA={desc:"Alta de un evento gratuito con aforo 100: la tarjeta nueva muestra "+aDMA(ALTA.fecha)+" · Gratuito · 100 entradas disponibles",
   hacer:()=>{rellenar(ALTA); enviar();},
@@ -251,7 +233,7 @@ const BLOQUES=[
  {id:"precios",titulo:"2. Precios",intro:"Escribe el cuerpo de <code>formatearPrecio()</code>: dos decimales, coma decimal y el símbolo del euro, o «Gratuito». (Paso 8.)"},
  {id:"disponibilidad",titulo:"3. Disponibilidad",intro:"Escribe el cuerpo de <code>calcularDisponibles()</code> y de <code>textoDisponibilidad()</code>. La segunda debe utilizar la primera. (Paso 9.)"},
  {id:"etiqueta",titulo:"4. Etiqueta",intro:"Escribe el cuerpo de <code>generarEtiqueta()</code>. La etiqueta siempre empieza por el nombre y la fecha formateada. Las opciones que no se indiquen toman su valor predeterminado: <b>la localidad no se muestra, el precio sí</b> y el separador es <code>&quot; · &quot;</code>. Por eso <code>generarEtiqueta(evento)</code>, sin opciones, incluye el precio. Reutiliza las funciones de formato. (Paso 10.)"},
- {id:"integracion",titulo:"5. Integración",intro:"Utiliza las funciones en la tarjeta y en el mensaje de selección, y ejecuta las pruebas del paso 13 sobre <b>tu</b> código completo. (Pasos 11 a 13.)"}
+ {id:"integracion",titulo:"5. Integración",intro:"Utiliza las funciones en la plantilla de <code>EventoCard.vue</code> y en el mensaje de inscripción de <code>App.vue</code>, y ejecuta las pruebas del paso 13 sobre <b>tu</b> código completo. La página de la izquierda simula FestWeb: tu código es el mismo que el del proyecto, pero el laboratorio no ejecuta Vue. (Pasos 11 a 13.)"}
 ];
 const RETOS=[
  {id:"ff",req:["Convierte <code>\"AAAA-MM-DD\"</code> en <code>\"dd/mm/aaaa\"</code>, con los ceros: <code>\"2027-01-05\"</code> → <code>\"05/01/2027\"</code>.", "Si recibe una cadena vacía, devuelve <code>\"Fecha por confirmar\"</code>.", "Devuelve siempre un <code>string</code>."],b:"fechas",tipo:"editor",t:"formatearFecha()",esq:ESQ.ff,
@@ -270,12 +252,14 @@ const RETOS=[
   antes:["export interface OpcionesEtiqueta {","  mostrarLocalidad?: boolean;   // si no se indica: false","  mostrarPrecio?: boolean;      // si no se indica: true","  separador?: string;           // si no se indica: \" · \"","}"],
   pista:"Crea un array <code>partes</code> con el nombre y <code>formatearFecha(evento.fecha)</code>. Añade con <code>push()</code> la localidad y el precio formateado si corresponde, y termina con <code>partes.join(separador)</code>. Para los valores predeterminados: <code>opciones.mostrarPrecio ?? true</code>.",
   chk:chkFuncion("ge")},
- {id:"tar",req:["La fecha se muestra con <code>formatearFecha(evento.fecha)</code>.", "El precio, con <code>formatearPrecio(evento.precioEntrada)</code>.", "La disponibilidad, con <code>textoDisponibilidad(evento)</code>.", "La tarjeta recibe la clase <code>agotado</code> solo cuando no quedan entradas.", "Al seleccionar una tarjeta, el mensaje es su etiqueta <b>con la localidad</b>."],b:"integracion",tipo:"huecos",t:"Utilizar las funciones en la tarjeta",lineas:LINEAS_TAR,anchos:[1,1,1,1,1],ref:REF_TAR,
-  pista:"Cada hueco es una llamada a una de las funciones de <code>formato.ts</code> con el dato adecuado: <code>evento.fecha</code>, <code>evento.precioEntrada</code> o el propio <code>evento</code>. La tarjeta está agotada cuando <code>calcularDisponibles(evento)</code> vale 0.",
+ {id:"tar",req:["La tarjeta recibe la clase <code>agotado</code> solo cuando no quedan entradas.", "La fecha se muestra con <code>formatearFecha(props.evento.fecha)</code>.", "El precio, con <code>formatearPrecio(props.evento.precioEntrada)</code>.", "La disponibilidad, con <code>textoDisponibilidad(props.evento)</code>.", "Al pulsar «Inscribirme», el mensaje incluye la etiqueta del evento <b>con la localidad</b>."],b:"integracion",tipo:"huecos",t:"Utilizar las funciones en los componentes",lineas:LINEAS_TAR,anchos:[1,1,1,1,1],ref:REF_TAR,
+  pista:"Cada hueco es una llamada a una de las funciones de <code>formato.ts</code> con el dato adecuado: <code>props.evento.fecha</code>, <code>props.evento.precioEntrada</code> o el propio <code>props.evento</code>. En la plantilla no hace falta <code>.value</code>. La tarjeta está agotada cuando <code>calcularDisponibles(props.evento)</code> vale 0.",
   casos:()=>CASOS_TARJETA,
+  extraError:v=>pistaValueTar(v),
   extra(lista,v){
-    if(!lista[0].ok&&/^\s*evento\.fecha\s*$/.test(v[0]))return "La fecha se muestra tal y como está guardada (<code>AAAA-MM-DD</code>): pásala por <code>formatearFecha()</code>.";
-    if(!lista[3].ok&&lista[2].ok)return "Hay más tarjetas marcadas como agotadas: revisa la condición del <code>if</code>.";
+    if(!lista[0].ok&&/^\s*(props\.)?evento\.fecha\s*$/.test(v[1]))return "La fecha se muestra tal y como está guardada (<code>AAAA-MM-DD</code>): pásala por <code>formatearFecha()</code>.";
+    if(!lista[3].ok&&lista[2].ok)return "Hay más tarjetas marcadas como agotadas: revisa la condición de <code>agotado</code> en <code>:class</code>.";
+    return pistaValueTar(v);
     if(!lista[4].ok&&/mostrarLocalidad\s*:\s*false|^\s*generarEtiqueta\(\s*eventoSeleccionado\s*\)\s*$/.test(v[4]))return "El mensaje debe incluir la localidad: pasa la opción <code>{ mostrarLocalidad: true }</code>.";
     return "";
   }},
@@ -302,7 +286,7 @@ const LINEAS_IEVENTO=[
 function htmlIEvento(){
   return '<details class="ayuda"'+(pestana==="disponibilidad"?" open":"")+'><summary>📘 Recuerda: propiedades de la interfaz IEvento</summary>'+
     '<div class="codigo">'+LINEAS_IEVENTO.map(l=>'<span class="l'+(/precioEntrada|aforoTotal|entradasVendidas/.test(l)?"":" atenuada")+'">'+colorTS(l)+'</span>').join("")+'</div>'+
-    '<p>Las tres últimas son las que has añadido en el paso 3. Accede a ellas con el punto: <code>evento.aforoTotal</code>.</p></details>';
+    '<p>Las tres últimas son las que has añadido en el paso 3. Accede a ellas con el punto: <code>evento.aforoTotal</code> (en la plantilla de la tarjeta, <code>props.evento.aforoTotal</code>).</p></details>';
 }
 function programa(o,sobre){
   const t=huecos(o,"tar",sobre).map(sinTipos);

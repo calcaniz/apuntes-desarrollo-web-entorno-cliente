@@ -15,6 +15,7 @@ title: UP04 · Modelo de objetos del navegador, DOM y eventos · Del DOM imperat
     - Enlazar atributos y clases con `:` y generar listas con `v-for` y `:key`.
     - Mantener el estado reactivo con `ref()` y modificarlo para que Vue actualice la interfaz.
     - Comunicar un componente hijo con su padre emitiendo eventos.
+    - Acceder a los controles de un formulario con referencias de plantilla dentro de `onMounted()`.
 
     **Actividad de la sesión:** A04.05. FestWeb con componentes Vue.
 
@@ -375,7 +376,64 @@ Al modificarse el listado reactivo:
 
 No utilizamos `createElement()`, `append()` ni `querySelector()`.
 
-### 7.10. Responsabilidades de cada componente
+### 7.10. Acceder al DOM: `onMounted` y referencias de plantilla
+
+En ocasiones necesitamos trabajar con un elemento concreto del DOM: por ejemplo, para reutilizar las validaciones de un formulario que ya programamos en la A04.04 con `setCustomValidity()`, `checkValidity()` y `FormData`. En Vue no lo buscamos con `querySelector()`: lo marcamos en la plantilla con el atributo `ref` y lo obtenemos con `useTemplateRef()`.
+
+```vue
+<script setup lang="ts">
+import { onMounted, useTemplateRef } from "vue";
+
+const refNombre =
+  useTemplateRef<HTMLInputElement>("campoNombre");
+
+onMounted(() => {
+  const campoNombre = refNombre.value;
+
+  if (campoNombre === null) {
+    throw new Error("No se ha encontrado el campo del nombre");
+  }
+
+  campoNombre.addEventListener("input", () => {
+    const nombre = campoNombre.value.trim();
+
+    campoNombre.setCustomValidity(
+      nombre.length < 3
+        ? "El nombre debe tener al menos 3 caracteres."
+        : ""
+    );
+  });
+});
+</script>
+
+<template>
+  <input
+    id="nombre"
+    ref="campoNombre"
+    name="nombre"
+    type="text"
+    required
+  />
+</template>
+```
+
+Mientras se ejecuta `<script setup>`, la plantilla todavía no se ha convertido en elementos del DOM: `refNombre.value` vale `null`. **`onMounted()`** registra una función que Vue ejecuta cuando el componente ya está montado en la página; a partir de ese momento la referencia contiene el `HTMLInputElement`.
+
+| Elemento { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Función { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+|---|---|
+| `ref="campoNombre"` | Marca el elemento en la plantilla con un nombre. |
+| `useTemplateRef<T>("campoNombre")` | Crea la referencia al elemento con ese nombre. Su valor es `T \| null`. |
+| `onMounted(() => { ... })` | Ejecuta el código cuando los elementos ya existen en el DOM. |
+
+Dentro de `onMounted()` comprobamos una sola vez que la referencia no es `null` y definimos las validaciones como funciones flecha (`const validarNombre = () => { ... }`): así TypeScript conserva el estrechamiento de tipo, igual que con `obtenerElemento()` en la A04.03.
+
+!!! importante "Un puente con el código de la A04.04"
+
+    Esta técnica nos permite trasladar a Vue el formulario de alta sin reescribirlo. Es un recurso puntual: la forma habitual en Vue de conectar un formulario con el estado es **`v-model`**, que estudiaremos en la UP05 y que sustituirá a estas referencias.
+
+!!! salto-pagina-pdf ""
+
+### 7.11. Responsabilidades de cada componente
 
 En una aplicación basada en componentes debemos repartir claramente las responsabilidades:
 
@@ -390,11 +448,11 @@ Los datos descienden desde el padre mediante propiedades y las acciones asciende
 
 !!! warning "No manipular directamente el DOM"
 
-    Dentro de una zona controlada por Vue evitaremos utilizar `querySelector()`, `createElement()` o `append()`. Modificaremos el estado y dejaremos que Vue actualice la interfaz.
+    Dentro de una zona controlada por Vue evitaremos utilizar `querySelector()`, `createElement()` o `append()`. Modificaremos el estado y dejaremos que Vue actualice la interfaz. Cuando necesitemos un elemento concreto, como un campo del formulario, lo obtendremos con una referencia de plantilla y no modificaremos su estructura.
 
 !!! salto-pagina-pdf ""
 
-### 7.11. Comparación final
+### 7.12. Comparación final
 
 | Necesidad { .table-content .table-bg-principal .table-cl-secundario } | TypeScript y DOM { .table-content .table-bg-principal .table-cl-secundario } | Vue { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|---|
@@ -431,6 +489,7 @@ Vue no elimina el DOM: proporciona una forma más organizada de gestionarlo.
 - `v-for` genera un elemento por cada objeto de la lista. `:key` debe ser **único y estable**, como el `id` del evento.
 - `ref()` crea **estado reactivo**: en el código se usa `.value`; en la plantilla, no. Al modificar el estado, Vue vuelve a representar lo necesario.
 - Los hijos **emiten eventos** (`defineEmits`) y el padre los escucha con `@`: los datos bajan como propiedades y las acciones suben como eventos.
+- Para acceder a un elemento concreto se usa una **referencia de plantilla** (`ref="nombre"` y `useTemplateRef()`); su valor solo existe a partir de **`onMounted()`**.
 - Dentro de una zona controlada por Vue no se manipula el DOM a mano: se modifica el estado.
 
 ### Autoevaluación de la sesión 5
@@ -459,14 +518,18 @@ Responde cada pregunta antes de abrir su solución.
 
 ??? question "6. ¿Por qué `EventoCard` emite `inscribir` en lugar de modificar el evento que recibe?"
 
-    Porque el estado pertenece al padre, `App.vue`. El hijo recibe los datos como propiedades de solo lectura y comunica la acción con un evento; el padre decide qué hacer con su estado (apartados 7.7 y 7.10).
+    Porque el estado pertenece al padre, `App.vue`. El hijo recibe los datos como propiedades de solo lectura y comunica la acción con un evento; el padre decide qué hacer con su estado (apartados 7.7 y 7.11).
 
 ??? question "7. Dentro de un componente, ¿es buena idea usar `document.querySelector(".evento").classList.add("inscrito")`?"
 
-    No. La zona la controla Vue y el cambio manual se perdería o entraría en conflicto la próxima vez que Vue actualizara la tarjeta. Hay que modificar el estado y reflejarlo en la plantilla, por ejemplo con `:class` (apartados 2.8 y 7.10).
+    No. La zona la controla Vue y el cambio manual se perdería o entraría en conflicto la próxima vez que Vue actualizara la tarjeta. Hay que modificar el estado y reflejarlo en la plantilla, por ejemplo con `:class` (apartados 2.8 y 7.11).
 
-??? question "8. Completa la tabla: `textContent`, `addEventListener()`, bucle con `createElement()`. ¿Qué usa Vue en cada caso?"
+??? question "8. En `<script setup>` escribes `refNombre.value.focus()` fuera de cualquier función y la consola muestra que `refNombre.value` es `null`. ¿Por qué? ¿Dónde debe ir?"
 
-    `{{ }}` para mostrar datos, `@evento` (o `v-on`) para escuchar acciones y `v-for` para crear varios elementos (apartado 7.11).
+    Porque `<script setup>` se ejecuta antes de que la plantilla se haya montado en el DOM: el elemento todavía no existe. El código que necesita el elemento debe ir dentro de `onMounted()` (apartado 7.10).
+
+??? question "9. Completa la tabla: `textContent`, `addEventListener()`, bucle con `createElement()`. ¿Qué usa Vue en cada caso?"
+
+    `{{ }}` para mostrar datos, `@evento` (o `v-on`) para escuchar acciones y `v-for` para crear varios elementos (apartado 7.12).
 
 !!! salto-pagina-pdf ""

@@ -105,11 +105,11 @@ Cada sesión añade una capa de comportamiento a la página:
 | A04.02 | Genera las tarjetas del catálogo desde un array de eventos. |
 | A04.03 | Responde a los clics con un único manejador en el catálogo. |
 | A04.04 | Añade eventos nuevos desde un formulario validado. Cierra la versión `v0.4.0`. |
-| A04.05 | Construye el mismo catálogo con componentes de Vue, en un repositorio nuevo. |
+| A04.05 | Construye el mismo catálogo y el formulario de alta con componentes de Vue, en un repositorio nuevo que continuará en la UP05. |
 
 !!! info "La A04.05, en un repositorio aparte"
 
-    El proyecto en Vue se crea con su propia plantilla, así que no puede ser una rama más del repositorio de FestWeb. Lo crearemos en un repositorio nuevo, `festweb-vue`, que también trabajará con Git Flow. La UP05 continuará el proyecto **sin framework** de la A04.04, y el proyecto en Vue se retomará más adelante.
+    El proyecto en Vue se crea con su propia plantilla, así que no puede ser una rama más del repositorio de FestWeb. Lo crearemos en un repositorio nuevo, `festweb-vue`, que también trabajará con Git Flow. En la A04.05 trasladaremos a Vue el catálogo y el formulario de alta de la A04.04, y la **UP05 continuará este proyecto**, `festweb-vue`. El repositorio de FestWeb sin framework queda cerrado en la versión `v0.4.0`.
 
 !!! salto-pagina-pdf ""
 

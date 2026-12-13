@@ -8,14 +8,14 @@ title: A05.05 · Cesta de entradas
 
 FestWeb ya permite buscar eventos y guardar favoritos, pero todavía no se puede preparar una compra. En esta actividad añadirás una **cesta de entradas**: desde cada tarjeta se añaden entradas, la cesta muestra cuántas hay de cada evento y el importe total, y su contenido se conserva al recargar la página.
 
-Es la **actividad calificable** de la unidad. La realizarás de forma **individual y autónoma**, a partir del proyecto que dejaste en la versión `v0.5.0`. No incorpora nada nuevo: aplica lo que has practicado en las actividades A05.01 a A05.04.
+Es la **actividad calificable** de la unidad. La realizarás de forma **individual y autónoma**, a partir del proyecto `festweb-vue` que dejaste en la versión `v0.5.0`. No incorpora nada nuevo: aplica lo que has practicado en las actividades A05.01 a A05.04.
 
 | Parte { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Qué harás { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|
 | A. La clase `Cesta` | Escribir una clase que guarda las líneas de la cesta y las protege. |
 | B. Guardar y recuperar | Conservar la cesta en `localStorage` y reconstruirla al arrancar. |
-| C. Conectar la interfaz | Añadir el botón a la tarjeta y conectar la cesta en `main.ts`, reutilizando lo que ya existe. |
-| D. Depurar y documentar | Corregir los dos fallos del módulo que se te entrega y documentar tu código. |
+| C. Conectar la interfaz | Añadir el botón a la tarjeta y conectar la cesta en `App.vue`, reutilizando lo que ya existe. |
+| D. Depurar y documentar | Corregir los dos fallos del componente que se te entrega y documentar tu código. |
 
 ### 1. Información de la actividad
 
@@ -25,8 +25,8 @@ Es la **actividad calificable** de la unidad. La realizarás de forma **individu
 | Criterios | CE03-g, CE03-h, CE04-e, CE04-j, CE04-k |
 | Duración estimada | 2 horas |
 | Agrupamiento | Individual, trabajo autónomo |
-| Herramientas | Vite, TypeScript, Git (Git Flow) y DevTools (Fuentes, Consola y Aplicación) |
-| Punto de partida | Proyecto de FestWeb con la versión `v0.5.0` |
+| Herramientas | Vue 3, Vite, TypeScript, Git (Git Flow), DevTools (Fuentes, Consola y Aplicación) y Vue DevTools |
+| Punto de partida | Proyecto `festweb-vue` con la versión `v0.5.0` |
 | Resultado | Cesta de entradas persistente y versión `v0.5.1` publicada |
 | Entrega | Proyecto comprimido y memoria en PDF, en Aules (apartado 9) |
 
@@ -38,18 +38,7 @@ Es la **actividad calificable** de la unidad. La realizarás de forma **individu
 
 Desde `develop`, con `git status` limpio, inicia con Git Flow la funcionalidad `a05-05-cesta-entradas`. Confirma los cambios al terminar cada parte.
 
-En `index.html`, añade la sección de la cesta justo **después** de la sección de eventos (`<section id="eventos">`):
-
-```html
-<section id="cesta" class="cesta" aria-labelledby="titulo-cesta">
-  <h2 id="titulo-cesta">Tu cesta</h2>
-  <ul id="lista-cesta" class="cesta__lista"></ul>
-  <p id="resumen-cesta" class="cesta__resumen" aria-live="polite"></p>
-  <button id="vaciar-cesta" class="boton-formulario" type="button">Vaciar la cesta</button>
-</section>
-```
-
-Y en `style.css`:
+La sección de la cesta la genera el componente que se te entrega en la parte C. De momento, añade sus estilos a `src/assets/main.css`:
 
 ```css
 .cesta {
@@ -163,82 +152,132 @@ export const recuperarCesta = (): Cesta => { /* TODO */ };
 
 ### 5. Parte C · Conectar la interfaz
 
-**Botón de la tarjeta.** En `src/ui/tarjeta.ts`, añade a cada tarjeta un botón «Añadir a la cesta» con la clase `boton-cesta` y `data-accion="cesta"`. Debe estar desactivado cuando el evento no tenga entradas disponibles: reutiliza la función que ya lo calcula, no repitas la cuenta.
+**Botón de la tarjeta.** En `EventoCard.vue`, añade un botón «Añadir a la cesta» con la clase `boton-cesta` que emita un evento `cesta` con el identificador del evento. Debe estar desactivado (`:disabled`) cuando el evento no tenga entradas disponibles: reutiliza la función que ya lo calcula, no repitas la cuenta. `CatalogoEventos.vue` debe reenviar el evento a `App.vue`, como ya hace con `favorito`.
 
-**Módulo de la interfaz de la cesta.** Crea `src/ui/cesta.ts` con el código que se te entrega. Lo ha escrito otra persona del equipo y **tiene dos fallos**, que corregirás en la parte D. De momento, cópialo tal cual:
+**Componente de la cesta.** Crea `src/components/CestaEntradas.vue` con el código que se te entrega. Lo ha escrito otra persona del equipo y **tiene dos fallos**, que corregirás en la parte D. De momento, cópialo tal cual:
 
-```ts
+```vue
+<script setup lang="ts">
+import { computed } from "vue";
+
 import type { Cesta } from "../domain/Cesta";
 import type { IEvento } from "../domain/IEvento";
 import { formatearPrecio } from "../utils/formato";
 
 /**
- * Muestra el contenido de la cesta: una línea por evento, con su botón para quitar
- * una entrada, y el resumen con el número de entradas y el importe total.
- *
- * @param lista Lista en la que se muestran las líneas.
- * @param resumen Párrafo en el que se muestra el resumen.
- * @param cesta Cesta que se muestra.
- * @param eventos Eventos del catálogo, para obtener el nombre y el precio de cada línea.
+ * Muestra el contenido de la cesta: una línea por evento, con su botón para
+ * quitar una entrada, y el resumen con el número de entradas y el importe total.
  */
-export const pintarCesta = (
-  lista: HTMLElement,
-  resumen: HTMLElement,
-  cesta: Cesta,
-  eventos: readonly IEvento[]
-): void => {
-  const elementos: HTMLLIElement[] = [];
+const props = defineProps<{
+  /** Cesta que se muestra. */
+  cesta: Cesta;
+  /** Eventos del catálogo, para obtener el nombre y el precio de cada línea. */
+  eventos: readonly IEvento[];
+}>();
 
-  for (const linea of cesta.lineas) {
-    const evento = eventos.find((e) => e.id === linea.cantidad);
+const emit = defineEmits<{
+  quitar: [eventoId: number];
+  vaciar: [];
+}>();
+
+interface LineaVisible {
+  eventoId: number;
+  texto: string;
+}
+
+const lineasVisibles = computed(() => {
+  const resultado: LineaVisible[] = [];
+
+  for (const linea of props.cesta.lineas) {
+    const evento = props.eventos.find((e) => e.id === linea.cantidad);
 
     if (evento === undefined) {
       continue;
     }
 
-    const elemento = document.createElement("li");
-    elemento.classList.add("cesta__linea");
-    elemento.textContent =
-      `${linea.cantidad} × ${evento.nombre} · ${formatearPrecio(linea.cantidad * evento.precioEntrada)} `;
-
-    const boton = document.createElement("button");
-    boton.type = "button";
-    boton.classList.add("cesta__quitar");
-    boton.dataset.accion = "quitar";
-    boton.dataset.eventoId = String(evento.id);
-    boton.textContent = "Quitar una";
-
-    elemento.append(boton);
-    elementos.push(elemento);
+    resultado.push({
+      eventoId: evento.id,
+      texto: `${linea.cantidad} × ${evento.nombre} · ${formatearPrecio(linea.cantidad * evento.precioEntrada)}`,
+    });
   }
 
-  lista.append(...elementos);
+  return resultado;
+});
 
-  const total = cesta.totalEntradas;
-  resumen.textContent =
-    total === 0
-      ? "La cesta está vacía."
-      : `${total} ${total === 1 ? "entrada" : "entradas"} · Total: ${formatearPrecio(cesta.calcularImporte(eventos))}`;
-};
+const totalEntradas = props.cesta.totalEntradas;
+
+const textoResumen = computed(() =>
+  totalEntradas === 0
+    ? "La cesta está vacía."
+    : `${totalEntradas} ${totalEntradas === 1 ? "entrada" : "entradas"} · Total: ${formatearPrecio(props.cesta.calcularImporte(props.eventos))}`
+);
+</script>
+
+<template>
+  <section id="cesta" class="cesta" aria-labelledby="titulo-cesta">
+    <h2 id="titulo-cesta">Tu cesta</h2>
+
+    <ul class="cesta__lista">
+      <li
+        v-for="linea in lineasVisibles"
+        :key="linea.eventoId"
+        class="cesta__linea"
+      >
+        {{ linea.texto }}
+        <button
+          class="cesta__quitar"
+          type="button"
+          @click="emit('quitar', linea.eventoId)"
+        >
+          Quitar una
+        </button>
+      </li>
+    </ul>
+
+    <p class="cesta__resumen" aria-live="polite">
+      {{ textoResumen }}
+    </p>
+
+    <button
+      class="boton-formulario"
+      type="button"
+      @click="emit('vaciar')"
+    >
+      Vaciar la cesta
+    </button>
+  </section>
+</template>
 ```
 
-**`main.ts`.** Conecta la cesta respetando el reparto del apartado 10.8:
+El componente recibe la cesta y los eventos como propiedades y comunica las acciones con dos eventos, `quitar` y `vaciar`: no modifica la cesta, porque el estado pertenece a `App.vue`.
 
-1. Obtén la lista, el resumen y el botón de vaciar con `obtenerElemento()`.
-2. Recupera la cesta **una vez**, al arrancar, y píntala.
-3. En el manejador de clics del catálogo, distingue el botón `data-accion="cesta"` como ya haces con el de favorito: añade una entrada del evento de esa tarjeta, con sus entradas disponibles.
-4. Registra **un único** manejador en la lista de la cesta para los botones «Quitar una» (delegación, apartado 5.10 de la UP04).
-5. Programa el botón «Vaciar la cesta».
-6. Cada vez que la cesta cambie, guárdala y vuelve a pintarla. Escribe una función para no repetir esas dos llamadas en cada manejador.
+**`App.vue`.** Conecta la cesta respetando el reparto del apartado 10.8:
 
-`main.ts` no debe contener `localStorage` ni `JSON`: solo llama al servicio de almacenamiento.
+1. Recupera la cesta **una vez**, al crear el componente, como valor inicial de una referencia:
+
+    ```ts
+    import type { Ref } from "vue";
+    import type { Cesta } from "./domain/Cesta";
+
+    const cesta = ref(recuperarCesta()) as Ref<Cesta>;
+    ```
+
+2. Escribe la función que añade una entrada del evento cuyo identificador recibe, con sus entradas disponibles, y conéctala con el evento `cesta` del catálogo.
+3. Muestra `<CestaEntradas>` después de la sección de eventos y conecta sus eventos `quitar` y `vaciar` con los métodos de la cesta.
+4. Guarda la cesta cada vez que cambie con **un único** `watch()` (apartado 9.6). Como los métodos de `Cesta` modifican su contenido interno sin sustituir la instancia, el `watch()` necesita la opción `{ deep: true }`.
+
+No hace falta repintar nada: Vue detecta los cambios que hacen los métodos de la cesta y actualiza el componente. `App.vue` no debe contener `localStorage` ni `JSON`: solo llama al servicio de almacenamiento.
+
+!!! nota "¿Por qué `as Ref<Cesta>`?"
+
+    Para detectar los cambios que hacen los métodos de la cesta, Vue la envuelve en un *proxy* reactivo. Al deducir el tipo de esa referencia, TypeScript describe solo los miembros públicos y pierde la propiedad privada `_lineas`, así que ya no lo reconoce como una `Cesta` y no deja pasarlo a la propiedad `cesta: Cesta` del componente. Con `as Ref<Cesta>` indicamos que la referencia contiene una cesta: en ejecución, el *proxy* se comporta exactamente como la instancia.
 
 ### 6. Parte D · Depurar y documentar
 
-**Depuración.** Con la cesta conectada, realiza las pruebas del apartado 7. Detectarás dos fallos causados por `src/ui/cesta.ts`. Para cada uno:
+**Depuración.** Con la cesta conectada, realiza las pruebas del apartado 7. Detectarás dos fallos causados por `src/components/CestaEntradas.vue`. Para cada uno:
 
 1. Describe el **síntoma**: qué haces, qué esperabas y qué ocurre.
-2. Localiza la **causa** con un punto de interrupción en el panel **Fuentes** (apartado 11.4): detén la ejecución dentro de `pintarCesta()` y consulta los valores de las variables. Haz una captura en la que se vea el punto de interrupción y los valores que te han revelado el fallo.
+2. Localiza la **causa** con un punto de interrupción en el panel **Fuentes** (apartado 11.4): detén la ejecución dentro del `<script setup>` de `CestaEntradas.vue`, por ejemplo en los callbacks de sus propiedades calculadas, y consulta los valores de las variables. Las **Vue DevTools** te ayudarán a comparar las propiedades que recibe el componente con lo que muestra. Haz una captura en la que se vea el punto de interrupción y los valores que te han revelado el fallo.
 3. Aplica la **corrección** y confirma que el síntoma desaparece.
 
 Recoge los dos fallos en la memoria con esta tabla:
@@ -268,7 +307,7 @@ Realízalas en este orden. Antes de empezar, borra la clave `festweb-cesta` en *
 | 8 | Vaciar la cesta. | No queda ninguna línea, «La cesta está vacía.» y en el almacenamiento local `festweb-cesta` vale `[]`. |
 | 9 | Escribir `hola` como valor de `festweb-cesta` y recargar. | La cesta está vacía y la consola no muestra errores. |
 | 10 | Escribir `[{"eventoId":1,"cantidad":2},{"eventoId":"x"},{"eventoId":2,"cantidad":-1}]` y recargar. | La cesta solo tiene «2 × Festival Mediterránea». |
-| 11 | Ejecutar `npm run build`. | Termina sin errores. |
+| 11 | Ejecutar `npm run build`. | Termina sin errores de tipos ni de compilación. |
 
 ### 8. Publicar la versión
 
@@ -289,7 +328,7 @@ Responde en la memoria, en pocas líneas:
 
 1. ¿Por qué `guardarCesta()` guarda `cesta.lineas` y no la instancia? ¿Qué obtendrías con `JSON.parse()` si guardases la instancia?
 2. ¿Por qué el getter `lineas` devuelve una copia? Pon un ejemplo de lo que podría ocurrir si devolviera el array interno.
-3. Indica dos funciones o módulos que ya existían y que has reutilizado en esta actividad. ¿Qué habría pasado si hubieras escrito de nuevo su código?
+3. Indica dos funciones, módulos o componentes que ya existían y que has reutilizado en esta actividad. ¿Qué habría pasado si hubieras escrito de nuevo su código?
 4. ¿Por qué `agregar()` recibe las entradas disponibles como parámetro en lugar de calcularlas con `calcularDisponibles()`? Piensa en la dirección de las dependencias (apartado 10.7).
 
 ### 11. Criterios de calificación
@@ -299,8 +338,8 @@ La actividad se califica sobre 10 puntos:
 | Criterio { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Qué se valora { .table-content .table-bg-principal .table-cl-secundario } | Puntos { .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|:---:|
 | **CE04-e** · Orientación a objetos | La clase `Cesta` cumple la tabla del apartado 3: estado privado, copias en el constructor y en `lineas`, getters y métodos que impiden estados no válidos. La cesta se reconstruye como instancia al recuperarla. Preguntas 1 y 2. | 2,5 |
-| **CE03-g** · Almacenamiento | La cesta se guarda cada vez que cambia y se recupera al arrancar. `recuperarCesta()` valida los datos, descarta las líneas no válidas y nunca detiene la aplicación (pruebas 3, 9 y 10). `main.ts` no accede al almacenamiento. | 2 |
-| **CE04-j** · Reutilización | Reutiliza `formatearPrecio()`, `calcularDisponibles()`, `obtenerElemento()` y el servicio de almacenamiento sin duplicar código. Usa delegación para los botones y una función común para guardar y pintar. Respeta la dirección de las dependencias. Preguntas 3 y 4. | 2 |
+| **CE03-g** · Almacenamiento | La cesta se recupera al arrancar y se guarda cada vez que cambia, con un `watch()`. `recuperarCesta()` valida los datos, descarta las líneas no válidas y nunca detiene la aplicación (pruebas 3, 9 y 10). `App.vue` no accede al almacenamiento. | 2 |
+| **CE04-j** · Reutilización | Reutiliza `formatearPrecio()`, `calcularDisponibles()`, los componentes `EventoCard` y `CatalogoEventos` y el servicio de almacenamiento sin duplicar código. Los componentes comunican las acciones con eventos y no modifican el estado que reciben. Respeta la dirección de las dependencias. Preguntas 3 y 4. | 2 |
 | **CE04-k** · Depuración | Los dos fallos están corregidos, cada uno en su *commit*. La tabla describe el síntoma, la causa y la corrección, y las capturas muestran el punto de interrupción y los valores que revelan el fallo. `npm run build` termina sin errores. | 2 |
 | **CE03-h** · Documentación | La clase, sus miembros públicos y las funciones de almacenamiento tienen bloques TSDoc completos, que explican los casos especiales. No hay comentarios inútiles ni código comentado. La versión `v0.5.1` está publicada. | 1,5 |
 

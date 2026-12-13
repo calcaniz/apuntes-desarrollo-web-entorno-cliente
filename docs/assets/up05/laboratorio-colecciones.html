@@ -1102,7 +1102,7 @@ function probar(id){
   else{
     const previo=r.previo?r.previo(v):"";
     const res=correrCasos(prog,r.casos());
-    if(res.error)html=mensajeError(res.error);
+    if(res.error){ html=mensajeError(res.error); const ex=r.extraError?r.extraError(v,res.error):""; if(ex)html+="<p>"+ex+"</p>"; }
     else{
       ok=res.lista.every(x=>x.ok)&&!previo;
       const extra=r.extra?r.extra(res.lista,v):"";
@@ -1394,6 +1394,13 @@ const HTML_BUSCADOR=`<div class="buscador" role="search" aria-label="Buscar even
 </div>
 <p id="resumen-catalogo" class="resumen-catalogo" aria-live="polite"></p>
 `;
+/* simulación mínima de la reactividad de Vue para los programas de los laboratorios:
+   ref() guarda el valor en .value y computed() lo recalcula en cada lectura. Tras cada cambio,
+   la simulación vuelve a «pintar» la plantilla, donde las referencias se usan ya desenvueltas. */
+const VUE_SIM=[
+'const ref = (valor) => ({ value: valor });',
+'const computed = (calcular) => ({ get value() { return calcular(); } });',
+''].join("\n");
 /* datos y ayudantes de las pruebas */
 const E=EVENTOS_UP05;
 const nom=l=>Array.isArray(l)?l.map(e=>e&&e.nombre):l;
@@ -1430,7 +1437,7 @@ const CASOS_BUS=[
   {desc:"Ordenar por nombre: Carrera Nocturna del Turia primero y Teatre al Carrer el último",hacer:()=>elegir("orden","nombre"),ver:()=>({ok:igual(titulos(),POR_NOMBRE),obt:enLista(titulos())})},
   {desc:"Buscar «zzz»: ninguna tarjeta y el resumen «No hay eventos que coincidan con la búsqueda.»",hacer:()=>escribir("busqueda","zzz"),
    ver:()=>({ok:tarjetas().length===0&&resumenTxt()==="No hay eventos que coincidan con la búsqueda.",obt:enLista(titulos())+" · «"+resumenTxt()+"»"})},
-  {desc:"Seleccionar la primera tarjeta: «Jazz al Port · 10/07/2027 · València · 22,00 €»",hacer:()=>pulsar(tarjetas()[0]),ver:()=>({ok:mensajeTxt()==="Jazz al Port · 10/07/2027 · València · 22,00 €",obt:"«"+mensajeTxt()+"»"})}
+  {desc:"Pulsar «Inscribirme» en la primera tarjeta: «Inscripción solicitada: Jazz al Port · 10/07/2027 · València · 22,00 €»",hacer:()=>pulsar(tarjetas()[0],".boton-inscripcion"),ver:()=>({ok:mensajeTxt()==="Inscripción solicitada: Jazz al Port · 10/07/2027 · València · 22,00 €",obt:"«"+mensajeTxt()+"»"})}
 ];
 /* ================= A05.02 · Buscador del catálogo ================= */
 const LAB={id:"A05.02",parte:"a0502",titulo:"Laboratorio de colecciones",subtitulo:"Buscador del catálogo",KEY:"dwec-a0502-lab-v1",
@@ -1442,8 +1449,10 @@ const DATOS="const eventos = [\n"+EVENTOS_UP05.map(e=>"  "+JSON.stringify(e)).jo
 const CSS_FESTWEB=CSS_BUSCADOR;
 function paginaFestWeb(html){return html.replace('<div id="catalogo"',HTML_BUSCADOR+'<div id="catalogo"');}
 
-/* aplicación: tarjeta (A05.01), buscador (huecos @0@…@4@), selección y formulario */
+/* simulación de App.vue (sin Vue): script con los huecos @0@ @1@ @2@ y plantilla simulada con @3@ (v-model) y @4@ (v-for).
+   En plantilla() las referencias llegan desenvueltas, como en una plantilla de Vue. */
 const APP=[
+'const eventos = ref([...eventosDatos]);',
 'const catalogo = document.querySelector("#catalogo");',
 'const mensaje = document.querySelector("#mensaje-interaccion");',
 'const campoBusqueda = document.querySelector("#busqueda");',
@@ -1451,73 +1460,71 @@ const APP=[
 'const selectorOrden = document.querySelector("#orden");',
 'const casillaDisponibles = document.querySelector("#solo-disponibles");',
 'const resumen = document.querySelector("#resumen-catalogo");',
+'const busqueda = ref("");',
+'const categoriaElegida = ref("");',
+'const soloDisponibles = ref(false);',
+'const orden = ref("fecha");',
+'const categorias = computed(() => @0@);',
+'const filtros = computed(() => ({ texto: busqueda.value, categoria: categoriaElegida.value, soloDisponibles: soloDisponibles.value }));',
+'const eventosVisibles = computed(() => @1@);',
+'const textoResumen = computed(() => {',
+'  const lista = eventosVisibles.value;',
+'  if (lista.length === 0) { return "No hay eventos que coincidan con la búsqueda."; }',
+'  const datos = @2@;',
+'  const palabra = datos.total === 1 ? "evento" : "eventos";',
+'  return `${datos.total} ${palabra} · ${datos.entradas} entradas disponibles · precio medio ${formatearPrecio(datos.precioMedio)}`;',
+'});',
+'function gestionarInscripcion(eventoId) {',
+'  const eventoSeleccionado = eventos.value.find((evento) => evento.id === eventoId);',
+'  if (eventoSeleccionado === undefined) { mensaje.textContent = "No se ha podido identificar el evento."; return; }',
+'  mensaje.textContent = `Inscripción solicitada: ${generarEtiqueta(eventoSeleccionado, { mostrarLocalidad: true })}`;',
+'}',
 'function crearTarjetaEvento(evento) {',
 '  const tarjeta = document.createElement("article");',
 '  tarjeta.classList.add("evento");',
 '  tarjeta.dataset.eventoId = evento.id.toString();',
 '  if (evento.destacado) { tarjeta.classList.add("destacado"); }',
+'  if (calcularDisponibles(evento) === 0) { tarjeta.classList.add("agotado"); }',
 '  const imagen = document.createElement("img");',
 '  imagen.src = evento.imagen; imagen.alt = evento.textoAlternativo;',
 '  const contenido = document.createElement("div");',
 '  contenido.classList.add("evento__contenido");',
 '  const crear = (etiqueta, clase, texto) => { const e = document.createElement(etiqueta); e.classList.add(clase); e.textContent = texto; return e; };',
+'  const boton = document.createElement("button");',
+'  boton.classList.add("boton-inscripcion"); boton.type = "button"; boton.textContent = "Inscribirme";',
+'  boton.addEventListener("click", () => gestionarInscripcion(evento.id));',
 '  contenido.append(',
 '    crear("p", "evento__categoria", evento.categoria),',
 '    crear("h3", "evento__titulo", evento.nombre),',
 '    crear("p", "evento__localidad", evento.localidad),',
 '    crear("p", "evento__fecha", formatearFecha(evento.fecha)),',
 '    crear("p", "evento__precio", formatearPrecio(evento.precioEntrada)),',
-'    crear("p", "evento__disponibilidad", textoDisponibilidad(evento))',
+'    crear("p", "evento__disponibilidad", textoDisponibilidad(evento)),',
+'    boton',
 '  );',
-'  if (calcularDisponibles(evento) === 0) { tarjeta.classList.add("agotado"); }',
 '  tarjeta.append(imagen, contenido);',
 '  return tarjeta;',
 '}',
-'function leerFiltros() {',
-'  return { texto: campoBusqueda.value, categoria: selectorCategoria.value, soloDisponibles: casillaDisponibles.checked };',
-'}',
-'function leerOrden() {',
-'  return selectorOrden.value;',
-'}',
-'function rellenarCategorias() {',
-'  const categorias = @0@;',
-'  const actual = selectorCategoria.value;',
+'function plantilla({ eventos, busqueda, categoriaElegida, soloDisponibles, orden, categorias, filtros, eventosVisibles, textoResumen }) {',
+'  campoBusqueda.value = busqueda;',
 '  selectorCategoria.replaceChildren(new Option("Todas", ""), ...categorias.map((categoria) => new Option(categoria, categoria)));',
-'  selectorCategoria.value = categorias.includes(actual) ? actual : "";',
+'  selectorCategoria.value = categoriaElegida;',
+'  selectorOrden.value = orden;',
+'  casillaDisponibles.checked = soloDisponibles;',
+'  resumen.textContent = textoResumen;',
+'  const lista = @4@;',
+'  if (!Array.isArray(lista)) { throw new TypeError("el v-for del catálogo no ha recibido un array, sino " + String(lista)); }',
+'  catalogo.replaceChildren(...lista.map(crearTarjetaEvento));',
 '}',
-'function aplicarFiltros() {',
-'  const filtros = leerFiltros();',
-'  const orden = leerOrden();',
-'  const lista = @1@;',
-'  catalogo.replaceChildren(...@2@);',
-'  pintarResumen(lista);',
+'function pintar() {',
+'  plantilla({ eventos: eventos.value, busqueda: busqueda.value, categoriaElegida: categoriaElegida.value, soloDisponibles: soloDisponibles.value, orden: orden.value,',
+'    categorias: categorias.value, filtros: filtros.value, eventosVisibles: eventosVisibles.value, textoResumen: textoResumen.value });',
 '}',
-'function pintarResumen(lista) {',
-'  if (lista.length === 0) {',
-'    resumen.textContent = "No hay eventos que coincidan con la búsqueda.";',
-'    return;',
-'  }',
-'  const datos = @3@;',
-'  const palabra = datos.total === 1 ? "evento" : "eventos";',
-'  resumen.textContent = `${datos.total} ${palabra} · ${datos.entradas} entradas disponibles · precio medio ${formatearPrecio(datos.precioMedio)}`;',
-'}',
-'campoBusqueda.addEventListener("input", @4@);',
-'selectorCategoria.addEventListener("change", aplicarFiltros);',
-'selectorOrden.addEventListener("change", aplicarFiltros);',
-'casillaDisponibles.addEventListener("change", aplicarFiltros);',
-'rellenarCategorias();',
-'aplicarFiltros();',
-'catalogo.addEventListener("click", (evento) => {',
-'  if (!(evento.target instanceof Element)) { return; }',
-'  const tarjeta = evento.target.closest(".evento");',
-'  if (tarjeta === null) { return; }',
-'  catalogo.querySelector(".seleccionado")?.classList.remove("seleccionado");',
-'  tarjeta.classList.add("seleccionado");',
-'  const eventoSeleccionado = eventos.find((e) => e.id === Number(tarjeta.dataset.eventoId));',
-'  if (eventoSeleccionado !== undefined) {',
-'    mensaje.textContent = generarEtiqueta(eventoSeleccionado, { mostrarLocalidad: true });',
-'  }',
-'});',
+'campoBusqueda.addEventListener("input", () => { @3@.value = campoBusqueda.value; pintar(); });',
+'selectorCategoria.addEventListener("change", () => { categoriaElegida.value = selectorCategoria.value; pintar(); });',
+'selectorOrden.addEventListener("change", () => { orden.value = selectorOrden.value; pintar(); });',
+'casillaDisponibles.addEventListener("change", () => { soloDisponibles.value = casillaDisponibles.checked; pintar(); });',
+'pintar();',
 'const formulario = document.querySelector("#formulario-evento");',
 'const campoNombre = document.querySelector("#nombre");',
 'const campoLocalidad = document.querySelector("#localidad");',
@@ -1545,52 +1552,51 @@ const APP=[
 '  const datos = new FormData(formulario);',
 '  const nombre = String(datos.get("nombre") ?? "").trim();',
 '  const nuevoEvento = { id: Date.now(), nombre, categoria: String(datos.get("categoria") ?? ""), localidad: String(datos.get("localidad") ?? "").trim(), fecha: String(datos.get("fecha") ?? ""), imagen: "/imagenes/mediterranea.svg", textoAlternativo: "Imagen de " + nombre, destacado: datos.has("destacado"), precioEntrada: Number(datos.get("precio")), aforoTotal: Number(datos.get("aforo")), entradasVendidas: 0 };',
-'  eventos.push(nuevoEvento);',
-'  rellenarCategorias();',
-'  aplicarFiltros();',
+'  eventos.value.push(nuevoEvento);',
+'  pintar();',
 '  resultadoFormulario.textContent = `El evento "${nuevoEvento.nombre}" se ha añadido correctamente.`;',
 '  formulario.reset();',
 '});',''].join("\n");
 
-const REF_BUS=['obtenerCategorias(eventos)','ordenarEventos(filtrarEventos(eventos, filtros), orden)','lista.map(crearTarjetaEvento)','calcularResumen(lista)','aplicarFiltros'];
+const REF_BUS=['obtenerCategorias(eventos.value)','ordenarEventos(filtrarEventos(eventos.value, filtros.value), orden.value)','calcularResumen(lista)','busqueda','eventosVisibles'];
+const pistaValueBus=v=>{
+  if(/\.value/.test(v[3]+" "+v[4]))return "En la plantilla no se escribe <code>.value</code>: Vue desenvuelve las referencias. Escribe solo su nombre, por ejemplo <code>v-model=\"busqueda\"</code> (apartado 7.11).";
+  if(/\beventos\b(?!\.value)/.test(v[0]+" "+v[1]))return "En <code>&lt;script setup&gt;</code>, <code>eventos</code> es una referencia: el array está en <code>eventos.value</code>.";
+  if(/\b(filtros|orden)\b(?!\.value)/.test(v[1]))return "<code>filtros</code> y <code>orden</code> también son referencias: <code>filtros.value</code> y <code>orden.value</code>.";
+  return "";
+};
 const LINEAS_BUS=[
- '// main.ts (las constantes de los controles ya están declaradas)',
- 'function rellenarCategorias(): void {',
- '  const categorias = '+H+';',
- '  const actual = selectorCategoria.value;',
- '  selectorCategoria.replaceChildren(',
- '    new Option("Todas", ""),',
- '    ...categorias.map((categoria) => new Option(categoria, categoria))',
- '  );',
- '  selectorCategoria.value = categorias.includes(actual) ? actual : "";',
- '}',
+ '// src/App.vue · <script setup lang="ts">',
+ 'const busqueda = ref("");',
+ 'const categoriaElegida = ref("");',
+ 'const soloDisponibles = ref(false);',
+ 'const orden = ref<CriterioOrden>("fecha");',
  '',
- 'function aplicarFiltros(): void {',
- '  const filtros = leerFiltros();   // { texto, categoria, soloDisponibles }',
- '  const orden = leerOrden();       // "fecha", "precio-asc"…',
- '  const lista = '+H+';',
+ 'const categorias = computed(() => '+H+');',
  '',
- '  catalogo.replaceChildren(...'+H+');',
- '  pintarResumen(lista);',
- '}',
+ 'const filtros = computed<FiltrosCatalogo>(() => ({',
+ '  texto: busqueda.value,',
+ '  categoria: categoriaElegida.value,',
+ '  soloDisponibles: soloDisponibles.value,',
+ '}));',
  '',
- 'function pintarResumen(lista: IEvento[]): void {',
+ 'const eventosVisibles = computed(() => '+H+');',
+ '',
+ 'const textoResumen = computed(() => {',
+ '  const lista = eventosVisibles.value;',
  '  if (lista.length === 0) {',
- '    resumen.textContent = "No hay eventos que coincidan con la búsqueda.";',
- '    return;',
+ '    return "No hay eventos que coincidan con la búsqueda.";',
  '  }',
  '  const datos = '+H+';',
  '  const palabra = datos.total === 1 ? "evento" : "eventos";',
- '  resumen.textContent = `${datos.total} ${palabra} · ${datos.entradas} entradas disponibles · precio medio ${formatearPrecio(datos.precioMedio)}`;',
- '}',
+ '  return `${datos.total} ${palabra} · ${datos.entradas} entradas disponibles · precio medio ${formatearPrecio(datos.precioMedio)}`;',
+ '});',
  '',
- 'campoBusqueda.addEventListener("input", '+H+');',
- 'selectorCategoria.addEventListener("change", aplicarFiltros);',
- 'selectorOrden.addEventListener("change", aplicarFiltros);',
- 'casillaDisponibles.addEventListener("change", aplicarFiltros);',
- '',
- 'rellenarCategorias();',
- 'aplicarFiltros();'
+ '<!-- src/App.vue · plantilla (fragmento) -->',
+ '<input id="busqueda" v-model="'+H+'" type="search" />',
+ '<!-- … los selectores y la casilla, con su v-model … -->',
+ '<p id="resumen-catalogo">{{ textoResumen }}</p>',
+ '<EventoCard v-for="evento in '+H+'" :key="evento.id" :evento="evento" />'
 ];
 
 const ESQ={
@@ -1682,12 +1688,12 @@ const CASO_ALTA={desc:"Alta de «Feria de Cullera» (gratuita, aforo 100, dentro
   ver:()=>({ok:titulos()[0]==="Feria de Cullera"&&tarjetas().length===9&&resumenTxt()==="9 eventos · 3020 entradas disponibles · precio medio 19,32 €",obt:tarjetas().length+" tarjetas, primera «"+titulos()[0]+"» · «"+resumenTxt()+"»"})};
 
 const BLOQUES=[
- {id:"partida",titulo:"0. Punto de partida",partida:true,intro:"Este laboratorio continúa el proyecto de la A05.01: las tarjetas usan <code>formatearFecha()</code>, <code>formatearPrecio()</code>, <code>textoDisponibilidad()</code> y <code>generarEtiqueta()</code>. (Paso 3.)"},
- {id:"categorias",titulo:"1. Categorías",intro:"Escribe el cuerpo de <code>obtenerCategorias()</code>: las categorías distintas, ordenadas alfabéticamente. Rellenarán el selector del buscador. (Paso 4.)"},
- {id:"filtros",titulo:"2. Filtros",intro:"Escribe el cuerpo de <code>filtrarEventos()</code>. Recibe la lista y un objeto con los tres filtros del buscador, y devuelve una lista nueva con los eventos que los cumplen. (Paso 5.)"},
- {id:"orden",titulo:"3. Orden",intro:"Escribe el cuerpo de <code>ordenarEventos()</code>. Devuelve una lista nueva ordenada según el criterio, <b>sin modificar la original</b>. (Paso 6.)"},
- {id:"resumen",titulo:"4. Resumen",intro:"Escribe el cuerpo de <code>calcularResumen()</code>: cuántos eventos hay, cuántas entradas quedan entre todos y el precio medio. (Paso 7.)"},
- {id:"integracion",titulo:"5. Integración",intro:"Conecta las funciones con el buscador de <code>main.ts</code>, responde a las preguntas sobre callbacks y ejecuta las pruebas del paso 10 sobre <b>tu</b> código completo. (Pasos 8 a 10.)"}
+ {id:"partida",titulo:"0. Punto de partida",partida:true,intro:"Este laboratorio continúa el proyecto de la A05.01: las tarjetas usan <code>formatearFecha()</code>, <code>formatearPrecio()</code>, <code>textoDisponibilidad()</code> y <code>generarEtiqueta()</code>. (Paso 4.)"},
+ {id:"categorias",titulo:"1. Categorías",intro:"Escribe el cuerpo de <code>obtenerCategorias()</code>: las categorías distintas, ordenadas alfabéticamente. Rellenarán el selector del buscador. (Paso 5.)"},
+ {id:"filtros",titulo:"2. Filtros",intro:"Escribe el cuerpo de <code>filtrarEventos()</code>. Recibe la lista y un objeto con los tres filtros del buscador, y devuelve una lista nueva con los eventos que los cumplen. (Paso 6.)"},
+ {id:"orden",titulo:"3. Orden",intro:"Escribe el cuerpo de <code>ordenarEventos()</code>. Devuelve una lista nueva ordenada según el criterio, <b>sin modificar la original</b>. (Paso 7.)"},
+ {id:"resumen",titulo:"4. Resumen",intro:"Escribe el cuerpo de <code>calcularResumen()</code>: cuántos eventos hay, cuántas entradas quedan entre todos y el precio medio. (Paso 8.)"},
+ {id:"integracion",titulo:"5. Integración",intro:"Conecta las funciones con el buscador de <code>App.vue</code> mediante propiedades calculadas, responde a las preguntas sobre callbacks y ejecuta las pruebas del paso 11 sobre <b>tu</b> código completo. La página de la izquierda simula FestWeb: tu código es el mismo que el del proyecto, pero el laboratorio no ejecuta Vue. (Pasos 9 a 11.)"}
 ];
 const RETOS=[
  {id:"oc",b:"categorias",tipo:"editor",t:"obtenerCategorias()",esq:ESQ.oc,
@@ -1709,35 +1715,37 @@ const RETOS=[
   req:["<code>total</code>: número de eventos.","<code>entradas</code>: suma de <code>calcularDisponibles(evento)</code> con <code>reduce()</code>.","<code>precioMedio</code>: media de <code>precioEntrada</code>; con la lista vacía, <code>0</code> (nunca <code>NaN</code>).","Devuelve un objeto <code>{ total, entradas, precioMedio }</code>."],
   pista:"<code>eventos.reduce((total, evento) =&gt; total + calcularDisponibles(evento), 0)</code> suma las entradas. Haz lo mismo con los precios y divide entre <code>eventos.length</code> solo si no es 0 (operador ternario).",
   chk:chkFuncion("cr")},
- {id:"bus",b:"integracion",tipo:"huecos",t:"Conectar el buscador",lineas:LINEAS_BUS,anchos:[1,1,1,1,1],ref:REF_BUS,
-  req:["El selector se rellena con <code>obtenerCategorias()</code>.","La lista que se pinta es la filtrada <b>y después</b> ordenada.","El catálogo se pinta transformando cada evento de la lista en su tarjeta.","El resumen se calcula con <code>calcularResumen()</code>.","El buscador vuelve a aplicar los filtros cada vez que se escribe."],
-  pista:"Para la lista, anida las llamadas: <code>ordenarEventos(filtrarEventos(…), …)</code>. Para las tarjetas, <code>lista.map(crearTarjetaEvento)</code>. En <code>addEventListener</code> se pasa la función, <b>sin paréntesis</b>.",
+ {id:"bus",b:"integracion",tipo:"huecos",t:"Conectar el buscador",lineas:LINEAS_BUS,anchos:[1,1,1,0,0],ref:REF_BUS,
+  req:["Las categorías del selector se calculan con <code>obtenerCategorias()</code>.","La lista que se muestra es la filtrada <b>y después</b> ordenada.","El resumen se calcula con <code>calcularResumen()</code>.","El campo de búsqueda está enlazado con su referencia mediante <code>v-model</code>.","El catálogo muestra la lista calculada."],
+  pista:"En <code>&lt;script setup&gt;</code> las referencias se leen con <code>.value</code>: <code>eventos.value</code>, <code>filtros.value</code>, <code>orden.value</code>. Para la lista, anida las llamadas: <code>ordenarEventos(filtrarEventos(…), …)</code>. En la plantilla se escribe el nombre de la referencia, <b>sin</b> <code>.value</code>.",
   casos:()=>CASOS_BUS,
+  extraError:v=>pistaValueBus(v),
   extra(l,v){
-    if(/\(\s*\)\s*$/.test(v[4]))return "En el último hueco has escrito <code>"+esc(v[4])+"</code>: con paréntesis, la función se ejecuta <b>ahora</b> y se pasa su resultado (<code>undefined</code>). Pasa la función: <code>aplicarFiltros</code>.";
+    const pv=pistaValueBus(v); if(pv)return pv;
     if(!l[0].ok&&/filtrarEventos/.test(v[1])&&!/ordenarEventos/.test(v[1]))return "La lista está filtrada pero no ordenada: pasa el resultado de <code>filtrarEventos()</code> a <code>ordenarEventos()</code>.";
-    if(l[0].ok&&!l[3].ok)return "El catálogo no reacciona al buscador: revisa el último hueco.";
+    if(/^\s*eventos\s*$/.test(v[4]))return "El <code>v-for</code> recorre todos los eventos: debe recorrer la lista calculada, <code>eventosVisibles</code>, para que se apliquen la búsqueda y el orden.";
+    if(l[0].ok&&!l[3].ok)return "El catálogo no reacciona al buscador: revisa el <code>v-model</code> del campo de búsqueda.";
     return "";
   }},
  {id:"cb",b:"integracion",tipo:"test",t:"Callbacks y funciones puras",
   req:["Responde a las cuatro preguntas sobre el código que acabas de conectar."],
   preguntas:[
-   ["En <code>campoBusqueda.addEventListener(\"input\", aplicarFiltros)</code>, ¿por qué <code>aplicarFiltros</code> va sin paréntesis?",
-    ["Porque se entrega la función al navegador para que la llame cuando ocurra el evento.","Porque da igual ponerlos o no.","Porque las funciones sin parámetros nunca llevan paréntesis."],0,
-    "Con paréntesis se ejecutaría en ese momento y se registraría su resultado, <code>undefined</code>. Es un callback: la llamará el navegador más tarde."],
+   ["En <code>computed(() =&gt; obtenerCategorias(eventos.value))</code>, ¿qué recibe <code>computed()</code>?",
+    ["Una función: Vue la ejecuta cuando necesita el valor y la vuelve a ejecutar cuando cambia <code>eventos</code>.","El array de categorías, calculado una sola vez al crear el componente.","Una copia de la referencia <code>eventos</code>."],0,
+    "Es un callback: <code>computed()</code> guarda la función y decide cuándo llamarla. Si se escribiera el resultado en lugar de la función, el valor no se actualizaría nunca."],
    ["¿Cuál de estos callbacks es <b>asíncrono</b>?",
-    ["El que recibe <code>filter()</code> dentro de <code>filtrarEventos()</code>.","El que recibe <code>addEventListener(\"input\", …)</code>.","El que recibe <code>sort()</code> dentro de <code>ordenarEventos()</code>."],1,
-    "Los de <code>filter()</code> y <code>sort()</code> se ejecutan inmediatamente, antes de que termine la llamada. El de <code>addEventListener</code> se ejecuta más tarde, cada vez que se escribe."],
+    ["El que recibe <code>filter()</code> dentro de <code>filtrarEventos()</code>.","El que recibe <code>onMounted()</code> en la A04.05.","El que recibe <code>sort()</code> dentro de <code>ordenarEventos()</code>."],1,
+    "Los de <code>filter()</code> y <code>sort()</code> se ejecutan inmediatamente, antes de que termine la llamada. El de <code>onMounted()</code> se ejecuta más tarde, cuando Vue ha colocado el componente en la página."],
    ["¿Por qué <code>ordenarEventos()</code> ordena una copia?",
-    ["Porque <code>sort()</code> modifica el array sobre el que se llama, y se cambiaría el orden de <code>eventos</code> para todo el programa.","Porque <code>sort()</code> no funciona con arrays de objetos.","Porque así se ordena más rápido."],0,
-    "<code>sort()</code> ordena «en el sitio». Copiar con <code>[...eventos]</code> mantiene la función sin efectos secundarios."],
-   ["¿Qué ventaja tiene que <code>filtrarEventos()</code> reciba los filtros como parámetro en lugar de leer ella misma los controles de la página?",
-    ["Es una función pura: se puede probar sin la página, con cualquier lista y cualquier filtro, como hace este laboratorio.","Es obligatorio en TypeScript.","Así no hace falta <code>filter()</code>."],0,
-    "Con los mismos argumentos devuelve siempre lo mismo y no toca nada de fuera. Por eso vive en <code>utils/colecciones.ts</code> y la lectura de los controles se queda en <code>main.ts</code>."]
+    ["Porque <code>sort()</code> modifica el array sobre el que se llama, y se cambiaría el orden de <code>eventos</code> para toda la aplicación.","Porque <code>sort()</code> no funciona con arrays de objetos.","Porque así se ordena más rápido."],0,
+    "<code>sort()</code> ordena «en el sitio». Copiar con <code>[...eventos]</code> mantiene la función sin efectos secundarios, como debe ser todo lo que se ejecuta dentro de un <code>computed()</code>."],
+   ["¿Qué ventaja tiene que <code>filtrarEventos()</code> reciba los filtros como parámetro en lugar de leer ella misma las referencias de <code>App.vue</code>?",
+    ["Es una función pura: se puede probar sin la página ni Vue, con cualquier lista y cualquier filtro, como hace este laboratorio.","Es obligatorio en TypeScript.","Así no hace falta <code>filter()</code>."],0,
+    "Con los mismos argumentos devuelve siempre lo mismo y no toca nada de fuera. Por eso vive en <code>utils/colecciones.ts</code> y las referencias del buscador se quedan en <code>App.vue</code>."]
   ],
   pista:"Piensa en <b>cuándo</b> se ejecuta cada función y en si cambia algo que esté fuera de ella."},
- {id:"fin",b:"integracion",tipo:"auto",t:"Pruebas del paso 10",
-  req:["Se ejecutan las pruebas del paso 10 sobre <b>tu</b> código de todos los retos y sobre las funciones de la A05.01 de tu punto de partida."],
+ {id:"fin",b:"integracion",tipo:"auto",t:"Pruebas del paso 11",
+  req:["Se ejecutan las pruebas del paso 11 sobre <b>tu</b> código de todos los retos y sobre las funciones de la A05.01 de tu punto de partida."],
   pista:"Revisa qué prueba falla y vuelve al bloque correspondiente.",
   casos:()=>CASOS_BUS.concat([CASO_ALTA])}
 ];
@@ -1745,7 +1753,7 @@ const RETOS=[
 const TIPOS_AYUDA={categorias:0,filtros:1,orden:1,resumen:1,integracion:1};
 function programa(o,sobre){
   const t=huecos(o,"bus",sobre).map(sinTipos);
-  return DATOS+libreria(o,sobre)+APP.replace(/@(\d)@/g,(m,k)=>t[+k]);
+  return DATOS+libreria(o,sobre)+VUE_SIM+"const eventosDatos = eventos;\n{\n"+APP.replace(/@(\d)@/g,(m,k)=>t[+k])+"}\n";
 }
 function ayudaBloque(p){return p in TIPOS_AYUDA?htmlDatos():"";}
 /* ================= Arranque ================= */
