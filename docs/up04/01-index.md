@@ -36,22 +36,22 @@ title: UP04 · Modelo de objetos del navegador, DOM y eventos · Relación curri
 
 | CE { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Descripción { .table-full-container .table-content .table-bg-principal .table-cl-secundario } | Dónde se trabaja { .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|---|
-| CE03-b { .table-cl-secundario .table-text-bold } | Se han analizado los objetos referentes a las ventanas del navegador y los documentos web que contienen. | Apartados 2 y 3 · A04.01 |
-| CE03-c { .table-cl-secundario .table-text-bold } | Se han escrito sentencias que utilicen los objetos predefinidos del lenguaje para cambiar el aspecto del navegador y el documento que contiene. | Apartados 3 y 4 · A04.01 y A04.02 |
-| CE03-d { .table-cl-secundario .table-text-bold } | Se han generado textos y etiquetas como resultado de la ejecución de código en el navegador. | Apartado 4 · A04.02 |
-| CE03-e { .table-cl-secundario .table-text-bold } | Se han escrito sentencias que utilicen los objetos predefinidos del lenguaje para interactuar con el usuario. | Apartados 5 y 6 · A04.03 y A04.04 |
-| CE03-f { .table-cl-secundario .table-text-bold } | Se han utilizado las características propias del lenguaje en documentos compuestos por varias ventanas. | Apartado 3.4 |
-| CE05-a { .table-cl-secundario .table-text-bold } | Se han reconocido las posibilidades del lenguaje de marcas relativas a la captura de los eventos producidos. | Apartados 5 y 7 · A04.03 y A04.05 |
-| CE05-b { .table-cl-secundario .table-text-bold } | Se han identificado las características del lenguaje de programación relativas a la gestión de los eventos. | Apartado 5 · A04.03 |
-| CE05-c { .table-cl-secundario .table-text-bold } | Se han diferenciado los tipos de eventos que se pueden manejar. | Apartados 5 y 6 · A04.03 y A04.04 |
-| CE05-d { .table-cl-secundario .table-text-bold } | Se ha creado un código que capture y utilice eventos. | Apartados 5 a 7 · A04.03 a A04.05 |
-| CE05-e { .table-cl-secundario .table-text-bold } | Se han reconocido las capacidades del lenguaje relativas a la gestión de formularios web. | Apartado 6 · A04.04 |
-| CE05-f { .table-cl-secundario .table-text-bold } | Se han validado formularios web utilizando eventos. | Apartado 6 · A04.04 |
-| CE06-a { .table-cl-secundario .table-text-bold } | Se ha reconocido el modelo de objetos del documento de una página web. | Apartados 2 y 3 · A04.01 |
-| CE06-b { .table-cl-secundario .table-text-bold } | Se han identificado los objetos del modelo, sus propiedades y métodos. | Apartados 3 y 4 · A04.01 y A04.02 |
-| CE06-c { .table-cl-secundario .table-text-bold } | Se ha creado y verificado un código que acceda a la estructura del documento. | Apartado 3 · A04.01 |
-| CE06-d { .table-cl-secundario .table-text-bold } | Se han creado nuevos elementos de la estructura y modificado elementos ya existentes. | Apartados 4 y 7 · A04.02 y A04.05 |
-| CE06-e { .table-cl-secundario .table-text-bold } | Se han asociado acciones a los eventos del modelo. | Apartados 5 a 7 · A04.03 a A04.05 |
+| CE03-b { .table-cl-secundario .table-text-bold } | Se han analizado los objetos referentes a las ventanas del navegador y los documentos web que contienen. | Apartados 2 y 3 · A04.01 · A04.06 |
+| CE03-c { .table-cl-secundario .table-text-bold } | Se han escrito sentencias que utilicen los objetos predefinidos del lenguaje para cambiar el aspecto del navegador y el documento que contiene. | Apartados 3 y 4 · A04.01 y A04.02 · A04.06 |
+| CE03-d { .table-cl-secundario .table-text-bold } | Se han generado textos y etiquetas como resultado de la ejecución de código en el navegador. | Apartado 4 · A04.02 · A04.06 |
+| CE03-e { .table-cl-secundario .table-text-bold } | Se han escrito sentencias que utilicen los objetos predefinidos del lenguaje para interactuar con el usuario. | Apartados 5 y 6 · A04.03 y A04.04 · A04.06 |
+| CE03-f { .table-cl-secundario .table-text-bold } | Se han utilizado las características propias del lenguaje en documentos compuestos por varias ventanas. | Apartado 3.4 · A04.06 |
+| CE05-a { .table-cl-secundario .table-text-bold } | Se han reconocido las posibilidades del lenguaje de marcas relativas a la captura de los eventos producidos. | Apartados 5 y 7 · A04.03 y A04.05 · A04.06 |
+| CE05-b { .table-cl-secundario .table-text-bold } | Se han identificado las características del lenguaje de programación relativas a la gestión de los eventos. | Apartado 5 · A04.03 · A04.06 |
+| CE05-c { .table-cl-secundario .table-text-bold } | Se han diferenciado los tipos de eventos que se pueden manejar. | Apartados 5 y 6 · A04.03 y A04.04 · A04.06 |
+| CE05-d { .table-cl-secundario .table-text-bold } | Se ha creado un código que capture y utilice eventos. | Apartados 5 a 7 · A04.03 a A04.05 · A04.06 |
+| CE05-e { .table-cl-secundario .table-text-bold } | Se han reconocido las capacidades del lenguaje relativas a la gestión de formularios web. | Apartado 6 · A04.04 · A04.06 |
+| CE05-f { .table-cl-secundario .table-text-bold } | Se han validado formularios web utilizando eventos. | Apartado 6 · A04.04 · A04.06 |
+| CE06-a { .table-cl-secundario .table-text-bold } | Se ha reconocido el modelo de objetos del documento de una página web. | Apartados 2 y 3 · A04.01 · A04.06 |
+| CE06-b { .table-cl-secundario .table-text-bold } | Se han identificado los objetos del modelo, sus propiedades y métodos. | Apartados 3 y 4 · A04.01 y A04.02 · A04.06 |
+| CE06-c { .table-cl-secundario .table-text-bold } | Se ha creado y verificado un código que acceda a la estructura del documento. | Apartado 3 · A04.01 · A04.06 |
+| CE06-d { .table-cl-secundario .table-text-bold } | Se han creado nuevos elementos de la estructura y modificado elementos ya existentes. | Apartados 4 y 7 · A04.02 y A04.05 · A04.06 |
+| CE06-e { .table-cl-secundario .table-text-bold } | Se han asociado acciones a los eventos del modelo. | Apartados 5 a 7 · A04.03 a A04.05 · A04.06 |
 
 !!! salto-pagina-pdf ""
 
@@ -106,16 +106,17 @@ Cada sesión añade una capa de comportamiento a la página:
 | A04.03 | Responde a los clics con un único manejador en el catálogo. |
 | A04.04 | Añade eventos nuevos desde un formulario validado. Cierra la versión `v0.4.0`. |
 | A04.05 | Construye el mismo catálogo y el formulario de alta con componentes de Vue, en un repositorio nuevo que continuará en la UP05. |
+| A04.06 | Vuelve al repositorio de FestWeb y añade reseñas a los eventos. Es la actividad calificable y publica la versión `v0.4.1`. |
 
 !!! info "La A04.05, en un repositorio aparte"
 
-    El proyecto en Vue se crea con su propia plantilla, así que no puede ser una rama más del repositorio de FestWeb. Lo crearemos en un repositorio nuevo, `festweb-vue`, que también trabajará con Git Flow. En la A04.05 trasladaremos a Vue el catálogo y el formulario de alta de la A04.04, y la **UP05 continuará este proyecto**, `festweb-vue`. El repositorio de FestWeb sin framework queda cerrado en la versión `v0.4.0`.
+    El proyecto en Vue se crea con su propia plantilla, así que no puede ser una rama más del repositorio de FestWeb. Lo crearemos en un repositorio nuevo, `festweb-vue`, que también trabajará con Git Flow. En la A04.05 trasladaremos a Vue el catálogo y el formulario de alta de la A04.04, y la **UP05 continuará este proyecto**, `festweb-vue`. El repositorio de FestWeb sin framework se cierra con la A04.06, la actividad calificable, en la versión `v0.4.1`.
 
 !!! salto-pagina-pdf ""
 
 ### 1.6. Organización de la unidad
 
-La unidad se trabaja en **cinco sesiones**. Cada sesión empieza con sus objetivos, incluye prácticas guiadas cortas, termina con un resumen y una autoevaluación, y se cierra con una actividad.
+La unidad se trabaja en **cinco sesiones**. Cada sesión empieza con sus objetivos, incluye prácticas guiadas cortas, termina con un resumen y una autoevaluación, y se cierra con una actividad. Al final, la A04.06 se realiza como trabajo autónomo.
 
 | Sesión { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Apartados { .table-content .table-bg-principal .table-cl-secundario } | Actividad { .table-content .table-bg-principal .table-cl-secundario } | Criterios { .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|---|---|
@@ -124,6 +125,11 @@ La unidad se trabaja en **cinco sesiones**. Cada sesión empieza con sus objetiv
 | **S3. Eventos** | 5. Eventos e interacción con el usuario | A04.03. Catálogo interactivo | CE03-e, CE05-a, CE05-b, CE05-c, CE05-d, CE06-e |
 | **S4. Formularios** | 6. Formularios y validación | A04.04. Alta de eventos | CE03-e, CE05-c, CE05-d, CE05-e, CE05-f |
 | **S5. Componentes de Vue** | 7. Del DOM imperativo a los componentes de Vue | A04.05. FestWeb con componentes Vue | CE05-a, CE05-d, CE06-d, CE06-e |
+| **Trabajo autónomo** | Toda la unidad | A04.06. Reseñas de eventos (**calificable**) | Todos los criterios de la unidad |
+
+!!! info "Evaluación de la unidad"
+
+    Las actividades A04.01 a A04.05 son **formativas**: se trabajan en clase y sirven para practicar y recibir corrección inmediata. La **A04.06. Reseñas de eventos** es la actividad **calificable**: individual, de unas tres horas de trabajo autónomo, sobre el repositorio de FestWeb sin framework. Evalúa todos los criterios de la unidad, los de reconocimiento a través de las preguntas de la memoria.
 
 !!! info "Laboratorios del DOM"
 
@@ -131,7 +137,7 @@ La unidad se trabaja en **cinco sesiones**. Cada sesión empieza con sus objetiv
 
 !!! info "Ramas de la unidad"
 
-    Cada actividad se desarrolla en su rama de Git Flow: `feature/a04-01-radiografia-festweb`, `feature/a04-02-generacion-catalogo`, `feature/a04-03-catalogo-interactivo` y `feature/a04-04-alta-eventos`. Al terminar la A04.04 se cierra la versión de la unidad con la rama `release/up04` y la etiqueta `v0.4.0`.
+    Cada actividad se desarrolla en su rama de Git Flow: `feature/a04-01-radiografia-festweb`, `feature/a04-02-generacion-catalogo`, `feature/a04-03-catalogo-interactivo` y `feature/a04-04-alta-eventos`. Al terminar la A04.04 se cierra la versión de la unidad con la rama `release/up04` y la etiqueta `v0.4.0`. La A04.06 añade la rama `feature/a04-06-resenas-eventos` y publica la versión `v0.4.1` (rama `release/0.4.1`).
 
 !!! tip "Cómo trabajar cada sesión"
 

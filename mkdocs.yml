@@ -134,6 +134,8 @@ nav:
       - "Sesión 5 · Componentes de Vue":
           - 7. Del DOM imperativo a los componentes de Vue: up04/07-componentes-vue.md
           - A04.05. FestWeb con componentes Vue: up04/a0405-festweb-vue.md
+      - "Trabajo autónomo":
+          - A04.06. Reseñas de eventos: up04/a0406-resenas-eventos.md
   - UP05:
       - 1. Relación Curricular: up05/01-index.md
       - "Sesión 1 · Objetos y funciones":
