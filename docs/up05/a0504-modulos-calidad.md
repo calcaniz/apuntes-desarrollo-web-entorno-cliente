@@ -53,7 +53,7 @@ Cuando termines, descarga el PDF (`A05.04_Laboratorio_Nombre_Apellido.pdf`) y el
 
 ### 3. Reorganizar el proyecto en módulos
 
-El objetivo es la estructura del apartado 10.2. `utils/formato.ts`, `utils/colecciones.ts` y `services/almacenamiento.ts` ya existen; faltan los datos y el componente del catálogo:
+El objetivo es la estructura del apartado 10.2. `utils/formato.ts`, `utils/colecciones.ts`, `services/almacenamiento.ts` y los módulos de las reseñas de la A04.06 ya existen; faltan los datos de los eventos y el componente del catálogo:
 
 ```text
 src/
@@ -63,14 +63,18 @@ src/
 │   └── main.css
 ├── components/
 │   ├── EventoCard.vue
+│   ├── PanelResenas.vue
 │   └── CatalogoEventos.vue        ← nuevo
 ├── domain/
-│   └── IEvento.ts
+│   ├── IEvento.ts
+│   └── IResena.ts
 ├── datos/
+│   ├── resenasIniciales.ts
 │   └── eventosIniciales.ts        ← nuevo
 ├── utils/
 │   ├── formato.ts
-│   └── colecciones.ts
+│   ├── colecciones.ts
+│   └── valoracion.ts
 └── services/
     └── almacenamiento.ts
 ```
@@ -87,13 +91,14 @@ Haz los cambios **de uno en uno** y comprueba después de cada uno que la págin
     ];
     ```
 
-2. **Catálogo.** Crea `src/components/CatalogoEventos.vue` con el resumen y las tarjetas. Recibe como propiedades la lista que debe mostrar y los favoritos, en lugar de calcularlos, y reenvía a `App.vue` los eventos de las tarjetas:
+2. **Catálogo.** Crea `src/components/CatalogoEventos.vue` con el resumen y las tarjetas. Recibe como propiedades la lista que debe mostrar, los favoritos y las reseñas, en lugar de calcularlos, entrega a cada tarjeta las reseñas de su evento y reenvía a `App.vue` los eventos de las tarjetas:
 
     ```vue
     <script setup lang="ts">
     import { computed } from "vue";
 
     import type { IEvento } from "../domain/IEvento";
+    import type { IResena } from "../domain/IResena";
     import { calcularResumen } from "../utils/colecciones";
     import { formatearPrecio } from "../utils/formato";
     import EventoCard from "./EventoCard.vue";
@@ -101,10 +106,12 @@ Haz los cambios **de uno en uno** y comprueba después de cada uno que la págin
     const props = defineProps<{
       eventos: readonly IEvento[];
       favoritos: readonly number[];
+      resenas: readonly IResena[];
     }>();
 
     const emit = defineEmits<{
       inscribir: [eventoId: number];
+      verResenas: [eventoId: number];
       favorito: [eventoId: number];
     }>();
 
@@ -123,8 +130,10 @@ Haz los cambios **de uno en uno** y comprueba después de cada uno que la págin
           v-for="evento in props.eventos"
           :key="evento.id"
           :evento="evento"
+          :resenas="props.resenas.filter((resena) => resena.eventoId === evento.id)"
           :es-favorito="props.favoritos.includes(evento.id)"
           @inscribir="(id) => emit('inscribir', id)"
+          @ver-resenas="(id) => emit('verResenas', id)"
           @favorito="(id) => emit('favorito', id)"
         />
       </div>
@@ -137,10 +146,14 @@ Haz los cambios **de uno en uno** y comprueba después de cada uno que la págin
     <CatalogoEventos
       :eventos="eventosVisibles"
       :favoritos="favoritos"
+      :resenas="resenas"
       @inscribir="gestionarInscripcion"
+      @ver-resenas="abrirResenas"
       @favorito="cambiarFavorito"
     />
     ```
+
+    El `<PanelResenas>` de la A04.06 se queda en `App.vue`, después de `</main>`: `resenasDeEvento()` lo sigue usando.
 
     `App.vue` queda con lo que le corresponde (apartado 10.8): el estado, su recuperación y su guardado, las propiedades calculadas del buscador, el formulario y la conexión entre componentes.
 

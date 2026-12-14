@@ -105,12 +105,12 @@ Cada sesión añade una capa de comportamiento a la página:
 | A04.02 | Genera las tarjetas del catálogo desde un array de eventos. |
 | A04.03 | Responde a los clics con un único manejador en el catálogo. |
 | A04.04 | Añade eventos nuevos desde un formulario validado. Cierra la versión `v0.4.0`. |
-| A04.05 | Construye el mismo catálogo y el formulario de alta con componentes de Vue, en un repositorio nuevo que continuará en la UP05. |
-| A04.06 | Vuelve al repositorio de FestWeb y añade reseñas a los eventos. Es la actividad calificable y publica la versión `v0.4.1`. |
+| A04.05 | Construye el mismo catálogo y el formulario de alta con componentes de Vue, en un repositorio nuevo, `festweb-vue`. |
+| A04.06 | Añade reseñas a los eventos de `festweb-vue`. Es la actividad calificable y publica la versión `v0.4.0` de ese repositorio, el punto de partida de la UP05. |
 
 !!! info "La A04.05, en un repositorio aparte"
 
-    El proyecto en Vue se crea con su propia plantilla, así que no puede ser una rama más del repositorio de FestWeb. Lo crearemos en un repositorio nuevo, `festweb-vue`, que también trabajará con Git Flow. En la A04.05 trasladaremos a Vue el catálogo y el formulario de alta de la A04.04, y la **UP05 continuará este proyecto**, `festweb-vue`. El repositorio de FestWeb sin framework se cierra con la A04.06, la actividad calificable, en la versión `v0.4.1`.
+    El proyecto en Vue se crea con su propia plantilla, así que no puede ser una rama más del repositorio de FestWeb. Lo crearemos en un repositorio nuevo, `festweb-vue`, que también trabajará con Git Flow. En la A04.05 trasladaremos a Vue el catálogo y el formulario de alta de la A04.04, en la A04.06 le añadiremos las reseñas y la **UP05 continuará este proyecto**, `festweb-vue`. El repositorio de FestWeb sin framework queda cerrado en la versión `v0.4.0`.
 
 !!! salto-pagina-pdf ""
 
@@ -129,7 +129,7 @@ La unidad se trabaja en **cinco sesiones**. Cada sesión empieza con sus objetiv
 
 !!! info "Evaluación de la unidad"
 
-    Las actividades A04.01 a A04.05 son **formativas**: se trabajan en clase y sirven para practicar y recibir corrección inmediata. La **A04.06. Reseñas de eventos** es la actividad **calificable**: individual, de unas tres horas de trabajo autónomo, sobre el repositorio de FestWeb sin framework. Evalúa todos los criterios de la unidad, los de reconocimiento a través de las preguntas de la memoria.
+    Las actividades A04.01 a A04.05 son **formativas**: se trabajan en clase y sirven para practicar y recibir corrección inmediata. La **A04.06. Reseñas de eventos** es la actividad **calificable**: individual, de unas tres horas de trabajo autónomo, sobre el proyecto `festweb-vue`. Evalúa todos los criterios de la unidad, los de reconocimiento a través de las preguntas de la memoria.
 
 !!! info "Laboratorios del DOM"
 
@@ -137,7 +137,7 @@ La unidad se trabaja en **cinco sesiones**. Cada sesión empieza con sus objetiv
 
 !!! info "Ramas de la unidad"
 
-    Cada actividad se desarrolla en su rama de Git Flow: `feature/a04-01-radiografia-festweb`, `feature/a04-02-generacion-catalogo`, `feature/a04-03-catalogo-interactivo` y `feature/a04-04-alta-eventos`. Al terminar la A04.04 se cierra la versión de la unidad con la rama `release/up04` y la etiqueta `v0.4.0`. La A04.06 añade la rama `feature/a04-06-resenas-eventos` y publica la versión `v0.4.1` (rama `release/0.4.1`).
+    Cada actividad se desarrolla en su rama de Git Flow: `feature/a04-01-radiografia-festweb`, `feature/a04-02-generacion-catalogo`, `feature/a04-03-catalogo-interactivo` y `feature/a04-04-alta-eventos`. Al terminar la A04.04 se cierra la versión de la unidad con la rama `release/up04` y la etiqueta `v0.4.0`. En `festweb-vue`, la A04.05 y la A04.06 usan las ramas `feature/catalogo-componentes` y `feature/a04-06-resenas-eventos`, y la A04.06 publica la versión `v0.4.0` de ese repositorio (rama `release/up04`).
 
 !!! tip "Cómo trabajar cada sesión"
 

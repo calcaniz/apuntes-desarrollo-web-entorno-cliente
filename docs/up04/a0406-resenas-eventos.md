@@ -6,16 +6,16 @@ title: A04.06 · Reseñas de eventos
 
 ## A04.06. Reseñas de eventos
 
-El catálogo de FestWeb ya genera sus tarjetas, responde a los clics y permite dar de alta eventos, pero todavía no recoge la opinión del público. En esta actividad añadirás **reseñas**: cada tarjeta muestra la valoración media de su evento y un botón que abre un panel con sus reseñas, desde el que se puede publicar una reseña nueva, borrar las existentes o abrirlas en una ventana aparte.
+El catálogo de `festweb-vue` ya genera sus tarjetas con componentes, gestiona la inscripción y da de alta eventos, pero todavía no recoge la opinión del público. En esta actividad añadirás **reseñas**: cada tarjeta muestra la valoración media de su evento y un botón que abre un panel con sus reseñas, desde el que se puede publicar una reseña nueva, borrar las existentes o abrirlas en una ventana aparte.
 
-Es la **actividad calificable** de la unidad. La realizarás de forma **individual y autónoma**, a partir del repositorio de FestWeb que dejaste en la versión `v0.4.0` al terminar la A04.04, **sin Vue**. Aplica lo que has practicado en las actividades A04.01 a A04.04; lo único nuevo es el elemento `<dialog>` y el método `confirm()`, que se explican en esta página.
+Es la **actividad calificable** de la unidad. La realizarás de forma **individual y autónoma**, sobre el proyecto `festweb-vue` de la A04.05, y su resultado, la versión `v0.4.0`, será el **punto de partida de la UP05**. Aplica lo que has practicado en las actividades A04.01 a A04.05; lo único nuevo son el elemento `<dialog>`, el método `confirm()` y la directiva `v-if`, que se explican en esta página.
 
 | Parte { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Qué harás { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|
-| A. El marcado y los datos | Añadir el panel y su formulario, cargar las reseñas iniciales y mostrar la valoración en cada tarjeta. |
-| B. Mostrar las reseñas | Generar la lista de reseñas de un evento y abrir y cerrar el panel desde el catálogo. |
+| A. Los datos y la tarjeta | Cargar las reseñas iniciales, calcular la valoración y mostrarla en cada tarjeta con un botón nuevo. |
+| B. El panel de reseñas | Crear el componente `PanelResenas.vue`, abrirlo desde la tarjeta y cerrarlo. |
 | C. Publicar y borrar | Validar el formulario de la reseña, publicarla y borrar reseñas con un único manejador. |
-| D. Otra ventana | Abrir las reseñas del evento en una ventana nueva y construir su contenido desde FestWeb. |
+| D. Otra ventana | Abrir las reseñas del evento en una ventana nueva y construir su contenido con el DOM. |
 
 ### 1. Información de la actividad
 
@@ -25,24 +25,24 @@ Es la **actividad calificable** de la unidad. La realizarás de forma **individu
 | Criterios | CE03-b, CE03-c, CE03-d, CE03-e, CE03-f, CE05-a, CE05-b, CE05-c, CE05-d, CE05-e, CE05-f, CE06-a, CE06-b, CE06-c, CE06-d, CE06-e (apartado 11) |
 | Duración estimada | 3 horas |
 | Agrupamiento | Individual, trabajo autónomo |
-| Herramientas | Vite, TypeScript, Git (Git Flow) y DevTools (Elementos y Consola) |
-| Punto de partida | Repositorio de FestWeb con la versión `v0.4.0` |
-| Resultado | Reseñas de eventos y versión `v0.4.1` publicada |
+| Herramientas | Vue 3, Vite, TypeScript, Git (Git Flow) y DevTools (Elementos y Consola) |
+| Punto de partida | Proyecto `festweb-vue` de la A04.05 |
+| Resultado | Reseñas de eventos y versión `v0.4.0` de `festweb-vue` publicada |
 | Entrega | Proyecto comprimido y memoria en PDF, en Aules (apartado 9) |
 
 !!! warning "Trabajo individual"
 
     La actividad es individual. Puedes consultar los apuntes, tus actividades anteriores y la documentación de MDN, pero el código y la memoria deben ser tuyos. Si no consigues completar alguna parte, entrégala igualmente y explica en la memoria hasta dónde has llegado: se valora lo que funciona.
 
-!!! importante "En el repositorio de FestWeb, no en `festweb-vue`"
+!!! importante "La base de la UP05"
 
-    Esta actividad continúa el FestWeb **sin framework** de las actividades A04.01 a A04.04. Abre ese repositorio, no el proyecto `festweb-vue` de la A04.05.
+    La UP05 continúa este mismo proyecto. Cuida que todo funcione y que `npm run build` termine sin errores antes de publicar la versión: las actividades de la UP05 parten de tu `v0.4.0`.
 
 ### 2. Preparar el proyecto
 
-Desde `develop`, con `git status` limpio, inicia con Git Flow la funcionalidad `a04-06-resenas-eventos`. Confirma los cambios al terminar cada parte.
+En el repositorio `festweb-vue`, desde `develop` y con `git status` limpio, inicia con Git Flow la funcionalidad `a04-06-resenas-eventos`. Confirma los cambios al terminar cada parte.
 
-Añade estos estilos al final de `src/style.css`:
+Añade estos estilos al final de `src/assets/main.css`:
 
 ```css
 /* Reseñas (A04.06) */
@@ -169,95 +169,7 @@ Añade estos estilos al final de `src/style.css`:
 }
 ```
 
-### 3. Parte A · El marcado y los datos
-
-**El panel de reseñas.** En `index.html`, añade este elemento justo antes del `<footer>`:
-
-```html
-<dialog
-  id="panel-resenas"
-  class="panel-resenas"
-  aria-labelledby="titulo-resenas"
->
-  <header class="panel-resenas__cabecera">
-    <h2 id="titulo-resenas">Reseñas</h2>
-
-    <button
-      id="cerrar-resenas"
-      class="panel-resenas__cerrar"
-      type="button"
-      aria-label="Cerrar las reseñas"
-    >
-      ✕
-    </button>
-  </header>
-
-  <p id="media-resenas" class="panel-resenas__media"></p>
-
-  <ul id="lista-resenas" class="lista-resenas"></ul>
-
-  <button
-    id="ventana-resenas"
-    class="panel-resenas__ventana"
-    type="button"
-  >
-    Abrir en una ventana nueva
-  </button>
-
-  <form id="formulario-resena" class="formulario-resena" novalidate>
-    <fieldset class="campo-puntuacion">
-      <legend>Puntuación</legend>
-      <label><input type="radio" name="puntuacion" value="1" /> 1</label>
-      <label><input type="radio" name="puntuacion" value="2" /> 2</label>
-      <label><input type="radio" name="puntuacion" value="3" /> 3</label>
-      <label><input type="radio" name="puntuacion" value="4" /> 4</label>
-      <label><input type="radio" name="puntuacion" value="5" /> 5</label>
-    </fieldset>
-
-    <div class="campo">
-      <label for="autor-resena">Tu nombre</label>
-      <input id="autor-resena" name="autor" type="text" />
-    </div>
-
-    <div class="campo">
-      <label for="comentario-resena">Comentario</label>
-      <textarea id="comentario-resena" name="comentario" rows="4"></textarea>
-      <p id="contador-comentario" class="contador">0/200 caracteres</p>
-    </div>
-
-    <button class="boton-formulario" type="submit">
-      Publicar reseña
-    </button>
-  </form>
-
-  <p
-    id="resultado-resena"
-    class="resultado-formulario"
-    aria-live="polite"
-  ></p>
-</dialog>
-```
-
-Los controles del formulario todavía no tienen restricciones. Añádelas en el HTML con los atributos de validación (apartado 6.6) para que cumplan estas reglas:
-
-| Control { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Regla { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
-|---|---|
-| Puntuación | Obligatorio elegir una de las cinco opciones. En un grupo de botones de opción basta con marcar uno como obligatorio. |
-| Tu nombre | Obligatorio, entre 2 y 40 caracteres. |
-| Comentario | Obligatorio, entre 20 y 200 caracteres. |
-
-!!! nota "El elemento `<dialog>`"
-
-    `<dialog>` es un cuadro de diálogo de HTML. Mientras está cerrado no se ve. Su interfaz en TypeScript es `HTMLDialogElement`:
-
-    | Miembro { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Qué hace { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
-    |---|---|
-    | `showModal()` | Lo abre como ventana **modal**: oscurece la página (`::backdrop`) y no deja interactuar con lo que queda detrás. |
-    | `close()` | Lo cierra. |
-    | `open` | `true` mientras está abierto. |
-    | Evento `close` | Se produce cada vez que se cierra, se cierre como se cierre. |
-
-    Un diálogo modal también se cierra al pulsar **Escape**, sin escribir código: por eso, lo que deba ocurrir al cerrarlo se programa en el evento `close` y no en el botón ✕.
+### 3. Parte A · Los datos y la tarjeta
 
 **Los datos.** Crea `src/domain/IResena.ts`:
 
@@ -271,10 +183,10 @@ export interface IResena {
 }
 ```
 
-Y `src/datos-resenas.ts`, con las reseñas iniciales:
+Crea la carpeta `src/datos` y, dentro, `resenasIniciales.ts`:
 
 ```ts
-import type { IResena } from "./domain/IResena";
+import type { IResena } from "../domain/IResena";
 
 export const resenasIniciales: IResena[] = [
   {
@@ -301,33 +213,23 @@ export const resenasIniciales: IResena[] = [
 ];
 ```
 
-En `src/main.ts`, importa los dos módulos y crea la colección de reseñas con la que trabajará la aplicación, una copia de las iniciales:
+**La valoración.** Crea la carpeta `src/utils` y, dentro, `valoracion.ts`, con dos funciones exportadas:
 
 ```ts
-const resenas: IResena[] = [...resenasIniciales];
-```
+import type { IResena } from "../domain/IResena";
 
-!!! importante "Dónde declarar `resenas`"
-
-    Declara `resenas` **antes** del `forEach` que genera el catálogo: las tarjetas necesitarán las reseñas para mostrar su valoración. Si la declaras después, la consola mostrará `ReferenceError: Cannot access 'resenas' before initialization`, porque una constante no puede usarse antes de la línea en la que se declara.
-
-**Los elementos del panel.** Obtén con `obtenerElemento()` (A04.03) el panel, el título, la valoración media, la lista, los dos botones, el formulario, sus dos campos de texto, el contador y el párrafo de resultado. Usa en cada caso la interfaz más concreta: `HTMLDialogElement`, `HTMLHeadingElement`, `HTMLParagraphElement`, `HTMLUListElement`, `HTMLButtonElement`, `HTMLFormElement`, `HTMLInputElement` o `HTMLTextAreaElement`.
-
-**La valoración.** Escribe dos funciones:
-
-```ts
-function resenasDeEvento(eventoId: number): IResena[] {
-  // TODO: devolver las reseñas de ese evento.
-}
-
-function textoValoracion(eventoId: number): string {
+export function textoValoracion(resenas: readonly IResena[]): string {
   // TODO: calcular la media de las puntuaciones y componer el texto.
 }
+
+export function textoEstrellas(puntuacion: number): string {
+  // TODO
+}
 ```
 
-`textoValoracion()` debe devolver exactamente estos textos:
+`textoValoracion()` recibe las reseñas de **un** evento y devuelve exactamente estos textos:
 
-| Reseñas del evento { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Texto { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+| Reseñas recibidas { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Texto { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|
 | Ninguna | `Sin reseñas` |
 | Una, con 3 puntos | `★ 3,0 · 1 reseña` |
@@ -335,74 +237,262 @@ function textoValoracion(eventoId: number): string {
 
 La media se escribe con un decimal y coma decimal: `media.toFixed(1)` devuelve `"4.5"`, y `replace(".", ",")` cambia el punto por la coma.
 
-**La tarjeta.** Amplía `crearTarjetaEvento()` para que cada tarjeta incluya, después de la fecha, un párrafo con la clase `evento__valoracion` y el texto de `textoValoracion()`, y, después del botón de inscripción, un segundo botón:
+`textoEstrellas()` devuelve tantas estrellas llenas como puntos y el resto vacías, hasta cinco: `textoEstrellas(4)` devuelve `"★★★★☆"`. Usa `"★".repeat(n)`.
 
-```html
-<p class="evento__valoracion">★ 4,5 · 2 reseñas</p>
-<button class="boton-inscripcion" type="button" data-accion="inscribir">Inscribirme</button>
-<button class="boton-resenas" type="button" data-accion="resenas">Reseñas</button>
-```
-
-Comprueba en **Elementos** que las tres tarjetas tienen esta estructura y que los eventos que se dan de alta con el formulario muestran «Sin reseñas».
-
-### 4. Parte B · Mostrar las reseñas
-
-**Una reseña.** Escribe una función que cree el elemento de una reseña, igual que `crearTarjetaEvento()` crea una tarjeta (apartado 4.9):
+**El estado en `App.vue`.** Importa `IResena` y `resenasIniciales`, y guarda las reseñas en el estado, como copia de las iniciales:
 
 ```ts
-function crearElementoResena(resena: IResena): HTMLLIElement {
+const resenas = ref<IResena[]>([...resenasIniciales]);
+```
+
+Escribe una función que devuelva las reseñas de un evento:
+
+```ts
+function resenasDeEvento(eventoId: number): IResena[] {
   // TODO
 }
 ```
 
-Debe devolver esta estructura, sin insertarla en el documento:
+**La tarjeta.** Amplía `EventoCard.vue`:
+
+- Una propiedad nueva, `resenas: readonly IResena[]`, con las reseñas de su evento.
+- Un evento nuevo, `verResenas`, que envía el identificador del evento, como `inscribir`.
+- Después de la fecha, un párrafo con la clase `evento__valoracion` que muestra `textoValoracion()` de sus reseñas.
+- Después del botón de inscripción, un botón «Reseñas» que emite `verResenas`:
 
 ```html
-<li class="resena" data-resena-id="2">
-  <p class="resena__puntuacion">★★★★☆</p>
-  <p class="resena__autor">Marc</p>
-  <p class="resena__comentario">Muy buen ambiente, aunque…</p>
-  <button class="resena__borrar" type="button" data-accion="borrar">Borrar</button>
-</li>
+<p class="evento__valoracion">★ 4,5 · 2 reseñas</p>
+<button class="boton-inscripcion" type="button">Inscribirme</button>
+<button class="boton-resenas" type="button">Reseñas</button>
 ```
 
-La puntuación se muestra con tantas estrellas llenas como puntos y el resto vacías, hasta cinco: `"★".repeat(4) + "☆".repeat(1)`. El nombre y el comentario los escribe la persona usuaria: muéstralos con `textContent`, nunca con `innerHTML` (apartado 4.2).
+En `App.vue`, pásale a cada tarjeta las reseñas de su evento con `:resenas` y `resenasDeEvento()`. Una propiedad con un nombre de varias palabras se escribe en la plantilla en *kebab-case*: el evento `verResenas` se escucha con `@ver-resenas`.
 
-**El evento abierto.** El panel muestra las reseñas de un solo evento cada vez. Guárdalo en una variable:
+Comprueba en **Elementos** que las tres tarjetas muestran «★ 4,5 · 2 reseñas», «★ 3,0 · 1 reseña» y «Sin reseñas», y que los eventos que se dan de alta muestran «Sin reseñas».
+
+### 4. Parte B · El panel de reseñas
+
+**El componente.** Crea `src/components/PanelResenas.vue` con este código de partida. La plantilla está completa salvo las restricciones del formulario; el código tiene marcadas las partes que escribirás:
+
+```vue
+<script setup lang="ts">
+import { onMounted, ref, useTemplateRef } from "vue";
+
+import type { IEvento } from "../domain/IEvento";
+import type { IResena } from "../domain/IResena";
+import { textoEstrellas, textoValoracion } from "../utils/valoracion";
+
+const props = defineProps<{
+  evento: IEvento;
+  resenas: readonly IResena[];
+}>();
+
+const emit = defineEmits<{
+  cerrar: [];
+  publicar: [autor: string, puntuacion: number, comentario: string];
+  borrar: [resenaId: number];
+}>();
+
+const longitudComentario = ref(0);
+const comentarioCorto = ref(true);
+const resultado = ref("");
+
+const refDialogo = useTemplateRef<HTMLDialogElement>("dialogo");
+const refFormulario = useTemplateRef<HTMLFormElement>("formulario");
+const refAutor = useTemplateRef<HTMLInputElement>("campoAutor");
+const refComentario = useTemplateRef<HTMLTextAreaElement>("campoComentario");
+
+const tituloOriginal = document.title;
+
+function cerrarPanel(): void {
+  // TODO: cerrar el diálogo (parte B).
+}
+
+function alCerrar(): void {
+  // TODO: recuperar el título y avisar al padre (parte B).
+}
+
+function gestionarClicLista(evento: MouseEvent): void {
+  // TODO: borrar una reseña (parte C).
+}
+
+function abrirVentana(): void {
+  // TODO: abrir las reseñas en una ventana nueva (parte D).
+}
+
+onMounted(() => {
+  // TODO: obtener los controles, validar y publicar (parte C).
+
+  // TODO: cambiar el título de la pestaña y abrir el diálogo (parte B).
+});
+</script>
+
+<template>
+  <dialog
+    ref="dialogo"
+    class="panel-resenas"
+    aria-labelledby="titulo-resenas"
+    @close="alCerrar"
+  >
+    <header class="panel-resenas__cabecera">
+      <h2 id="titulo-resenas">
+        Reseñas de {{ props.evento.nombre }}
+      </h2>
+
+      <button
+        class="panel-resenas__cerrar"
+        type="button"
+        aria-label="Cerrar las reseñas"
+        @click="cerrarPanel"
+      >
+        ✕
+      </button>
+    </header>
+
+    <p class="panel-resenas__media">
+      {{ textoValoracion(props.resenas) }}
+    </p>
+
+    <ul class="lista-resenas" @click="gestionarClicLista">
+      <li v-if="props.resenas.length === 0">
+        Todavía no hay reseñas de este evento.
+      </li>
+
+      <li
+        v-for="resena in props.resenas"
+        :key="resena.id"
+        class="resena"
+        :data-resena-id="resena.id"
+      >
+        <p class="resena__puntuacion">
+          {{ textoEstrellas(resena.puntuacion) }}
+        </p>
+        <p class="resena__autor">{{ resena.autor }}</p>
+        <p class="resena__comentario">{{ resena.comentario }}</p>
+        <button class="resena__borrar" type="button">Borrar</button>
+      </li>
+    </ul>
+
+    <button
+      class="panel-resenas__ventana"
+      type="button"
+      @click="abrirVentana"
+    >
+      Abrir en una ventana nueva
+    </button>
+
+    <form ref="formulario" class="formulario-resena" novalidate>
+      <fieldset class="campo-puntuacion">
+        <legend>Puntuación</legend>
+        <label><input type="radio" name="puntuacion" value="1" /> 1</label>
+        <label><input type="radio" name="puntuacion" value="2" /> 2</label>
+        <label><input type="radio" name="puntuacion" value="3" /> 3</label>
+        <label><input type="radio" name="puntuacion" value="4" /> 4</label>
+        <label><input type="radio" name="puntuacion" value="5" /> 5</label>
+      </fieldset>
+
+      <div class="campo">
+        <label for="autor-resena">Tu nombre</label>
+        <input
+          id="autor-resena"
+          ref="campoAutor"
+          name="autor"
+          type="text"
+        />
+      </div>
+
+      <div class="campo">
+        <label for="comentario-resena">Comentario</label>
+        <textarea
+          id="comentario-resena"
+          ref="campoComentario"
+          name="comentario"
+          rows="4"
+        ></textarea>
+        <p
+          class="contador"
+          :class="{ 'contador--aviso': comentarioCorto }"
+        >
+          {{ longitudComentario }}/200 caracteres
+        </p>
+      </div>
+
+      <button class="boton-formulario" type="submit">
+        Publicar reseña
+      </button>
+    </form>
+
+    <p class="resultado-formulario" aria-live="polite">
+      {{ resultado }}
+    </p>
+  </dialog>
+</template>
+```
+
+Los controles del formulario todavía no tienen restricciones. Añádelas en la plantilla con los atributos de validación (apartado 6.6) para que cumplan estas reglas:
+
+| Control { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Regla { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+|---|---|
+| Puntuación | Obligatorio elegir una de las cinco opciones. En un grupo de botones de opción basta con marcar uno como obligatorio. |
+| Tu nombre | Obligatorio, entre 2 y 40 caracteres. |
+| Comentario | Obligatorio, entre 20 y 200 caracteres. |
+
+!!! nota "El elemento `<dialog>`"
+
+    `<dialog>` es un cuadro de diálogo de HTML. Mientras está cerrado no se ve. Su interfaz en TypeScript es `HTMLDialogElement`:
+
+    | Miembro { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Qué hace { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+    |---|---|
+    | `showModal()` | Lo abre como ventana **modal**: oscurece la página (`::backdrop`) y no deja interactuar con lo que queda detrás. |
+    | `close()` | Lo cierra. |
+    | `open` | `true` mientras está abierto. |
+    | Evento `close` | Se produce cada vez que se cierra, se cierre como se cierre. |
+
+    Un diálogo modal también se cierra al pulsar **Escape**, sin escribir código: por eso, lo que deba ocurrir al cerrarlo se programa en el evento `close` (`@close="alCerrar"`) y no en el botón ✕.
+
+!!! nota "La directiva `v-if`"
+
+    `v-if="condicion"` incluye el elemento en el DOM solo mientras la condición es verdadera; si deja de serlo, Vue lo elimina. En la plantilla del panel muestra el aviso de lista vacía. Si se pone en un componente, Vue lo **monta** cuando la condición se cumple, y entonces se ejecuta su `onMounted()`, y lo **desmonta** cuando deja de cumplirse.
+
+**Mostrar el panel.** En `App.vue`, guarda el evento cuyas reseñas se consultan:
 
 ```ts
-let eventoAbierto: IEvento | null = null;
+const eventoAbierto = ref<IEvento | null>(null);
 ```
 
-**La lista.** Escribe `mostrarResenas()`, que actualiza todo el panel a partir de `eventoAbierto` y `resenas`:
+Importa `PanelResenas.vue` y añádelo al final de la plantilla, después de `</main>`:
 
-1. Si no hay evento abierto, no hace nada.
-2. El título pasa a ser `Reseñas de Festival Mediterránea`, con el nombre del evento.
-3. La valoración media muestra `textoValoracion()`.
-4. Vacía la lista con `textContent = ""` y añade un elemento por reseña con `crearElementoResena()`. Si el evento no tiene reseñas, añade un único `<li>` con el texto `Todavía no hay reseñas de este evento.`
-5. Actualiza también el párrafo `.evento__valoracion` de la tarjeta del evento. Localízalo dentro del catálogo con un selector de atributo: `` `[data-evento-id="${eventoAbierto.id}"] .evento__valoracion` ``.
+```vue
+<PanelResenas
+  v-if="eventoAbierto !== null"
+  :evento="eventoAbierto"
+  :resenas="resenasDeEvento(eventoAbierto.id)"
+  @cerrar="cerrarResenas"
+  @publicar="publicarResena"
+  @borrar="borrarResena"
+/>
+```
 
-**Abrir el panel.** Escribe `abrirResenas(eventoId: number)`. Busca el evento en `eventos`; si no existe, muestra `No se ha podido identificar el evento.` en el mensaje del catálogo y termina. Si existe:
+El panel existe solo mientras hay un evento abierto. Escribe en `App.vue`:
 
-- Guarda el evento en `eventoAbierto` y llama a `mostrarResenas()`.
-- Vacía el párrafo de resultado del panel.
-- Cambia el título de la pestaña del navegador con `document.title`: `Reseñas de Festival Mediterránea · FestWeb`. Antes, al principio del código del panel, guarda el título original en una constante `tituloOriginal`.
-- Abre el panel con `showModal()`.
+- `abrirResenas(eventoId: number)`, que recibe el evento `ver-resenas` de las tarjetas. Busca el evento en `eventos`; si no existe, muestra `No se ha podido identificar el evento.` en `mensaje` y termina. Si existe, lo guarda en `eventoAbierto`.
+- `cerrarResenas()`, que muestra en `mensaje` `Has consultado las reseñas de Festival Mediterránea` y deja `eventoAbierto` a `null`.
 
-Después amplía `gestionarInteraccionCatalogo()` (A04.03). **Antes** de comprobar el botón de inscripción, comprueba con `closest()` si se ha pulsado un `.boton-resenas`; en ese caso, localiza su tarjeta, llama a `abrirResenas()` con su `data-evento-id` y termina con `return`, para que la pulsación no seleccione la tarjeta. No registres ningún manejador nuevo en los botones: la delegación hace que funcione también en las tarjetas de los eventos dados de alta.
+**Abrir el diálogo.** Cuando el panel se monta, el `<dialog>` está en el DOM pero cerrado. Al final de `onMounted()` de `PanelResenas.vue`:
 
-**Cerrar el panel.** El botón ✕ cierra el panel con `close()`. Registra además un manejador del evento `close` del panel que:
+1. Obtén el diálogo de su referencia de plantilla y comprueba que no es `null`, como en la A04.05.
+2. Cambia el título de la pestaña del navegador con `document.title`: `Reseñas de Festival Mediterránea · FestWeb`.
+3. Abre el diálogo con `showModal()`.
 
-- Devuelve a la pestaña su título original.
-- Reinicia el formulario de la reseña.
-- Muestra en el mensaje del catálogo `Has consultado las reseñas de Festival Mediterránea`.
-- Deja `eventoAbierto` a `null`.
+**Cerrarlo.** Completa `cerrarPanel()`, que cierra el diálogo con `close()`, y `alCerrar()`, que devuelve a la pestaña su título original (`tituloOriginal`) y emite `cerrar`. El padre deja entonces `eventoAbierto` a `null` y `v-if` desmonta el panel: la próxima vez que se abra, el formulario empezará vacío.
 
 Comprueba que el panel se cierra igual con el botón ✕ que con la tecla Escape.
 
 ### 5. Parte C · Publicar y borrar
 
-**El contador.** Mientras se escribe el comentario (evento `input`), el contador muestra los caracteres escritos sobre el máximo: `43/200 caracteres`. Si el comentario, sin los espacios de los extremos, tiene menos de 20 caracteres, el contador recibe la clase `contador--aviso`; si no, la pierde. Usa `classList.toggle()` con su segundo argumento (apartado 4.5). El contador también se actualiza al abrir el panel y después de publicar.
+Escribe el código del formulario dentro de `onMounted()`, antes de abrir el diálogo, con las mismas técnicas que el formulario de alta de la A04.05: obtén el formulario y los dos campos de texto de sus referencias, comprueba que no son `null` y define las validaciones como funciones flecha.
+
+**El contador.** Mientras se escribe el comentario (evento `input`), actualiza `longitudComentario` con los caracteres escritos y `comentarioCorto` con `true` si el comentario, sin los espacios de los extremos, tiene menos de 20 caracteres. La plantilla ya muestra `43/200 caracteres` y aplica la clase `contador--aviso` con `:class`.
 
 **Las reglas propias.** El navegador acepta un nombre o un comentario formado solo por espacios. Escribe `validarAutor()` y `validarComentario()` con `setCustomValidity()` (apartado 6.8) y ejecútalas mientras se escribe en cada campo:
 
@@ -411,21 +501,24 @@ Comprueba que el panel se cierra igual con el botón ✕ que con la tecla Escape
 | Tu nombre | 2 caracteres o más | `Escribe tu nombre (2 caracteres o más).` |
 | Comentario | 20 caracteres o más | `El comentario debe tener al menos 20 caracteres, sin contar los espacios de los extremos.` |
 
-**Publicar.** Gestiona el evento `submit` del formulario de la reseña con el mismo esquema que el alta de eventos de la A04.04:
+**Publicar.** Registra el manejador del evento `submit` del formulario con el mismo esquema que el alta de la A04.05:
 
 1. Cancela el envío con `preventDefault()`.
 2. Ejecuta las dos validaciones. Si el formulario no es válido, muestra los errores con `reportValidity()` y termina.
 3. Lee los datos con `FormData`. La puntuación llega como texto: conviértela con `Number()`. Quita los espacios de los extremos al nombre y al comentario.
-4. Construye un objeto `IResena` del evento abierto, con `Date.now()` como identificador, y añádelo a `resenas`.
-5. Llama a `mostrarResenas()`: la reseña aparece en la lista y se actualizan la media del panel y la de la tarjeta.
-6. Muestra `Gracias: tu reseña se ha publicado.` en el párrafo de resultado, reinicia el formulario, actualiza el contador y devuelve el foco al campo del nombre.
+4. Emite `publicar` con el nombre, la puntuación y el comentario. El panel no modifica las reseñas: las recibe como propiedad, y el estado pertenece a `App.vue`.
+5. Muestra `Gracias: tu reseña se ha publicado.` en `resultado`, reinicia el formulario, actualiza el contador y devuelve el foco al campo del nombre.
 
-**Borrar.** Registra **un único** manejador `click` en la lista de reseñas, no uno por botón (apartado 5.10):
+En `App.vue`, `publicarResena(autor, puntuacion, comentario)` construye un objeto `IResena` del evento abierto, con `Date.now()` como identificador, y lo añade a `resenas`. Vue actualiza la lista del panel, su media y la valoración de la tarjeta.
+
+**Borrar.** La lista tiene **un único** manejador, `@click="gestionarClicLista"` en el `<ul>`, no uno por botón (apartado 5.10). Complétalo:
 
 1. Comprueba que `target` es un `Element` y localiza con `closest()` el botón `.resena__borrar` y su `<li class="resena">`. Si no se ha pulsado un botón de borrar, termina.
-2. Busca la posición de la reseña en `resenas` con `findIndex()`, a partir de su `data-resena-id`.
+2. Busca la reseña en `props.resenas` a partir del `data-resena-id` del `<li>`.
 3. Pide confirmación con `window.confirm()`: `¿Quieres borrar la reseña de Laura?`. Si la persona usuaria cancela, termina sin borrar.
-4. Elimina la reseña del array con `splice()`, llama a `mostrarResenas()` y muestra `La reseña se ha borrado.`
+4. Emite `borrar` con el identificador y muestra `La reseña se ha borrado.`
+
+En `App.vue`, `borrarResena(resenaId)` deja en `resenas` todas las reseñas menos esa.
 
 !!! nota "`window.confirm()`"
 
@@ -433,22 +526,22 @@ Comprueba que el panel se cierra igual con el botón ✕ que con la tecla Escape
 
 ### 6. Parte D · Las reseñas en otra ventana
 
-El botón «Abrir en una ventana nueva» muestra las reseñas del evento abierto en una ventana aparte, por ejemplo para imprimirlas. Ábrela con `window.open()` (apartado 3.4), sin dirección, con el nombre `resenas-festweb` y un tamaño de 480 × 640 píxeles:
+El botón «Abrir en una ventana nueva» muestra las reseñas del evento en una ventana aparte, por ejemplo para imprimirlas. Completa `abrirVentana()`. Ábrela con `window.open()` (apartado 3.4), sin dirección, con el nombre `resenas-festweb` y un tamaño de 480 × 640 píxeles:
 
 ```ts
 const ventana = window.open("", "resenas-festweb", "width=480,height=640");
 ```
 
-1. Si `window.open()` devuelve `null`, el navegador ha bloqueado la ventana: muestra `El navegador ha bloqueado la ventana nueva.` en el párrafo de resultado y termina.
+1. Si `window.open()` devuelve `null`, el navegador ha bloqueado la ventana: muestra `El navegador ha bloqueado la ventana nueva.` en `resultado` y termina.
 2. La ventana nueva tiene su propio documento, `ventana.document`. Cambia su título por `Reseñas de Festival Mediterránea`.
-3. Construye su contenido **con los métodos de ese documento** (`ventana.document.createElement()`): un `<h1>` con el mismo texto, un párrafo con la valoración media y una lista con una línea por reseña, como `★★★★☆ Marc: Muy buen ambiente…`.
-4. Añade un botón «Cerrar esta ventana» que, al pulsarlo, cierre la ventana con `ventana.close()`.
+3. Construye su contenido **con el DOM**, como en la A04.02, pero con los métodos de ese documento (`ventana.document.createElement()`): un `<h1>` con el mismo texto, un párrafo con la valoración media y una lista con una línea por reseña, como `★★★★☆ Marc: Muy buen ambiente…`. Usa `textContent`.
+4. Añade un botón «Cerrar esta ventana» que, al pulsarlo, cierre la ventana con `ventana.close()`. Registra su manejador con `addEventListener()`.
 5. Vacía antes el `body` de la ventana con `textContent = ""`: si la ventana ya estaba abierta, `window.open()` reutiliza la del mismo nombre.
 6. Inserta los elementos en el `body` y pasa el foco a la ventana con `ventana.focus()`.
 
 !!! importante "Dos ventanas, dos documentos"
 
-    Cada ventana tiene su `window` y su `document`. El código sigue ejecutándose en la ventana de FestWeb, pero modifica el documento de la otra a través de la referencia `ventana`. Solo es posible porque las dos tienen el mismo origen: la ventana abierta sin dirección pertenece al origen de la página que la abre.
+    Cada ventana tiene su `window` y su `document`. Vue solo gestiona el documento de FestWeb: el de la ventana nueva lo construyes tú con el DOM, a través de la referencia `ventana`. Solo es posible porque las dos tienen el mismo origen: la ventana abierta sin dirección pertenece al origen de la página que la abre.
 
 ### 7. Pruebas de aceptación
 
@@ -457,7 +550,7 @@ Realízalas en este orden, después de recargar la página.
 | N.º { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Prueba { .table-content .table-bg-principal .table-cl-secundario } | Resultado esperado { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|---|
 | 1 | Abrir la aplicación. | Las tarjetas muestran «★ 4,5 · 2 reseñas», «★ 3,0 · 1 reseña» y «Sin reseñas». |
-| 2 | Pulsar «Reseñas» en Festival Mediterránea. | Se abre el panel «Reseñas de Festival Mediterránea» con las reseñas de Laura y Marc. La pestaña se titula «Reseñas de Festival Mediterránea · FestWeb». La tarjeta no queda seleccionada. |
+| 2 | Pulsar «Reseñas» en Festival Mediterránea. | Se abre el panel «Reseñas de Festival Mediterránea» con las reseñas de Laura y Marc. La pestaña se titula «Reseñas de Festival Mediterránea · FestWeb». |
 | 3 | Pulsar «Publicar reseña» con el formulario vacío. | No se publica nada y el navegador indica el primer error. |
 | 4 | Escribir dos espacios como nombre y un comentario de 25 espacios seguidos de `hola`. | Los dos campos muestran su mensaje propio. El contador marca «29/200 caracteres» con el aviso. |
 | 5 | Elegir 3 puntos, el nombre `Pau` y el comentario `Buena organización y un recinto muy cómodo.`, y publicar. | La reseña aparece al final con «★★★☆☆». La media del panel y la de la tarjeta pasan a «★ 4,0 · 3 reseñas». El formulario se vacía y el contador vuelve a «0/200 caracteres». |
@@ -466,7 +559,7 @@ Realízalas en este orden, después de recargar la página.
 | 8 | Pulsar «Abrir en una ventana nueva». | Se abre una ventana con el título, la media y las reseñas de Marc y Pau. Su botón la cierra. |
 | 9 | Cerrar el panel con la tecla Escape. | La pestaña recupera su título y el mensaje del catálogo dice «Has consultado las reseñas de Festival Mediterránea». |
 | 10 | Abrir las reseñas de Nits al Castell. | «Todavía no hay reseñas de este evento.» y «Sin reseñas». |
-| 11 | Cerrar con el botón ✕ y pulsar «Inscribirme» en Medusa Festival. | La inscripción sigue funcionando como en la A04.03. |
+| 11 | Cerrar con el botón ✕ y pulsar «Inscribirme» en Medusa Festival. | La inscripción sigue funcionando como en la A04.05. |
 | 12 | Dar de alta un evento con el formulario y pulsar su botón «Reseñas». | Su tarjeta muestra «Sin reseñas» y el panel se abre con su nombre. |
 | 13 | Ejecutar `npm run build`. | Termina sin errores de tipos ni de compilación. |
 
@@ -476,7 +569,7 @@ Realízalas en este orden, después de recargar la página.
 
 ### 8. Publicar la versión
 
-Con todas las pruebas superadas y `git status` limpio, finaliza la funcionalidad con Git Flow. Después inicia la versión `0.4.1` (rama `release/0.4.1`), comprueba otra vez `npm run build` y finalízala con la etiqueta `v0.4.1`. Haz una captura de `git log --oneline --graph --all` en la que se vean la rama de la actividad, sus *commits* y la etiqueta.
+Con todas las pruebas superadas y `git status` limpio, finaliza la funcionalidad con Git Flow. Después inicia la versión `up04` (rama `release/up04`), comprueba otra vez `npm run build` y finalízala con la etiqueta `v0.4.0`. Haz una captura de `git log --oneline --graph --all` en la que se vean la funcionalidad de la A04.05, la de esta actividad y la etiqueta.
 
 ### 9. Entrega
 
@@ -492,10 +585,10 @@ Sube a la tarea de Aules dos archivos:
 Responde en la memoria, en pocas líneas:
 
 1. En esta actividad has usado `window.open()`, `window.confirm()` y `document.title`. ¿Cuáles pertenecen al **BOM** y cuál al **DOM**? ¿Por qué se puede escribir `confirm()` sin `window.`?
-2. ¿Qué atributos del HTML del panel intervienen en la validación? ¿Qué hace `novalidate` y por qué lo usamos si después validamos con TypeScript?
-3. El manejador de borrado está registrado en la lista, no en los botones. Explica, con el recorrido del evento `click`, por qué funciona también con una reseña recién publicada.
-4. Enumera los tipos de evento que gestiona tu código (`click`, `input`…) e indica qué acción de la persona usuaria produce cada uno.
-5. Dibuja el subárbol DOM de una reseña, desde el `<ul>` de la lista hasta los nodos de texto. Si una persona escribe `<b>Genial</b>` como nombre, ¿qué se ve en la página con tu código? ¿Qué ocurriría con `innerHTML`?
+2. ¿Qué atributos de la plantilla del panel intervienen en la captura de eventos y en la validación? ¿Qué hace `novalidate` y por qué lo usamos si después validamos con TypeScript?
+3. El manejador de borrado está en el `<ul>`, no en los botones. Explica, con el recorrido del evento `click`, por qué funciona también con una reseña recién publicada. ¿Qué tiene en común con el manejador del catálogo de la A04.03?
+4. Enumera los tipos de evento que gestiona tu código (`click`, `input`, `close`…) e indica qué acción de la persona usuaria produce cada uno.
+5. Dibuja el subárbol DOM de una reseña, desde el `<ul>` hasta los nodos de texto. En la ventana nueva, ¿quién crea esos nodos, Vue o tu código? Si una persona escribe `<b>Genial</b>` como nombre, ¿qué se ve en la página? ¿Qué ocurriría con `innerHTML`?
 
 ### 11. Criterios de calificación
 
@@ -503,10 +596,10 @@ La actividad se califica sobre 10 puntos:
 
 | Criterio { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Qué se valora { .table-content .table-bg-principal .table-cl-secundario } | Puntos { .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|:---:|
-| **CE06-a, CE06-b, CE06-c, CE06-d** y **CE03-d** · El documento | La tarjeta muestra la valoración y el botón nuevo. `crearElementoResena()` genera la estructura indicada con `createElement()` y `textContent`. `mostrarResenas()` reconstruye la lista, el mensaje de lista vacía y la valoración de la tarjeta, que localiza con un selector de atributo (pruebas 1, 2, 5, 7 y 10). Los elementos se obtienen con las interfaces adecuadas y `npm run build` termina sin errores. Pregunta 5. | 2,5 |
-| **CE05-a, CE05-b, CE05-c, CE05-d** y **CE06-e** · Los eventos | El panel se abre con la delegación del catálogo, sin seleccionar la tarjeta, también en los eventos dados de alta. El borrado usa un único manejador en la lista. El cierre se gestiona en el evento `close` y funciona con ✕ y con Escape (pruebas 2, 6, 7, 9, 11 y 12). Preguntas 2, 3 y 4. | 2,5 |
-| **CE05-e, CE05-f** y **CE03-e** · El formulario | Las restricciones están en el HTML y las reglas propias usan `setCustomValidity()`. El contador reacciona al escribir. La publicación cancela el envío, valida, lee los datos con `FormData` y solo publica con datos válidos. El borrado pide confirmación (pruebas 3 a 7). | 2,5 |
-| **CE03-b, CE03-c** y **CE03-f** · El navegador y las ventanas | El título de la pestaña cambia al abrir el panel y se recupera al cerrarlo. La ventana nueva se abre, se construye con su propio documento, se cierra con su botón y el bloqueo se comunica (pruebas 2, 8 y 9). La versión `v0.4.1` está publicada. Pregunta 1. | 2,5 |
+| **CE06-a, CE06-b, CE06-c, CE06-d** y **CE03-d** · El documento | `textoValoracion()` y `textoEstrellas()` generan los textos indicados. La tarjeta muestra la valoración y el botón nuevo. Los controles se obtienen con referencias de plantilla y las interfaces adecuadas. La ventana nueva se construye con `createElement()` y `textContent` (pruebas 1, 5, 7, 8 y 10). `npm run build` termina sin errores. Pregunta 5. | 2,5 |
+| **CE05-a, CE05-b, CE05-c, CE05-d** y **CE06-e** · Los eventos | Las tarjetas y el panel comunican las acciones con eventos y el estado pertenece a `App.vue`. El panel se abre desde la tarjeta, también en los eventos dados de alta. El borrado usa un único manejador en la lista con `closest()`. El cierre se gestiona en el evento `close` y funciona con ✕ y con Escape (pruebas 2, 6, 7, 9, 11 y 12). Preguntas 2, 3 y 4. | 2,5 |
+| **CE05-e, CE05-f** y **CE03-e** · El formulario | Las restricciones están en la plantilla y las reglas propias usan `setCustomValidity()`. El contador reacciona al escribir. La publicación cancela el envío, valida, lee los datos con `FormData` y solo publica con datos válidos. El borrado pide confirmación (pruebas 3 a 7). | 2,5 |
+| **CE03-b, CE03-c** y **CE03-f** · El navegador y las ventanas | El título de la pestaña cambia al abrir el panel y se recupera al cerrarlo. La ventana nueva se abre, se construye con su propio documento, se cierra con su botón y el bloqueo se comunica (pruebas 2, 8 y 9). La versión `v0.4.0` está publicada. Pregunta 1. | 2,5 |
 
 En cada criterio se aplica esta escala:
 

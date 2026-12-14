@@ -114,6 +114,8 @@ En la A04.05 trasladamos el formulario de alta tal cual: obtenemos sus campos co
 
 `resultadoFormulario` se conserva: es estado y se sigue mostrando con `{{ }}`.
 
+El formulario de las reseñas de la A04.06 se queda como está, dentro de `PanelResenas.vue`: la migración afecta solo al formulario de alta de `App.vue`. Al terminar, `App.vue` ya no usa `onMounted()`, pero `PanelResenas.vue` sí, porque necesita el `<dialog>` para abrirlo con `showModal()`.
+
 **2. El estado del formulario.** Declara una interfaz con los datos del formulario, una función que devuelve el formulario vacío y la referencia que los guarda:
 
 ```ts
@@ -589,7 +591,9 @@ Por último, haz que el catálogo muestre la lista calculada en lugar de todos l
   v-for="evento in /* TODO */"
   :key="evento.id"
   :evento="evento"
+  :resenas="resenasDeEvento(evento.id)"
   @inscribir="gestionarInscripcion"
+  @ver-resenas="abrirResenas"
 />
 ```
 
@@ -624,7 +628,7 @@ Cuando todas las pruebas sean correctas, confirma los últimos cambios y finaliz
 
 Al finalizar la actividad:
 
-- El formulario de alta utiliza `v-model`, valida con una propiedad calculada y ya no contiene `onMounted()`, `FormData` ni referencias de plantilla.
+- El formulario de alta utiliza `v-model`, valida con una propiedad calculada y ya no contiene `onMounted()`, `FormData` ni referencias de plantilla. Las reseñas de la A04.06 siguen funcionando.
 - `src/utils/colecciones.ts` contiene cuatro funciones puras exportadas y los tipos `FiltrosCatalogo`, `CriterioOrden` y `ResumenCatalogo`.
 - Ninguna función de `colecciones.ts` modifica el array recibido, accede al documento o depende de Vue.
 - El catálogo muestra siempre `eventosVisibles`, una propiedad calculada que se actualiza sola al cambiar cualquier control y al dar de alta un evento.

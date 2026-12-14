@@ -190,16 +190,18 @@ export const recuperarBusqueda = (): EstadoBuscador => {
 ```ts
 const props = defineProps<{
   evento: IEvento;
+  resenas: readonly IResena[];
   esFavorito: boolean;
 }>();
 
 const emit = defineEmits<{
   inscribir: [eventoId: number];
+  verResenas: [eventoId: number];
   favorito: [eventoId: number];
 }>();
 ```
 
-En la plantilla, añade la clase `favorito` al `:class` de la tarjeta y el botón después de **Inscribirme**:
+En la plantilla, añade la clase `favorito` al `:class` de la tarjeta y el botón después de **Reseñas**:
 
 ```vue
 <article
@@ -335,8 +337,10 @@ En la plantilla, pasa a cada tarjeta si es favorita y escucha su evento:
   v-for="evento in eventosVisibles"
   :key="evento.id"
   :evento="evento"
+  :resenas="resenasDeEvento(evento.id)"
   :es-favorito="favoritos.includes(evento.id)"
   @inscribir="gestionarInscripcion"
+  @ver-resenas="abrirResenas"
   @favorito="cambiarFavorito"
 />
 ```

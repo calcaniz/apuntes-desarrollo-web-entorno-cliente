@@ -41,14 +41,18 @@ src/
 │   └── main.css                   Estilos generales.
 ├── components/
 │   ├── EventoCard.vue             Tarjeta de un evento (A04.05).
+│   ├── PanelResenas.vue           Reseñas de un evento (A04.06).
 │   └── CatalogoEventos.vue        Resumen y tarjetas del catálogo.
 ├── domain/
-│   └── IEvento.ts                 Interfaz del evento (UP04).
+│   ├── IEvento.ts                 Interfaz del evento (UP04).
+│   └── IResena.ts                 Interfaz de la reseña (A04.06).
 ├── datos/
-│   └── eventosIniciales.ts        Eventos de ejemplo.
+│   ├── eventosIniciales.ts        Eventos de ejemplo.
+│   └── resenasIniciales.ts        Reseñas de ejemplo (A04.06).
 ├── utils/
 │   ├── formato.ts                 Fechas, precios y textos (A05.01).
-│   └── colecciones.ts             Filtrar, ordenar y resumir eventos (A05.02).
+│   ├── colecciones.ts             Filtrar, ordenar y resumir eventos (A05.02).
+│   └── valoracion.ts              Valoración media y estrellas (A04.06).
 └── services/
     └── almacenamiento.ts          Guardar y recuperar datos (A05.03).
 ```

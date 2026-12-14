@@ -26,7 +26,7 @@ Antes de escribir el código en el proyecto, ensayaremos cada función en el **L
 | Duración | 1 hora |
 | Agrupamiento | Grupo-clase |
 | Herramientas | Vue 3, Vite, TypeScript, Git (Git Flow), DevTools y Laboratorio de funciones |
-| Punto de partida | Proyecto `festweb-vue` de la A04.05 (apartado 1.5 de la unidad) |
+| Punto de partida | Proyecto `festweb-vue` con la versión `v0.4.0` de la A04.06 (apartado 1.5 de la unidad) |
 | Resultado | Módulo `formato.ts` utilizado por `EventoCard.vue` y `App.vue` |
 | Entrega | Informe PDF del laboratorio y archivo del proyecto `FestWeb_UP05_Nombre_Apellido.json`, en Aules |
 
@@ -175,18 +175,23 @@ Añade a `src/assets/main.css` los estilos de los nuevos datos de la tarjeta:
 
 ### 5. Crear el módulo de utilidades
 
-Dentro de `src`, crea el directorio `utils` y el archivo `src/utils/formato.ts`:
+En el directorio `src/utils`, que creaste en la A04.06 para `valoracion.ts`, crea el archivo `formato.ts`:
 
 ```text
 src/
 ├── assets/
 │   └── main.css
 ├── components/
-│   └── EventoCard.vue
+│   ├── EventoCard.vue
+│   └── PanelResenas.vue
+├── datos/
+│   └── resenasIniciales.ts
 ├── domain/
-│   └── IEvento.ts
+│   ├── IEvento.ts
+│   └── IResena.ts
 ├── utils/
-│   └── formato.ts
+│   ├── formato.ts
+│   └── valoracion.ts
 ├── App.vue
 └── main.ts
 ```
@@ -369,7 +374,7 @@ Las funciones importadas en `<script setup>` se pueden llamar directamente desde
     {{ /* TODO: texto de disponibilidad */ }}
   </p>
 
-  <!-- … botón Inscribirme … -->
+  <!-- … valoración y botones «Inscribirme» y «Reseñas», como en la A04.06 … -->
 </article>
 ```
 

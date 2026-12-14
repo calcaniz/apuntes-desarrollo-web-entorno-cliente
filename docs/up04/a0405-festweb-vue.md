@@ -8,7 +8,7 @@ title: A04.05 · FestWeb con componentes Vue
 
 En esta actividad construiremos el catálogo de FestWeb con Vue. Los eventos se almacenarán como estado reactivo y cada tarjeta se representará mediante un componente reutilizable. Al terminar podremos comparar, con el mismo catálogo, el DOM imperativo de las actividades anteriores y el desarrollo declarativo.
 
-Es la actividad de la **sesión 5** y pone en práctica el apartado 7. Terminaremos trasladando a Vue el formulario de alta de la A04.04: este proyecto será el punto de partida de la UP05. Se realizará mediante **programación guiada** durante la sesión síncrona.
+Es la actividad de la **sesión 5** y pone en práctica el apartado 7. Terminaremos trasladando a Vue el formulario de alta de la A04.04: en la A04.06 le añadiremos las reseñas, y el resultado será el punto de partida de la UP05. Se realizará mediante **programación guiada** durante la sesión síncrona.
 
 ### 1. Información de la actividad
 
@@ -636,7 +636,7 @@ Compara este final con el de la A04.04: ya no llamamos a `crearTarjetaEvento()` 
 
 ### 16. Finalizar la funcionalidad
 
-Con `git status` limpio, finaliza la funcionalidad con Git Flow y comprueba que se ha integrado en `develop`. Haz una captura de la aplicación y otra del historial (`git log --oneline --graph --all`) para la entrega.
+Con `git status` limpio, finaliza la funcionalidad con Git Flow y comprueba que se ha integrado en `develop`. La versión del proyecto se publicará al terminar la A04.06, que continúa desde `develop`. Haz una captura de la aplicación y otra del historial (`git log --oneline --graph --all`) para la entrega.
 
 !!! tip "Para practicar más (opcional)"
 

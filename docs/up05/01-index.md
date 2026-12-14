@@ -66,21 +66,27 @@ Al terminar la unidad seremos capaces de:
 
 ### 1.5. Punto de partida
 
-La unidad continúa el proyecto **`festweb-vue`** de la **A04.05**, en su propio repositorio. Ese es su punto de partida:
+La unidad continúa el proyecto **`festweb-vue`** de las actividades **A04.05** y **A04.06**, en su propio repositorio, desde la versión `v0.4.0`. Ese es su punto de partida:
 
 ```text
 festweb-vue/src/
 ├── assets/
-│   └── main.css          Estilos de FestWeb.
+│   └── main.css             Estilos de FestWeb.
 ├── components/
-│   └── EventoCard.vue    Tarjeta de un evento: recibe el evento y emite «inscribir».
+│   ├── EventoCard.vue       Tarjeta de un evento: recibe el evento y sus reseñas, y emite «inscribir» y «verResenas».
+│   └── PanelResenas.vue     Panel de reseñas de un evento (A04.06).
+├── datos/
+│   └── resenasIniciales.ts  Reseñas de partida (A04.06).
 ├── domain/
-│   └── IEvento.ts        Interfaz del evento.
-├── App.vue               Estado (eventos y mensaje), catálogo y formulario de alta.
-└── main.ts               Crea la aplicación de Vue.
+│   ├── IEvento.ts           Interfaz del evento.
+│   └── IResena.ts           Interfaz de la reseña (A04.06).
+├── utils/
+│   └── valoracion.ts        Texto de la valoración y estrellas (A04.06).
+├── App.vue                  Estado (eventos, reseñas y mensaje), catálogo y formulario de alta.
+└── main.ts                  Crea la aplicación de Vue.
 ```
 
-`App.vue` guarda los eventos en un `ref()` y genera las tarjetas con `v-for`. El formulario de alta es el de la A04.04: sus controles se obtienen con referencias de plantilla dentro de `onMounted()`, donde se registran las validaciones y el envío. En la A05.02 lo migraremos a `v-model`.
+`App.vue` guarda los eventos y las reseñas en un `ref()` y genera las tarjetas con `v-for`. El formulario de alta es el de la A04.04: sus controles se obtienen con referencias de plantilla dentro de `onMounted()`, donde se registran las validaciones y el envío. En la A05.02 lo migraremos a `v-model`. Las reseñas no cambian durante la unidad: las actividades solo tienen que **conservarlas** al modificar `EventoCard.vue` y `App.vue`.
 
 Los conceptos de esta unidad (funciones, colecciones, almacenamiento y módulos) son de TypeScript y no dependen del framework: las funciones de `utils` y `services` que escribiremos se podrían usar igual en una aplicación sin Vue. Vue se encarga de la interfaz: mostrar el estado y avisarnos de las acciones de la persona usuaria.
 
