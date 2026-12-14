@@ -3095,6 +3095,94 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_7" id="__nav_5_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trabajo autónomo
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Trabajo autónomo
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../up04/a0406-resenas-eventos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A04.06. Reseñas de eventos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4516,15 +4604,17 @@
 <p><code>EventoCard.vue</code> necesita saber si su evento es favorito y avisar a <code>App.vue</code> cuando se pulse el botón. Añade una propiedad y un evento:</p>
 <div class="highlight"><pre><span></span><code><span class="kd">const</span><span class="w"> </span><span class="nx">props</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">defineProps</span><span class="o">&lt;</span><span class="p">{</span>
 <span class="w">  </span><span class="nx">evento</span><span class="o">:</span><span class="w"> </span><span class="kt">IEvento</span><span class="p">;</span>
+<span class="w">  </span><span class="nx">resenas</span><span class="o">:</span><span class="w"> </span><span class="kt">readonly</span><span class="w"> </span><span class="nx">IResena</span><span class="p">[];</span>
 <span class="w">  </span><span class="nx">esFavorito</span><span class="o">:</span><span class="w"> </span><span class="kt">boolean</span><span class="p">;</span>
 <span class="p">}</span><span class="o">&gt;</span><span class="p">();</span>
 
 <span class="kd">const</span><span class="w"> </span><span class="nx">emit</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">defineEmits</span><span class="o">&lt;</span><span class="p">{</span>
 <span class="w">  </span><span class="nx">inscribir</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">eventoId</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">];</span>
+<span class="w">  </span><span class="nx">verResenas</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">eventoId</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">];</span>
 <span class="w">  </span><span class="nx">favorito</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="nx">eventoId</span><span class="o">:</span><span class="w"> </span><span class="kt">number</span><span class="p">];</span>
 <span class="p">}</span><span class="o">&gt;</span><span class="p">();</span>
 </code></pre></div>
-<p>En la plantilla, añade la clase <code>favorito</code> al <code>:class</code> de la tarjeta y el botón después de <strong>Inscribirme</strong>:</p>
+<p>En la plantilla, añade la clase <code>favorito</code> al <code>:class</code> de la tarjeta y el botón después de <strong>Reseñas</strong>:</p>
 <div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">article</span>
   <span class="na">class</span><span class="o">=</span><span class="s">"evento"</span>
   <span class="p">:</span><span class="na">class</span><span class="o">=</span><span class="s">"</span><span class="p">{</span>
@@ -4631,8 +4721,10 @@
   <span class="na">v-for</span><span class="o">=</span><span class="s">"</span><span class="nx">evento</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="nx">eventosVisibles</span><span class="s">"</span>
   <span class="p">:</span><span class="na">key</span><span class="o">=</span><span class="s">"</span><span class="nx">evento</span><span class="p">.</span><span class="nx">id</span><span class="s">"</span>
   <span class="p">:</span><span class="na">evento</span><span class="o">=</span><span class="s">"</span><span class="nx">evento</span><span class="s">"</span>
+  <span class="p">:</span><span class="na">resenas</span><span class="o">=</span><span class="s">"</span><span class="nx">resenasDeEvento</span><span class="p">(</span><span class="nx">evento</span><span class="p">.</span><span class="nx">id</span><span class="p">)</span><span class="s">"</span>
   <span class="p">:</span><span class="na">es-favorito</span><span class="o">=</span><span class="s">"</span><span class="nx">favoritos</span><span class="p">.</span><span class="nx">includes</span><span class="p">(</span><span class="nx">evento</span><span class="p">.</span><span class="nx">id</span><span class="p">)</span><span class="s">"</span>
   <span class="p">@</span><span class="na">inscribir</span><span class="o">=</span><span class="s">"</span><span class="nx">gestionarInscripcion</span><span class="s">"</span>
+  <span class="p">@</span><span class="na">ver-resenas</span><span class="o">=</span><span class="s">"</span><span class="nx">abrirResenas</span><span class="s">"</span>
   <span class="p">@</span><span class="na">favorito</span><span class="o">=</span><span class="s">"</span><span class="nx">cambiarFavorito</span><span class="s">"</span>
 <span class="p">/&gt;</span>
 </code></pre></div>

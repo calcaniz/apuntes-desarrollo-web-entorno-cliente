@@ -3095,6 +3095,94 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_7" id="__nav_5_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trabajo autónomo
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Trabajo autónomo
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../up04/a0406-resenas-eventos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A04.06. Reseñas de eventos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4424,7 +4512,7 @@
 </tr>
 <tr>
 <td>Punto de partida</td>
-<td>Proyecto <code>festweb-vue</code> de la A04.05 (apartado 1.5 de la unidad)</td>
+<td>Proyecto <code>festweb-vue</code> con la versión <code>v0.4.0</code> de la A04.06 (apartado 1.5 de la unidad)</td>
 </tr>
 <tr>
 <td>Resultado</td>
@@ -4557,16 +4645,21 @@
 <span class="p">}</span>
 </code></pre></div>
 <h3 id="5-crear-el-modulo-de-utilidades">5. Crear el módulo de utilidades</h3>
-<p>Dentro de <code>src</code>, crea el directorio <code>utils</code> y el archivo <code>src/utils/formato.ts</code>:</p>
+<p>En el directorio <code>src/utils</code>, que creaste en la A04.06 para <code>valoracion.ts</code>, crea el archivo <code>formato.ts</code>:</p>
 <div class="highlight"><pre><span></span><code>src/
 ├── assets/
 │   └── main.css
 ├── components/
-│   └── EventoCard.vue
+│   ├── EventoCard.vue
+│   └── PanelResenas.vue
+├── datos/
+│   └── resenasIniciales.ts
 ├── domain/
-│   └── IEvento.ts
+│   ├── IEvento.ts
+│   └── IResena.ts
 ├── utils/
-│   └── formato.ts
+│   ├── formato.ts
+│   └── valoracion.ts
 ├── App.vue
 └── main.ts
 </code></pre></div>
@@ -4785,7 +4878,7 @@
     <span class="cp">{{</span><span class="w"> </span><span class="cm">/* TODO: texto de disponibilidad */</span><span class="w"> </span><span class="cp">}}</span>
   <span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
 
-  <span class="cm">&lt;!-- … botón Inscribirme … --&gt;</span>
+  <span class="cm">&lt;!-- … valoración y botones «Inscribirme» y «Reseñas», como en la A04.06 … --&gt;</span>
 <span class="p">&lt;/</span><span class="nt">article</span><span class="p">&gt;</span>
 </code></pre></div>
 <p>La clase <code>agotado</code> se añade con <code>:class</code>, igual que <code>destacado</code>: Vue la aplica cuando la condición es verdadera y la quita cuando es falsa.</p>

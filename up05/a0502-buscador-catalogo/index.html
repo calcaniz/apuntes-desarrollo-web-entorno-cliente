@@ -3095,6 +3095,94 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_7" id="__nav_5_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Trabajo autónomo
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Trabajo autónomo
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../up04/a0406-resenas-eventos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A04.06. Reseñas de eventos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4467,6 +4555,7 @@
 <li>Los atributos <code>ref="…"</code> de la plantilla del formulario.</li>
 </ul>
 <p><code>resultadoFormulario</code> se conserva: es estado y se sigue mostrando con <code>{{ }}</code>.</p>
+<p>El formulario de las reseñas de la A04.06 se queda como está, dentro de <code>PanelResenas.vue</code>: la migración afecta solo al formulario de alta de <code>App.vue</code>. Al terminar, <code>App.vue</code> ya no usa <code>onMounted()</code>, pero <code>PanelResenas.vue</code> sí, porque necesita el <code>&lt;dialog&gt;</code> para abrirlo con <code>showModal()</code>.</p>
 <p><strong>2. El estado del formulario.</strong> Declara una interfaz con los datos del formulario, una función que devuelve el formulario vacío y la referencia que los guarda:</p>
 <div class="highlight"><pre><span></span><code><span class="kd">interface</span><span class="w"> </span><span class="nx">DatosFormulario</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="nx">nombre</span><span class="o">:</span><span class="w"> </span><span class="kt">string</span><span class="p">;</span>
@@ -4951,7 +5040,9 @@
   <span class="na">v-for</span><span class="o">=</span><span class="s">"</span><span class="nx">evento</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="cm">/* TODO */</span><span class="s">"</span>
   <span class="p">:</span><span class="na">key</span><span class="o">=</span><span class="s">"</span><span class="nx">evento</span><span class="p">.</span><span class="nx">id</span><span class="s">"</span>
   <span class="p">:</span><span class="na">evento</span><span class="o">=</span><span class="s">"</span><span class="nx">evento</span><span class="s">"</span>
+  <span class="p">:</span><span class="na">resenas</span><span class="o">=</span><span class="s">"</span><span class="nx">resenasDeEvento</span><span class="p">(</span><span class="nx">evento</span><span class="p">.</span><span class="nx">id</span><span class="p">)</span><span class="s">"</span>
   <span class="p">@</span><span class="na">inscribir</span><span class="o">=</span><span class="s">"</span><span class="nx">gestionarInscripcion</span><span class="s">"</span>
+  <span class="p">@</span><span class="na">ver-resenas</span><span class="o">=</span><span class="s">"</span><span class="nx">abrirResenas</span><span class="s">"</span>
 <span class="p">/&gt;</span>
 </code></pre></div>
 <div class="admonition warning">
@@ -5016,7 +5107,7 @@
 <h3 id="12-resultado-esperado">12. Resultado esperado</h3>
 <p>Al finalizar la actividad:</p>
 <ul>
-<li>El formulario de alta utiliza <code>v-model</code>, valida con una propiedad calculada y ya no contiene <code>onMounted()</code>, <code>FormData</code> ni referencias de plantilla.</li>
+<li>El formulario de alta utiliza <code>v-model</code>, valida con una propiedad calculada y ya no contiene <code>onMounted()</code>, <code>FormData</code> ni referencias de plantilla. Las reseñas de la A04.06 siguen funcionando.</li>
 <li><code>src/utils/colecciones.ts</code> contiene cuatro funciones puras exportadas y los tipos <code>FiltrosCatalogo</code>, <code>CriterioOrden</code> y <code>ResumenCatalogo</code>.</li>
 <li>Ninguna función de <code>colecciones.ts</code> modifica el array recibido, accede al documento o depende de Vue.</li>
 <li>El catálogo muestra siempre <code>eventosVisibles</code>, una propiedad calculada que se actualiza sola al cambiar cualquier control y al dar de alta un evento.</li>
