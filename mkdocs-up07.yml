@@ -1,0 +1,49 @@
+INHERIT: mkdocs.yml
+
+plugins:
+  - search:
+      lang: es
+
+  - print-site:
+      add_to_navigation: true
+      print_page_title: "Versión imprimible de la UP07"
+      print_page_basename: "imprimir-up07"
+
+      add_table_of_contents: true
+      toc_title: "Índice"
+      toc_depth: 2
+
+      enumerate_headings: false
+      enumerate_figures: false
+
+      add_cover_page: true
+      cover_page_template: "docs/assets/templates/portada-pdf.tpl"
+
+      add_print_site_banner: false
+      add_full_urls: false
+      include_css: true
+
+nav:
+  - UP07:
+      - 1. Relación Curricular: up07/01-index.md
+      - "Sesión 1 · Leer de una API":
+          - 2. APIs REST: up07/02-apis-rest.md
+          - 3. Leer datos de una API: up07/03-leer-api.md
+      - "Sesión 2 · Modificar los datos":
+          - 4. Enviar datos: up07/04-enviar-datos.md
+          - 5. Actualizar la página: up07/05-actualizar-pagina.md
+      - "Sesión 3 · Formatos":
+          - 6. Formatos de intercambio: up07/06-formatos-intercambio.md
+          - 7. Archivos, XML y CSV: up07/07-archivos-xml-csv.md
+      - "Sesión 4 · Todos los navegadores":
+          - 8. Un código, varios navegadores: up07/08-varios-navegadores.md
+          - 9. Peticiones robustas: up07/09-peticiones-robustas.md
+
+extra:
+  generator: false
+
+  pdf:
+    modulo: "Desarrollo Web en Entorno Cliente"
+    codigo_up: "UP07"
+    titulo_up: "Consumo de APIs y gestión de datos externos"
+    curso: "2026-2027"

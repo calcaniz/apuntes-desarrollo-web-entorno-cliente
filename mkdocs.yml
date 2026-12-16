@@ -180,3 +180,23 @@ nav:
           - A06.04. Pedir, esperar y cancelar: up06/a0604-peticiones-cancelacion.md
       - "Actividad calificable":
           - A06.05. Disponibilidad de entradas: up06/a0605-disponibilidad-entradas.md
+  - UP07:
+      - 1. Relación Curricular: up07/01-index.md
+      - "Sesión 1 · Leer de una API":
+          - 2. APIs REST: up07/02-apis-rest.md
+          - 3. Leer datos de una API: up07/03-leer-api.md
+          - A07.01. El catálogo desde la API: up07/a0701-catalogo-api.md
+      - "Sesión 2 · Modificar los datos":
+          - 4. Enviar datos: up07/04-enviar-datos.md
+          - 5. Actualizar la página: up07/05-actualizar-pagina.md
+          - A07.02. Crear y borrar sin recargar: up07/a0702-crear-borrar.md
+      - "Sesión 3 · Formatos":
+          - 6. Formatos de intercambio: up07/06-formatos-intercambio.md
+          - 7. Archivos, XML y CSV: up07/07-archivos-xml-csv.md
+          - A07.03. Carteles, programas y exportación: up07/a0703-formatos.md
+      - "Sesión 4 · Todos los navegadores":
+          - 8. Un código, varios navegadores: up07/08-varios-navegadores.md
+          - 9. Peticiones robustas: up07/09-peticiones-robustas.md
+          - A07.04. FestWeb en cualquier navegador: up07/a0704-compatibilidad.md
+      - "Actividad calificable":
+          - A07.05. Reservas de entradas: up07/a0705-reservas.md

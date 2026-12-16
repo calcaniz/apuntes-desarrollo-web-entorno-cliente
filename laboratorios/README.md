@@ -14,13 +14,14 @@ Fuentes de los laboratorios interactivos del módulo. Cada laboratorio es un HTM
 | `up03/` | A03.01–A03.04. `ts.js`: comprobación con el compilador real de TypeScript. `preparar-typescript.sh`: genera los archivos del compilador |
 | `up05/` | A05.01–A05.04. Ver `up05/README.md` |
 | `up06/` | A06.01–A06.04. `asincrono.js`: reloj virtual, red simulada (`fetch`, `XMLHttpRequest`, `AbortController`, `navigator.onLine`) y modo en vivo con tiempo real. `funciones.js`: comprobaciones de la unidad |
+| `up07/` | A07.01–A07.04. `api.js`: la API de FestWeb en memoria, con las mismas rutas que el servidor del alumnado. `funciones.js`: comprobaciones de la unidad |
 
 ## Generar los laboratorios
 
 Cada unidad tiene su `build.py`. Desde la carpeta de la unidad:
 
 ```bash
-python3 build.py ../../docs/assets/up01   # igual para up02, up03, up05 y up06
+python3 build.py ../../docs/assets/up01   # igual para up02, up03, up05, up06 y up07
 ```
 
 Para probar sin tocar `docs/`, pasa otra carpeta de salida.
@@ -34,12 +35,15 @@ Para probar sin tocar `docs/`, pasa otra carpeta de salida.
 | UP03 | `up01/funciones.js`, `up02/programas.js`, `up03/ts.js` |
 | UP05 | `up05/funciones.js` |
 | UP06 | `up01/funciones.js`, `up02/programas.js`, `up06/asincrono.js` (y `up06/funciones.js` desde la A06.02). La página y las imágenes son las de la UP05 |
+| UP07 | Los de la UP06, incluido `up06/funciones.js`, más `up07/api.js` y `up07/funciones.js` |
 
 ### Código asíncrono (UP06)
 
 - Una comprobación (`chk`) puede devolver una promesa: el motor la espera antes de mostrar el resultado.
 - Si la unidad define `globalesUnidad()`, sus objetos sustituyen a los del navegador en el código del alumnado. La UP06 lo usa para adelantar el reloj y simular la red: las pruebas no esperan tiempo real ni salen a Internet.
 - El campo `panel` de cada laboratorio añade HTML a la columna izquierda. La UP06 lo usa para la **Red simulada**.
+- `red` puede ser una función: recibe cada petición y decide la respuesta. La UP07 la usa para simular una API con estado.
+- `nav` sustituye propiedades de `navigator` (por ejemplo, un navegador sin `share`), y `globalesExtra()` añade otros objetos simulados.
 
 ### Compilador de TypeScript (UP03)
 
@@ -77,6 +81,7 @@ pruebas/runtest.sh <laboratorio.html> <prueba.js>
 | `t-var.js` | Variantes de respuesta en el navegador |
 | `t-variantes-a0501.js` … `t-variantes-a0504.js` | Errores verosímiles de la UP05 que deben fallar con una pista (también cuando el código lanza un error: `extraError`) |
 | `t-variantes-up06.js` | Errores verosímiles de la UP06 que deben fallar con una pista |
+| `t-variantes-up07.js` | Errores verosímiles de la UP07 que deben fallar con una pista |
 | `t-programas.js` | En Node: `node pruebas/t-programas.js aNNNN variantes.json` prueba los retos de programas de la UP02 y la UP03 con variantes `{reto, esperado, codigo, nota}` |
 | `prueba-sintipos.js` | En Node: la eliminación de tipos funciona con todas las referencias de la UP05 |
 

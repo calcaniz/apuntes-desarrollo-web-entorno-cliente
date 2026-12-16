@@ -1,0 +1,2222 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio de envío de datos · A07.02</title>
+<style>
+:root{
+  --principal:#ff9944; --secundario:#81501c; --claro:#fdf4e9; --borde:#d9c9b6;
+  --ok:#2e7d32; --okbg:#e8f5e9; --ko:#b3261e; --kobg:#fdecea; --texto:#2b2118; --gris:#6b6258;
+  --azul:#1565c0; --mono:Consolas,"Cascadia Code",Menlo,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--texto);background:#fff;font-size:15px;line-height:1.45}
+header{background:var(--secundario);color:#fff;padding:8px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;font-weight:600}
+header .prog{font-size:14px;display:flex;gap:10px;align-items:center}
+.barra{width:140px;height:8px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden}
+.barra i{display:block;height:100%;background:var(--principal);width:0;transition:width .3s}
+.aviso{background:#fff3cd;border-bottom:1px solid #e0b100;color:#5a4300;padding:5px 14px;font-size:13px}
+.senal{background:#e3f2fd;border-bottom:2px solid var(--azul);color:#0d3c6e;padding:6px 14px;font-size:14px;font-weight:600}
+main{display:grid;grid-template-columns:minmax(320px,44%) 1fr;gap:12px;padding:12px;align-items:start}
+@media (max-width:860px){main{grid-template-columns:1fr}}
+.col-izq{position:sticky;top:8px;display:flex;flex-direction:column;gap:10px}
+@media (max-width:860px){.col-izq{position:static}}
+.panel{border:1px solid var(--borde);border-radius:8px;background:#fff;overflow:hidden}
+.panel>h2,.panel>summary{margin:0;padding:6px 10px;font-size:13px;font-weight:600;background:var(--claro);color:var(--secundario);border-bottom:1px solid var(--borde);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.panel>summary{cursor:pointer;list-style:none}
+.panel>summary::-webkit-details-marker{display:none}
+.vista{overflow:auto;max-height:42vh;background:#eee}
+.vista.senalando{outline:3px solid var(--azul);outline-offset:-3px}
+.sizer{position:relative;width:100%}
+.lienzo{position:absolute;top:0;left:0;width:960px;transform-origin:0 0}
+.lienzo iframe{display:block;width:960px;border:0;background:#fff}
+.capa{position:absolute;inset:0;pointer-events:none}
+.capa div{position:absolute;border:3px solid var(--azul);background:rgba(21,101,192,.16);border-radius:4px}
+.capa div.sec{border:2px dashed #7b1fa2;background:rgba(123,31,162,.10)}
+.arbol{max-height:24vh;overflow:auto;font-family:var(--mono);font-size:12.5px;padding:6px 8px;line-height:1.5;white-space:pre}
+.arbol .n{display:block;cursor:default;border-radius:3px}
+.arbol.senalando .n{cursor:pointer}
+.arbol .n:hover{background:#f1e7fb}
+.arbol .n.hl{background:#d6e6fb;font-weight:700}
+.arbol .tag{color:#7a3e00}.arbol .id{color:#0b5cad}.arbol .cls{color:#2e7d32}.arbol .txt{color:#777}
+.consola{max-height:18vh;overflow:auto;font-family:var(--mono);font-size:12.5px;padding:4px 8px;background:#fbfbfb}
+.consola div{padding:2px 0;border-bottom:1px solid #eee;white-space:pre-wrap;word-break:break-word}
+.consola .err{color:#b3261e;background:#fff5f5}
+.consola .vacia{color:#999;border:0}
+.btn{font:inherit;border:1px solid #b9ad9f;background:#fff;border-radius:6px;padding:5px 12px;cursor:pointer;color:var(--texto)}
+.btn:hover{background:#f8f1e8}
+.btn.pri{background:var(--principal);border-color:var(--secundario);font-weight:700;color:#2b1a05}
+.btn.azul{background:#e3f2fd;border-color:var(--azul);color:#0d3c6e;font-weight:600}
+.btn.mini{font-size:12px;padding:2px 8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.tabs button{font:inherit;font-size:13.5px;border:1px solid var(--borde);background:#f6eee2;color:var(--secundario);padding:6px 10px;border-radius:6px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--secundario);color:#fff;border-color:var(--secundario);font-weight:600}
+.tabs button .c{font-size:12px;opacity:.85}
+.intro{background:var(--claro);border-left:4px solid var(--principal);padding:8px 12px;border-radius:4px;margin:0 0 10px;font-size:14px}
+.intro code,.fb code,.pista code,.reto p code,.experimento code{font-family:var(--mono);background:#f1e9dd;padding:0 4px;border-radius:3px}
+.reto{border:1px solid var(--borde);border-radius:8px;padding:10px;margin-bottom:10px}
+.req{background:#eef6ee;border:1px solid #9ccc9f;border-left:4px solid var(--ok);border-radius:6px;padding:6px 10px;margin:0 0 8px;font-size:13.5px}
+.req ul,.req ol{margin:4px 0 2px;padding-left:20px}.req li{margin:2px 0}
+.req code{font-family:var(--mono);background:#dcebdc;padding:0 4px;border-radius:3px}
+.req details{margin-top:4px}.req summary{cursor:pointer;color:#1b5e20;font-weight:600}
+.reto.ok{border-color:var(--ok);background:#fafdf9}
+.reto h3{margin:0 0 6px;font-size:14.5px;display:flex;justify-content:space-between;gap:8px}
+.reto h3 small{font-weight:400;color:var(--gris);font-size:12.5px;white-space:nowrap}
+.reto p{margin:4px 0 8px;font-size:14px}
+.codigo{font-family:var(--mono);font-size:13.5px;background:#1f1b16;color:#e8dfd2;border-radius:6px;padding:8px 10px;line-height:1.75;overflow-x:auto}
+.codigo .l{display:block;white-space:pre}
+.codigo .l.atenuada{color:#9c9184}
+.codigo .k{color:#f0a868}
+.codigo input{font-family:var(--mono);font-size:13.5px;background:#fff;color:#1f1b16;border:2px solid var(--principal);border-radius:4px;padding:1px 6px;width:16ch;min-width:9ch}
+.codigo input.ancho{width:46ch;max-width:100%}
+.codigo textarea{font-family:var(--mono);font-size:13.5px;background:#fff;color:#1f1b16;border:2px solid var(--principal);border-radius:4px;padding:6px 8px;width:100%;min-height:200px;resize:vertical;line-height:1.5;tab-size:2;white-space:pre}
+.codigo input:focus,.codigo textarea:focus{outline:2px solid #ffd4a8}
+.acc{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap}
+.fb{margin-top:8px;font-size:13.5px;border-radius:6px;padding:7px 10px}
+.fb.ok{background:var(--okbg);color:#1b5e20;border:1px solid var(--ok)}
+.fb.ko{background:var(--kobg);color:#7a1a14;border:1px solid var(--ko)}
+.fb.neutro{background:#f4f4f4;border:1px solid #ccc}
+.fb .res{font-family:var(--mono);display:block;margin-top:3px;word-break:break-word}
+.fb p{margin:4px 0}
+table.casos{border-collapse:collapse;width:100%;margin-top:6px;font-size:13px;background:#fff;color:var(--texto)}
+table.casos td{border-top:1px solid #e8e2da;padding:4px 6px;vertical-align:top}
+table.casos td:first-child{width:1.6em;font-weight:700}
+table.casos .bien{color:var(--ok)} table.casos .mal{color:var(--ko)}
+table.casos .obt{display:block;font-family:var(--mono);font-size:12.5px;color:#5c4f43;margin-top:2px;word-break:break-word}
+.pista{margin-top:8px;font-size:13.5px;background:#fff8e1;border:1px solid #e0b100;border-radius:6px;padding:7px 10px}
+.marcas{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.marcas span{border:1px solid #ccc;border-radius:99px;padding:3px 12px;font-size:13.5px;background:#fff}
+.marcas span.si{border-color:var(--ok);background:var(--okbg);color:#1b5e20;font-weight:600}
+.recorrido{border:1px solid #c9d3de;border-radius:8px;margin-bottom:10px;overflow:hidden}
+.recorrido b.cab{display:block;font-size:13px;background:#eef3f8;color:#2f4a63;padding:5px 10px;border-bottom:1px solid #c9d3de}
+.recorrido ol{margin:0;padding:8px 10px 8px 34px;font-family:var(--mono);font-size:13px}
+.recorrido li{padding:2px 4px;border-radius:4px;transition:background .2s}
+.recorrido li.act{background:#d6e6fb}
+.recorrido .et{font-family:system-ui,sans-serif;font-size:12.5px;font-weight:700;color:var(--azul);margin-left:6px}
+.recorrido .et.stop{color:var(--ko)}
+.recorrido .nota{padding:6px 10px;font-size:13.5px;border-top:1px solid #e3e8ee}
+.recorrido .vacio{padding:8px 10px;color:var(--gris);font-size:13.5px}
+.experimento{border:1px dashed #9aa5b1;border-radius:8px;padding:10px;margin:14px 0 10px;background:#fafbfc}
+.experimento h3{margin:0 0 6px;font-size:14.5px}
+.experimento label{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.experimento pre{font-family:var(--mono);font-size:12.5px;background:#1f1b16;color:#e8dfd2;border-radius:6px;padding:6px 8px;margin:8px 0 0;overflow-x:auto}
+.informe label{display:block;font-weight:600;margin:8px 0 4px}
+.informe input[type=text]{font:inherit;padding:6px 8px;border:1px solid #b9ad9f;border-radius:6px;width:100%;max-width:420px}
+table.res{border-collapse:collapse;width:100%;font-size:13.5px;margin:8px 0}
+table.res th,table.res td{border-bottom:1px solid #eee;padding:4px 6px;text-align:left}
+table.res th{color:var(--secundario)}
+.arbol .inv{color:#b3261e;font-weight:700}
+.nota{font-size:13px;color:#6b6258;margin:0 0 10px}
+.ayuda{border:1px solid #c9d3de;border-radius:8px;margin:0 0 10px;background:#f7fafd}
+.ayuda summary{cursor:pointer;padding:6px 10px;font-size:13.5px;font-weight:600;color:#2f4a63}
+.ayuda .codigo{margin:0 10px 8px}
+.ayuda p{margin:0 10px 8px;font-size:13px}
+.nombre-pdf{font-family:var(--mono);background:#f4f4f4;border:1px solid #ccc;border-radius:6px;padding:6px 10px;margin:6px 0;word-break:break-all;font-size:13.5px}
+.consola .warn{color:#7a5200;background:#fff8e1}
+.panel-cadena{border:2px solid var(--principal);border-radius:8px;padding:10px 12px;background:#fffaf3;margin-bottom:10px;font-size:14px}
+.panel-cadena h2{margin:0 0 6px;font-size:15px;color:var(--secundario)}
+.panel-cadena ol{margin:6px 0 0;padding-left:20px}.panel-cadena li{margin-bottom:8px}
+.panel-cadena code{font-family:var(--mono);background:#f1e9dd;padding:0 4px;border-radius:3px}
+fieldset.preg{border:1px solid var(--borde);border-radius:6px;margin:0 0 8px;padding:6px 10px;font-size:14px}
+fieldset.preg legend{font-weight:600;padding:0 4px}
+fieldset.preg label{display:block;margin:3px 0;cursor:pointer}
+fieldset.preg code,table.clasif code{font-family:var(--mono);background:#f1e9dd;padding:0 4px;border-radius:3px}
+.explica{margin:4px 0 0;font-size:13px;color:#1b5e20}
+table.clasif{border-collapse:collapse;width:100%;font-size:13.5px;margin-bottom:6px}
+table.clasif td{border-top:1px solid #eee;padding:4px 6px;vertical-align:middle}
+table.clasif td:last-child{width:15em}
+table.clasif select{font:inherit;font-size:13px;width:100%;padding:2px}
+.almacen{max-height:16vh;overflow:auto;font-family:var(--mono);font-size:12px;padding:4px 8px;background:#fbfbfb}
+.almacen div{padding:2px 0;border-bottom:1px solid #eee;word-break:break-all}
+.almacen .clave{color:#0b5cad;font-weight:700}.almacen .valor{color:#333}.almacen .vacia{color:#999}
+.sintoma{display:block;background:#fdecea;border:1px solid #e6a49f;border-left:4px solid var(--ko);border-radius:6px;padding:6px 10px;margin:0 0 8px;font-size:13.5px}
+.sintoma code{font-family:var(--mono);background:#f8d7d4;padding:0 4px;border-radius:3px}
+.codigo.tiempo .ms{display:inline-block;min-width:5.5em;margin-right:.8em;text-align:right;color:#d3b98f;font-size:.9em}
+summary select{font:inherit;font-size:12.5px;font-weight:400;padding:1px 3px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔬 Laboratorio de envío de datos · A07.02 · Crear y borrar sin recargar</h1>
+  <div class="prog"><span id="progTxt">0 de 0 retos</span><div class="barra"><i id="progBar"></i></div></div>
+</header>
+<div class="aviso" id="avisoSto" hidden>El navegador no permite guardar el progreso. No cierres esta página hasta descargar el informe y el archivo del proyecto.</div>
+
+<main>
+  <div class="col-izq">
+    <div class="panel">
+      <h2>FestWeb <span><button class="btn mini" id="btnLimpiar">Quitar resaltado</button> <button class="btn mini" id="btnRestaurar" title="Vuelve al estado inicial y registra de nuevo el código del bloque">Reiniciar página</button></span></h2>
+      <div class="vista" id="vista"><div class="sizer" id="sizer"><div class="lienzo" id="lienzo"><iframe id="fw" title="Página de FestWeb"></iframe><div class="capa" id="capa"></div></div></div></div>
+    </div>
+    <details class="panel">
+      <summary>Árbol DOM del documento <span style="font-weight:400">▾</span></summary>
+      <div class="arbol" id="arbol"></div>
+    </details>
+    <details class="panel" open>
+      <summary>Red simulada <span><select id="selRed" aria-label="Situación de la red"><option value="normal">Normal</option><option value="lenta">Lenta (4 s)</option><option value="500">El servidor falla (500)</option><option value="503">Dos fallos seguidos (503)</option><option value="sin">Sin conexión</option></select> <button class="btn mini" id="btnRecargar" title="Vuelve a ejecutar el programa, como al recargar la página">Recargar la página</button></span></summary>
+      <div class="almacen" id="red"></div>
+    </details>
+    <details class="panel" open>
+      <summary>Consola <span><button class="btn mini" id="btnConsola">Limpiar</button></span></summary>
+      <div class="consola" id="consola"></div>
+    </details>
+  </div>
+
+  <div class="col-der">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div id="contenido"></div>
+  </div>
+</main>
+
+<script type="text/plain" id="fw-css">:root {
+  font-family:
+    Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  color: #2d241d;
+  background-color: #fffaf5;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+}
+
+/* Cabecera y navegación */
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 1rem clamp(1rem, 5vw, 4rem);
+  border-bottom: 1px solid #ecd9c5;
+  background-color: #ffffff;
+}
+
+.marca__logo {
+  display: block;
+  width: 150px;
+  height: auto;
+}
+
+.navegacion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.navegacion a,
+.seccion-eventos__cabecera a {
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.navegacion a:hover,
+.seccion-eventos__cabecera a:hover {
+  color: #c85a16;
+}
+
+/* Presentación */
+
+.presentacion {
+  padding:
+    clamp(3rem, 8vw, 6rem)
+    clamp(1rem, 8vw, 7rem);
+  color: #ffffff;
+  background: linear-gradient(130deg, #4c2b1a, #d76a20);
+}
+
+.presentacion h1 {
+  max-width: 760px;
+  margin: 0.35rem 0 0.75rem;
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  line-height: 1;
+}
+
+.presentacion__etiqueta,
+.seccion-eventos__etiqueta,
+.evento__categoria {
+  color: #d2611c;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12rem;
+  text-transform: uppercase;
+}
+
+.presentacion__etiqueta {
+  color: #ffd4b3;
+}
+
+/* Sección de eventos */
+
+.seccion-eventos {
+  width: min(1180px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 3rem 0 5rem;
+}
+
+.seccion-eventos__cabecera {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.seccion-eventos__cabecera h2 {
+  margin-top: 0.25rem;
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+}
+
+/* Catálogo */
+
+.catalogo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+}
+
+.evento {
+  overflow: hidden;
+  border: 1px solid #ead9cb;
+  border-radius: 1rem;
+  background-color: #ffffff;
+  box-shadow: 0 12px 30px rgb(78 44 25 / 8%);
+}
+
+.evento.destacado {
+  border-color: #d76a20;
+}
+
+.evento img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.evento__contenido {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1.25rem;
+}
+
+.evento__titulo {
+  font-size: 1.35rem;
+}
+
+.evento__localidad,
+.evento__fecha {
+  color: #6b5a4d;
+}
+
+/* Botones */
+
+.boton-inscripcion {
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 0.55rem;
+  color: #ffffff;
+  background-color: #c85a16;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.boton-inscripcion:hover {
+  background-color: #9d4310;
+}
+
+.boton-inscripcion:focus-visible {
+  outline: 3px solid #f4a261;
+  outline-offset: 3px;
+}
+
+/* Pie de página */
+
+.pie-pagina {
+  padding: 1.5rem;
+  color: #ffffff;
+  background-color: #2d241d;
+  text-align: center;
+}
+
+/* Adaptación para pantallas pequeñas */
+
+@media (max-width: 620px) {
+  .cabecera,
+  .seccion-eventos__cabecera {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+/* A04.03 */
+.evento { transition: transform 0.2s ease, outline 0.2s ease; }
+.evento.seleccionado { outline: 3px solid #d76a20; transform: translateY(-4px); }
+.evento.inscrito { border-color: #248a54; }
+.mensaje-interaccion { margin-top: 1.5rem; padding: 1rem; border-left: 4px solid #d76a20; background-color: #ffffff; }
+.boton-inscripcion:disabled { color: #ffffff; background-color: #248a54; cursor: not-allowed; }
+/* A05.01 */
+.seccion-formulario {
+  width: min(700px, calc(100% - 2rem));
+  margin: 3rem auto;
+  padding: 1.5rem;
+  border: 1px solid #ead9cb;
+  border-radius: 1rem;
+  background-color: #ffffff;
+}
+
+.seccion-formulario h2 {
+  margin-bottom: 1.25rem;
+}
+
+#formulario-evento {
+  display: grid;
+  gap: 1rem;
+}
+
+.campo {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.campo label,
+.campo-check {
+  font-weight: 700;
+}
+
+.campo input,
+.campo select {
+  width: 100%;
+  padding: 0.7rem;
+  border: 1px solid #9b8b7e;
+  border-radius: 0.4rem;
+  font: inherit;
+}
+
+.campo input:focus,
+.campo select:focus {
+  outline: 3px solid #f4a261;
+  outline-offset: 2px;
+}
+
+.campo input:invalid,
+.campo select:invalid {
+  border-color: #a52a2a;
+}
+
+.boton-formulario {
+  padding: 0.8rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: #ffffff;
+  background-color: #c85a16;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.resultado-formulario {
+  min-height: 1.5rem;
+  margin-top: 1rem;
+  font-weight: 700;
+}
+
+.evento__precio { font-weight: 700; }
+.evento__disponibilidad { font-size: 0.9rem; color: #248a54; }
+.evento.agotado .evento__disponibilidad { color: #a52a2a; font-weight: 700; }
+.evento.agotado img { filter: grayscale(1); }
+</script>
+<script type="text/plain" id="fw-html">
+        <header class="cabecera">
+            <a class="marca" href="#inicio" aria-label="Ir al inicio de FestWeb">
+                <img class="marca__logo" src="data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA0MjAgMTAwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLWxvZ28iDQo+DQogIDx0aXRsZSBpZD0idGl0dWxvLWxvZ28iPkZlc3RXZWI8L3RpdGxlPg0KDQogIDxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiByeD0iMjQiIGZpbGw9IiNkNzZhMjAiIC8+DQoNCiAgPHBhdGgNCiAgICBkPSJNMjggMjJoNTJ2MTRINDR2MTVoMzB2MTRINDR2MjdIMjh6Ig0KICAgIGZpbGw9IiNmZmZmZmYiDQogIC8+DQoNCiAgPGNpcmNsZSBjeD0iNzYiIGN5PSI3NiIgcj0iOSIgZmlsbD0iI2ZmZDRiMyIgLz4NCg0KICA8dGV4dA0KICAgIHg9IjEyMiINCiAgICB5PSI2NiINCiAgICBmb250LWZhbWlseT0iQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiINCiAgICBmb250LXNpemU9IjUwIg0KICAgIGZvbnQtd2VpZ2h0PSI3MDAiDQogICAgZmlsbD0iIzJkMjQxZCINCiAgPg0KICAgIEZlc3RXZWINCiAgPC90ZXh0Pg0KPC9zdmc+" alt="FestWeb"/>
+            </a>
+            <nav class="navegacion" aria-label="Navegación principal">
+                <a href="#inicio">Inicio</a>
+                <a href="#eventos">Eventos</a>
+                <a href="#contacto">Contacto</a>
+            </nav>
+        </header>
+        <main id="inicio">
+            <section class="presentacion">
+                <p class="presentacion__etiqueta">Festivales y experiencias</p>
+                <h1>Encuentra tu próximo evento</h1>
+                <p>Consulta la selección semanal de FestWeb.</p>
+            </section>
+            <section
+  class="seccion-formulario"
+  aria-labelledby="titulo-formulario"
+>
+  <h2 id="titulo-formulario">
+    Añadir un evento
+  </h2>
+
+  <form id="formulario-evento" novalidate action="javascript:void(0)">
+    <div class="campo">
+      <label for="nombre">Nombre</label>
+
+      <input
+        id="nombre"
+        name="nombre"
+        type="text"
+        minlength="3"
+        maxlength="60"
+        required
+      />
+    </div>
+
+    <div class="campo">
+      <label for="categoria">
+        Categoría
+      </label>
+
+      <select
+        id="categoria"
+        name="categoria"
+        required
+      >
+        <option value="">
+          Selecciona una categoría
+        </option>
+
+        <option value="Música">Música</option>
+        <option value="Teatro">Teatro</option>
+        <option value="Deporte">Deporte</option>
+        <option value="Tecnología">Tecnología</option>
+      </select>
+    </div>
+
+    <div class="campo">
+      <label for="localidad">
+        Localidad
+      </label>
+
+      <input
+        id="localidad"
+        name="localidad"
+        type="text"
+        minlength="3"
+        maxlength="60"
+        required
+      />
+    </div>
+
+    <div class="campo">
+      <label for="fecha">Fecha</label>
+
+      <input
+        id="fecha"
+        name="fecha"
+        type="date"
+        required
+      />
+    </div>
+
+    <div class="campo">
+      <label for="precio">Precio de la entrada (€)</label>
+      <input id="precio" name="precio" type="number" min="0" step="0.01" value="0" required />
+    </div>
+
+    <div class="campo">
+      <label for="aforo">Aforo</label>
+      <input id="aforo" name="aforo" type="number" min="1" step="1" required />
+    </div>
+
+    <label class="campo-check">
+      <input
+        id="destacado"
+        name="destacado"
+        type="checkbox"
+      />
+
+      Evento destacado
+    </label>
+
+    <button
+      class="boton-formulario"
+      type="submit"
+    >
+      Añadir evento
+    </button>
+  </form>
+
+  <p
+    id="resultado-formulario"
+    class="resultado-formulario"
+    aria-live="polite"
+  ></p>
+</section>
+
+            <section id="eventos" class="seccion-eventos" aria-labelledby="titulo-eventos">
+            <header class="seccion-eventos__cabecera">
+                <div>
+                    <p class="seccion-eventos__etiqueta">Selección de la semana</p>
+                    <h2 id="titulo-eventos">Próximos eventos</h2>
+                </div>
+                <a href="#catalogo">Ver todos</a>
+            </header>
+            <div id="catalogo" class="catalogo">
+            </div>
+            <p id="mensaje-interaccion" class="mensaje-interaccion" aria-live="polite">Selecciona un evento para consultar sus datos.</p>
+        </section>
+    </main>
+    <footer id="contacto" class="pie-pagina">
+      <p>FestWeb · Desarrollo Web en Entorno Cliente</p>
+    </footer>
+  </script>
+<script type="application/json" id="fw-img">{"mediterranea": "data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLW1lZGl0ZXJyYW5lYSINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tbWVkaXRlcnJhbmVhIj5GZXN0aXZhbCBNZWRpdGVycsOhbmVhPC90aXRsZT4NCg0KICA8ZGVmcz4NCiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZvbmRvLW1lZGl0ZXJyYW5lYSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPg0KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWQ4YjQ1IiAvPg0KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNjczNTFmIiAvPg0KICAgIDwvbGluZWFyR3JhZGllbnQ+DQogIDwvZGVmcz4NCg0KICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjQ1MCIgZmlsbD0idXJsKCNmb25kby1tZWRpdGVycmFuZWEpIiAvPg0KDQogIDxjaXJjbGUNCiAgICBjeD0iNjQwIg0KICAgIGN5PSIxMDUiDQogICAgcj0iNTgiDQogICAgZmlsbD0iI2ZmZDdhOCINCiAgICBvcGFjaXR5PSIwLjkiDQogIC8+DQoNCiAgPHBhdGgNCiAgICBkPSJNMCAzNjUgMTIwIDI5NSAyMTAgMzQwIDM2MCAyMzAgNTMwIDM1MCA2NTAgMjg1IDgwMCAzNjVWNDUwSDBaIg0KICAgIGZpbGw9IiMzNDI1MWYiDQogICAgb3BhY2l0eT0iMC44NSINCiAgLz4NCg0KICA8cGF0aA0KICAgIGQ9Ik0yOTAgMzY1VjI2NWgxNDB2MTAwTTI3NSAyNjVoMTcwTTMxNSAyNjV2LTM1aDkwdjM1Ig0KICAgIGZpbGw9Im5vbmUiDQogICAgc3Ryb2tlPSIjZjhjNDhjIg0KICAgIHN0cm9rZS13aWR0aD0iMTAiDQogIC8+DQoNCiAgPGcgZmlsbD0iI2ZmZDdhOCI+DQogICAgPGNpcmNsZSBjeD0iMzI1IiBjeT0iMzIwIiByPSI4IiAvPg0KICAgIDxjaXJjbGUgY3g9IjM2MCIgY3k9IjMxMCIgcj0iOCIgLz4NCiAgICA8Y2lyY2xlIGN4PSIzOTUiIGN5PSIzMjAiIHI9IjgiIC8+DQogIDwvZz4NCg0KICA8dGV4dA0KICAgIHg9IjQyIg0KICAgIHk9IjcyIg0KICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIg0KICAgIGZvbnQtc2l6ZT0iMjAiDQogICAgZm9udC13ZWlnaHQ9IjcwMCINCiAgICBsZXR0ZXItc3BhY2luZz0iNSINCiAgICBmaWxsPSIjZmZkN2E4Ig0KICA+DQogICAgRkVTVElWQUwNCiAgPC90ZXh0Pg0KDQogIDx0ZXh0DQogICAgeD0iNDIiDQogICAgeT0iMTIwIg0KICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIg0KICAgIGZvbnQtc2l6ZT0iNDIiDQogICAgZm9udC13ZWlnaHQ9IjcwMCINCiAgICBmaWxsPSIjZmZmZmZmIg0KICA+DQogICAgTUVESVRFUlLDgU5FQQ0KICA8L3RleHQ+DQo8L3N2Zz4=", "medusa": "data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLW1lZHVzYSINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tbWVkdXNhIj5NZWR1c2EgRmVzdGl2YWw8L3RpdGxlPg0KDQogIDxkZWZzPg0KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZm9uZG8tbWVkdXNhIiB4MT0iMCIgeTE9IjEiIHgyPSIxIiB5Mj0iMCI+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyMDEwNDIiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAuNSIgc3RvcC1jb2xvcj0iIzhhMmJlMiIgLz4NCiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmNWNhOCIgLz4NCiAgICA8L2xpbmVhckdyYWRpZW50Pg0KDQogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJsdXotbWVkdXNhIj4NCiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIgc3RvcC1vcGFjaXR5PSIwLjkiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4ZmY4ZmYiIHN0b3Atb3BhY2l0eT0iMCIgLz4NCiAgICA8L3JhZGlhbEdyYWRpZW50Pg0KICA8L2RlZnM+DQoNCiAgPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSI0NTAiIGZpbGw9InVybCgjZm9uZG8tbWVkdXNhKSIgLz4NCg0KICA8Y2lyY2xlIGN4PSI0MDAiIGN5PSIyMzAiIHI9IjE4MCIgZmlsbD0idXJsKCNsdXotbWVkdXNhKSIgLz4NCg0KICA8Zw0KICAgIGZpbGw9Im5vbmUiDQogICAgc3Ryb2tlPSIjOGZmOGZmIg0KICAgIHN0cm9rZS13aWR0aD0iOSINCiAgICBvcGFjaXR5PSIwLjc1Ig0KICA+DQogICAgPHBhdGggZD0iTTExMCAzNzBRMjAwIDEwMCAyOTAgMzcwIiAvPg0KICAgIDxwYXRoIGQ9Ik0yNjUgMzcwUTQwMCA0NSA1MzUgMzcwIiAvPg0KICAgIDxwYXRoIGQ9Ik01MTAgMzcwUTYxNSAxMDUgNzIwIDM3MCIgLz4NCiAgPC9nPg0KDQogIDxnIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuOSI+DQogICAgPGNpcmNsZSBjeD0iMTUwIiBjeT0iMTU1IiByPSI1IiAvPg0KICAgIDxjaXJjbGUgY3g9IjI0NSIgY3k9Ijk1IiByPSI3IiAvPg0KICAgIDxjaXJjbGUgY3g9IjU1NSIgY3k9IjEyMCIgcj0iNiIgLz4NCiAgICA8Y2lyY2xlIGN4PSI2ODAiIGN5PSIxODAiIHI9IjUiIC8+DQogICAgPGNpcmNsZSBjeD0iMzkwIiBjeT0iMTQ1IiByPSI4IiAvPg0KICA8L2c+DQoNCiAgPHRleHQNCiAgICB4PSI0MiINCiAgICB5PSI3MiINCiAgICBmb250LWZhbWlseT0iQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiINCiAgICBmb250LXNpemU9IjIwIg0KICAgIGZvbnQtd2VpZ2h0PSI3MDAiDQogICAgbGV0dGVyLXNwYWNpbmc9IjUiDQogICAgZmlsbD0iIzhmZjhmZiINCiAgPg0KICAgIEVMRUNUUk9OSUMgTVVTSUMNCiAgPC90ZXh0Pg0KDQogIDx0ZXh0DQogICAgeD0iNDIiDQogICAgeT0iMTI1Ig0KICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIg0KICAgIGZvbnQtc2l6ZT0iNDgiDQogICAgZm9udC13ZWlnaHQ9IjcwMCINCiAgICBmaWxsPSIjZmZmZmZmIg0KICA+DQogICAgTUVEVVNBDQogIDwvdGV4dD4NCjwvc3ZnPg==", "teatro": "data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLXRlYXRybyINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tdGVhdHJvIj5OaXRzIGFsIENhc3RlbGw8L3RpdGxlPg0KDQogIDxkZWZzPg0KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZm9uZG8tdGVhdHJvIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxNzMzNGMiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYjE1MjAiIC8+DQogICAgPC9saW5lYXJHcmFkaWVudD4NCiAgPC9kZWZzPg0KDQogIDxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNDUwIiBmaWxsPSJ1cmwoI2ZvbmRvLXRlYXRybykiIC8+DQoNCiAgPGNpcmNsZSBjeD0iNjUwIiBjeT0iOTUiIHI9IjUyIiBmaWxsPSIjZjdkOThjIiAvPg0KDQogIDxnIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuNyI+DQogICAgPGNpcmNsZSBjeD0iMTEwIiBjeT0iOTAiIHI9IjMiIC8+DQogICAgPGNpcmNsZSBjeD0iMTkwIiBjeT0iMTQ1IiByPSI0IiAvPg0KICAgIDxjaXJjbGUgY3g9IjMyNSIgY3k9Ijc1IiByPSIzIiAvPg0KICAgIDxjaXJjbGUgY3g9IjQ3NSIgY3k9IjEzMCIgcj0iNCIgLz4NCiAgICA8Y2lyY2xlIGN4PSI3MzUiIGN5PSIxNjAiIHI9IjMiIC8+DQogIDwvZz4NCg0KICA8cGF0aA0KICAgIGQ9Ik03MCAzODBWMjIwaDgwdi01NWg3NXY1NWg5NXYxNjBaIg0KICAgIGZpbGw9IiMxMjEwMGYiDQogIC8+DQoNCiAgPHBhdGgNCiAgICBkPSJNNDU1IDM4MFYyNDVoNjB2LTc1aDgwdjc1aDEwMHYxMzVaIg0KICAgIGZpbGw9IiMxMjEwMGYiDQogIC8+DQoNCiAgPGcgZmlsbD0iI2Y0YWE1MiI+DQogICAgPHJlY3QgeD0iMTA1IiB5PSIyNjAiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogICAgPHJlY3QgeD0iMTgwIiB5PSIyNjAiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogICAgPHJlY3QgeD0iNDk1IiB5PSIyODUiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogICAgPHJlY3QgeD0iNjEwIiB5PSIyODUiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogIDwvZz4NCg0KICA8cGF0aA0KICAgIGQ9Ik0wIDM4MFExNjAgMzQwIDMwMCAzODBUNTYwIDM4MFQ4MDAgMzcwVjQ1MEgwWiINCiAgICBmaWxsPSIjMDgwZDEyIg0KICAvPg0KDQogIDx0ZXh0DQogICAgeD0iNDIiDQogICAgeT0iNzIiDQogICAgZm9udC1mYW1pbHk9IkFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiDQogICAgZm9udC1zaXplPSIyMCINCiAgICBmb250LXdlaWdodD0iNzAwIg0KICAgIGxldHRlci1zcGFjaW5nPSI1Ig0KICAgIGZpbGw9IiNmN2Q5OGMiDQogID4NCiAgICBURUFUUkUgQSBMQSBGUkVTQ0ENCiAgPC90ZXh0Pg0KDQogIDx0ZXh0DQogICAgeD0iNDIiDQogICAgeT0iMTIyIg0KICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIg0KICAgIGZvbnQtc2l6ZT0iNDIiDQogICAgZm9udC13ZWlnaHQ9IjcwMCINCiAgICBmaWxsPSIjZmZmZmZmIg0KICA+DQogICAgTklUUyBBTCBDQVNURUxMDQogIDwvdGV4dD4NCjwvc3ZnPg==", "jazz": "data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLW1lZGl0ZXJyYW5lYSINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tbWVkaXRlcnJhbmVhIj5GZXN0aXZhbCBNZWRpdGVycsOhbmVhPC90aXRsZT4NCg0KICA8ZGVmcz4NCiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZvbmRvLW1lZGl0ZXJyYW5lYSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPg0KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWQ4YjQ1IiAvPg0KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNjczNTFmIiAvPg0KICAgIDwvbGluZWFyR3JhZGllbnQ+DQogIDwvZGVmcz4NCg0KICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjQ1MCIgZmlsbD0idXJsKCNmb25kby1tZWRpdGVycmFuZWEpIiAvPg0KDQogIDxjaXJjbGUNCiAgICBjeD0iNjQwIg0KICAgIGN5PSIxMDUiDQogICAgcj0iNTgiDQogICAgZmlsbD0iI2ZmZDdhOCINCiAgICBvcGFjaXR5PSIwLjkiDQogIC8+DQoNCiAgPHBhdGgNCiAgICBkPSJNMCAzNjUgMTIwIDI5NSAyMTAgMzQwIDM2MCAyMzAgNTMwIDM1MCA2NTAgMjg1IDgwMCAzNjVWNDUwSDBaIg0KICAgIGZpbGw9IiMzNDI1MWYiDQogICAgb3BhY2l0eT0iMC44NSINCiAgLz4NCg0KICA8cGF0aA0KICAgIGQ9Ik0yOTAgMzY1VjI2NWgxNDB2MTAwTTI3NSAyNjVoMTcwTTMxNSAyNjV2LTM1aDkwdjM1Ig0KICAgIGZpbGw9Im5vbmUiDQogICAgc3Ryb2tlPSIjZjhjNDhjIg0KICAgIHN0cm9rZS13aWR0aD0iMTAiDQogIC8+DQoNCiAgPGcgZmlsbD0iI2ZmZDdhOCI+DQogICAgPGNpcmNsZSBjeD0iMzI1IiBjeT0iMzIwIiByPSI4IiAvPg0KICAgIDxjaXJjbGUgY3g9IjM2MCIgY3k9IjMxMCIgcj0iOCIgLz4NCiAgICA8Y2lyY2xlIGN4PSIzOTUiIGN5PSIzMjAiIHI9IjgiIC8+DQogIDwvZz4NCg0KICA8dGV4dA0KICAgIHg9IjQyIg0KICAgIHk9IjcyIg0KICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIg0KICAgIGZvbnQtc2l6ZT0iMjAiDQogICAgZm9udC13ZWlnaHQ9IjcwMCINCiAgICBsZXR0ZXItc3BhY2luZz0iNSINCiAgICBmaWxsPSIjZmZkN2E4Ig0KICA+DQogICAgSkFaWg0KICA8L3RleHQ+DQoNCiAgPHRleHQNCiAgICB4PSI0MiINCiAgICB5PSIxMjAiDQogICAgZm9udC1mYW1pbHk9IkFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiDQogICAgZm9udC1zaXplPSI0MiINCiAgICBmb250LXdlaWdodD0iNzAwIg0KICAgIGZpbGw9IiNmZmZmZmYiDQogID4NCiAgICBBTCBQT1JUDQogIDwvdGV4dD4NCjwvc3ZnPg==", "granfondo": "data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLW1lZHVzYSINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tbWVkdXNhIj5NZWR1c2EgRmVzdGl2YWw8L3RpdGxlPg0KDQogIDxkZWZzPg0KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZm9uZG8tbWVkdXNhIiB4MT0iMCIgeTE9IjEiIHgyPSIxIiB5Mj0iMCI+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyMDEwNDIiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAuNSIgc3RvcC1jb2xvcj0iIzhhMmJlMiIgLz4NCiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmNWNhOCIgLz4NCiAgICA8L2xpbmVhckdyYWRpZW50Pg0KDQogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJsdXotbWVkdXNhIj4NCiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIgc3RvcC1vcGFjaXR5PSIwLjkiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4ZmY4ZmYiIHN0b3Atb3BhY2l0eT0iMCIgLz4NCiAgICA8L3JhZGlhbEdyYWRpZW50Pg0KICA8L2RlZnM+DQoNCiAgPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSI0NTAiIGZpbGw9InVybCgjZm9uZG8tbWVkdXNhKSIgLz4NCg0KICA8Y2lyY2xlIGN4PSI0MDAiIGN5PSIyMzAiIHI9IjE4MCIgZmlsbD0idXJsKCNsdXotbWVkdXNhKSIgLz4NCg0KICA8Zw0KICAgIGZpbGw9Im5vbmUiDQogICAgc3Ryb2tlPSIjOGZmOGZmIg0KICAgIHN0cm9rZS13aWR0aD0iOSINCiAgICBvcGFjaXR5PSIwLjc1Ig0KICA+DQogICAgPHBhdGggZD0iTTExMCAzNzBRMjAwIDEwMCAyOTAgMzcwIiAvPg0KICAgIDxwYXRoIGQ9Ik0yNjUgMzcwUTQwMCA0NSA1MzUgMzcwIiAvPg0KICAgIDxwYXRoIGQ9Ik01MTAgMzcwUTYxNSAxMDUgNzIwIDM3MCIgLz4NCiAgPC9nPg0KDQogIDxnIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuOSI+DQogICAgPGNpcmNsZSBjeD0iMTUwIiBjeT0iMTU1IiByPSI1IiAvPg0KICAgIDxjaXJjbGUgY3g9IjI0NSIgY3k9Ijk1IiByPSI3IiAvPg0KICAgIDxjaXJjbGUgY3g9IjU1NSIgY3k9IjEyMCIgcj0iNiIgLz4NCiAgICA8Y2lyY2xlIGN4PSI2ODAiIGN5PSIxODAiIHI9IjUiIC8+DQogICAgPGNpcmNsZSBjeD0iMzkwIiBjeT0iMTQ1IiByPSI4IiAvPg0KICA8L2c+DQoNCiAgPHRleHQNCiAgICB4PSI0MiINCiAgICB5PSI3MiINCiAgICBmb250LWZhbWlseT0iQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiINCiAgICBmb250LXNpemU9IjIwIg0KICAgIGZvbnQtd2VpZ2h0PSI3MDAiDQogICAgbGV0dGVyLXNwYWNpbmc9IjUiDQogICAgZmlsbD0iIzhmZjhmZiINCiAgPg0KICAgIENJQ0xJU01PDQogIDwvdGV4dD4NCg0KICA8dGV4dA0KICAgIHg9IjQyIg0KICAgIHk9IjEyNSINCiAgICBmb250LWZhbWlseT0iQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiINCiAgICBmb250LXNpemU9IjQ4Ig0KICAgIGZvbnQtd2VpZ2h0PSI3MDAiDQogICAgZmlsbD0iI2ZmZmZmZiINCiAgPg0KICAgIEdSQU4gRk9ORE8NCiAgPC90ZXh0Pg0KPC9zdmc+", "jornadas": "data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLW1lZHVzYSINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tbWVkdXNhIj5NZWR1c2EgRmVzdGl2YWw8L3RpdGxlPg0KDQogIDxkZWZzPg0KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZm9uZG8tbWVkdXNhIiB4MT0iMCIgeTE9IjEiIHgyPSIxIiB5Mj0iMCI+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyMDEwNDIiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAuNSIgc3RvcC1jb2xvcj0iIzhhMmJlMiIgLz4NCiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmNWNhOCIgLz4NCiAgICA8L2xpbmVhckdyYWRpZW50Pg0KDQogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJsdXotbWVkdXNhIj4NCiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZmZmZiIgc3RvcC1vcGFjaXR5PSIwLjkiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4ZmY4ZmYiIHN0b3Atb3BhY2l0eT0iMCIgLz4NCiAgICA8L3JhZGlhbEdyYWRpZW50Pg0KICA8L2RlZnM+DQoNCiAgPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSI0NTAiIGZpbGw9InVybCgjZm9uZG8tbWVkdXNhKSIgLz4NCg0KICA8Y2lyY2xlIGN4PSI0MDAiIGN5PSIyMzAiIHI9IjE4MCIgZmlsbD0idXJsKCNsdXotbWVkdXNhKSIgLz4NCg0KICA8Zw0KICAgIGZpbGw9Im5vbmUiDQogICAgc3Ryb2tlPSIjOGZmOGZmIg0KICAgIHN0cm9rZS13aWR0aD0iOSINCiAgICBvcGFjaXR5PSIwLjc1Ig0KICA+DQogICAgPHBhdGggZD0iTTExMCAzNzBRMjAwIDEwMCAyOTAgMzcwIiAvPg0KICAgIDxwYXRoIGQ9Ik0yNjUgMzcwUTQwMCA0NSA1MzUgMzcwIiAvPg0KICAgIDxwYXRoIGQ9Ik01MTAgMzcwUTYxNSAxMDUgNzIwIDM3MCIgLz4NCiAgPC9nPg0KDQogIDxnIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuOSI+DQogICAgPGNpcmNsZSBjeD0iMTUwIiBjeT0iMTU1IiByPSI1IiAvPg0KICAgIDxjaXJjbGUgY3g9IjI0NSIgY3k9Ijk1IiByPSI3IiAvPg0KICAgIDxjaXJjbGUgY3g9IjU1NSIgY3k9IjEyMCIgcj0iNiIgLz4NCiAgICA8Y2lyY2xlIGN4PSI2ODAiIGN5PSIxODAiIHI9IjUiIC8+DQogICAgPGNpcmNsZSBjeD0iMzkwIiBjeT0iMTQ1IiByPSI4IiAvPg0KICA8L2c+DQoNCiAgPHRleHQNCiAgICB4PSI0MiINCiAgICB5PSI3MiINCiAgICBmb250LWZhbWlseT0iQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiINCiAgICBmb250LXNpemU9IjIwIg0KICAgIGZvbnQtd2VpZ2h0PSI3MDAiDQogICAgbGV0dGVyLXNwYWNpbmc9IjUiDQogICAgZmlsbD0iIzhmZjhmZiINCiAgPg0KICAgIFRFQ05PTE9Hw41BDQogIDwvdGV4dD4NCg0KICA8dGV4dA0KICAgIHg9IjQyIg0KICAgIHk9IjEyNSINCiAgICBmb250LWZhbWlseT0iQXJpYWwsIEhlbHZldGljYSwgc2Fucy1zZXJpZiINCiAgICBmb250LXNpemU9IjQ4Ig0KICAgIGZvbnQtd2VpZ2h0PSI3MDAiDQogICAgZmlsbD0iI2ZmZmZmZiINCiAgPg0KICAgIEpPUk5BREFTIFdFQg0KICA8L3RleHQ+DQo8L3N2Zz4=", "teatre": "data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLXRlYXRybyINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tdGVhdHJvIj5OaXRzIGFsIENhc3RlbGw8L3RpdGxlPg0KDQogIDxkZWZzPg0KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iZm9uZG8tdGVhdHJvIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxNzMzNGMiIC8+DQogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwYjE1MjAiIC8+DQogICAgPC9saW5lYXJHcmFkaWVudD4NCiAgPC9kZWZzPg0KDQogIDxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNDUwIiBmaWxsPSJ1cmwoI2ZvbmRvLXRlYXRybykiIC8+DQoNCiAgPGNpcmNsZSBjeD0iNjUwIiBjeT0iOTUiIHI9IjUyIiBmaWxsPSIjZjdkOThjIiAvPg0KDQogIDxnIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuNyI+DQogICAgPGNpcmNsZSBjeD0iMTEwIiBjeT0iOTAiIHI9IjMiIC8+DQogICAgPGNpcmNsZSBjeD0iMTkwIiBjeT0iMTQ1IiByPSI0IiAvPg0KICAgIDxjaXJjbGUgY3g9IjMyNSIgY3k9Ijc1IiByPSIzIiAvPg0KICAgIDxjaXJjbGUgY3g9IjQ3NSIgY3k9IjEzMCIgcj0iNCIgLz4NCiAgICA8Y2lyY2xlIGN4PSI3MzUiIGN5PSIxNjAiIHI9IjMiIC8+DQogIDwvZz4NCg0KICA8cGF0aA0KICAgIGQ9Ik03MCAzODBWMjIwaDgwdi01NWg3NXY1NWg5NXYxNjBaIg0KICAgIGZpbGw9IiMxMjEwMGYiDQogIC8+DQoNCiAgPHBhdGgNCiAgICBkPSJNNDU1IDM4MFYyNDVoNjB2LTc1aDgwdjc1aDEwMHYxMzVaIg0KICAgIGZpbGw9IiMxMjEwMGYiDQogIC8+DQoNCiAgPGcgZmlsbD0iI2Y0YWE1MiI+DQogICAgPHJlY3QgeD0iMTA1IiB5PSIyNjAiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogICAgPHJlY3QgeD0iMTgwIiB5PSIyNjAiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogICAgPHJlY3QgeD0iNDk1IiB5PSIyODUiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogICAgPHJlY3QgeD0iNjEwIiB5PSIyODUiIHdpZHRoPSIzMCIgaGVpZ2h0PSI1MiIgcng9IjMiIC8+DQogIDwvZz4NCg0KICA8cGF0aA0KICAgIGQ9Ik0wIDM4MFExNjAgMzQwIDMwMCAzODBUNTYwIDM4MFQ4MDAgMzcwVjQ1MEgwWiINCiAgICBmaWxsPSIjMDgwZDEyIg0KICAvPg0KDQogIDx0ZXh0DQogICAgeD0iNDIiDQogICAgeT0iNzIiDQogICAgZm9udC1mYW1pbHk9IkFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiDQogICAgZm9udC1zaXplPSIyMCINCiAgICBmb250LXdlaWdodD0iNzAwIg0KICAgIGxldHRlci1zcGFjaW5nPSI1Ig0KICAgIGZpbGw9IiNmN2Q5OGMiDQogID4NCiAgICBBUlRTIERFIENBUlJFUg0KICA8L3RleHQ+DQoNCiAgPHRleHQNCiAgICB4PSI0MiINCiAgICB5PSIxMjIiDQogICAgZm9udC1mYW1pbHk9IkFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiDQogICAgZm9udC1zaXplPSI0MiINCiAgICBmb250LXdlaWdodD0iNzAwIg0KICAgIGZpbGw9IiNmZmZmZmYiDQogID4NCiAgICBURUFUUkUgQUwgQ0FSUkVSDQogIDwvdGV4dD4NCjwvc3ZnPg==", "carrera": "data:image/svg+xml;base64,PHN2Zw0KICB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciDQogIHZpZXdCb3g9IjAgMCA4MDAgNDUwIg0KICByb2xlPSJpbWciDQogIGFyaWEtbGFiZWxsZWRieT0idGl0dWxvLW1lZGl0ZXJyYW5lYSINCj4NCiAgPHRpdGxlIGlkPSJ0aXR1bG8tbWVkaXRlcnJhbmVhIj5GZXN0aXZhbCBNZWRpdGVycsOhbmVhPC90aXRsZT4NCg0KICA8ZGVmcz4NCiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZvbmRvLW1lZGl0ZXJyYW5lYSIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPg0KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZWQ4YjQ1IiAvPg0KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNjczNTFmIiAvPg0KICAgIDwvbGluZWFyR3JhZGllbnQ+DQogIDwvZGVmcz4NCg0KICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjQ1MCIgZmlsbD0idXJsKCNmb25kby1tZWRpdGVycmFuZWEpIiAvPg0KDQogIDxjaXJjbGUNCiAgICBjeD0iNjQwIg0KICAgIGN5PSIxMDUiDQogICAgcj0iNTgiDQogICAgZmlsbD0iI2ZmZDdhOCINCiAgICBvcGFjaXR5PSIwLjkiDQogIC8+DQoNCiAgPHBhdGgNCiAgICBkPSJNMCAzNjUgMTIwIDI5NSAyMTAgMzQwIDM2MCAyMzAgNTMwIDM1MCA2NTAgMjg1IDgwMCAzNjVWNDUwSDBaIg0KICAgIGZpbGw9IiMzNDI1MWYiDQogICAgb3BhY2l0eT0iMC44NSINCiAgLz4NCg0KICA8cGF0aA0KICAgIGQ9Ik0yOTAgMzY1VjI2NWgxNDB2MTAwTTI3NSAyNjVoMTcwTTMxNSAyNjV2LTM1aDkwdjM1Ig0KICAgIGZpbGw9Im5vbmUiDQogICAgc3Ryb2tlPSIjZjhjNDhjIg0KICAgIHN0cm9rZS13aWR0aD0iMTAiDQogIC8+DQoNCiAgPGcgZmlsbD0iI2ZmZDdhOCI+DQogICAgPGNpcmNsZSBjeD0iMzI1IiBjeT0iMzIwIiByPSI4IiAvPg0KICAgIDxjaXJjbGUgY3g9IjM2MCIgY3k9IjMxMCIgcj0iOCIgLz4NCiAgICA8Y2lyY2xlIGN4PSIzOTUiIGN5PSIzMjAiIHI9IjgiIC8+DQogIDwvZz4NCg0KICA8dGV4dA0KICAgIHg9IjQyIg0KICAgIHk9IjcyIg0KICAgIGZvbnQtZmFtaWx5PSJBcmlhbCwgSGVsdmV0aWNhLCBzYW5zLXNlcmlmIg0KICAgIGZvbnQtc2l6ZT0iMjAiDQogICAgZm9udC13ZWlnaHQ9IjcwMCINCiAgICBsZXR0ZXItc3BhY2luZz0iNSINCiAgICBmaWxsPSIjZmZkN2E4Ig0KICA+DQogICAgREVQT1JURQ0KICA8L3RleHQ+DQoNCiAgPHRleHQNCiAgICB4PSI0MiINCiAgICB5PSIxMjAiDQogICAgZm9udC1mYW1pbHk9IkFyaWFsLCBIZWx2ZXRpY2EsIHNhbnMtc2VyaWYiDQogICAgZm9udC1zaXplPSI0MiINCiAgICBmb250LXdlaWdodD0iNzAwIg0KICAgIGZpbGw9IiNmZmZmZmYiDQogID4NCiAgICBDQVJSRVJBIE5PQ1RVUk5BDQogIDwvdGV4dD4NCjwvc3ZnPg=="}</script>
+<script>
+(function(){
+"use strict";
+/* ================= Piezas comunes de los laboratorios de la UP01 =================
+   La UP01 no programa funciones encadenadas: los retos son de clasificar, test, huecos
+   y pequeños programas o secuencias de comandos con su propio comprobador. */
+const FN={}, CONSTANTES="", CASOS={}, AYUDA={};
+let programa=()=>"";   // la UP06 la sustituye: sus laboratorios generan la página
+
+/* normaliza una respuesta corta: espacios, comillas y mayúsculas no importan */
+const normR=s=>String(s||"").trim().replace(/^["'`]|["'`]$/g,"").replace(/\s+/g," ").toLowerCase();
+
+/* comprobador de huecos: cada hueco tiene una descripción y las respuestas que se aceptan
+   (texto o función que recibe la respuesta normalizada). «ayuda» recibe la lista y devuelve un consejo. */
+function chkHuecos(defs,ayuda){
+  return function(v){
+    const lista=defs.map((d,i)=>{
+      const r=normR(v[i]);
+      const ok=typeof d.acepta==="function"?d.acepta(r):d.acepta.map(normR).includes(r);
+      return {desc:(i+1)+". "+d.desc,ok,obt:ok?"":"has escrito «"+v[i]+"»"};
+    });
+    const ok=lista.every(x=>x.ok), extra=!ok&&ayuda?ayuda(lista,v.map(normR)):"";
+    return {ok,html:(ok?"Correcto: todas las respuestas son correctas.":lista.filter(x=>x.ok).length+" de "+lista.length+" correctas. Revisa las marcadas con ✖.")+(extra?"<p>"+extra+"</p>":"")+tablaCasos(lista)};
+  };
+}
+
+/* ejecuta un programa de la persona con una consola propia y devuelve las líneas mostradas */
+function ejecutarPrograma(codigo,entradas){
+  const salida=[], cola=(entradas||[]).slice();
+  const out=t=>(...a)=>salida.push({t,txt:a.map(x=>typeof x==="string"?x:texto(x)).join(" ")});
+  const con={log:out("log"),info:out("log"),warn:out("warn"),error:out("error")};
+  const pedir=()=>cola.length?String(cola.shift()):null;
+  try{
+    new (win().Function)("console","prompt","alert",'"use strict";\n'+codigo)(con,pedir,()=>{});
+    return {ok:true,salida};
+  }catch(e){return {ok:false,err:e,salida};}
+}
+
+/* salida de un programa, para mostrarla en la respuesta del reto */
+function htmlSalida(salida){
+  return '<p style="margin-top:8px"><b>Salida del programa en la consola:</b></p><div class="codigo">'+
+    (salida.length?salida.slice(0,40).map(x=>'<span class="l'+(x.t==="error"?" err":"")+'">'+(x.t==="error"?"✖ ":x.t==="warn"?"⚠ ":"")+esc(x.txt)+'</span>').join("")+(salida.length>40?'<span class="l atenuada">… y '+(salida.length-40)+' líneas más</span>':""):'<span class="l atenuada">(no ha mostrado nada)</span>')+'</div>';
+}
+/* ================= Programas de la UP02 =================
+   Los retos de programación de la UP02 se comprueban por la SALIDA del programa en la consola.
+   Se apoyan en ejecutarPrograma() y htmlSalida() de laboratorios/up01/funciones.js. */
+
+const LIMITE_VUELTAS=20000;
+
+/* quita los comentarios (respetando las cadenas) para que las reglas no se cumplan escribiendo en ellos */
+function sinComentarios(cod){
+  let s="",i=0;
+  while(i<cod.length){
+    const c=cod[i], d=cod[i+1];
+    if(c==="/"&&d==="/"){while(i<cod.length&&cod[i]!=="\n")i++; continue;}
+    if(c==="/"&&d==="*"){i+=2; while(i<cod.length&&!(cod[i]==="*"&&cod[i+1]==="/"))i++; i+=2; continue;}
+    if(c==='"'||c==="'"||c==="`"){const j=finCadena(cod,i); s+=cod.slice(i,j); i=j; continue;}
+    s+=c; i++;
+  }
+  return s;
+}
+/* posición siguiente al cierre de la cadena que empieza en i */
+function finCadena(cod,i){
+  const q=cod[i]; let j=i+1;
+  while(j<cod.length&&cod[j]!==q){ if(cod[j]==="\\")j++; j++; }
+  return j+1;
+}
+
+/* añade un contador a cada bucle con llaves para detener los bucles infinitos */
+function protegerBucles(cod){
+  const guarda='if(++__vueltas>'+LIMITE_VUELTAS+')throw new Error("El programa ha repetido un bucle más de '+LIMITE_VUELTAS+' veces y se ha detenido: probablemente es un bucle infinito. Comprueba que la condición llega a ser falsa");';
+  let s="",i=0;
+  const esLetra=ch=>/[\w$]/.test(ch||"");
+  while(i<cod.length){
+    const c=cod[i], d=cod[i+1];
+    if(c==="/"&&d==="/"){const j=cod.indexOf("\n",i); const k=j<0?cod.length:j; s+=cod.slice(i,k); i=k; continue;}
+    if(c==="/"&&d==="*"){const j=cod.indexOf("*/",i+2); const k=j<0?cod.length:j+2; s+=cod.slice(i,k); i=k; continue;}
+    if(c==='"'||c==="'"||c==="`"){const j=finCadena(cod,i); s+=cod.slice(i,j); i=j; continue;}
+    const m=!esLetra(cod[i-1])&&/^(for|while|do)\b/.exec(cod.slice(i,i+6));
+    if(m){
+      let j=i+m[1].length;
+      s+=m[1];
+      if(m[1]!=="do"){
+        while(/\s/.test(cod[j]||""))s+=cod[j++];
+        if(cod[j]!=="("){i=j; continue;}
+        let prof=0;
+        do{
+          const ch=cod[j];
+          if(ch==='"'||ch==="'"||ch==="`"){const k=finCadena(cod,j); s+=cod.slice(j,k); j=k; continue;}
+          if(ch==="(")prof++; else if(ch===")")prof--;
+          s+=ch; j++;
+        }while(prof>0&&j<cod.length);
+      }
+      let k=j; while(/\s/.test(cod[k]||""))k++;
+      if(cod[k]==="{"){s+=cod.slice(j,k+1)+guarda; i=k+1;} else i=j;
+      continue;
+    }
+    s+=c; i++;
+  }
+  return "let __vueltas=0;\n"+s;
+}
+
+/* compara la salida obtenida con la esperada y describe la primera diferencia */
+const normLinea=t=>String(t).replace(/\s+/g," ").trim();
+function difLineas(esp,obt){
+  const n=Math.max(esp.length,obt.length);
+  for(let i=0;i<n;i++){
+    const a=esp[i], b=obt[i];
+    if(a===undefined)return "sobra la línea "+(i+1)+": «"+b+"»";
+    if(b===undefined)return "falta la línea "+(i+1)+": «"+a+"»";
+    if(normLinea(a)!==normLinea(b))return "línea "+(i+1)+": se esperaba «"+a+"» y aparece «"+b+"»";
+  }
+  return "";
+}
+
+/* salida esperada, para mostrarla en el enunciado */
+function salidaEsperada(lineas){
+  return '<span class="codigo" style="display:block;margin-top:6px">'+lineas.map(l=>'<span class="l">'+esc(l||" ")+'</span>').join("")+'</span>';
+}
+
+/* comprobador de un programa:
+   casos: [{nombre, entradas:[valores de prompt()], espera:[líneas] | (líneas,salida)=>({ok,obt})}]
+   reglas: [{desc, test:(códigoSinComentarios, códigoOriginal)=>bool, obt}]
+   ayuda: (código, filas, ejecuciones)=>texto con un consejo cuando falla */
+function chkPrograma(o){
+  return function(cod){
+    const limpio=sinComentarios(cod), filas=[], ejec=[];
+    for(const c of o.casos){
+      const r=ejecutarPrograma(protegerBucles(cod),c.entradas);
+      const lin=r.salida.map(x=>x.txt);
+      let ok,obt="";
+      if(!r.ok){ok=false; obt=(r.err&&r.err.name||"Error")+": "+(r.err&&r.err.message||r.err);}
+      else if(typeof c.espera==="function"){const v=c.espera(lin,r.salida); ok=!!v.ok; obt=v.obt||"";}
+      else{obt=difLineas(c.espera,lin); ok=!obt;}
+      filas.push({desc:c.nombre,ok,obt});
+      ejec.push({c,r,ok});
+    }
+    (o.reglas||[]).forEach(g=>{const ok=!!g.test(limpio,cod); filas.push({desc:g.desc,ok,obt:ok?"":(g.obt||"no se cumple")});});
+    const ok=filas.every(x=>x.ok);
+    const ayuda=!ok&&o.ayuda?o.ayuda(limpio,filas,ejec):"";
+    const muestra=ejec.find(x=>!x.ok)||ejec[0];
+    let h=(ok?(o.bien||"Correcto: el programa muestra exactamente lo esperado."):filas.filter(x=>x.ok).length+" de "+filas.length+" comprobaciones correctas. Revisa las marcadas con ✖.")+
+      (ayuda?"<p>"+ayuda+"</p>":"")+tablaCasos(filas);
+    if(muestra){
+      if(!muestra.r.ok)h+="<p>"+mensajeError(muestra.r.err)+"</p>";
+      if(o.casos.length>1)h+='<p style="margin-top:8px"><b>'+esc(muestra.c.nombre)+'</b>'+(muestra.c.entradas&&muestra.c.entradas.length&&!/prompt\(\)/.test(muestra.c.nombre)?' · <code>prompt()</code> recibe: '+muestra.c.entradas.map(x=>x===null?"Cancelar":"«"+esc(x)+"»").join(", "):"")+'</p>';
+      h+=htmlSalida(muestra.r.salida);
+    }
+    return {ok,html:h};
+  };
+}
+
+/* reglas habituales */
+const R={
+  sinVar:{desc:"No usa var",test:c=>!/\bvar\b/.test(c),obt:"aparece var: usa const o let"},
+  plantilla:{desc:"Construye los mensajes con plantillas literales",test:c=>/`[^`]*\$\{/.test(c),obt:"no hay ninguna plantilla literal con ${…}"},
+  noEscrito:(n,que)=>({desc:(que||"El resultado")+": se calcula, no aparece "+n+" escrito en el código",test:c=>!new RegExp("(^|[^\\w.])"+String(n).replace(".","\\.")+"(?![\\w.])").test(c),obt:"has escrito "+n+" directamente"}),
+  usa:(re,desc,obt)=>({desc,test:c=>re.test(c),obt})
+};
+/* ================= Asincronía de la UP06 =================
+   Las comprobaciones ejecutan el código con temporizadores y red SIMULADOS sobre un reloj virtual:
+   no hay esperas reales y el orden y los tiempos son siempre los mismos.
+   La página de la izquierda y la consola libre usan tiempo real y la red simulada del panel «Red». */
+
+/* ----- Reloj virtual ----- */
+const LIMITE_TICKS=3000;
+class Reloj{
+  constructor(){this.t=0; this.cola=[]; this.n=0;}
+  poner(f,ms,args,repetir){
+    const id=++this.n, d=Math.max(0,Number(ms)||0);
+    this.cola.push({id,t:this.t+d,f,args:args||[],cada:repetir?Math.max(4,d):0,orden:id}); return id;
+  }
+  quitar(id){this.cola=this.cola.filter(x=>x.id!==id);}
+  activos(){return this.cola.length;}
+  sacar(hasta){
+    if(!this.cola.length)return null;
+    const s=this.cola.reduce((a,b)=>b.t<a.t||(b.t===a.t&&b.orden<a.orden)?b:a);
+    if(s.t>hasta)return null;
+    if(s.cada){s.orden=++this.n; this.t=s.t; s.t+=s.cada;} else {this.quitar(s.id); this.t=s.t;}
+    return s;
+  }
+}
+/* cede el paso al navegador: se ejecutan todas las microtareas pendientes (promesas) */
+const canalHueco=new MessageChannel(), esperasHueco=[];
+canalHueco.port1.onmessage=()=>{const r=esperasHueco.shift(); if(r)r();};
+const hueco=()=>new Promise(r=>{esperasHueco.push(r); canalHueco.port2.postMessage(0);});
+
+/* ----- Entorno de ejecución: consola, temporizadores y red -----
+   o: {vivo:bool, red:{url:{ms,status,json|texto,falla}}, enLinea:bool|()=>bool} */
+let entornoActual=null;
+function crearEntorno(o){
+  const W=win(), env={salida:[],peticiones:[],vivo:!!o.vivo,vivos:new Set(),reloj:new Reloj(),t0:performance.now(),noFuncion:false,cerrado:false,red:o.red&&o.red.fabrica?o.red.fabrica():o.red||{},enLinea:typeof o.enLinea==="function"?o.enLinea:()=>o.enLinea!==false};
+  if(entornoActual)cerrarEntorno(entornoActual);
+  entornoActual=env;
+  if(!W.__escuchaRechazos){W.__escuchaRechazos=true; W.addEventListener("unhandledrejection",ev=>{ev.preventDefault(); const e=ev.reason; if(entornoActual)entornoActual.apuntar("error",["Uncaught (in promise) "+(e&&e.message!==undefined?e.name+": "+e.message:texto(e))]);});}
+  env.t=()=>env.vivo?Math.round(performance.now()-env.t0):env.reloj.t;
+  env.apuntar=(tipo,a)=>{ if(env.cerrado)return; if(env.vivo)registrar(tipo,a); else env.salida.push({t:tipo,ms:env.reloj.t,txt:a.map(textoConsola).join(" ")}); };
+  const poner=(f,ms,args,rep)=>{
+    if(typeof f!=="function"){env.noFuncion=true; return 0;}
+    if(!env.vivo)return env.reloj.poner(f,ms,args,rep);
+    const real=(rep?setInterval:setTimeout)(()=>{ if(!rep)env.vivos.delete(real); lanzar(env,f,args); refrescar(); },ms); env.vivos.add(real); return real;
+  };
+  const quitar=id=>{ if(env.vivo){clearTimeout(id); clearInterval(id); env.vivos.delete(id);} else env.reloj.quitar(id); };
+  env.poner=poner; env.quitar=quitar;
+  const con=t=>(...a)=>env.apuntar(t,a);
+  env.globales={
+    console:Object.assign({},consolaFalsa,{log:con("log"),info:con("log"),warn:con("warn"),error:con("error"),table:x=>con("log")("(tabla) "+textoConsola(x))}),
+    setTimeout:(f,ms,...a)=>poner(f,ms,a,false), clearTimeout:quitar,
+    setInterval:(f,ms,...a)=>poner(f,ms,a,true), clearInterval:quitar,
+    fetch:crearFetch(env,W), XMLHttpRequest:crearXHR(env,W), AbortController:W.AbortController,
+    AbortSignal:{timeout:ms=>{const c=new W.AbortController(); poner(()=>c.abort(new W.DOMException("signal timed out","TimeoutError")),ms,[],false); return c.signal;},any:l=>W.AbortSignal.any(l),abort:m=>W.AbortSignal.abort(m)},
+    navigator:Object.defineProperties({get onLine(){return env.enLinea();}},Object.getOwnPropertyDescriptors(o.nav||{}))
+  };
+  if(typeof globalesExtra==="function")Object.assign(env.globales,globalesExtra(env,W));
+  return env;
+}
+const textoConsola=v=>v&&typeof v==="object"&&typeof v.then==="function"?"Promise {…}":v&&v.name&&v.message!==undefined?v.name+": "+v.message:texto(v);
+function cerrarEntorno(env){env.cerrado=true; env.vivos.forEach(id=>{clearTimeout(id); clearInterval(id);}); env.vivos.clear();}
+function lanzar(env,f,args){ try{f(...(args||[]));}catch(e){env.apuntar("error",["Uncaught "+(e&&e.name||"Error")+": "+(e&&e.message||e)]);} }
+/* hace avanzar el reloj virtual hasta un instante, o hasta que se cumpla la condición */
+async function avanzar(env,hasta,parar){
+  for(let n=0;;n++){
+    await hueco(); await hueco();
+    if(parar&&parar())return;
+    if(n>LIMITE_TICKS)throw new Error("Hay un temporizador que se repite sin parar: comprueba que se detiene con clearInterval()");
+    const s=env.reloj.sacar(hasta);
+    if(!s){ if(hasta!==Infinity)env.reloj.t=Math.max(env.reloj.t,hasta); return; }
+    lanzar(env,s.f,s.args);
+  }
+}
+
+/* ----- Red simulada ----- */
+function respuestaPara(env,url,acepta,p){
+  if(typeof env.red==="function")return Object.assign({ms:600,status:200},env.red(p));
+  const r=env.red[url];
+  if(r)return Object.assign({ms:600,status:200},r);
+  /* como Vite: si no existe, index.html con código 200, salvo que se pida JSON expresamente */
+  return /json/.test(acepta||"")?{ms:300,status:404,texto:""}:{ms:300,status:200,texto:"<!DOCTYPE html>\n<html lang=\"es\">…</html>",tipo:"text/html"};
+}
+const FRASES={200:"OK",201:"Created",204:"No Content",400:"Bad Request",409:"Conflict",413:"Payload Too Large",415:"Unsupported Media Type",404:"Not Found",500:"Internal Server Error",503:"Service Unavailable"};
+const cuerpoDe=r=>r.texto!==undefined?r.texto:r.json===undefined?"":JSON.stringify(r.json);
+function apuntarPeticion(env,url,metodo,via){const p={url,metodo,via,t:env.t(),fin:null,estado:"pendiente",cab:{},cuerpo:undefined}; env.peticiones.push(p); if(env.vivo)pintarRed(); return p;}
+function cerrarPeticion(env,p,estado){p.estado=estado; p.fin=env.t(); if(env.vivo)pintarRed();}
+function crearFetch(env,W){
+  return function fetch(url,op){
+    op=op||{}; url=String(url);
+    const P=W.Promise, cab=new W.Headers(op.headers||{}), s=op.signal;
+    /* como el navegador: si hay cuerpo y no se indica su tipo, lo pone él */
+    if(op.body!==undefined&&!cab.has("content-type"))cab.set("content-type",op.body instanceof W.FormData?"multipart/form-data; boundary=----FestWeb":op.body instanceof W.URLSearchParams?"application/x-www-form-urlencoded;charset=UTF-8":"text/plain;charset=UTF-8");
+    const p=apuntarPeticion(env,url,op.method||"GET","fetch");
+    cab.forEach((v,k)=>{p.cab[k]=v;}); p.conSenal=!!s; p.cuerpo=op.body;
+    return new P((res,rej)=>{
+      if(s&&s.aborted){cerrarPeticion(env,p,"cancelada"); rej(s.reason); return;}
+      const r=respuestaPara(env,url,cab.get("accept"),p), sin=!env.enLinea();
+      const abortar=()=>{ if(p.estado!=="pendiente")return; env.quitar(id); cerrarPeticion(env,p,"cancelada"); rej(s.reason); };
+      const id=env.poner(()=>{
+        if(s)s.removeEventListener("abort",abortar);
+        if(sin||r.falla){cerrarPeticion(env,p,"fallida"); rej(new W.TypeError("Failed to fetch"));}
+        else{cerrarPeticion(env,p,r.status); res(crearRespuesta(W,r,url));}
+      },sin?20:r.ms,[],false);
+      if(s)s.addEventListener("abort",abortar);
+    });
+  };
+}
+function crearRespuesta(W,r,url){
+  const tx=cuerpoDe(r), P=W.Promise;
+  const leerUna=f=>function(){ if(o.bodyUsed)return P.reject(new W.TypeError("Body has already been consumed.")); o.bodyUsed=true; return new P((res,rej)=>{try{res(f(tx));}catch(e){rej(e);}}); };
+  const o={ok:r.status>=200&&r.status<300,status:r.status,statusText:FRASES[r.status]||"",url,redirected:false,type:"basic",bodyUsed:false,
+    headers:new W.Headers({"content-type":r.tipo||"application/json"}),json:leerUna(t=>W.JSON.parse(t)),text:leerUna(t=>t),blob:leerUna(t=>new W.Blob([t],{type:r.tipo||"application/json"}))};
+  return o;
+}
+function crearXHR(env,W){
+  return class XMLHttpRequest{
+    constructor(){this.readyState=0; this.status=0; this.statusText=""; this.responseText=""; this.response=""; this.responseType=""; this._m={}; this._c={};}
+    open(m,u){this._met=m; this._url=String(u); this.readyState=1;}
+    setRequestHeader(k,v){this._c[k.toLowerCase()]=v;}
+    addEventListener(t,f){(this._m[t]=this._m[t]||[]).push(f);}
+    _emitir(t){const ev={type:t,target:this,currentTarget:this}; (this._m[t]||[]).forEach(f=>f.call(this,ev)); if(typeof this["on"+t]==="function")this["on"+t](ev);}
+    getResponseHeader(k){return this._r&&/content-type/i.test(k)?(this._r.tipo||"application/json"):null;}
+    send(){
+      if(this.readyState!==1)throw new W.DOMException("The object's state must be OPENED.","InvalidStateError");
+      const r=respuestaPara(env,this._url,this._c.accept), p=this._p=apuntarPeticion(env,this._url,this._met,"XMLHttpRequest"), sin=!env.enLinea();
+      this._id=env.poner(()=>{
+        this.readyState=4;
+        if(sin||r.falla){cerrarPeticion(env,p,"fallida"); this._emitir("readystatechange"); this._emitir("error"); this._emitir("loadend"); return;}
+        this._r=r; this.status=r.status; this.statusText=FRASES[r.status]||""; const tx=cuerpoDe(r);
+        if(this.responseType==="json"){try{this.response=W.JSON.parse(tx);}catch(e){this.response=null;} this.responseText="(no disponible con responseType json)";}
+        else{this.responseText=tx; this.response=tx;}
+        cerrarPeticion(env,p,r.status); this._emitir("readystatechange"); this._emitir("load"); this._emitir("loadend");
+      },sin?20:r.ms,[],false);
+    }
+    abort(){ if(this._p&&this._p.estado==="pendiente"){env.quitar(this._id); cerrarPeticion(env,this._p,"cancelada"); this._emitir("abort"); this._emitir("loadend");} }
+  };
+}
+
+/* ----- Entorno «en vivo»: la página de la izquierda y la consola libre ----- */
+const MODOS_RED=typeof MODOS_LAB!=="undefined"?MODOS_LAB:null;
+function modoRed(){const s=$("selRed"); return s?s.value:"normal";}
+function globalesUnidad(){
+  const env=crearEntorno({vivo:true,enLinea:()=>modoRed()!=="sin"});
+  /* la red se consulta en cada petición: así se puede cambiar de situación y pulsar «Reintentar» */
+  Object.defineProperty(env,"red",{get:()=>typeof redDelModo==="function"?redDelModo(modoRed()):{}});
+  pintarRed();
+  return env.globales;
+}
+function pintarRed(){
+  const c=$("red"); if(!c)return;
+  const l=entornoActual?entornoActual.peticiones:[];
+  c.innerHTML=l.length?l.slice(-12).map(p=>'<div><span class="clave">'+esc(p.metodo)+' '+esc(p.url)+'</span> <span class="valor">'+esc(String(p.estado))+(p.fin!==null?' · '+(p.fin-p.t)+' ms':'…')+'</span></div>').join(""):'<div class="vacia">Sin peticiones.</div>';
+}
+
+/* ----- Programas con salida en la consola ----- */
+/* caso: {nombre, antes:"código previo", espera:["línea"|[ms,"línea"]], red, enLinea, hasta} */
+async function ejecutarProgAsync(codigo,c){
+  const env=crearEntorno({red:c.red,enLinea:c.enLinea,nav:c.nav});
+  let err=null;
+  try{ const g=Object.assign({localStorage:ALM.local,sessionStorage:ALM.sesion},env.globales);
+    new (win().Function)(...Object.keys(g),'"use strict";\n'+protegerBucles((c.antes||"")+sinTipos(codigo)))(...Object.values(g));
+    await avanzar(env,c.hasta||30000);
+  }catch(e){err=e;}
+  cerrarEntorno(env);
+  return {salida:env.salida,err,env};
+}
+const tiempoTxt=ms=>ms+" ms";
+function htmlLineaTiempo(sal){
+  return '<p style="margin-top:8px"><b>Salida del programa, con el momento en que aparece cada línea:</b></p><div class="codigo tiempo">'+
+    (sal.length?sal.slice(0,40).map(x=>'<span class="l'+(x.t==="error"?" err":"")+'"><span class="ms">'+tiempoTxt(x.ms)+'</span>'+(x.t==="error"?"✖ ":"")+esc(x.txt)+'</span>').join(""):'<span class="l atenuada">(no ha mostrado nada)</span>')+'</div>';
+}
+function salidaConTiempos(l){return '<span class="codigo tiempo" style="display:block;margin-top:6px">'+l.map(x=>'<span class="l"><span class="ms">'+tiempoTxt(x[0])+'</span>'+esc(x[1])+'</span>').join("")+'</span>';}
+function chkProgAsync(o){
+  return async function(v){
+    const cod=o.montar?o.montar(v):v, limpio=sinComentarios(cod), filas=[], ejec=[];
+    for(const c of o.casos){
+      const r=await ejecutarProgAsync(cod,c); let ok=true, obt="";
+      if(r.err){ok=false; obt=(r.err.name||"Error")+": "+(r.err.message||r.err);}
+      else{
+        obt=difLineas(c.espera.map(x=>x[1]),r.salida.map(x=>x.txt));
+        if(!obt)c.espera.forEach((x,i)=>{if(!obt&&Math.abs(r.salida[i].ms-x[0])>(c.margen||0))obt="«"+x[1]+"» debería aparecer a los "+tiempoTxt(x[0])+" y aparece a los "+tiempoTxt(r.salida[i].ms);});
+        ok=!obt;
+      }
+      filas.push({desc:c.nombre,ok,obt}); ejec.push({c,r,ok});
+    }
+    (o.reglas||[]).forEach(g=>{const ok=!!g.test(limpio,cod,ejec); filas.push({desc:g.desc,ok,obt:ok?"":(g.obt||"no se cumple")});});
+    const ok=filas.every(x=>x.ok), m=ejec.find(x=>!x.ok)||ejec[0];
+    const ay=ok?"":(m.r.env.noFuncion?AVISO_NOFUNCION:o.ayuda?o.ayuda(limpio,filas,ejec):"");
+    return {ok,html:(ok?"Correcto: las líneas aparecen en el orden y en el momento esperados.":filas.filter(x=>x.ok).length+" de "+filas.length+" comprobaciones correctas. Revisa las marcadas con ✖.")+(ay?"<p>"+ay+"</p>":"")+tablaCasos(filas)+
+      (m.r.err?"<p>"+mensajeError(m.r.err)+"</p>":"")+(o.casos.length>1?'<p style="margin-top:8px"><b>'+esc(m.c.nombre)+'</b></p>':"")+htmlLineaTiempo(m.r.salida)};
+  };
+}
+const AVISO_NOFUNCION="<code>setTimeout()</code> y <code>setInterval()</code> han recibido algo que no es una función. Envía la función sin invocarla: <code>setTimeout(() =&gt; { … }, ms)</code> o <code>setTimeout(nombre, ms)</code>, sin paréntesis detrás del nombre.";
+
+/* ----- Pruebas de funciones que devuelven promesas ----- */
+/* caso: {desc, llamar:(F,env)=>…, ver:(res,env)=>({ok,obt}), red, enLinea, cte:"código que sustituye a CTE"} */
+function describirRes(r){
+  if(r.estado==="lanza")return "lanza "+r.error.name+": "+r.error.message;
+  if(r.estado==="valor")return "devuelve "+describir(r.valor)+" en lugar de una promesa";
+  if(r.estado==="pendiente")return "la promesa sigue pendiente después de 60 segundos";
+  if(r.estado==="cumplida")return "se cumple a los "+tiempoTxt(r.t)+" con "+recorta(describir(r.valor));
+  return "se rechaza a los "+tiempoTxt(r.t)+" con "+(r.error&&r.error.message!==undefined?r.error.name+": "+r.error.message:describir(r.error));
+}
+const recorta=s=>{s=String(s); return s.length>160?s.slice(0,157)+"…":s;};
+const cumple=(valor,t)=>r=>({ok:r.estado==="cumplida"&&(valor===undefined?r.valor===undefined:iguales(r.valor,valor))&&(t===undefined||r.t===t),obt:describirRes(r)});
+const rechaza=(mensaje,t)=>r=>({ok:r.estado==="rechazada"&&!!r.error&&r.error.message===mensaje&&(t===undefined||r.t===t),obt:describirRes(r)});
+async function asentar(v,env,limite){
+  const r={estado:"valor",valor:v};
+  if(v&&typeof v==="object"&&typeof v.then==="function"){
+    r.estado="pendiente"; r.valor=undefined;
+    v.then(x=>{r.estado="cumplida"; r.valor=x; r.t=env.reloj.t;},e=>{r.estado="rechazada"; r.error=e; r.t=env.reloj.t;});
+    await avanzar(env,limite||60000,()=>r.estado!=="pendiente");
+  }
+  return r;
+}
+async function probarAsync(id,v){
+  const o=cargar(), lista=[], sobre={}; sobre[id]=v;
+  for(const c of CASOS_AS[id]){
+    const env=crearEntorno({red:c.red,enLinea:c.enLinea,nav:c.nav}), alm=nuevoAlm(); let F, res;
+    const g=Object.assign({localStorage:alm.local,sessionStorage:alm.sesion},env.globales);
+    try{ F=new (win().Function)(...Object.keys(g),'"use strict";\n'+(c.cte||CTE)+libreria(o,sobre)+"return { "+todasLasFunciones().map(f=>FN[f].nombre).join(", ")+" };")(...Object.values(g)); }
+    catch(e){return {lista:null,html:mensajeError(e)};}
+    try{ res=await asentar(c.llamar(F,env),env); }catch(e){ res={estado:"lanza",error:e}; }
+    let x; try{x=c.ver(res,env);}catch(e){x={ok:false,obt:describirRes(res)};}
+    lista.push({desc:c.desc,ok:x.ok,obt:x.obt,res,env});
+    cerrarEntorno(env);
+  }
+  return {lista};
+}
+const CASOS_AS={}, AYUDA_AS={};
+function chkAsync(id){
+  return async function(v){
+    const r=await probarAsync(id,v);
+    if(!r.lista)return {ok:false,html:r.html};
+    const ok=r.lista.every(x=>x.ok);
+    const extra=ok?"":r.lista.some(x=>x.env.noFuncion)?AVISO_NOFUNCION:(AYUDA_AS[id]&&AYUDA_AS[id](r.lista,sinComentarios(v)))||consejoGeneral(r.lista,v);
+    return {ok,html:(ok?"Correcto: la función se comporta como se espera en todas las situaciones.":"Todavía no se comporta como se espera en todas las situaciones.")+(extra?"<p>"+extra+"</p>":"")+tablaCasos(r.lista)};
+  };
+}
+function consejoGeneral(l){
+  const p=l.find(x=>!x.ok); if(!p)return "";
+  if(p.res.estado==="valor"&&p.res.valor===undefined)return "La función no devuelve nada: ¿falta <code>return</code>? Sin él, quien la llama no recibe la promesa.";
+  if(p.res.estado==="pendiente")return "La promesa no termina nunca: comprueba que se llama a <code>resolve()</code> o a <code>reject()</code> en todos los caminos.";
+  return "";
+}
+
+/* ----- Pruebas sobre la página ----- */
+/* caso: {desc, red, enLinea, cte, pasos:[[ms,función]]}: cada función actúa sobre la página o devuelve {ok,obt} */
+async function correrPagina(codigo,casos){
+  const lista=[];
+  enPruebas=true;
+  try{
+    for(const c of casos){
+      const cond={enLinea:c.enLinea!==false,red:c.red||{}};
+      const env=crearEntorno({red:cond.red,enLinea:()=>cond.enLinea,nav:c.nav});
+      const alm=nuevoAlm(); if(c.preparar)c.preparar(alm);
+      reiniciar(); LOG=[];
+      const g=Object.assign({localStorage:alm.local,sessionStorage:alm.sesion},env.globales);
+      let fallo=null;
+      try{
+        new (win().Function)(...Object.keys(g),'"use strict";\n'+(c.cte?codigo.replace(CTE,()=>c.cte):codigo))(...Object.values(g));
+        for(const [ms,f] of c.pasos){
+          await avanzar(env,ms);
+          const r=f(cond,env); if(r&&!r.ok){fallo="a los "+tiempoTxt(ms)+": "+r.obt; break;}
+          await hueco();
+        }
+      }catch(e){ lista.push({desc:c.desc,ok:false,obt:(e.name||"Error")+": "+(e.message||e),err:e}); cerrarEntorno(env); continue; }
+      const errs=env.salida.filter(x=>x.t==="error").map(x=>x.txt).concat(erroresLog(LOG));
+      if(errs.length)fallo=(fallo?fallo+" · ":"")+"en la consola: "+errs[0];
+      lista.push({desc:c.desc,ok:!fallo,obt:fallo||"",env});
+      cerrarEntorno(env);
+    }
+  }finally{enPruebas=false;}
+  return lista;
+}
+/* comprobador de una función de App.vue (id) o de las pruebas finales (sin id). previa: consejo que depende solo del código */
+function chkPagina(id,casos,ayuda,previa){
+  return async function(v){
+    const o=cargar(), sobre={}; if(id)sobre[id]=v;
+    const l=await correrPagina(programa(o,sobre),casos), ok=l.every(x=>x.ok), n=l.filter(x=>x.ok).length;
+    const e=l.find(x=>x.err), limpio=sinComentarios(v||""), extra=ok?"":(previa&&previa(limpio))||(e?mensajeError(e.err):ayuda?ayuda(l,limpio):"");
+    return {ok,html:(ok?"Correcto: supera todas las pruebas.":"Todavía no supera todas las pruebas.")+(extra?"<p>"+extra+"</p>":"")+tablaCasos(l),
+      resumen:n+" de "+l.length+" pruebas superadas"+(ok?"":": fallan «"+l.filter(x=>!x.ok).map(x=>x.desc).join("», «")+"»")};
+  };
+}
+
+/* ----- FestWeb: página que generan los laboratorios ----- */
+const EVENTOS=[
+ [1,"Festival Mediterránea","Música","Gandia, Valencia","2027-08-14","mediterranea","Escenario del Festival Mediterránea",true,35,5000,3200],
+ [2,"Medusa Festival","Música electrónica","Cullera, Valencia","2027-08-16","medusa","Escenario del Medusa Festival",false,49.9,12000,11970],
+ [3,"Nits al Castell","Teatro","Xàtiva, Valencia","2027-08-21","teatro","Representación teatral al aire libre",false,0,400,400],
+ [4,"Jazz al Port","Música","València","2027-07-10","jazz","Concierto de jazz junto al puerto",false,22,800,350],
+ [5,"Gran Fondo Costa Blanca","Deporte","Dénia, Alicante","2027-09-05","granfondo","Ciclistas en la salida del Gran Fondo",false,40,1500,1500],
+ [6,"Jornadas Web Valencia","Tecnología","València","2027-10-02","jornadas","Auditorio de las Jornadas Web",true,15,300,120],
+ [7,"Teatre al Carrer","Teatro","Alcoi, Alicante","2027-07-24","teatre","Actores en una plaza de Alcoi",false,0,600,150],
+ [8,"Carrera Nocturna del Turia","Deporte","València","2027-11-13","carrera","Corredores de noche en el jardín del Turia",false,12,3000,2990]
+].map(([id,nombre,categoria,localidad,fecha,img,textoAlternativo,destacado,precioEntrada,aforoTotal,entradasVendidas])=>
+  ({id,nombre,categoria,localidad,fecha,imagen:"/imagenes/"+img+".svg",textoAlternativo,destacado,precioEntrada,aforoTotal,entradasVendidas}));
+const RESENAS=[{id:1,eventoId:1,autor:"Laura",puntuacion:5,comentario:"Un cartel increíble y muy buen sonido."},{id:2,eventoId:1,autor:"Marc",puntuacion:4,comentario:"Muy buen ambiente, aunque hubo colas."},{id:3,eventoId:2,autor:"Sara",puntuacion:3,comentario:"La música, genial, pero faltaba sombra."}];
+const CTE_EVENTOS="const eventosIniciales = "+JSON.stringify(EVENTOS)+";\nconst resenasIniciales = "+JSON.stringify(RESENAS)+";\n";
+const CTE_VALIDAR=[
+'const esEventoValido = (d) => typeof d === "object" && d !== null && ["id", "precioEntrada", "aforoTotal", "entradasVendidas"].every((k) => typeof d[k] === "number") && ["nombre", "categoria", "localidad", "fecha"].every((k) => typeof d[k] === "string");',
+'const esResenaValida = (d) => typeof d === "object" && d !== null && ["id", "eventoId", "puntuacion"].every((k) => typeof d[k] === "number") && ["autor", "comentario"].every((k) => typeof d[k] === "string");',
+'const recuperarEventos = (predeterminados) => { try { const d = JSON.parse(localStorage.getItem("festweb-eventos") ?? "null"); return Array.isArray(d) ? d.filter(esEventoValido) : [...predeterminados]; } catch { return [...predeterminados]; } };',''].join("\n");
+const CSS_FESTWEB=`
+.estado-carga{display:grid;justify-items:center;gap:.75rem;margin:1.5rem 0;padding:2rem 1.5rem;border:1px dashed #d9c3ad;border-radius:1rem;background:#fff;text-align:center;font-weight:650;color:#7a3d10}
+.estado-carga:empty{display:none}
+.estado-carga p{margin:0}
+.estado-carga--error{border:1px solid #a52a2a;color:#a52a2a}
+.boton-carga{padding:.5rem 1.1rem;border:1px solid #d76a20;border-radius:999px;background:#fff;color:#7a3d10;font:inherit;cursor:pointer}
+.evento__valoracion{font-size:.9rem;color:#7a3d10}
+`;
+/* fuera el formulario de alta (no interviene en la unidad) y dentro el estado de la carga */
+function paginaFestWeb(html){return html.replace(/<section\s+class="seccion-formulario"[\s\S]*?<\/section>/,"").replace('<div id="catalogo"','<div id="estado-carga" class="estado-carga"></div>\n<div id="catalogo"');}
+
+/* simulación de App.vue (sin Vue): ref() vuelve a pintar la página cada vez que cambia su valor.
+   vista: expresión que resume el estado de la carga: {estado:"cargando|error|listo", mensaje} */
+const simularApp=o=>[
+'let montado = false;',
+'const ref = (valor) => ({ get value() { return valor; }, set value(nuevo) { valor = nuevo; if (montado) { pintar(); } } });',
+'const MENSAJE_INICIAL = "Selecciona un evento para consultar sus datos.";',
+'const mensaje = ref(MENSAJE_INICIAL);',
+o.estado,
+'const crear = (etiqueta, clase, texto) => { const e = document.createElement(etiqueta); if (clase) { e.className = clase; } e.textContent = texto; return e; };',
+'const precio = (p) => p === 0 ? "Gratuito" : p.toFixed(2).replace(".", ",") + " €";',
+'const valoracion = (id) => { const l = resenas.value.filter((r) => r.eventoId === id); return l.length === 0 ? "Sin reseñas" : "★ " + (l.reduce((t, r) => t + r.puntuacion, 0) / l.length).toFixed(1).replace(".", ",") + " · " + l.length + (l.length === 1 ? " reseña" : " reseñas"); };',
+'function crearTarjeta(evento) {',
+'  const libres = Math.max(0, evento.aforoTotal - evento.entradasVendidas);',
+'  const tarjeta = crear("article", "evento" + (evento.destacado ? " destacado" : "") + (libres === 0 ? " agotado" : ""), ""); tarjeta.dataset.eventoId = String(evento.id);',
+'  const imagen = document.createElement("img"); imagen.src = evento.imagen; imagen.alt = evento.textoAlternativo;',
+'  const boton = crear("button", "boton-inscripcion", "Inscribirme"); boton.type = "button"; boton.addEventListener("click", () => gestionarInscripcion(evento.id));',
+'  const contenido = crear("div", "evento__contenido", "");',
+'  contenido.append(crear("p", "evento__categoria", evento.categoria), crear("h3", "evento__titulo", evento.nombre), crear("p", "evento__localidad", evento.localidad), crear("p", "evento__fecha", evento.fecha.split("-").reverse().join("/")),',
+'    crear("p", "evento__precio", precio(evento.precioEntrada)), crear("p", "evento__disponibilidad", libres === 0 ? "Agotado" : libres < 50 ? "¡Últimas " + libres + " entradas!" : libres + " entradas disponibles"), crear("p", "evento__valoracion", valoracion(evento.id)), boton);',
+'  tarjeta.append(imagen, contenido); return tarjeta;',
+'}',
+'function gestionarInscripcion(id) {',
+'  const evento = eventos.value.find((e) => e.id === id); if (evento === undefined) { return; }',
+'  const texto = "Inscripción solicitada: " + evento.nombre + " · " + precio(evento.precioEntrada);',
+'  '+(o.mensaje||'mensaje.value = texto;'),
+'}',
+'function pintar() {',
+'  const zona = document.querySelector("#estado-carga"), catalogo = document.querySelector("#catalogo"), vista = '+o.vista+';',
+'  document.querySelector("#mensaje-interaccion").textContent = mensaje.value;',
+'  zona.classList.toggle("estado-carga--error", vista.estado === "error");',
+'  if (vista.estado === "cargando") { const p = crear("p", "", "Cargando los eventos…"); p.setAttribute("role", "status"); zona.replaceChildren(p);',
+   o.cancelar?'    const c = crear("button", "boton-carga", "Cancelar"); c.type = "button"; c.dataset.accion = "cancelar"; c.addEventListener("click", () => cancelarCarga()); zona.append(c);':'',
+'  } else if (vista.estado === "error") { const p = crear("p", "", vista.mensaje); p.setAttribute("role", "alert"); const b = crear("button", "boton-carga", "Reintentar"); b.type = "button"; b.dataset.accion = "reintentar"; b.addEventListener("click", () => iniciarCatalogo()); zona.replaceChildren(p, b);',
+'  } else { zona.replaceChildren(); }',
+'  catalogo.replaceChildren(...(vista.estado === "listo" ? eventos.value.map(crearTarjeta) : []));',
+'}',
+'montado = true; pintar();',
+o.arranque||'',''].join("\n");
+
+/* lo que se ve en la página */
+function vistaPagina(){
+  const z=doc().querySelector("#estado-carga"), n=tarjetas().length, al=z.querySelector('[role="alert"]');
+  if(z.querySelector('[role="status"]'))return {e:"cargando",txt:"se ve «Cargando los eventos…»"+(n?" y "+n+" tarjetas":"")};
+  if(al)return {e:"error",m:al.textContent,txt:"se ve el error «"+al.textContent+"»"};
+  return {e:"listo",n,txt:n?"se ven "+n+" tarjetas":"no se ve ni el aviso de carga, ni un error, ni ninguna tarjeta"};
+}
+const seVe=(e,x)=>()=>{const v=vistaPagina(); return {ok:v.e===e&&(x===undefined||(e==="error"?v.m===x:v.n===x)),obt:v.txt};};
+const pulsarCarga=a=>()=>{const b=doc().querySelector('[data-accion="'+a+'"]'); if(!b)return {ok:false,obt:"no aparece el botón «"+(a==="cancelar"?"Cancelar":"Reintentar")+"»: "+vistaPagina().txt}; b.click();};
+const valoracionDe=n=>{const t=tarjetas().find(x=>txt(x,".evento__titulo")===n); return t?txt(t,".evento__valoracion"):"(sin tarjeta)";};
+/* ================= Quitar los tipos de TypeScript =================
+   Cubre lo que se escribe en los cuerpos de las funciones de la unidad: anotaciones de variables
+   y parámetros, tipos de retorno (también predicados «x is T»), genéricos en llamadas, «as», «satisfies» y «!». */
+function quitarTipoParametros(lista){
+  /* separa por comas de primer nivel y quita «: tipo» y «?» de cada parámetro, conservando los valores por defecto */
+  const partes=[]; let prof=0, act="";
+  for(const ch of lista){
+    if("([{<".includes(ch))prof++;
+    else if(")]}>".includes(ch))prof--;
+    if(ch===","&&prof===0){partes.push(act); act="";} else act+=ch;
+  }
+  partes.push(act);
+  return partes.map(p=>{
+    const m=p.match(/^(\s*(?:\.\.\.)?\s*(?:[\w$]+|\{[^}]*\}|\[[^\]]*\]))\s*\??\s*(?::\s*([^=]+?))?(\s*=[\s\S]*)?\s*$/);
+    return m?m[1]+(m[3]||""):p;
+  }).join(",");
+}
+function sinTipos(c){
+  let s=String(c);
+  s=s.replace(/^\s*import\s+type\b[^\n]*\n?/gm,"");
+  /* genéricos en llamadas y constructores: new Set<string>(), lista.reduce<number>(), querySelector<HTMLElement>() */
+  const T="(?:[A-Z][\\w.]*|string|number|boolean|unknown|any|void|null|undefined)(?:\\s*\\[\\])*";
+  s=s.replace(new RegExp("([\\w$\\]\\)])\\s*<\\s*"+T+"(?:\\s*[|,]\\s*"+T+")*\\s*>(?=\\s*\\()","g"),"$1");
+  /* «as Tipo», «as const», «satisfies Tipo» */
+  s=s.replace(/\s+(?:as|satisfies)\s+(?:const\b|readonly\s+)?(?:[A-Za-z_$][\w.$]*)(?:\s*<[^<>;\n]*>)?(?:\s*\[\])*(?:\s*\|\s*[A-Za-z_$][\w.$]*(?:\[\])*)*/g,"");
+  /* parámetros tipados de funciones flecha y tipo de retorno: (a: T, b: U = 1): R => */
+  s=s.replace(/\(([^()]*)\)\s*(?::\s*([^=;{}()]+?|[\w$]+\s+is\s+[^=;{}()]+?))?\s*=>/g,(m,ps)=>"("+quitarTipoParametros(ps)+") =>");
+  /* function nombre(a: T): R { */
+  s=s.replace(/\bfunction(\s+[\w$]+)?\s*\(([^()]*)\)\s*(?::\s*[^{;]+?)?\s*\{/g,(m,n,ps)=>"function"+(n||"")+"("+quitarTipoParametros(ps)+") {");
+  /* const x: T = …   let x: T;   const [a, b]: T = … */
+  s=s.replace(/\b(const|let|var)\s+([\w$]+|\[[^\]]*\]|\{[^}]*\})\s*:\s*[^=;]+?(?=\s*[=;])/g,"$1 $2");
+  /* catch (e: unknown) */
+  s=s.replace(/catch\s*\(\s*([\w$]+)\s*:\s*[\w$]+\s*\)/g,"catch ($1)");
+  /* operador «!» de no nulo */
+  s=s.replace(/([\w$)\]])!(?=[.;,)\s\]])/g,"$1");
+  return s;
+}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const nb=s=>typeof s==="string"?s.replace(/[  ]/g," "):s;
+function ahora(){const d=new Date(),z=n=>(n<10?"0":"")+n; return z(d.getDate())+"/"+z(d.getMonth()+1)+"/"+d.getFullYear()+" "+z(d.getHours())+":"+z(d.getMinutes());}
+function norm(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]/g,"");}
+function nombreBase(a){const p=String(a||"").trim().split(/\s+/).filter(Boolean); return p.length<2?null:norm(p[0])+"_"+norm(p.slice(1).join(""));}
+
+/* ================= Estado y almacenamiento del laboratorio ================= */
+let stoOk=true, mem=null;
+function cargar(){
+  let o=null;
+  try{const s=localStorage.getItem(LAB.KEY); if(s)o=JSON.parse(s);}catch(e){stoOk=false;}
+  if(!o)o=mem||{};
+  o.alumno=o.alumno||""; o.retos=o.retos||{}; o.libre=o.libre||0;
+  if(o.proyecto===undefined)o.proyecto=null; o.origen=o.origen||"";
+  return o;
+}
+function guardar(o){
+  mem=o;
+  try{localStorage.setItem(LAB.KEY,JSON.stringify(o));}catch(e){stoOk=false; $("avisoSto").hidden=false;}
+  try{
+    const p=leerProyecto()||{};
+    if(o.proyecto)Object.keys(o.proyecto).forEach(k=>{if(!p[k])p[k]=o.proyecto[k];});
+    Object.assign(p,parteProyecto(o),{formato:FORMATO,version:1});
+    if(o.alumno.trim())p.alumno=o.alumno.trim();
+    localStorage.setItem(PROY_KEY,JSON.stringify(p));
+  }catch(e){}
+}
+function upd(fn){const o=cargar(); fn(o); guardar(o); return o;}
+function estado(o,id){return o.retos[id]||{n:0,ok:false,resp:"",ultima:"",pista:false};}
+function tocar(id,fn){return upd(o=>{const e=o.retos[id]||(o.retos[id]={n:0,ok:false,resp:"",ultima:"",pista:false}); fn(e);});}
+
+/* ================= Página de FestWeb ================= */
+const frame=$("fw");
+const IMGS=JSON.parse($("fw-img").textContent);
+const cssImg=Object.keys(IMGS).map(k=>'img[src="/imagenes/'+k+'.svg"]{content:url("'+IMGS[k]+'");background:url("'+IMGS[k]+'") center/cover no-repeat;color:transparent}').join("\n");
+const win=()=>frame.contentWindow, doc=()=>frame.contentDocument;
+let cuerpo0=null, nodos=[];
+const ENV={n:0,cancelado:null,recarga:false,reportado:0};
+let enPruebas=false;
+function montarPagina(){
+  const FW_CSS=$("fw-css").textContent+(typeof CSS_FESTWEB==="string"?CSS_FESTWEB:"");
+  const FW_BODY=typeof paginaFestWeb==="function"?paginaFestWeb($("fw-html").textContent):$("fw-html").textContent;
+  return new Promise(res=>{
+    frame.onload=()=>{
+      const d=doc(), w=win();
+      cuerpo0=d.body.cloneNode(true);
+      d.addEventListener("click",ev=>{const a=ev.target.closest&&ev.target.closest("a"); if(a)ev.preventDefault(); setTimeout(refrescar,0);},true);
+      d.addEventListener("input",()=>setTimeout(refrescar,0),true);
+      d.addEventListener("change",()=>setTimeout(refrescar,0),true);
+      /* último manejador del envío: si nadie lo ha cancelado, lo cancela el laboratorio (si no, la página se recargaría) */
+      w.addEventListener("submit",ev=>{
+        ev.target.addEventListener("submit",e2=>{
+          ENV.n++; ENV.cancelado=e2.defaultPrevented;
+          if(!e2.defaultPrevented){e2.preventDefault(); ENV.recarga=true; if(!enPruebas)registrar("error",["El formulario se ha enviado sin preventDefault(): la página se habría recargado y se perdería todo."]);}
+          setTimeout(refrescar,0);
+        },{once:true});
+      },true);
+      w.addEventListener("error",ev=>{registrar("error",[(ev.error&&ev.error.name?ev.error.name+": ":"")+(ev.error&&ev.error.message||ev.message)]); ev.preventDefault();});
+      const rep=w.HTMLFormElement.prototype.reportValidity, foco=w.HTMLElement.prototype.focus;
+      w.HTMLFormElement.prototype.reportValidity=function(){ENV.reportado++; return enPruebas?this.checkValidity():rep.call(this);};
+      w.HTMLElement.prototype.focus=function(){ if(!enPruebas)return foco.apply(this,arguments); };
+      ajustar(); pintarArbol(); res();
+    };
+    frame.srcdoc='<!doctype html><html lang="es"><head><meta charset="utf-8"><title>FestWeb · Próximos eventos</title><style>'+FW_CSS+'\nbody{min-height:0}\n'+cssImg+'</style></head><body>'+FW_BODY+'</body></html>';
+  });
+}
+function reiniciar(){ doc().body.replaceWith(cuerpo0.cloneNode(true)); }
+function refrescar(){ ajustar(); pintarArbol(); pintarConsola(); pintarAlmacen(); }
+function ajustar(){
+  const d=doc(); if(!d||!d.documentElement)return;
+  frame.style.height="300px";
+  const h=Math.max(d.documentElement.scrollHeight,d.body?d.body.scrollHeight:0);
+  frame.style.height=h+"px";
+  const s=$("vista").clientWidth/960;
+  $("lienzo").style.transform="scale("+s+")";
+  $("sizer").style.height=(h*s)+"px";
+}
+function etiqueta(el){
+  if(el===null)return "null";
+  if(el===undefined)return "undefined";
+  if(el.nodeType===3)return '#text "'+el.textContent.trim().slice(0,30)+'"';
+  if(el.nodeType!==1)return String(el);
+  let t="<"+el.tagName.toLowerCase();
+  if(el.id)t+="#"+el.id;
+  if(el.classList&&el.classList.length)t+="."+Array.from(el.classList).join(".");
+  return t+">";
+}
+function pintarArbol(){
+  const d=doc(); nodos=[]; let html="";
+  (function rec(el,niv){
+    const i=nodos.push(el)-1;
+    let linea=" ".repeat(niv*2)+'&lt;<span class="tag">'+el.tagName.toLowerCase()+'</span>';
+    if(el.id)linea+=' <span class="id">#'+esc(el.id)+'</span>';
+    if(el.classList.length)linea+=' <span class="cls">.'+esc(Array.from(el.classList).join("."))+'</span>';
+    for(const a of el.attributes){if(a.name.startsWith("data-")||a.name==="aria-pressed")linea+=' <span class="txt">'+esc(a.name)+'="'+esc(a.value)+'"</span>';}
+    if(el.willValidate&&!el.validity.valid)linea+=' <span class="inv">:invalid</span>';
+    linea+="&gt;";
+    if(!el.children.length){const tx=el.textContent.trim(); if(tx)linea+=' <span class="txt">'+esc(tx.slice(0,34))+(tx.length>34?"…":"")+'</span>';}
+    html+='<span class="n" data-i="'+i+'">'+linea+'</span>';
+    for(const h of el.children)if(h.tagName!=="SCRIPT")rec(h,niv+1);
+  })(d.body,0);
+  const a=$("arbol"), top=a.scrollTop; a.innerHTML=html; a.scrollTop=top;
+}
+function resaltar(lista,sec){
+  const capa=$("capa");
+  if(!sec){capa.innerHTML=""; document.querySelectorAll("#arbol .n.hl").forEach(n=>n.classList.remove("hl"));}
+  else capa.querySelectorAll(".sec").forEach(n=>n.remove());
+  let primero=null;
+  (lista||[]).forEach(el=>{
+    if(!el||el.nodeType!==1||!el.isConnected)return;
+    const r=el.getBoundingClientRect(), b=document.createElement("div");
+    if(sec)b.className="sec";
+    b.style.left=r.left+"px"; b.style.top=r.top+"px"; b.style.width=r.width+"px"; b.style.height=r.height+"px";
+    capa.appendChild(b);
+    if(!sec){
+      const i=nodos.indexOf(el); const ln=i>=0?document.querySelector('#arbol .n[data-i="'+i+'"]'):null;
+      if(ln){ln.classList.add("hl"); if(!primero)primero={r,ln};}
+    }
+  });
+  if(primero){
+    const s=$("vista").clientWidth/960, v=$("vista"), y=primero.r.top*s;
+    if(y<v.scrollTop||y>v.scrollTop+v.clientHeight-60)v.scrollTop=Math.max(0,y-40);
+    const a=$("arbol"), t=primero.ln.offsetTop-a.offsetTop;
+    if(t<a.scrollTop||t>a.scrollTop+a.clientHeight-20)a.scrollTop=Math.max(0,t-40);
+  }
+}
+
+/* ================= Almacenamiento simulado (localStorage y sessionStorage del programa) ================= */
+class Almacen{
+  constructor(){this.d=new Map();}
+  get length(){return this.d.size;}
+  key(i){return Array.from(this.d.keys())[i]??null;}
+  getItem(k){k=String(k); return this.d.has(k)?this.d.get(k):null;}
+  setItem(k,v){this.d.set(String(k),String(v));}
+  removeItem(k){this.d.delete(String(k));}
+  clear(){this.d.clear();}
+}
+let ALM={local:new Almacen(),sesion:new Almacen()};
+const nuevoAlm=()=>({local:new Almacen(),sesion:new Almacen()});
+function pintarAlmacen(){
+  const p=$("almacen"); if(!p)return;
+  const fila=(tipo,a)=>{const ks=Array.from(a.d.keys()); return ks.length?ks.map(k=>'<div><span class="clave">'+tipo+' · '+esc(k)+'</span> <span class="valor">'+esc(a.d.get(k))+'</span></div>').join(""):'<div class="vacia">'+tipo+': sin datos.</div>';};
+  p.innerHTML=fila("localStorage",ALM.local)+fila("sessionStorage",ALM.sesion);
+}
+
+/* ================= Consola ================= */
+let LOG=[], pendiente=false;
+function texto(v){
+  if(v&&v.nodeType)return etiqueta(v);
+  if(typeof v==="string")return v;
+  if(v===undefined)return "undefined";
+  try{return typeof v==="object"?JSON.stringify(v):String(v);}catch(e){return String(v);}
+}
+function registrar(tipo,args){LOG.push({t:tipo,a:args}); if(!pendiente){pendiente=true; setTimeout(()=>{pendiente=false; pintarConsola();},0);}}
+const consolaFalsa={log:(...a)=>registrar("log",a),info:(...a)=>registrar("log",a),warn:(...a)=>registrar("warn",a),error:(...a)=>registrar("error",a),
+  table:(t)=>registrar("log",["(tabla) "+texto(t)]),group:(...a)=>registrar("log",["▼ "+a.map(texto).join(" ")]),groupEnd:()=>{},assert:(c,...a)=>{if(!c)registrar("error",["Assertion failed: "+a.map(texto).join(" ")]);}};
+function pintarConsola(){
+  const c=$("consola");
+  c.innerHTML=LOG.length?LOG.slice(-60).map(x=>'<div class="'+(x.t==="error"?"err":x.t==="warn"?"warn":"")+'">'+(x.t==="error"?"✖ ":x.t==="warn"?"⚠ ":"")+esc(x.a.map(texto).join(" "))+'</div>').join(""):'<div class="vacia">Sin mensajes.</div>';
+  c.scrollTop=c.scrollHeight;
+}
+const erroresLog=l=>l.filter(x=>x.t==="error").map(x=>x.a.map(texto).join(" "));
+
+/* ================= Código del alumnado y de referencia ================= */
+const H="\u0000";
+function leerGuardado(r,s){ if(!s)return null; if(r.tipo==="editor"||r.tipo==="texto")return s; try{const a=JSON.parse(s); return Array.isArray(a)?a:null;}catch(x){return null;} }
+/* cuerpo de una función: la de este laboratorio (indicada, resuelta o de referencia) o la de un laboratorio anterior (del proyecto o de referencia) */
+function cuerpo(o,id,sobre){
+  if(sobre&&sobre[id]!==undefined)return sobre[id];
+  if(LAB.propias.includes(id)){const e=estado(o,id); return (e.ok&&e.resp)||FN[id].ref;}
+  const p=o&&o.proyecto&&o.proyecto[FN[id].lab];
+  return (p&&p.codigo&&p.codigo[id])||FN[id].ref;
+}
+function origenFuncion(o,id){
+  if(LAB.propias.includes(id))return estado(o,id).ok?"tuya":"de referencia";
+  const p=o&&o.proyecto&&o.proyecto[FN[id].lab];
+  return p&&p.codigo&&p.codigo[id]?"tuya ("+NOMBRE_LAB(FN[id].lab)+")":"de referencia";
+}
+function todasLasFunciones(){return LAB.cadena.concat(LAB.propias);}
+function libreria(o,sobre){
+  return CONSTANTES+todasLasFunciones().map(id=>FN[id].js+"\n"+sinTipos(cuerpo(o,id,sobre))+"\n};\n").join("");
+}
+/* valores de un reto de huecos: indicados, resueltos o de referencia */
+function huecos(o,id,sobre){
+  if(sobre&&sobre[id]!==undefined)return sobre[id];
+  const r=porId[id], e=estado(o,id), v=e.ok?leerGuardado(r,e.resp):null;
+  return v||r.ref;
+}
+const O_VACIO={retos:{},proyecto:null,alumno:"",libre:0};
+let PRE="";
+/* objetos que recibe el programa en lugar de los del navegador. La unidad puede añadir los suyos con globalesUnidad() (UP06) */
+function globalesEjecucion(){return Object.assign({console:consolaFalsa,localStorage:ALM.local,sessionStorage:ALM.sesion},typeof globalesUnidad==="function"?globalesUnidad():{});}
+function ejecutar(codigo,alm){
+  if(alm)ALM=alm;
+  reiniciar(); LOG=[];
+  const g=globalesEjecucion();
+  try{ new (win().Function)(...Object.keys(g),'"use strict";\n'+codigo)(...Object.values(g)); return {ok:true}; }
+  catch(e){ return {ok:false,err:e}; }
+  finally{ ajustar(); pintarArbol(); pintarAlmacen(); }
+}
+function mensajeError(e){
+  const n=e&&e.name||"Error", m=e&&e.message||String(e);
+  let ayuda="";
+  if(n==="ReferenceError")ayuda=" Estás usando un nombre que no existe: revisa los nombres de las variables, de los parámetros y de las funciones.";
+  else if(n==="SyntaxError")ayuda=" Revisa comillas, paréntesis y llaves. Recuerda que solo debes escribir el cuerpo de la función.";
+  else if(n==="TypeError")ayuda=" Estás usando una propiedad o un método sobre un valor que no lo tiene (quizá undefined o null).";
+  return "<b>"+esc(n)+":</b> "+esc(m)+"."+ayuda;
+}
+function describir(v){
+  if(v===null)return "null";
+  if(v===undefined)return "undefined";
+  if(typeof v==="string")return JSON.stringify(v);
+  if(typeof v==="number"||typeof v==="boolean")return String(v);
+  if(Array.isArray(v)&&v.length&&v.every(x=>x&&typeof x==="object"&&"nombre" in x))return "["+v.map(x=>x.nombre).join(", ")+"]";
+  if(typeof v==="object"&&typeof v.length==="number"&&(typeof v.item==="function"||Array.isArray(v))){const a=Array.from(v); return (Array.isArray(v)?"Array":"NodeList")+"("+a.length+") [ "+a.slice(0,8).map(x=>x&&x.nodeType?etiqueta(x):JSON.stringify(x)).join(", ")+(a.length>8?", …":"")+" ]";}
+  if(v&&v.nodeType)return etiqueta(v);
+  if(typeof v==="function")return "ƒ "+(v.name||"función")+"()";
+  try{return JSON.stringify(v);}catch(e){return String(v);}
+}
+const iguales=(a,b)=>typeof b==="object"&&b!==null?JSON.stringify(a)===JSON.stringify(b):typeof a===typeof b&&nb(a)===b;
+
+/* ================= Pruebas de las funciones ================= */
+function cargarFunciones(o,id,v,alm){
+  const sobre={}; sobre[id]=v;
+  const codigo=libreria(o,sobre)+"return { "+todasLasFunciones().map(f=>FN[f].nombre).join(", ")+" };";
+  return new (win().Function)("localStorage","sessionStorage",'"use strict";\n'+codigo)(alm.local,alm.sesion);
+}
+/* cada caso: [descripción, función que llama (F, almacenamiento), valor esperado, preparación opcional del almacenamiento] */
+function probarFuncion(id,v){
+  const o=cargar();
+  const lista=CASOS[id].map(([desc,llamar,esp,preparar])=>{
+    const alm=nuevoAlm(); if(preparar)preparar(alm);
+    let F, obt, err=null;
+    try{ F=cargarFunciones(o,id,v,alm); }catch(e){ return {desc,ok:false,obt:e.name+": "+e.message,err:e,sintaxis:true}; }
+    try{ obt=llamar(F,alm); }catch(e){ err=e; }
+    const ok=!err&&iguales(obt,esp);
+    return {desc:desc+" → "+describir(esp),ok,obt:err?(err.name+": "+err.message):describir(obt),valor:obt,err};
+  });
+  if(lista.length&&lista[0].sintaxis)return {ok:false,html:mensajeError(lista[0].err),lista:null};
+  return {ok:lista.every(x=>x.ok),lista};
+}
+function chkFuncion(id){
+  return function(v){
+    const r=probarFuncion(id,v);
+    if(!r.lista)return {ok:false,html:r.html};
+    const extra=r.ok||!AYUDA[id]?"":AYUDA[id](r.lista,v);
+    return {ok:r.ok,html:(r.ok?"Correcto: devuelve el resultado esperado en todas las llamadas.":"Todavía no devuelve el resultado esperado en todas las llamadas.")+(extra?"<p>"+extra+"</p>":"")+tablaCasos(r.lista)};
+  };
+}
+let CODIGO_ACTUAL="";
+/* vuelve a ejecutar el programa sin borrar el almacenamiento: simula recargar la página */
+function recargar(){ const r=ejecutar(CODIGO_ACTUAL); if(!r.ok)throw r.err; }
+function correrCasos(codigo,casos){
+  const lista=[];
+  enPruebas=true; CODIGO_ACTUAL=codigo;
+  try{
+    for(const c of casos){
+      const alm=nuevoAlm(); if(c.preparar)c.preparar(alm);
+      const r=ejecutar(codigo,alm);
+      if(!r.ok)return {error:r.err};
+      LOG=[];
+      try{ c.hacer(); }catch(e){ return {error:e}; }
+      const errs=erroresLog(LOG);
+      const v=errs.length?{ok:false,obt:"Error: "+errs[0]}:c.ver();
+      lista.push({desc:c.desc,ok:v.ok,obt:v.obt});
+    }
+  }finally{ enPruebas=false; }
+  return {lista};
+}
+function tablaCasos(lista){
+  return '<table class="casos">'+lista.map(x=>'<tr><td class="'+(x.ok?"bien":"mal")+'">'+(x.ok?"✔":"✖")+'</td><td>'+esc(x.desc)+(x.ok||!x.obt?"":'<span class="obt">obtenido: '+esc(x.obt)+'</span>')+'</td></tr>').join("")+'</table>';
+}
+
+/* ================= Acciones sobre la página ================= */
+function fechaLocal(desp){const d=new Date(); d.setDate(d.getDate()+desp); return d.toLocaleDateString("sv-SE");}
+const aDMA=f=>f.split("-").reverse().join("/");
+const campo=id=>doc().querySelector("#"+id);
+function rellenar(dat){
+  const c=Object.assign({nombre:"",categoria:"",localidad:"",fecha:"",precio:"0",aforo:"",destacado:false},dat);
+  ["nombre","localidad","fecha","precio","aforo"].forEach(k=>{campo(k).value=c[k];});
+  campo("categoria").value=c.categoria; campo("destacado").checked=!!c.destacado;
+}
+function enviar(){ENV.n=0; ENV.cancelado=null; ENV.recarga=false; ENV.reportado=0; doc().querySelector("#formulario-evento").requestSubmit();}
+function escribir(id,valor){const c=campo(id); c.value=valor; c.dispatchEvent(new (win().Event)("input",{bubbles:true}));}
+function elegir(id,valor){const c=campo(id); c.value=valor; c.dispatchEvent(new (win().Event)("change",{bubbles:true}));}
+function marcar(id,v){const c=campo(id); c.checked=v; c.dispatchEvent(new (win().Event)("change",{bubbles:true}));}
+const tarjetas=()=>Array.from(doc().querySelectorAll("#catalogo .evento"));
+const titulos=()=>tarjetas().map(t=>txt(t,".evento__titulo"));
+const txt=(t,s)=>{const e=t&&t.querySelector(s); return e?nb(e.textContent).trim():"—";};
+function resumenTarjeta(t){
+  if(!t)return "(ninguna)";
+  return "«"+txt(t,".evento__titulo")+"» · "+txt(t,".evento__fecha")+" · "+txt(t,".evento__precio")+" · "+txt(t,".evento__disponibilidad")+(t.classList.contains("agotado")?" · .agotado":"");
+}
+function pulsar(t,sel){ const e=(sel?t.querySelector(sel):null)||t.querySelector(".evento__titulo")||t; e.dispatchEvent(new (win().MouseEvent)("click",{bubbles:true})); }
+const mensajeTxt=()=>nb(doc().querySelector("#mensaje-interaccion").textContent);
+
+/* ================= Interfaz del laboratorio ================= */
+let pestana="";
+const idsBloque=b=>RETOS.filter(r=>r.b===b).map(r=>r.id);
+function prepararPagina(){
+  const o=cargar(), sobre={};
+  ALM=nuevoAlm();
+  if(pestana===LAB.bloqueFinal&&PREVIOS.every(id=>estado(o,id).ok)){ const r=ejecutar(programa(o)); if(!r.ok)ejecutar(PRE); }
+  else{
+    idsBloque(pestana).forEach(id=>{const r=porId[id], e=estado(o,id), v=leerGuardado(r,e.ok?e.resp:e.ultima); if(v&&(r.tipo==="editor"||r.tipo==="huecos"))sobre[id]=v;});
+    const r=ejecutar(programa(o,sobre));
+    if(!r.ok)ejecutar(PRE);
+  }
+  LOG=[]; pintarConsola(); pintarArbol(); pintarAlmacen(); resaltar([]);
+}
+function progreso(){
+  const o=cargar(), hechos=RETOS.filter(r=>estado(o,r.id).ok).length;
+  $("progTxt").textContent=hechos+" de "+RETOS.length+" retos";
+  $("progBar").style.width=(hechos/RETOS.length*100)+"%";
+  return o;
+}
+function pintarTabs(o){
+  let h=BLOQUES.map(b=>{
+    const rs=RETOS.filter(r=>r.b===b.id), ok=rs.filter(r=>estado(o,r.id).ok).length;
+    return '<button role="tab" data-tab="'+b.id+'" aria-selected="'+(pestana===b.id)+'">'+b.titulo+(rs.length?' <span class="c">'+ok+'/'+rs.length+'</span>':'')+'</button>';
+  }).join("");
+  h+='<button role="tab" data-tab="libre" aria-selected="'+(pestana==="libre")+'">Consola libre</button>';
+  h+='<button role="tab" data-tab="informe" aria-selected="'+(pestana==="informe")+'">Informe</button>';
+  $("tabs").innerHTML=h;
+}
+const TIPOS_TS="SubmitEvent|MouseEvent|Event|void|IEvento|HTMLElement|HTMLInputElement|HTMLSelectElement|string|number|boolean|unknown|OpcionesEtiqueta|FiltrosCatalogo|CriterioOrden|ResumenCatalogo|EstadoBuscador|readonly IEvento\\[\\]|readonly number\\[\\]|IEvento\\[\\]|number\\[\\]|string\\[\\]|dato is IEvento";
+const colorTS=s=>esc(s).replace(new RegExp("(: (?:"+(typeof TIPOS_EXTRA==="string"?TIPOS_EXTRA+"|":"")+TIPOS_TS+"))(?![\\w])","g"),'<span class="k">$1</span>').replace(/(&lt;HTML\w*Element&gt;)/g,'<span class="k">$1</span>');
+function botones(r,e,txt){
+  let h='<div class="acc">'+(txt||'<button class="btn pri" data-probar="'+r.id+'">'+(r.tipo==="test"||r.tipo==="clasificar"?"Comprobar":"Probar")+'</button>');
+  if(!e.ok&&e.n>=2&&!e.pista&&r.pista)h+='<button class="btn" data-pista="'+r.id+'">Ver una pista</button>';
+  h+='</div><div id="fb-'+r.id+'"></div>';
+  if(e.pista&&!e.ok)h+='<div class="pista">💡 '+r.pista+'</div>';
+  return h;
+}
+function PRUEBAS_DE(r){if(CASOS[r.id])return CASOS[r.id].map(c=>c[0]+" → "+describir(c[2]));if(typeof r.casos==="function")return r.casos().map(c=>c.desc);return [];}
+function cajaReq(r){
+  if(!r.req)return "";
+  let pr=[]; try{pr=PRUEBAS_DE(r)||[];}catch(x){pr=[];}
+  return '<div class="req"><b>✅ Para superar este reto</b><ul>'+r.req.map(x=>'<li>'+x+'</li>').join("")+'</ul>'+
+    (pr.length?'<details><summary>Ver las pruebas que se harán ('+pr.length+')</summary><ol>'+pr.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ol></details>':'')+'</div>';
+}
+function lineasCodigo(ls){return (ls||[]).map(l=>'<span class="l'+(/^\s*\/\//.test(l)?" atenuada":"")+'">'+(colorTS(l)||" ")+'</span>').join("");}
+function htmlReto(r,o){
+  const e=estado(o,r.id), guardado=leerGuardado(r,e.ok?e.resp:e.ultima);
+  let h='<div class="reto'+(e.ok?" ok":"")+'" id="reto-'+r.id+'"><h3><span>'+(e.ok?"✔ ":"")+esc(r.t)+'</span><small>'+(e.n?e.n+" intento"+(e.n===1?"":"s"):"sin intentar")+'</small></h3>'+(r.texto?'<p>'+r.texto+'</p>':'')+cajaReq(r);
+  if(r.tipo==="huecos"){
+    const vals=guardado||[]; let k=0;
+    h+='<div class="codigo">'+r.lineas.map(l=>{
+      const p=l.split(H); let s=colorTS(p[0]);
+      for(let i=1;i<p.length;i++){const n=k++; s+='<input type="text" spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+r.id+'" data-n="'+n+'" class="'+(r.anchos&&r.anchos[n]?"ancho":"")+'" value="'+esc(vals[n]||"")+'" aria-label="Hueco '+(n+1)+'">'+colorTS(p[i]);}
+      return '<span class="l'+(/^\s*\/\//.test(l)?" atenuada":"")+'">'+(s||" ")+'</span>';
+    }).join("")+'</div>'+botones(r,e);
+  }else if(r.tipo==="editor"){
+    const f=FN[r.id];
+    h+='<div class="codigo">'+(r.antes?lineasCodigo(r.antes)+'<span class="l"> </span>':"")+
+      '<span class="l">'+colorTS(r.cab||f.cab)+'</span><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+r.id+'" aria-label="Cuerpo de '+esc(r.t)+'"'+(r.alto?' style="min-height:'+r.alto+'px"':'')+'>'+esc(guardado||(r.esqDe?r.esqDe(o):r.esq)||"")+'</textarea>'+
+      '<span class="l">};</span></div>'+botones(r,e);
+  }else if(r.tipo==="texto"){
+    h+='<div class="codigo"><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+r.id+'" aria-label="'+esc(r.t)+'" style="min-height:'+(r.alto||160)+'px">'+esc(guardado||(r.esqDe?r.esqDe(o):r.esq)||"")+'</textarea>'+lineasCodigo(r.despues)+'</div>'+botones(r,e);
+  }else if(r.tipo==="test"){
+    const v=guardado||[];
+    h+=r.preguntas.map((q,i)=>'<fieldset class="preg"><legend>'+(i+1)+'. '+q[0]+'</legend>'+q[1].map((op,j)=>'<label><input type="radio" name="'+r.id+'-'+i+'" data-reto="'+r.id+'" data-n="'+i+'" value="'+j+'"'+(String(v[i])===String(j)?" checked":"")+'> '+op+'</label>').join("")+(e.ok?'<p class="explica">'+q[3]+'</p>':'')+'</fieldset>').join("")+botones(r,e);
+  }else if(r.tipo==="clasificar"){
+    const v=guardado||[];
+    h+='<table class="clasif">'+r.items.map((it,i)=>'<tr><td>'+it[0]+'</td><td><select data-reto="'+r.id+'" data-n="'+i+'" aria-label="Clasificación del elemento '+(i+1)+'"><option value="">—</option>'+r.opciones.map((op,j)=>'<option value="'+j+'"'+(String(v[i])===String(j)?" selected":"")+'>'+esc(op)+'</option>').join("")+'</select></td></tr>').join("")+'</table>'+botones(r,e);
+  }else if(r.tipo==="auto"){
+    const faltan=PREVIOS.filter(id=>!estado(o,id).ok);
+    h+='<p>'+(r.explica||"Se ejecutan las pruebas finales sobre el código que has escrito en todos los retos, sin ninguna parte de referencia.")+'</p>';
+    if(faltan.length)h+='<div class="fb neutro">Resuelve antes todos los retos anteriores. Pendientes: '+faltan.map(id=>esc(porId[id].t)).join(", ")+'.</div>';
+    h+=botones(r,e,'<button class="btn pri" data-probar="'+r.id+'"'+(faltan.length?" disabled":"")+'>Ejecutar las pruebas</button>');
+  }
+  return h+'</div>';
+}
+function pintar(){
+  const o=progreso(); pintarTabs(o); const c=$("contenido");
+  if(pestana==="libre"){
+    c.innerHTML='<p class="intro">Prueba aquí cualquier expresión. Tienes <code>document</code>, <code>localStorage</code> y <code>sessionStorage</code> (los simulados del laboratorio) y todas las funciones del laboratorio (las tuyas, si ya las has resuelto). Por ejemplo: <code>'+esc(LAB.ejemploLibre)+'</code>. No cuenta para el informe.</p>'+
+      '<div class="reto"><div class="codigo"><span class="l"><span class="k">&gt;</span> <input type="text" id="inLibre" class="ancho" style="width:80%" spellcheck="false" autocomplete="off" placeholder=\''+esc(LAB.ejemploLibre)+'\' aria-label="Expresión libre"></span></div>'+
+      '<div class="acc"><button class="btn pri" id="btnLibre">Ejecutar</button></div><div id="fbLibre"></div></div>';
+    return;
+  }
+  if(pestana==="informe"){pintarInforme(); return;}
+  const b=BLOQUES.find(x=>x.id===pestana);
+  if(b.partida){c.innerHTML='<p class="intro">'+b.intro+'</p>'+htmlPartida(o); return;}
+  if(LAB.necesita&&!listo(o)){c.innerHTML='<p class="intro">'+b.intro+'</p><div class="fb neutro">Antes de empezar, elige tu punto de partida en la pestaña <b>0. Punto de partida</b>.</div>'; return;}
+  let h='<p class="intro">'+b.intro+'</p>'+(typeof ayudaBloque==="function"?ayudaBloque(pestana,o):"");
+  if(b.nota!==false&&LAB.propias.length&&pestana!==BLOQUES.find(x=>!x.partida).id&&pestana!==LAB.bloqueFinal)h+='<p class="nota">Las funciones de otros bloques que aún no hayas resuelto se completan por dentro con una versión de referencia, para que puedas probar este bloque por separado. Las pruebas finales solo usan tu código.</p>';
+  h+=RETOS.filter(r=>r.b===b.id).map(r=>htmlReto(r,o)).join("");
+  c.innerHTML=h;
+}
+function leer(r){
+  if(r.tipo==="editor"||r.tipo==="texto")return document.querySelector('textarea[data-reto="'+r.id+'"]').value;
+  if(r.tipo==="auto")return null;
+  if(r.tipo==="test")return r.preguntas.map((q,i)=>{const s=document.querySelector('input[name="'+r.id+'-'+i+'"]:checked'); return s?s.value:"";});
+  if(r.tipo==="clasificar")return Array.from(document.querySelectorAll('select[data-reto="'+r.id+'"]')).sort((a,b)=>a.dataset.n-b.dataset.n).map(s=>s.value);
+  return Array.from(document.querySelectorAll('input[data-reto="'+r.id+'"]')).sort((a,b)=>a.dataset.n-b.dataset.n).map(i=>i.value.trim());
+}
+function chkSeleccion(r,v){
+  const lista=(r.tipo==="test"?r.preguntas:r.items).map((q,i)=>{
+    const ok=String(v[i])===String(r.tipo==="test"?q[2]:q[1]);
+    const elegido=v[i]===""?"sin responder":(r.tipo==="test"?q[1][+v[i]]:r.opciones[+v[i]]);
+    return {desc:r.tipo==="test"?(i+1)+". "+q[0].replace(/<[^>]+>/g,""):q[0].replace(/<[^>]+>/g,""),ok,obt:ok?"":(r.mostrarElegido===false?"":"has elegido: "+String(elegido).replace(/<[^>]+>/g,""))};
+  });
+  const ok=lista.every(x=>x.ok), n=lista.filter(x=>x.ok).length;
+  return {ok,html:(ok?"Correcto: todas las respuestas son correctas.":n+" de "+lista.length+" correctas. Revisa las marcadas con ✖.")+tablaCasos(lista)};
+}
+let ocupado=false;
+function probar(id){
+  if(ocupado)return;
+  const r=porId[id], v=leer(r), fb=$("fb-"+id), o=cargar();
+  if((r.tipo==="editor"||r.tipo==="texto")&&!v.replace(/\/\/.*$/gm,"").trim()){fb.innerHTML='<div class="fb neutro">Escribe el código antes de probar.</div>'; return;}
+  if(r.tipo==="huecos"&&v.some(x=>!x)){fb.innerHTML='<div class="fb neutro">Completa todos los huecos antes de probar.</div>'; return;}
+  if((r.tipo==="test"||r.tipo==="clasificar")&&v.some(x=>x==="")){fb.innerHTML='<div class="fb neutro">Responde todas las preguntas antes de comprobar.</div>'; return;}
+  let ok=false, html="", hl=[], resumenFin=null;
+  const sobre={}; if(v!==null&&(r.tipo==="editor"||r.tipo==="huecos"))sobre[id]=v;
+  const prog=r.tipo==="auto"?programa(o):programa(o,sobre);
+  if(r.tipo==="test"||r.tipo==="clasificar"){const c=(r.chk||(x=>chkSeleccion(r,x)))(v); ok=c.ok; html=c.html;}
+  else if(r.chk){
+    ALM=nuevoAlm(); ejecutar(PRE);
+    const c=r.chk(v);
+    if(c&&typeof c.then==="function"){   // comprobación asíncrona (UP06)
+      ocupado=true; fb.innerHTML='<div class="fb neutro">Ejecutando las pruebas…</div>';
+      c.catch(e=>({ok:false,html:mensajeError(e)})).then(x=>{ocupado=false; ok=x.ok; html=x.html; hl=x.hl||[]; resumenFin=x.resumen||null; cerrar();});
+      return;
+    }
+    ok=c.ok; html=c.html; hl=c.hl||[];
+  }
+  else{
+    const previo=r.previo?r.previo(v):"";
+    const res=correrCasos(prog,r.casos());
+    if(res.error){ html=mensajeError(res.error); const ex=r.extraError?r.extraError(v,res.error):""; if(ex)html+="<p>"+ex+"</p>"; }
+    else{
+      ok=res.lista.every(x=>x.ok)&&!previo;
+      const extra=r.extra?r.extra(res.lista,v):"";
+      html=(ok?"Correcto: supera todas las pruebas.":(previo?"<p>"+previo+"</p>":"Todavía no supera todas las pruebas.")+(extra?"<p>"+extra+"</p>":""))+tablaCasos(res.lista);
+      if(r.tipo==="auto"){const n=res.lista.filter(x=>x.ok).length; resumenFin=n+" de "+res.lista.length+" pruebas superadas"+(n<res.lista.length?": fallan «"+res.lista.filter(x=>!x.ok).map(x=>x.desc).join("», «")+"»":"");}
+    }
+  }
+  cerrar();
+  function cerrar(){
+  const textoResp=r.tipo==="auto"?(resumenFin||"Error al ejecutar el código"):(r.tipo==="editor"||r.tipo==="texto"?v:JSON.stringify(v));
+  const antes=estado(o,id).ok;
+  tocar(id,e=>{ if(!e.ok){e.n++; e.ultima=textoResp; if(ok){e.ok=true; e.resp=textoResp; e.t=ahora();}} });
+  /* la página queda funcionando con el código que se acaba de probar */
+  ALM=nuevoAlm(); const vivo=ejecutar(prog); if(!vivo.ok)ejecutar(PRE);
+  LOG=[]; pintarConsola(); pintarArbol(); pintarAlmacen(); resaltar(hl);
+  pintar();
+  if(antes&&!ok&&v!==null)restaurarEntrada(r,v);
+  const pie=!r.sinPagina&&(r.tipo==="editor"||r.tipo==="huecos"||r.tipo==="auto")?'<p style="margin-top:6px">La página de FestWeb se ha generado con este código: compruébalo a la izquierda.</p>':'';
+  const caja=$("fb-"+id); if(caja)caja.innerHTML='<div class="fb '+(ok?"ok":"ko")+'">'+html+pie+'</div>';
+  }
+}
+function restaurarEntrada(r,v){
+  if(r.tipo==="editor"||r.tipo==="texto")document.querySelector('textarea[data-reto="'+r.id+'"]').value=v;
+  else if(r.tipo==="test")v.forEach((x,i)=>{const e=document.querySelector('input[name="'+r.id+'-'+i+'"][value="'+x+'"]'); if(e)e.checked=true;});
+  else document.querySelectorAll('[data-reto="'+r.id+'"]').forEach(i=>{i.value=v[+i.dataset.n];});
+}
+function libre(){
+  const entrada=$("inLibre").value.trim(); if(!entrada)return;
+  upd(o=>{o.libre++;});
+  let v; const g=globalesEjecucion();
+  try{v=new (win().Function)("document",...Object.keys(g),'"use strict";\n'+(typeof DATOS==="string"?DATOS:"")+libreria(cargar())+'return ('+sinTipos(entrada)+'\n);')(doc(),...Object.values(g));}
+  catch(e){resaltar([]); $("fbLibre").innerHTML='<div class="fb ko">'+mensajeError(e)+'</div>'; return;}
+  pintarArbol(); pintarAlmacen();
+  if(v&&typeof v.then==="function"){
+    const caja=$("fbLibre"), t0=performance.now(), s=()=>' <span class="nota">('+((performance.now()-t0)/1000).toFixed(1).replace(".",",")+' s)</span>';
+    resaltar([]); caja.innerHTML='<div class="fb neutro"><span class="res">→ Promise (pendiente)…</span></div>';
+    v.then(x=>{caja.innerHTML='<div class="fb neutro"><span class="res">→ Promesa cumplida: '+esc(describir(x))+'</span>'+s()+'</div>';},
+           e=>{caja.innerHTML='<div class="fb ko"><b>Promesa rechazada:</b> '+esc(e&&e.message?e.name+": "+e.message:describir(e))+s()+'</div>';});
+    return;
+  }
+  const lista=v&&typeof v==="object"&&typeof v.length==="number"&&typeof v.item==="function"?Array.from(v):(v&&v.nodeType===1?[v]:[]);
+  resaltar(lista);
+  $("fbLibre").innerHTML='<div class="fb neutro"><span class="res">→ '+esc(describir(v))+'</span></div>';
+}
+
+/* ================= Cadena de laboratorios ================= */
+/* la unidad la fija arranque.js a partir de LAB.unidad */
+let UNIDAD="UP05", FORMATO="", PROY_KEY="", JSON_EJEMPLO="";
+function fijarUnidad(u){UNIDAD=u||"UP05"; FORMATO="festweb-"+UNIDAD.toLowerCase(); PROY_KEY="dwec-festweb-"+UNIDAD.toLowerCase(); JSON_EJEMPLO="FestWeb_"+UNIDAD+"_Nombre_Apellido.json";}
+const NOMBRE_LAB=k=>"A"+k.slice(1,3)+"."+k.slice(3);
+function leerProyecto(){try{const s=localStorage.getItem(PROY_KEY); return s?JSON.parse(s):null;}catch(e){return null;}}
+function nombreJSON(a){const b=nombreBase(a); return b?"FestWeb_"+UNIDAD+"_"+b+".json":null;}
+function validarProyecto(d,necesita){
+  if(!d||typeof d!=="object"||d.formato!==FORMATO)return "El archivo no es un archivo del proyecto de FestWeb de la "+UNIDAD+".";
+  const falta=necesita.filter(k=>!d[k]);
+  if(falta.length)return "El archivo no contiene los datos de la "+falta.map(NOMBRE_LAB).join(" ni de la ")+". Complétala antes, o parte de la versión del profesorado.";
+  return "";
+}
+function leerArchivo(file){return new Promise((res,rej)=>{const fr=new FileReader(); fr.onload=()=>{try{res(JSON.parse(fr.result));}catch(e){rej(new Error("El archivo no es un JSON válido."));}}; fr.onerror=()=>rej(new Error("No se ha podido leer el archivo.")); fr.readAsText(file);});}
+function bajar(blob,nombre){const url=URL.createObjectURL(blob), a=document.createElement("a"); a.href=url; a.download=nombre; document.body.appendChild(a); a.click(); setTimeout(()=>{document.body.removeChild(a); URL.revokeObjectURL(url);},500);}
+function parteProyecto(o){
+  const codigo={};
+  LAB.propias.forEach(id=>{const e=estado(o,id); if(e.ok)codigo[id]=e.resp;});
+  const parte={completo:RETOS.every(r=>estado(o,r.id).ok),codigo};
+  if(typeof parteExtra==="function")Object.assign(parte,parteExtra(o));
+  const res={}; res[LAB.parte]=parte; return res;
+}
+function exportarProyecto(){
+  const o=cargar(), f=nombreJSON(o.alumno); if(!f)return false;
+  const d=Object.assign({},o.proyecto||{},parteProyecto(o)); d.formato=FORMATO; d.version=1; d.alumno=o.alumno.trim(); d.generado=ahora(); d.ultimoLab=LAB.id;
+  bajar(new Blob([JSON.stringify(d,null,2)],{type:"application/json"}),f); return f;
+}
+function listo(o){return !LAB.necesita||(o.proyecto&&LAB.necesita.every(k=>o.proyecto[k]));}
+function resumenCadena(o){
+  if(typeof resumenCadenaLab==="function")return resumenCadenaLab(o);
+  const filas=LAB.cadena.map(id=>'<tr><td><code>'+FN[id].nombre+'()</code></td><td>'+NOMBRE_LAB(FN[id].lab)+'</td><td>'+origenFuncion(o,id)+'</td></tr>').join("");
+  return '<table class="res"><tr><th>Función</th><th>Actividad</th><th>Versión que se usa</th></tr>'+filas+'</table>';
+}
+function htmlPartida(o){
+  const ant=LAB.necesita.map(NOMBRE_LAB).join(" y la ");
+  if(listo(o)){
+    const inc=LAB.necesita.filter(k=>o.proyecto[k]&&!o.proyecto[k].completo&&!o.proyecto[k].profesorado);
+    return '<div class="panel-cadena"><h2>Punto de partida</h2><p>Trabajas con <b>'+esc(o.origen)+'</b>. '+(LAB.textoCadena||'Estas son las funciones de las actividades anteriores que utiliza este laboratorio:')+'</p>'+resumenCadena(o)+
+      (inc.length?'<p class="nota" style="color:var(--ko)">La '+inc.map(NOMBRE_LAB).join(" y la ")+' no estaba terminada: las funciones que faltan se sustituyen por la versión de referencia.</p>':'')+
+      '<div class="acc"><button class="btn" data-act="p-cambiar">Cambiar el punto de partida</button> <button class="btn pri" data-act="p-empezar">Empezar</button></div></div>';
+  }
+  const p=leerProyecto(), hay=p&&LAB.necesita.every(k=>p[k]);
+  return '<div class="panel-cadena"><h2>Elige el punto de partida</h2><p>Este laboratorio utiliza el código que escribiste en la '+ant+'. Elige de dónde sale:</p><ol>'+
+    '<li><b>Desde este navegador.</b> '+(hay?'He encontrado tu trabajo'+(p.alumno?' ('+esc(p.alumno)+')':'')+'. <button class="btn pri" data-act="p-navegador">Usar mi código</button>':'<span class="nota">No hay ninguna '+ant+' guardada en este navegador.</span>')+'</li>'+
+    '<li><b>Desde el archivo del proyecto</b> que descargaste al terminar la actividad anterior (<code>FestWeb_'+UNIDAD+'_….json</code>): <input type="file" id="pArchivo" accept=".json,application/json" aria-label="Archivo del proyecto"></li>'+
+    '<li><b>Versión del profesorado.</b> Si no hiciste la '+ant+' o has perdido el archivo: se usará la versión de referencia de sus funciones. Constará en tu informe. <button class="btn" data-act="p-defecto">Usar la versión del profesorado</button></li></ol><div id="fbPartida"></div></div>';
+}
+function fijarPartida(datos,origen){
+  upd(o=>{o.proyecto={}; Object.keys(datos).forEach(k=>{if(/^a\d{4}$/.test(k))o.proyecto[k]=datos[k];}); o.origen=origen; if(!o.alumno&&datos.alumno)o.alumno=datos.alumno;});
+  pintar(); prepararPagina();
+}
+function defecto(){const d={}; LAB.necesita.forEach(k=>d[k]={completo:true,codigo:{},profesorado:true}); return d;}
+function accionPartida(act){
+  if(act==="p-navegador"){fijarPartida(leerProyecto(),"tu código guardado en este navegador"); return true;}
+  if(act==="p-defecto"){fijarPartida(defecto(),"la versión del profesorado"); return true;}
+  if(act==="p-cambiar"){upd(o=>{o.proyecto=null; o.origen="";}); pintar(); return true;}
+  if(act==="p-empezar"){pestana=BLOQUES.find(b=>!b.partida).id; pintar(); prepararPagina(); return true;}
+  return false;
+}
+async function archivoPartida(t){
+  if(t.id!=="pArchivo"||!t.files[0])return;
+  try{const d=await leerArchivo(t.files[0]); const err=validarProyecto(d,LAB.necesita);
+    if(err){$("fbPartida").innerHTML='<div class="fb ko">'+esc(err)+'</div>'; return;}
+    fijarPartida(d,"el archivo "+t.files[0].name);
+  }catch(e){$("fbPartida").innerHTML='<div class="fb ko">'+esc(e.message)+'</div>';}
+}
+
+/* ================= Informe en PDF ================= */
+function nombrePDF(a){const b=nombreBase(a); return b?LAB.id+"_Laboratorio_"+b+".pdf":null;}
+function pintarInforme(){
+  const o=cargar(), f=nombrePDF(o.alumno), fj=nombreJSON(o.alumno);
+  const hechos=RETOS.filter(r=>estado(o,r.id).ok).length, intentos=RETOS.reduce((s,r)=>s+estado(o,r.id).n,0), pistas=RETOS.filter(r=>estado(o,r.id).pista).length;
+  let h='<div class="informe"><p class="intro">El informe recoge <b>qué has escrito en cada reto</b>, los intentos y las pistas usadas. Puedes descargarlo aunque no hayas terminado: los retos pendientes aparecerán como tales.</p>';
+  h+='<table class="res"><tr><th>Bloque</th><th>Resueltos</th><th>Intentos</th></tr>'+BLOQUES.filter(b=>!b.partida).map(b=>{
+    const rs=RETOS.filter(r=>r.b===b.id); return '<tr><td>'+b.titulo+'</td><td>'+rs.filter(r=>estado(o,r.id).ok).length+' de '+rs.length+'</td><td>'+rs.reduce((s,r)=>s+estado(o,r.id).n,0)+'</td></tr>';}).join("")+
+    '<tr><th>Total</th><th>'+hechos+' de '+RETOS.length+'</th><th>'+intentos+'</th></tr></table><p>Pistas utilizadas: <b>'+pistas+'</b>'+(LAB.necesita?' · Punto de partida: <b>'+esc(o.origen||"sin elegir")+'</b>':'')+'</p>';
+  h+='<label for="inAlumno">Nombre y apellidos</label><input type="text" id="inAlumno" value="'+esc(o.alumno)+'" autocomplete="name" placeholder="Nombre Apellido1 Apellido2">';
+  h+='<div class="nombre-pdf" id="nomPdf">'+esc(f||LAB.id+"_Laboratorio_Nombre_Apellido.pdf")+'</div>';
+  h+='<div class="acc"><button class="btn pri" id="btnPdf"'+(f?"":" disabled")+'>Descargar informe (PDF)</button> <button class="btn" id="btnReiniciar">Borrar mi progreso</button></div><div id="fbInf"></div>';
+  h+='<div class="panel-cadena" style="margin-top:14px"><h2>Archivo del proyecto</h2><p>Guarda tu código para '+(LAB.siguiente?'continuar en la <b>'+LAB.siguiente+'</b>':'conservar el trabajo de toda la unidad')+'. Si haces la siguiente actividad en este mismo navegador, no te hará falta: el laboratorio lo encontrará solo.</p>'+
+    '<div class="nombre-pdf" id="nomJson">'+esc(fj||JSON_EJEMPLO)+'</div><div class="acc"><button class="btn" id="btnJson"'+(fj?"":" disabled")+'>Descargar el archivo del proyecto</button></div><div id="fbJson"></div></div></div>';
+  $("contenido").innerHTML=h;
+}
+function cp1252(s){
+  const map={"—":"\x97","–":"\x96","“":"\x93","”":"\x94","‘":"\x91","’":"\x92","•":"\x95","…":"\x85","€":"\x80","→":"->","✔":"[x]","«":"\xab","»":"\xbb"};
+  s=String(s).normalize("NFC"); let out="";
+  for(const ch of s){
+    const c=ch.codePointAt(0);
+    if(Object.prototype.hasOwnProperty.call(map,ch))out+=map[ch];
+    else if(c<32)out+=" ";
+    else if(c<127||(c>=160&&c<256))out+=ch;
+    else out+="?";
+  }
+  return out;
+}
+function pdfEsc(s){return s.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");}
+function envolver(texto,size,sangria,mono){
+  const max=Math.floor(495/((mono?0.6:0.53)*size))-(sangria||0);
+  if(mono){const t=cp1252(texto), l=[]; for(let i=0;i<Math.max(1,t.length);i+=max)l.push(t.slice(i,i+max)); return l;}
+  const pal=cp1252(texto).split(" "), l=[]; let act="";
+  pal.forEach(w=>{
+    while(w.length>max){if(act){l.push(act);act="";} l.push(w.slice(0,max)); w=w.slice(max);}
+    if((act+" "+w).trim().length>max){l.push(act);act=w;} else act=(act?act+" ":"")+w;
+  });
+  l.push(act); return l;
+}
+function construyePDF(lineas){
+  const pags=[[]]; let y=792; const M=50;
+  lineas.forEach(L=>{
+    const size=L.s||10, lh=size*1.45, sang=L.i||0, fuente=L.m?"F3":(L.b?"F2":"F1");
+    const partes=L.t===""?[""]:envolver(L.t,size,sang,L.m);
+    partes.forEach(txt=>{
+      if(y-lh<M){pags.push([]); y=792;}
+      y-=lh;
+      pags[pags.length-1].push("BT /"+fuente+" "+size+" Tf "+(M+sang*size*0.53).toFixed(1)+" "+y.toFixed(1)+" Td ("+pdfEsc(txt)+") Tj ET");
+    });
+  });
+  const n=pags.length, total=5+n*2;
+  const lista=[null,"<< /Type /Catalog /Pages 2 0 R >>",null,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>"];
+  const kids=[];
+  pags.forEach((p,i)=>{
+    const idc=6+i*2, idp=7+i*2, cont=p.join("\n");
+    lista[idc]="<< /Length "+cont.length+" >>\nstream\n"+cont+"\nendstream";
+    lista[idp]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents "+idc+" 0 R >>";
+    kids.push(idp+" 0 R");
+  });
+  lista[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+n+" >>";
+  let pdf="%PDF-1.4\n"; const offs=[];
+  for(let k=1;k<=total;k++){offs[k]=pdf.length; pdf+=k+" 0 obj\n"+lista[k]+"\nendobj\n";}
+  const xref=pdf.length;
+  pdf+="xref\n0 "+(total+1)+"\n0000000000 65535 f \n";
+  for(let q=1;q<=total;q++)pdf+=("0000000000"+offs[q]).slice(-10)+" 00000 n \n";
+  pdf+="trailer\n<< /Size "+(total+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+  const bytes=new Uint8Array(pdf.length);
+  for(let b=0;b<pdf.length;b++)bytes[b]=pdf.charCodeAt(b)&255;
+  return bytes;
+}
+function hash(s){let h=2166136261; for(let i=0;i<s.length;i++){h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return ("00000000"+(h>>>0).toString(16)).slice(-8).toUpperCase();}
+
+function informe(o){
+  const L=[], canon=[];
+  const t=(x,s,b,i,m)=>{L.push({t:x,s:s,b:b,i:i,m:m}); canon.push(x);};
+  const hechos=RETOS.filter(r=>estado(o,r.id).ok).length, intentos=RETOS.reduce((s,r)=>s+estado(o,r.id).n,0), pistas=RETOS.filter(r=>estado(o,r.id).pista).length;
+  t(LAB.id+" · "+LAB.titulo+" · "+LAB.subtitulo,14,true);
+  t("Desarrollo Web en Entorno Cliente · "+UNIDAD,10); t("");
+  t("Alumno/a: "+o.alumno.trim(),11,true);
+  t("Fecha del informe: "+ahora(),10);
+  if(LAB.necesita)t("Punto de partida: "+(o.origen||"sin elegir"),10);
+  t("Retos resueltos: "+hechos+" de "+RETOS.length+"   ·   Intentos totales: "+intentos+"   ·   Pistas usadas: "+pistas+"   ·   Pruebas en consola libre: "+o.libre,10);
+  t("");
+  if(LAB.necesita&&typeof informeCadenaLab==="function"){t(LAB.tituloCadena||"Código de actividades anteriores",11,true); informeCadenaLab(o).forEach(x=>t(x,9,false,1)); t("");}
+  else if(LAB.necesita&&LAB.cadena.length){t("Funciones de actividades anteriores",11,true); LAB.cadena.forEach(id=>t(FN[id].nombre+"(): "+origenFuncion(o,id),9,false,1)); t("");}
+  BLOQUES.filter(b=>!b.partida).forEach(b=>{
+    const rs=RETOS.filter(r=>r.b===b.id);
+    t(b.titulo+" ("+rs.filter(r=>estado(o,r.id).ok).length+"/"+rs.length+")",11,true);
+    rs.forEach(r=>{
+      const e=estado(o,r.id);
+      t((e.ok?"[x] ":"[ ] ")+r.t+" — "+(e.ok?"resuelto":"pendiente")+", "+e.n+" intento"+(e.n===1?"":"s")+(e.pista?", con pista":""),10,false,1);
+      const resp=e.ok?e.resp:e.ultima;
+      if(!resp){t("(sin respuesta)",9,false,4,true); return;}
+      if(!e.ok)t("último intento:",9,false,4);
+      if(r.tipo==="huecos"){let a=[]; try{a=JSON.parse(resp);}catch(x){} a.forEach((v,k)=>t("hueco "+(k+1)+": "+v,9,false,4,true));}
+      else if(r.tipo==="test"){let a=[]; try{a=JSON.parse(resp);}catch(x){} a.forEach((v,k)=>t((k+1)+". "+(v===""?"sin responder":r.preguntas[k][1][+v]).replace(/<[^>]+>/g,""),9,false,4));}
+      else if(r.tipo==="clasificar"){let a=[]; try{a=JSON.parse(resp);}catch(x){} a.forEach((v,k)=>t(r.items[k][0].replace(/<[^>]+>/g,"")+" -> "+(v===""?"sin responder":r.opciones[+v]),9,false,4));}
+      else if(r.tipo==="editor"||r.tipo==="texto")resp.split("\n").forEach(l=>t(l||" ",9,false,4,true));
+      else t(resp,9,false,4);
+    });
+    t("");
+  });
+  t("Código de comprobación: "+hash(canon.join("|")),9,true);
+  return L;
+}
+function descargar(){
+  const o=cargar(), f=nombrePDF(o.alumno); if(!f)return;
+  bajar(new Blob([construyePDF(informe(o))],{type:"application/pdf"}),f);
+  $("fbInf").innerHTML='<div class="fb ok">Informe descargado como <code>'+esc(f)+'</code>. Súbelo a Aules.</div>';
+}
+
+/* ================= Eventos ================= */
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("button"); if(!b)return;
+  if(b.dataset.tab){pestana=b.dataset.tab; pintar(); if(pestana!=="libre"&&pestana!=="informe"&&!(BLOQUES.find(x=>x.id===pestana)||{}).partida)prepararPagina(); return;}
+  if(b.dataset.act&&accionPartida(b.dataset.act))return;
+  if(b.dataset.probar){probar(b.dataset.probar); return;}
+  if(b.dataset.pista){const id=b.dataset.pista, r=porId[id], v=leer(r);
+    tocar(id,e=>{e.pista=true;}); pintar(); if(v)restaurarEntrada(r,v); return;}
+  if(b.id==="btnLibre"){libre(); return;}
+  if(b.id==="btnPdf"){descargar(); return;}
+  if(b.id==="btnJson"){const f=exportarProyecto(); if(f)$("fbJson").innerHTML='<div class="fb ok">Descargado como <code>'+esc(f)+'</code>. Guárdalo junto a tu proyecto.</div>'; return;}
+  if(b.id==="btnLimpiar"){resaltar([]); return;}
+  if(b.id==="btnConsola"){ev.preventDefault(); LOG=[]; pintarConsola(); return;}
+  if(b.id==="btnRestaurar"){prepararPagina(); return;}
+  if(b.id==="btnAlmacen"){ev.preventDefault(); ALM.local.clear(); ALM.sesion.clear(); pintarAlmacen(); return;}
+  if(b.id==="btnRecargar"){ev.preventDefault(); CODIGO_ACTUAL=CODIGO_ACTUAL||PRE; const r=ejecutar(ULTIMO_PROGRAMA()); if(!r.ok)registrar("error",[r.err.name+": "+r.err.message]); return;}
+  if(b.id==="btnReiniciar"){
+    if(b.dataset.seguro){const o=cargar(); guardar({alumno:o.alumno,retos:{},libre:0,proyecto:o.proyecto,origen:o.origen}); pintar();}
+    else{b.dataset.seguro="1"; b.textContent="Pulsa otra vez para confirmar";}
+  }
+});
+/* programa con el que está funcionando la página ahora mismo (para «Recargar la página») */
+function ULTIMO_PROGRAMA(){
+  const o=cargar(), sobre={};
+  if(!(pestana===LAB.bloqueFinal&&PREVIOS.every(id=>estado(o,id).ok)))
+    idsBloque(pestana).forEach(id=>{const r=porId[id], e=estado(o,id), v=leerGuardado(r,e.ok?e.resp:e.ultima); if(v&&(r.tipo==="editor"||r.tipo==="huecos"))sobre[id]=v;});
+  return programa(o,sobre);
+}
+document.addEventListener("keydown",ev=>{
+  const t=ev.target;
+  if(t.tagName==="TEXTAREA"&&ev.key==="Tab"){ev.preventDefault(); const s=t.selectionStart; t.value=t.value.slice(0,s)+"  "+t.value.slice(t.selectionEnd); t.selectionStart=t.selectionEnd=s+2; return;}
+  if(ev.key!=="Enter")return;
+  if(t.tagName==="TEXTAREA"){ if(ev.ctrlKey||ev.metaKey){ev.preventDefault(); probar(t.dataset.reto);} return; }
+  if(t.tagName==="INPUT"&&t.type==="text"&&t.dataset&&t.dataset.reto){ev.preventDefault(); probar(t.dataset.reto);}
+  else if(t.id==="inLibre"){ev.preventDefault(); libre();}
+});
+document.addEventListener("input",ev=>{
+  if(ev.target.id!=="inAlumno")return;
+  const v=ev.target.value; upd(o=>{o.alumno=v;});
+  const f=nombrePDF(v), fj=nombreJSON(v);
+  $("nomPdf").textContent=f||LAB.id+"_Laboratorio_Nombre_Apellido.pdf"; $("btnPdf").disabled=!f;
+  $("nomJson").textContent=fj||JSON_EJEMPLO; $("btnJson").disabled=!fj;
+});
+document.addEventListener("change",ev=>{ if(ev.target.id==="pArchivo")archivoPartida(ev.target); });
+$("arbol").addEventListener("mouseover",ev=>{const n=ev.target.closest(".n"); if(n)resaltar([nodos[+n.dataset.i]],true);});
+$("arbol").addEventListener("mouseleave",()=>resaltar([],true));
+window.addEventListener("resize",ajustar);
+/* ================= Catálogo de funciones de la UP06 (A06.02 a A06.04) ================= */
+Object.assign(FN,{
+ es:{lab:"a0602",modulo:"utils/tiempo.ts",nombre:"esperar",
+  cab:"export const esperar = (ms: number): Promise<void> => {",js:"const esperar = (ms) => {",
+  ref:'return new Promise((resolve) => {\n  setTimeout(resolve, ms);\n});'},
+ sp:{lab:"a0602",modulo:"services/catalogo.ts",nombre:"simularPeticion",
+  cab:"const simularPeticion = <T>(datos: T, ms: number): Promise<T> => {",js:"const simularPeticion = (datos, ms) => {",
+  ref:'return esperar(ms).then(() => {\n  if (!navigator.onLine) {\n    throw new Error("No hay conexión con el servidor.");\n  }\n\n  return datos;\n});'},
+ ce:{lab:"a0602",modulo:"services/catalogo.ts",nombre:"cargarEventos",
+  cab:"export const cargarEventos = (): Promise<IEvento[]> => {",js:"const cargarEventos = () => {",
+  ref:'return simularPeticion([...eventosIniciales], 1500);'},
+ ic0:{lab:"a0602",modulo:"App.vue",nombre:"iniciarCatalogo",
+  cab:"function iniciarCatalogo(): void {",js:"function iniciarCatalogo() {",
+  ref:'cargando.value = true;\nerrorCarga.value = "";\n\ncargarEventos()\n  .then((datos) => {\n    eventos.value = recuperarEventos(datos);\n  })\n  .catch((error: unknown) => {\n    errorCarga.value =\n      error instanceof Error ? error.message : "Se ha producido un error desconocido.";\n  })\n  .finally(() => {\n    cargando.value = false;\n  });'},
+
+ me:{lab:"a0603",modulo:"utils/errores.ts",nombre:"mensajeDeError",
+  cab:"export const mensajeDeError = (error: unknown): string => {",js:"const mensajeDeError = (error) => {",
+  ref:'if (error instanceof Error) {\n  return error.message;\n}\n\nreturn "Se ha producido un error desconocido.";'},
+ cc:{lab:"a0603",modulo:"services/catalogo.ts",nombre:"cargarCatalogo",
+  cab:"export const cargarCatalogo = async (): Promise<DatosCatalogo> => {",js:"const cargarCatalogo = async () => {",
+  ref:'const [eventos, resenas] = await Promise.all([\n  cargarEventos(),\n  cargarResenas().catch(() => []),\n]);\n\nreturn { eventos, resenas };'},
+ ic1:{lab:"a0603",modulo:"App.vue",nombre:"iniciarCatalogo",
+  cab:"async function iniciarCatalogo(): Promise<void> {",js:"async function iniciarCatalogo() {",
+  ref:'estadoCarga.value = "cargando";\nmensajeCarga.value = "";\n\ntry {\n  const catalogo = await cargarCatalogo();\n  eventos.value = recuperarEventos(catalogo.eventos);\n  resenas.value = catalogo.resenas;\n  estadoCarga.value = "listo";\n} catch (error) {\n  mensajeCarga.value = mensajeDeError(error);\n  estadoCarga.value = "error";\n}'},
+
+ lj:{lab:"a0604",modulo:"services/peticiones.ts",nombre:"leerJson",
+  cab:"export const leerJson = async (url: string, signal?: AbortSignal): Promise<unknown> => {",js:"const leerJson = async (url, signal) => {",
+  ref:'const respuesta = await fetch(url, {\n  headers: { Accept: "application/json" },\n  signal,\n});\n\nif (!respuesta.ok) {\n  throw new Error(`El servidor ha respondido con el código ${respuesta.status}.`);\n}\n\nreturn respuesta.json();'},
+ ce2:{lab:"a0604",modulo:"services/catalogo.ts",nombre:"cargarEventos",
+  cab:"export const cargarEventos = async (signal?: AbortSignal): Promise<IEvento[]> => {",js:"const cargarEventos = async (signal) => {",
+  ref:'const datos = await leerJson("/datos/eventos.json", signal);\n\nif (!Array.isArray(datos)) {\n  throw new Error("Los eventos recibidos no tienen el formato esperado.");\n}\n\nreturn datos.filter(esEventoValido);'},
+ cc2:{lab:"a0604",modulo:"services/catalogo.ts",nombre:"cargarCatalogo",
+  cab:"export const cargarCatalogo = async (signal?: AbortSignal): Promise<DatosCatalogo> => {",js:"const cargarCatalogo = async (signal) => {",
+  ref:'const [eventos, resenas] = await Promise.all([\n  cargarEventos(signal),\n  cargarResenas(signal).catch(() => []),\n]);\n\nreturn { eventos, resenas };'},
+ me2:{lab:"a0604",modulo:"utils/errores.ts",nombre:"mensajeDeError",
+  cab:"export const mensajeDeError = (error: unknown): string => {",js:"const mensajeDeError = (error) => {",
+  ref:'if (!(error instanceof Error)) {\n  return "Se ha producido un error desconocido.";\n}\n\nif (error.name === "AbortError") {\n  return "La carga se ha cancelado.";\n}\n\nif (error instanceof TypeError) {\n  return "No se ha podido conectar con el servidor.";\n}\n\nreturn error.message;'},
+ ic2:{lab:"a0604",modulo:"App.vue",nombre:"iniciarCatalogo",
+  cab:"async function iniciarCatalogo(): Promise<void> {",js:"async function iniciarCatalogo() {",
+  ref:'const control = new AbortController();\ncontrolCarga = control;\nconst temporizador = setTimeout(() => {\n  control.abort(new Error("La carga ha tardado demasiado."));\n}, LIMITE_CARGA);\n\nestadoCarga.value = "cargando";\nmensajeCarga.value = "";\n\ntry {\n  const catalogo = await cargarCatalogo(control.signal);\n  eventos.value = recuperarEventos(catalogo.eventos);\n  resenas.value = catalogo.resenas;\n  estadoCarga.value = "listo";\n} catch (error) {\n  mensajeCarga.value = mensajeDeError(error);\n  estadoCarga.value = "error";\n} finally {\n  clearTimeout(temporizador);\n}'}
+});
+const ESTADO_CARGA='const eventos = ref([]), resenas = ref([]), estadoCarga = ref("cargando"), mensajeCarga = ref("");';
+const VISTA_CARGA='{ estado: estadoCarga.value, mensaje: mensajeCarga.value }';
+/* errores habituales al escribir código asíncrono */
+const usaThen=c=>/\.\s*then\s*\(/.test(c);
+/* ================= API simulada de la UP07 =================
+   Responde como servidor/servidor.mjs, con los datos en memoria.
+   api({ms,fallo,fallos}): ms de cada respuesta · fallo: código con el que falla siempre · fallos: peticiones que fallan con un 503 */
+const URL_BASE="http://localhost:3000/api";
+const PROGRAMA_XML='<?xml version="1.0" encoding="UTF-8"?>\n<programa evento="1">\n  <nombre>Festival Mediterránea</nombre>\n  <actuacion hora="19:00" escenario="Playa">Apertura de puertas</actuacion>\n  <actuacion hora="20:30" escenario="Principal">Orquesta del Grau</actuacion>\n  <actuacion hora="22:00" escenario="Playa">Marea &amp; Amigos</actuacion>\n</programa>\n';
+function crearApi(op){
+  const copia=x=>JSON.parse(JSON.stringify(x)), bd={eventos:copia(EVENTOS),resenas:copia(RESENAS)};
+  const sig=l=>Math.max(0,...l.map(x=>x.id))+1, mal=(status,error,campos)=>({status,json:campos?{error,campos}:{error}});
+  const CAMPOS="Hay datos que no son correctos.";
+  const f=p=>Object.assign({ms:f.op.ms},resolver(p));
+  function resolver(p){
+    if(!p.url.startsWith(URL_BASE))return /^https?:/.test(p.url)?{falla:true}:mal(404,"No existe esta dirección.");
+    if(f.op.fallos>0){f.op.fallos--; return mal(503,"El servidor está ocupado. Inténtalo más tarde.");}
+    if(f.op.fallo)return f.op.sinCuerpo?{status:f.op.fallo,texto:"<h1>Error</h1>",tipo:"text/html"}:mal(f.op.fallo,"El servidor ha tenido un problema.");
+    const u=new URL(p.url), ruta=u.pathname.slice(4), m=p.metodo.toUpperCase(), acepta=p.cab.accept||"*/*", tipo=(p.cab["content-type"]||"").split(";")[0];
+    const leer=()=>{ if(tipo!=="application/json")return {e:mal(415,"Envía los datos en JSON, con la cabecera Content-Type: application/json.")}; try{const d=JSON.parse(p.cuerpo); return d&&typeof d==="object"?{d}:{e:mal(400,"Se esperaba un objeto JSON.")};}catch(x){return {e:mal(400,"El cuerpo de la petición no es un JSON válido.")};} };
+    let g;
+    if(ruta==="/eventos"&&m==="GET"){
+      const b=(u.searchParams.get("texto")||"").toLowerCase(), c=u.searchParams.get("categoria")||"";
+      const l=bd.eventos.filter(e=>(e.nombre+"|"+e.localidad).toLowerCase().includes(b)&&(!c||e.categoria===c));
+      if(/text\/csv/.test(acepta))return {texto:"id;nombre;categoria\r\n"+l.map(e=>e.id+";"+e.nombre+";"+e.categoria).join("\r\n"),tipo:"text/csv; charset=utf-8"};
+      return {json:copia(l)};
+    }
+    if(ruta==="/eventos"&&m==="POST"){
+      const {d,e}=leer(); if(e)return e; const c={}, n=String(d.nombre||"").trim();
+      if(n.length<3)c.nombre="El nombre debe tener al menos 3 caracteres.";
+      if(String(d.localidad||"").trim().length<3)c.localidad="La localidad debe tener al menos 3 caracteres.";
+      if(!/^\d{4}-\d\d-\d\d$/.test(d.fecha))c.fecha="La fecha debe tener el formato AAAA-MM-DD.";
+      if(typeof d.precioEntrada!=="number"||d.precioEntrada<0)c.precioEntrada="El precio no puede ser negativo.";
+      if(!Number.isInteger(d.aforoTotal)||d.aforoTotal<1)c.aforoTotal="El aforo debe ser un número entero mayor que 0.";
+      if(bd.eventos.some(x=>x.fecha===d.fecha&&x.nombre.toLowerCase()===n.toLowerCase()))c.nombre="Ya hay un evento con ese nombre en esa fecha.";
+      if(Object.keys(c).length)return mal(400,CAMPOS,c);
+      const x={id:sig(bd.eventos),nombre:n,categoria:d.categoria,localidad:d.localidad,fecha:d.fecha,imagen:"/imagenes/mediterranea.svg",textoAlternativo:"Cartel de "+n,destacado:d.destacado===true,precioEntrada:d.precioEntrada,aforoTotal:d.aforoTotal,entradasVendidas:0};
+      bd.eventos.push(x); return {status:201,json:copia(x)};
+    }
+    if((g=/^\/eventos\/(\d+)(\/\w+)?$/.exec(ruta))){
+      const x=bd.eventos.find(e=>e.id===+g[1]); if(!x)return mal(404,"No existe el evento "+g[1]+".");
+      if(!g[2]&&m==="GET")return {json:copia(x)};
+      if(g[2]==="/programa"&&m==="GET")return {texto:x.id===1?PROGRAMA_XML:'<?xml version="1.0"?>\n<programa evento="'+x.id+'"></programa>',tipo:"application/xml; charset=utf-8"};
+      if(g[2]==="/cartel"&&m==="POST"){
+        const c=p.cuerpo; if(!c||typeof c.get!=="function"||tipo!=="multipart/form-data")return mal(415,"Se esperaba un formulario. Con FormData, no escribas tú la cabecera Content-Type.");
+        if(!/boundary=/.test(p.cab["content-type"]))return mal(415,"Se esperaba un formulario. Con FormData, no escribas tú la cabecera Content-Type.");
+        const a=c.get("cartel"); if(!a||typeof a==="string")return mal(400,CAMPOS,{cartel:"Falta el archivo del cartel."});
+        if(!/^image\/(png|jpeg|webp)$/.test(a.type))return mal(415,"El cartel debe ser una imagen PNG, JPEG o WebP.");
+        x.imagen=f.op.urlDe?f.op.urlDe(a):"http://localhost:3000/carteles/"+x.id+"-1."+a.type.slice(6); return {json:copia(x)};
+      }
+      return mal(405,"Método no admitido.");
+    }
+    if(ruta==="/resenas"&&m==="GET"){const id=u.searchParams.get("eventoId"); return {json:copia(id?bd.resenas.filter(r=>r.eventoId===+id):bd.resenas)};}
+    if((g=/^\/resenas\/(\d+)$/.exec(ruta))&&m==="DELETE"){ if(!bd.resenas.some(r=>r.id===+g[1]))return mal(404,"No existe la reseña "+g[1]+"."); bd.resenas=bd.resenas.filter(r=>r.id!==+g[1]); return {status:204,texto:""}; }
+    return mal(404,"No existe esta dirección.");
+  }
+  f.bd=bd; f.op=Object.assign({ms:600,fallo:0,fallos:0},op);
+  return f;
+}
+const api=op=>({fabrica:()=>crearApi(op)});
+
+/* la página de la izquierda conserva los datos del servidor al recargar */
+let apiViva=null;
+const MODOS_API={normal:{ms:600,fallo:0},lenta:{ms:4000,fallo:0},"500":{ms:600,fallo:500},"503":{ms:600,fallo:0}};
+const redDelModo=m=>{
+  if(!apiViva)apiViva=crearApi({urlDe:a=>win().URL.createObjectURL(a)});
+  if(apiViva.modo!==m){apiViva.modo=m; Object.assign(apiViva.op,MODOS_API[m]||MODOS_API.normal); apiViva.op.fallos=m==="503"?2:0;}
+  return apiViva;
+};
+document.addEventListener("click",ev=>{ if(ev.target.id==="btnRecargar"&&apiViva)apiViva.modo=null; },true);
+
+/* descargas: se registran en lugar de guardar el archivo */
+function globalesExtra(env,W){
+  env.descargas=[]; env.urls={}; env.pasos=[];
+  W.HTMLAnchorElement.prototype.click=function(){ if(entornoActual&&entornoActual.descargas&&this.hasAttribute("download")){const e=entornoActual; e.descargas.push({nombre:this.download,href:this.href}); e.pasos.push("clic"); if(e.vivo)registrar("log",["Descarga: "+this.download]);} };
+  const U=function(...a){return new W.URL(...a);};
+  U.createObjectURL=b=>{const u="blob:festweb/"+(Object.keys(env.urls).length+1); env.urls[u]=b; env.pasos.push("crear"); return u;};
+  U.revokeObjectURL=u=>{env.pasos.push("revocar "+u);};
+  return {URL:U};
+}
+/* ================= Catálogo de funciones de la UP07 ================= */
+Object.assign(FN,{
+ ea:{lab:"a0701",modulo:"services/peticiones.ts",nombre:"crearErrorApi",
+  cab:"export const crearErrorApi = async (respuesta: Response): Promise<ErrorApi> => {",js:"const crearErrorApi = async (respuesta) => {",
+  ref:'const mensaje = `El servidor ha respondido con el código ${respuesta.status}.`;\n\ntry {\n  const datos = await respuesta.json();\n  return new ErrorApi(datos.error ?? mensaje, respuesta.status, datos.campos);\n} catch {\n  return new ErrorApi(mensaje, respuesta.status);\n}'},
+ pe:{lab:"a0701",modulo:"services/peticiones.ts",nombre:"pedir",
+  cab:"export const pedir = async (ruta: string, opciones: RequestInit = {}): Promise<Response> => {",js:"const pedir = async (ruta, opciones = {}) => {",
+  ref:'const respuesta = await fetch(`${URL_API}${ruta}`, opciones);\n\nif (!respuesta.ok) {\n  throw await crearErrorApi(respuesta);\n}\n\nreturn respuesta;'},
+ lj7:{lab:"a0701",modulo:"services/peticiones.ts",nombre:"leerJson",
+  cab:"export const leerJson = async (ruta: string, signal?: AbortSignal): Promise<unknown> => {",js:"const leerJson = async (ruta, signal) => {",
+  ref:'const respuesta = await pedir(ruta, {\n  headers: { Accept: "application/json" },\n  signal,\n});\n\nreturn respuesta.json();'},
+ rc:{lab:"a0701",modulo:"App.vue",nombre:"refrescarCatalogo",
+  cab:"async function refrescarCatalogo(): Promise<void> {",js:"async function refrescarCatalogo() {",
+  ref:'if (estadoCarga.value !== "listo") {\n  return;\n}\n\ntry {\n  eventos.value = await cargarEventos();\n  actualizacion.value = `Actualizado a las ${new Date().toLocaleTimeString("es-ES")}.`;\n} catch {\n  actualizacion.value = "No se han podido actualizar los datos. Se muestran los últimos recibidos.";\n}'},
+
+ ej:{lab:"a0702",modulo:"services/peticiones.ts",nombre:"enviarJson",
+  cab:'export const enviarJson = async (metodo: "POST" | "PUT" | "PATCH", ruta: string, datos: unknown): Promise<unknown> => {',js:"const enviarJson = async (metodo, ruta, datos) => {",
+  ref:'const respuesta = await pedir(ruta, {\n  method: metodo,\n  headers: { "Content-Type": "application/json", Accept: "application/json" },\n  body: JSON.stringify(datos),\n});\n\nreturn respuesta.json();'},
+ ne:{lab:"a0702",modulo:"services/catalogo.ts",nombre:"crearEvento",
+  cab:"export const crearEvento = async (datos: DatosEvento): Promise<IEvento> => {",js:"const crearEvento = async (datos) => {",
+  ref:'const creado = await enviarJson("POST", "/eventos", datos);\n\nif (!esEventoValido(creado)) {\n  throw new Error("El evento recibido no tiene el formato esperado.");\n}\n\nreturn creado;'},
+ ga:{lab:"a0702",modulo:"App.vue",nombre:"gestionarAltaEvento",
+  cab:"async function gestionarAltaEvento(): Promise<void> {",js:"async function gestionarAltaEvento() {",
+  ref:'intentoEnvio.value = true;\n\nif (!formularioValido.value || enviando.value) {\n  return;\n}\n\nenviando.value = true;\nerroresServidor.value = {};\nresultadoFormulario.value = "";\n\ntry {\n  const creado = await crearEvento(obtenerDatosEvento());\n  eventos.value = [...eventos.value, creado];\n  resultadoFormulario.value = `El evento "${creado.nombre}" se ha añadido correctamente.`;\n  datosFormulario.value = crearFormularioVacio();\n  intentoEnvio.value = false;\n} catch (error) {\n  erroresServidor.value = error instanceof ErrorApi ? error.campos : {};\n  resultadoFormulario.value = mensajeDeError(error);\n} finally {\n  enviando.value = false;\n}'},
+ br:{lab:"a0702",modulo:"App.vue",nombre:"borrarResena",
+  cab:"async function borrarResena(resenaId: number): Promise<void> {",js:"async function borrarResena(resenaId) {",
+  ref:'const anteriores = resenas.value;\nresenas.value = anteriores.filter((resena) => resena.id !== resenaId);\n\ntry {\n  await eliminarResena(resenaId);\n} catch (error) {\n  resenas.value = anteriores;\n  mensaje.value = `No se ha podido borrar la reseña. ${mensajeDeError(error)}`;\n}'},
+
+ cr:{lab:"a0703",modulo:"services/peticiones.ts",nombre:"construirRuta",
+  cab:"export const construirRuta = (ruta: string, parametros: Record<string, string>): string => {",js:"const construirRuta = (ruta, parametros) => {",
+  ref:'const consulta = new URLSearchParams();\n\nfor (const [nombre, valor] of Object.entries(parametros)) {\n  if (valor.trim() !== "") {\n    consulta.set(nombre, valor.trim());\n  }\n}\n\nconst texto = consulta.toString();\n\nreturn texto === "" ? ruta : `${ruta}?${texto}`;'},
+ sc:{lab:"a0703",modulo:"services/catalogo.ts",nombre:"subirCartel",
+  cab:"export const subirCartel = async (eventoId: number, archivo: File): Promise<IEvento> => {",js:"const subirCartel = async (eventoId, archivo) => {",
+  ref:'const formulario = new FormData();\nformulario.append("cartel", archivo);\n\nconst respuesta = await pedir(`/eventos/${eventoId}/cartel`, {\n  method: "POST",\n  body: formulario,\n});\nconst evento: unknown = await respuesta.json();\n\nif (!esEventoValido(evento)) {\n  throw new Error("El evento recibido no tiene el formato esperado.");\n}\n\nreturn evento;'},
+ lp:{lab:"a0703",modulo:"services/catalogo.ts",nombre:"leerPrograma",
+  cab:"export const leerPrograma = (xml: string): IActuacion[] => {",js:"const leerPrograma = (xml) => {",
+  ref:'const documento = new DOMParser().parseFromString(xml, "application/xml");\n\nif (documento.querySelector("parsererror") !== null) {\n  throw new Error("El programa recibido no es un XML válido.");\n}\n\nreturn [...documento.querySelectorAll("actuacion")].map((elemento) => ({\n  hora: elemento.getAttribute("hora") ?? "",\n  escenario: elemento.getAttribute("escenario") ?? "",\n  titulo: elemento.textContent?.trim() ?? "",\n}));'},
+ de:{lab:"a0703",modulo:"utils/descargas.ts",nombre:"descargar",
+  cab:"export const descargar = (contenido: Blob, nombre: string): void => {",js:"const descargar = (contenido, nombre) => {",
+  ref:'const url = URL.createObjectURL(contenido);\nconst enlace = document.createElement("a");\n\nenlace.href = url;\nenlace.download = nombre;\nenlace.click();\n\nURL.revokeObjectURL(url);'},
+
+ pr:{lab:"a0704",modulo:"services/peticiones.ts",nombre:"pedirConReintentos",
+  cab:"export const pedirConReintentos = async (ruta: string, opciones: RequestInit = {}, intentos = 3): Promise<Response> => {",js:"const pedirConReintentos = async (ruta, opciones = {}, intentos = 3) => {",
+  ref:'for (let intento = 1; ; intento++) {\n  try {\n    return await pedir(ruta, opciones);\n  } catch (error) {\n    const esTemporal =\n      error instanceof TypeError || (error instanceof ErrorApi && error.codigo >= 500);\n\n    if (!esTemporal || intento === intentos) {\n      throw error;\n    }\n\n    await esperar(500 * 2 ** (intento - 1));\n  }\n}'},
+ me7:{lab:"a0704",modulo:"utils/errores.ts",nombre:"mensajeDeError",
+  cab:"export const mensajeDeError = (error: unknown): string => {",js:"const mensajeDeError = (error) => {",
+  ref:'if (!(error instanceof Error)) {\n  return "Se ha producido un error desconocido.";\n}\n\nif (error.name === "AbortError") {\n  return "La operación se ha cancelado.";\n}\n\nif (error instanceof TypeError) {\n  return navigator.onLine\n    ? "No se ha podido conectar con el servidor."\n    : "No tienes conexión a Internet.";\n}\n\nreturn error.message;'},
+ co:{lab:"a0704",modulo:"utils/compartir.ts",nombre:"compartirEvento",
+  cab:"export const compartirEvento = async (evento: IEvento, url: string): Promise<string> => {",js:"const compartirEvento = async (evento, url) => {",
+  ref:'const texto = generarEtiqueta(evento);\n\nif (typeof navigator.share === "function") {\n  await navigator.share({ title: evento.nombre, text: texto, url });\n  return "Evento compartido.";\n}\n\nif (navigator.clipboard !== undefined) {\n  await navigator.clipboard.writeText(`${texto} ${url}`);\n  return "Enlace copiado.";\n}\n\nreturn `Copia este enlace: ${url}`;'}
+});
+
+/* ----- código que ya existe en el proyecto ----- */
+const CTE_API=CTE_VALIDAR.split("\n").slice(0,2).join("\n")+"\n"+[
+ 'const URL_API = "'+URL_BASE+'";',
+ 'class ErrorApi extends Error { constructor(mensaje, codigo, campos = {}) { super(mensaje); this.name = "ErrorApi"; this.codigo = codigo; this.campos = campos; } }',
+ 'const esperar = (ms) => new Promise((resolve) => setTimeout(resolve, ms));',
+ 'const generarEtiqueta = (e) => `${e.nombre} · ${e.fecha.split("-").reverse().join("/")} · ${e.precioEntrada === 0 ? "Gratuito" : e.precioEntrada.toFixed(2).replace(".", ",") + " €"}`;',
+ 'const lista = async (ruta, valido, signal, error) => { const d = await leerJson(ruta, signal); if (!Array.isArray(d)) { throw new Error(error); } return d.filter(valido); };',
+ 'const cargarEventos = (signal) => lista("/eventos", esEventoValido, signal, "Los eventos recibidos no tienen el formato esperado.");',
+ 'const cargarResenas = (signal) => lista("/resenas", esResenaValida, signal, "Las reseñas recibidas no tienen el formato esperado.");',
+ 'const cargarCatalogo = async (signal) => { const [eventos, resenas] = await Promise.all([cargarEventos(signal), cargarResenas(signal).catch(() => [])]); return { eventos, resenas }; };',''].join("\n");
+const CTE_MENSAJE='const mensajeDeError = (error) => !(error instanceof Error) ? "Se ha producido un error desconocido." : error.name === "AbortError" ? "La operación se ha cancelado." : error instanceof TypeError ? "No se ha podido conectar con el servidor." : error.message;\n';
+const CTE_LEER='const leerJson = async (ruta, signal) => { const r = await pedir(ruta, { headers: { Accept: "application/json" }, signal }); return r.json(); };\n';
+
+const CSS7=`
+.barra-datos{display:flex;gap:1rem;align-items:center;min-height:2.4rem;margin:.5rem 0;color:#7a3d10}
+.barra-datos p{margin:0}
+.lista-resenas{display:grid;gap:.5rem;padding:0;list-style:none}
+.lista-resenas li{display:flex;justify-content:space-between;gap:1rem;padding:.5rem .8rem;border:1px solid #ead9cb;border-radius:.6rem;background:#fff}
+.boton-accion{margin:.4rem .3rem 0 0;padding:.35rem .7rem;border:1px solid #d9c3ad;border-radius:999px;background:#fff;color:#7a3d10;font:inherit;font-size:.85rem;cursor:pointer}
+.error-campo{margin:.25rem 0 0;font-size:.85rem;color:#a52a2a}
+.boton-formulario:disabled{opacity:.5}
+`;
+/* o: {alta, resenas, barra:[[accion,texto]], botones:[[accion,texto]]} */
+let OPC={};
+function paginaFestWeb(html){
+  let h=html.replace('<div id="catalogo"','<style>'+CSS7+'</style><div id="barra" class="barra-datos"></div><div id="estado-carga" class="estado-carga"></div>\n<div id="catalogo"');
+  if(!OPC.alta)return h.replace(/<section\s+class="seccion-formulario"[\s\S]*?<\/section>/,"").replace('</main>',(OPC.resenas||OPC.panel?PANEL():"")+'</main>');
+  /* con el formulario de alta: primero los eventos, para verlos cambiar */
+  const s=h.match(/<section\s+class="seccion-formulario"[\s\S]*?<\/section>/)[0];
+  return h.replace(s,"").replace('</main>',s.replace(/minlength="3"|required/g,"")+PANEL()+'</main>');
+}
+const PANEL=()=>OPC.resenas?'<section class="seccion-formulario"><h2>Últimas reseñas</h2><ul id="lista-resenas" class="lista-resenas"></ul></section>':OPC.panel?'<section class="seccion-formulario"><h2 id="titulo-panel">'+OPC.panel+'</h2><ul id="panel" class="lista-resenas"></ul></section>':"";
+
+/* App.vue, sin Vue. codigo: funciones propias de la actividad, que ya están hechas */
+function app7(codigo){
+  const A=simularApp({
+   estado:ESTADO_CARGA+'\nconst actualizacion = ref(""), panel = ref([]), enviando = ref(false), erroresServidor = ref({}), resultadoFormulario = ref(""), intentoEnvio = ref(false);\nlet controlCarga = null;\nfunction cancelarCarga() { controlCarga?.abort(); }\n'+
+    'async function iniciarCatalogo() { const control = new AbortController(); controlCarga = control; const t = setTimeout(() => control.abort(new Error("La carga ha tardado demasiado.")), 8000); estadoCarga.value = "cargando"; mensajeCarga.value = ""; try { const c = await cargarCatalogo(control.signal); eventos.value = c.eventos; resenas.value = c.resenas; estadoCarga.value = "listo"; } catch (error) { mensajeCarga.value = mensajeDeError(error); estadoCarga.value = "error"; } finally { clearTimeout(t); } }\n'+(codigo||""),
+   vista:VISTA_CARGA,cancelar:true,
+   arranque:'iniciarCatalogo();'});
+  const pinta=[
+   'const barra = document.querySelector("#barra"); barra.replaceChildren(...BARRA.map(([a, t]) => { const b = crear("button", "boton-carga", t); b.type = "button"; b.dataset.accion = a; b.addEventListener("click", () => accion(a)); return b; }), crear("p", "", actualizacion.value)); barra.lastChild.id = "actualizacion"; barra.hidden = estadoCarga.value !== "listo";',
+   'if (estadoCarga.value === "listo") { document.querySelectorAll("#catalogo .evento").forEach((t) => { const c = t.querySelector(".evento__contenido"); BOTONES.forEach(([a, texto]) => { if (a === "cartel") { const l = crear("label", "boton-accion", texto + " "), i = document.createElement("input"); i.type = "file"; i.accept = "image/png,image/jpeg,image/webp"; i.hidden = true; i.addEventListener("change", () => { if (i.files[0]) { accion(a, Number(t.dataset.eventoId), i.files[0]); } }); l.append(i); c.append(l); return; } const b = crear("button", "boton-accion", texto); b.type = "button"; b.dataset.accion = a; b.addEventListener("click", () => accion(a, Number(t.dataset.eventoId))); c.append(b); }); }); }',
+   'const lr = document.querySelector("#lista-resenas"); if (lr) { lr.replaceChildren(...resenas.value.map((r) => { const li = crear("li", "", r.autor + ": " + r.comentario), b = crear("button", "boton-accion", "Borrar"); li.dataset.resenaId = String(r.id); b.type = "button"; b.addEventListener("click", () => borrarResena(r.id)); li.append(b); return li; })); }',
+   'const pn = document.querySelector("#panel"); if (pn) { pn.replaceChildren(...panel.value.map((x) => crear("li", "", x))); }',
+   'const fo = document.querySelector("#formulario-evento"); if (fo) { const b = fo.querySelector(".boton-formulario"); b.disabled = enviando.value; b.textContent = enviando.value ? "Guardando…" : "Añadir evento"; document.querySelector("#resultado-formulario").textContent = resultadoFormulario.value; Object.entries(CAMPOS_FORM).forEach(([id, k]) => { const c = document.querySelector("#" + id).parentElement; let p = c.querySelector(".error-campo"); if (!p) { p = crear("p", "error-campo", ""); c.append(p); } p.textContent = erroresServidor.value[k] ?? ""; }); }'].join("\n");
+  return 'const BARRA = '+JSON.stringify(OPC.barra||[])+', BOTONES = '+JSON.stringify(OPC.botones||[])+', CAMPOS_FORM = { nombre: "nombre", localidad: "localidad", fecha: "fecha", precio: "precioEntrada", aforo: "aforoTotal" };\n'+
+   A.replace("montado = true; pintar();",()=>(OPC.alta?FORMULARIO_JS:"")+"montado = true; pintar();").replace("  catalogo.replaceChildren(",()=>"  catalogo.replaceChildren(").replace(/(catalogo\.replaceChildren\([^\n]*\);)\n/,(m,a)=>a+"\n"+pinta+"\n");
+}
+const FORMULARIO_JS=[
+ 'const campoF = (id) => document.querySelector("#" + id);',
+ 'const crearFormularioVacio = () => ({ nombre: "", categoria: "", localidad: "", fecha: "", precio: 0, aforo: 0, destacado: false });',
+ 'const datosFormulario = { get value() { return { nombre: campoF("nombre").value, categoria: campoF("categoria").value, localidad: campoF("localidad").value, fecha: campoF("fecha").value, precio: campoF("precio").valueAsNumber, aforo: campoF("aforo").valueAsNumber, destacado: campoF("destacado").checked }; }, set value(d) { ["nombre", "categoria", "localidad", "fecha", "precio"].forEach((k) => { campoF(k).value = d[k]; }); campoF("aforo").value = d.aforo || ""; campoF("destacado").checked = d.destacado; } };',
+ 'const formularioValido = { get value() { const d = datosFormulario.value; return d.nombre.trim().length >= 3 && d.categoria !== "" && d.localidad.trim().length >= 3 && d.fecha !== "" && d.precio >= 0 && Number.isInteger(d.aforo) && d.aforo > 0; } };',
+ 'const obtenerDatosEvento = () => { const d = datosFormulario.value; return { nombre: d.nombre.trim(), categoria: d.categoria, localidad: d.localidad.trim(), fecha: d.fecha, precioEntrada: d.precio, aforoTotal: d.aforo, destacado: d.destacado }; };',
+ 'document.querySelector("#formulario-evento").addEventListener("submit", (ev) => { ev.preventDefault(); gestionarAltaEvento(); });',''].join("\n");
+const montar7=(cte,codigo)=>{const app=app7(codigo); return (o,sobre)=>cte+app.replace("montado = true;",()=>libreria(o||O_VACIO,sobre)+"montado = true;");};
+
+/* ----- ayudas para las pruebas ----- */
+const U=r=>URL_BASE+r;
+const tarjetaDe=n=>tarjetas().find(x=>txt(x,".evento__titulo")===n);
+const disponDe=n=>{const t=tarjetaDe(n); return t?txt(t,".evento__disponibilidad"):"(sin tarjeta)";};
+const accionar=a=>()=>{const b=doc().querySelector('#barra [data-accion="'+a+'"]'); if(!b)return {ok:false,obt:"no aparece el botón"}; b.click();};
+const esErrorApi=(m,c,campos)=>r=>({ok:r.estado==="rechazada"&&!!r.error&&r.error.name==="ErrorApi"&&r.error.message===m&&r.error.codigo===c&&(campos===undefined||JSON.stringify(r.error.campos)===JSON.stringify(campos)),obt:describirRes(r)+(r.error&&r.error.name==="ErrorApi"?" (código "+r.error.codigo+(r.error.campos&&Object.keys(r.error.campos).length?", campos "+JSON.stringify(r.error.campos):"")+")":"")});
+const ver1=(f,d)=>(r,env)=>{const p=env.peticiones[0]; if(!p)return {ok:false,obt:"no se ha hecho ninguna petición"}; return {ok:!!f(p,r,env),obt:d(p,r,env)};};
+const M503="El servidor está ocupado. Inténtalo más tarde.", M500A="El servidor ha tenido un problema.";
+/* ================= A07.02 · Crear y borrar sin recargar ================= */
+const LAB={id:"A07.02",parte:"a0702",unidad:"UP07",titulo:"Laboratorio de envío de datos",subtitulo:"Crear y borrar sin recargar",KEY:"dwec-a0702-lab-v1",
+  necesita:["a0701"],cadena:["ea","pe","lj7"],propias:["ej","ne","ga","br"],bloqueFinal:"integracion",siguiente:"A07.03",ejemploLibre:'enviarJson("PATCH", "/eventos/1", { precioEntrada: 30 })'};
+OPC={alta:true,resenas:true};
+const CTE=CTE_API+CTE_MENSAJE+'const eliminarResena = async (id) => { await pedir(`/resenas/${id}`, { method: "DELETE" }); };\n';
+programa=montar7(CTE,'const accion = () => {};');
+
+const L_POST=['const respuesta = await fetch(`${URL_API}/eventos`, {','  '+H+': "'+H+'",','  headers: { "'+H+'": "application/json" },','  '+H+': JSON.'+H+'(datos),','});','',
+ 'const creado = await respuesta.json();','console.log(`${respuesta.status} · id ${creado.id}`);'];
+const REF_POST=["method","POST","Content-Type","body","stringify"];
+const montarPOST=v=>{let k=0; return "(async () => {\n"+L_POST.join("\n").replace(new RegExp(H,"g"),()=>v[k++])+"\n})().catch((e) => console.log(e.name + \": \" + e.message));";};
+const NUEVO={nombre:"Fira del Llibre",categoria:"Teatro",localidad:"Xest",fecha:"2027-05-01",precioEntrada:0,aforoTotal:200,destacado:false};
+const REPETIDO={nombre:"Jazz al Port",categoria:"Música",localidad:"València",fecha:"2027-07-10",precioEntrada:22,aforoTotal:800,destacado:false};
+const CREADO={id:9,nombre:"Fira del Llibre",categoria:"Teatro",localidad:"Xest",fecha:"2027-05-01",imagen:"/imagenes/mediterranea.svg",textoAlternativo:"Cartel de Fira del Llibre",destacado:false,precioEntrada:0,aforoTotal:200,entradasVendidas:0};
+const M_REP="Ya hay un evento con ese nombre en esa fecha.";
+
+CASOS_AS.ej=[
+ {desc:"enviarJson(\"POST\", \"/eventos\", datos) se cumple con el evento creado, con id 9",red:api(),llamar:F=>F.enviarJson("POST","/eventos",NUEVO),ver:cumple(CREADO)},
+ {desc:"Usa el método que recibe",red:api(),llamar:F=>F.enviarJson("PATCH","/eventos/1",{precioEntrada:30}),ver:ver1(p=>p.metodo==="PATCH",p=>"método "+p.metodo)},
+ {desc:"Indica el formato del cuerpo: Content-Type: application/json",red:api(),llamar:F=>F.enviarJson("POST","/eventos",NUEVO),ver:ver1(p=>p.cab["content-type"]==="application/json",p=>"Content-Type: "+(p.cab["content-type"]||"(sin cabecera)"))},
+ {desc:"El cuerpo es texto JSON",red:api(),llamar:F=>F.enviarJson("POST","/eventos",NUEVO),ver:ver1(p=>p.cuerpo===JSON.stringify(NUEVO),p=>"cuerpo: "+(typeof p.cuerpo==="string"?p.cuerpo:describir(p.cuerpo)))},
+ {desc:"Si el servidor rechaza los datos, el ErrorApi llega a quien llama",red:api(),llamar:F=>F.enviarJson("POST","/eventos",REPETIDO),ver:esErrorApi("Hay datos que no son correctos.",400,{nombre:M_REP})}
+];
+AYUDA_AS.ej=(l,v)=>{
+ if(/\bfetch\s*\(/.test(v))return "Usa <code>pedir()</code>: ya añade la dirección de la API y comprueba la respuesta.";
+ if(!l[3].ok&&!/stringify/.test(v))return "Un objeto no puede viajar tal cual: <code>body</code> necesita texto. Conviértelo con <code>JSON.stringify(datos)</code>.";
+ if(l[3].ok&&!l[2].ok)return "Sin la cabecera <code>Content-Type: application/json</code>, el servidor no sabe que le envías JSON y responde con un 415.";
+ if(!l[1].ok)return "El método llega en el parámetro <code>metodo</code>: <code>method: metodo</code>.";
+ if(l[2].ok&&l[3].ok&&!l[0].ok)return "Devuelve los datos que envía el servidor: <code>return respuesta.json();</code>.";
+ return "";
+};
+CASOS_AS.ne=[
+ {desc:"Envía un POST a /eventos y se cumple con el evento que devuelve el servidor",red:api(),llamar:F=>F.crearEvento(NUEVO),ver:(r,env)=>{const p=env.peticiones[0]||{}; return {ok:r.estado==="cumplida"&&iguales(r.valor,CREADO)&&p.metodo==="POST"&&p.url===U("/eventos"),obt:(p.url?p.metodo+" "+p.url+" · ":"sin peticiones · ")+describirRes(r)};}},
+ {desc:"Si el servidor devuelve otra cosa: «El evento recibido no tiene el formato esperado.»",red:{[U("/eventos")]:{ms:600,status:201,json:{ok:true}}},llamar:F=>F.crearEvento(NUEVO),ver:rechaza("El evento recibido no tiene el formato esperado.")},
+ {desc:"Si los datos no son válidos, deja pasar el ErrorApi",red:api(),llamar:F=>F.crearEvento(REPETIDO),ver:esErrorApi("Hay datos que no son correctos.",400)}
+];
+AYUDA_AS.ne=(l,v)=>/return\s+datos|\.\.\.datos/.test(v)?"Devuelve lo que responde el <b>servidor</b>, no lo que has enviado: él asigna el <code>id</code>, la imagen y las entradas vendidas.":l[0].ok&&!l[1].ok?"<code>enviarJson()</code> devuelve <code>unknown</code>: compruébalo con <code>esEventoValido()</code> antes de devolverlo.":"";
+
+const rell=d=>()=>rellenar(Object.assign({nombre:"Fira del Llibre",categoria:"Teatro",localidad:"Xest",fecha:"2027-05-01",precio:"0",aforo:"200"},d));
+const resul=()=>nb(doc().querySelector("#resultado-formulario").textContent), botonF=()=>doc().querySelector("#formulario-evento .boton-formulario");
+const posts=env=>env.peticiones.filter(p=>p.metodo==="POST").length;
+const CASOS_GA=[
+ {desc:"Al enviar, el botón se desactiva hasta que llega la respuesta",red:api(),pasos:[[700,rell()],[710,enviar],[800,()=>({ok:botonF().disabled,obt:"el botón sigue activo"})],[1500,()=>({ok:!botonF().disabled,obt:"el botón sigue desactivado después de la respuesta"})]]},
+ {desc:"La tarjeta nueva aparece con el id del servidor y el formulario se vacía",red:api(),pasos:[[700,rell()],[710,enviar],[1500,()=>{const t=tarjetaDe("Fira del Llibre"); return {ok:!!t&&t.dataset.eventoId==="9"&&campo("nombre").value===""&&/se ha añadido/.test(resul()),obt:t?"id "+t.dataset.eventoId+", nombre «"+campo("nombre").value+"», mensaje «"+resul()+"»":"no aparece la tarjeta; mensaje «"+resul()+"»"};}]]},
+ {desc:"Enviar dos veces seguidas solo crea un evento",red:api(),pasos:[[700,rell()],[710,enviar],[720,enviar],[2000,(c,env)=>({ok:posts(env)===1,obt:posts(env)+" peticiones POST"})]]},
+ {desc:"Si el servidor rechaza el nombre, su mensaje se ve en el campo y los datos no se pierden",red:api(),pasos:[[700,rell({nombre:"Jazz al Port",fecha:"2027-07-10"})],[710,enviar],[1500,()=>{const e=campo("nombre").parentElement.querySelector(".error-campo").textContent; return {ok:e===M_REP&&campo("nombre").value==="Jazz al Port"&&tarjetas().length===8,obt:"error del campo «"+e+"», nombre «"+campo("nombre").value+"», "+tarjetas().length+" tarjetas"};}]]},
+ {desc:"Si el servidor falla, se ve su mensaje y se puede volver a enviar",red:api(),pasos:[[700,rell()],[705,(c,env)=>{env.red.op.fallo=500;}],[710,enviar],[1500,()=>({ok:resul()===M500A&&!botonF().disabled,obt:"mensaje «"+resul()+"», botón "+(botonF().disabled?"desactivado":"activo")})],[1510,(c,env)=>{env.red.op.fallo=0;}],[1520,enviar],[2300,seVe("listo",9)]]}
+];
+const AYUDA_GA=(l,v)=>{
+ if(!/enviando\.value\s*=\s*true/.test(v))return "Pon <code>enviando.value = true</code> antes de la petición: la plantilla desactiva el botón mientras vale <code>true</code>.";
+ if(!l[2].ok&&l[1].ok)return "Con un doble clic se crean dos eventos. Si <code>enviando.value</code> ya es <code>true</code>, sal de la función antes de pedir nada.";
+ if(!/finally/.test(v)&&(!l[0].ok||!l[4].ok))return "El botón debe volver a activarse siempre, también cuando falla: pon <code>enviando.value = false</code> en <code>finally</code>.";
+ if(l[1].ok&&!l[3].ok)return "Los errores de cada campo llegan en <code>error.campos</code>. Guárdalos en <code>erroresServidor.value</code> si el error es un <code>ErrorApi</code>, y no vacíes el formulario.";
+ return "";
+};
+const listaR=()=>Array.from(doc().querySelectorAll("#lista-resenas li")).map(x=>+x.dataset.resenaId);
+const borraR=id=>()=>{doc().querySelector('#lista-resenas li[data-resena-id="'+id+'"] button').click();};
+const CASOS_BR=[
+ {desc:"La reseña desaparece al momento, sin esperar al servidor",red:api(),pasos:[[700,borraR(2)],[710,()=>({ok:!listaR().includes(2),obt:"la reseña sigue en la lista"})]]},
+ {desc:"El servidor la borra: DELETE /resenas/2",red:api(),pasos:[[700,borraR(2)],[1500,(c,env)=>({ok:env.red.bd.resenas.length===2&&JSON.stringify(listaR())==="[1,3]",obt:"quedan "+env.red.bd.resenas.length+" en el servidor y "+listaR().length+" en la página"})]]},
+ {desc:"Si falla, la reseña vuelve a su sitio y se avisa",red:api(),pasos:[[690,(c,env)=>{env.red.op.fallo=500;}],[700,borraR(2)],[1500,()=>({ok:JSON.stringify(listaR())==="[1,2,3]"&&/^No se ha podido borrar la reseña\./.test(mensajeTxt()),obt:"reseñas ["+listaR()+"], mensaje «"+mensajeTxt()+"»"})]]}
+];
+const CASOS_FIN=[CASOS_GA[1],CASOS_GA[2],CASOS_GA[3],CASOS_GA[4],...CASOS_BR];
+const BLOQUES=[
+ {id:"partida",titulo:"0. Punto de partida",partida:true,intro:"Este laboratorio continúa el proyecto de la A07.01. (Paso 2.)"},
+ {id:"enviar",titulo:"1. Enviar datos",intro:"Qué lleva una petición que envía datos y qué ocurre si se repite. (Apartado 4.)",nota:false},
+ {id:"servicio",titulo:"2. El servicio",intro:"Las funciones que envían datos a la API. (Pasos 3 y 4.)"},
+ {id:"pagina",titulo:"3. La página",intro:"Actualiza la página con lo que responde el servidor. Cuando resuelvas cada reto, pruébalo a la izquierda. (Pasos 5 y 7.)"},
+ {id:"integracion",titulo:"4. Integración",intro:"Con los retos resueltos, da de alta un evento y borra una reseña en la página. Después, elige <b>El servidor falla</b> en <b>Red simulada</b> y repítelo. (Paso 8.)"}
+];
+const RETOS=[
+ {id:"idem",b:"enviar",tipo:"test",t:"¿Y si se envía dos veces?",
+  req:["Responde a las cinco preguntas (apartados 4 y 5)."],
+  preguntas:[
+   ["La red falla justo después de enviar un <code>POST /eventos</code> y se repite. ¿Qué puede pasar?",["Que el evento se cree dos veces.","Nada: POST se puede repetir sin efectos.","Que se borre el primero."],0,"No sabemos si el primero llegó. POST no es idempotente: cada petición crea un recurso."],
+   ["¿Cuál de estas peticiones se puede repetir sin cambiar el resultado?",["<code>DELETE /resenas/7</code>","<code>POST /resenas</code>","<code>POST /reservas</code>"],0,"Después de la primera, la reseña ya no está. Repetirla deja los datos igual, aunque el código sea 404."],
+   ["Se envía <code>body: datos</code>, con un objeto. ¿Qué recibe el servidor?",["El texto <code>[object Object]</code>.","El objeto, en JSON.","Nada: <code>fetch()</code> lanza un error."],0,"<code>fetch()</code> convierte el objeto en texto. Hay que usar <code>JSON.stringify()</code>."],
+   ["En la pestaña Red aparece una petición OPTIONS antes del DELETE. ¿Qué es?",["La comprobación previa de CORS, que hace el navegador.","Un error de nuestro código.","Una petición de Vue."],0,"Con otro origen, el navegador pregunta antes de enviar ciertas peticiones."],
+   ["¿Por qué se añade a la lista el evento que <b>devuelve</b> el servidor y no el que hemos enviado?",["Porque incluye lo que decide el servidor: el <code>id</code>, la imagen…","Porque es más rápido.","Porque el nuestro está en JSON."],0,"El servidor es quien guarda los datos: lo que responde es lo que ha quedado."]
+  ],pista:"Idempotente: hacerlo una vez o varias deja los datos en el mismo estado."},
+ {id:"post",b:"enviar",tipo:"huecos",sinPagina:true,t:"Un POST completo",lineas:L_POST,ref:REF_POST,
+  req:["Completa los cinco huecos para crear un evento. El programa se ejecuta de verdad.","Sin comillas: ya están escritas."],
+  pista:"Tres opciones: el método, la cabecera que indica el formato del cuerpo y el cuerpo, convertido en texto.",
+  chk:chkProgAsync({montar:montarPOST,casos:[{nombre:"Crear la Fira del Llibre",antes:'const URL_API = "'+URL_BASE+'";\nconst datos = '+JSON.stringify(NUEVO)+';\n',red:api(),espera:[[600,"201 · id 9"]]}],
+   ayuda:(c,f,e)=>{const t=e[0].r.salida.map(x=>x.txt).join(" "); if(/415/.test(t))return "415: el servidor no reconoce el formato. La cabecera que lo indica es <code>Content-Type</code>; <code>Accept</code> es lo que esperamos recibir."; if(/400/.test(t))return "400: el cuerpo no ha llegado bien. Convierte el objeto en texto con <code>JSON.stringify()</code>."; return "";}})},
+ {id:"ej",b:"servicio",tipo:"editor",t:"enviarJson()",
+  esq:'// 1. Envía los datos con pedir(): método, cabeceras y cuerpo.\n\n// 2. Devuelve los datos de la respuesta.\n',
+  req:["Usa el método recibido y envía <code>datos</code> como JSON.","Envía <code>Content-Type</code> y <code>Accept</code>, las dos con <code>application/json</code>.","Devuelve los datos de la respuesta. No captura los errores."],
+  pista:"<code>pedir(ruta, { method: metodo, headers: { … }, body: JSON.stringify(datos) })</code>",
+  casos:()=>CASOS_AS.ej,chk:chkAsync("ej")},
+ {id:"ne",b:"servicio",tipo:"editor",t:"crearEvento()",
+  esq:'// 1. Envía los datos a "/eventos" con enviarJson().\n\n// 2. Comprueba que la respuesta es un evento.\n\n// 3. Devuelve el evento creado.\n',
+  req:["Envía un <code>POST</code> a <code>/eventos</code>.","Si la respuesta no supera <code>esEventoValido()</code>, lanza un <code>Error</code>: <code>El evento recibido no tiene el formato esperado.</code>","Devuelve el evento que envía el servidor."],
+  pista:"<code>const creado = await enviarJson(\"POST\", \"/eventos\", datos);</code>",
+  casos:()=>CASOS_AS.ne,chk:chkAsync("ne")},
+ {id:"ga",b:"pagina",tipo:"editor",t:"gestionarAltaEvento(), con el servidor",alto:520,
+  antes:["const enviando = ref(false);","const erroresServidor = ref<Record<string, string>>({});","// obtenerDatosEvento() prepara los datos del formulario para enviarlos."],
+  esq:'intentoEnvio.value = true;\n\nif (!formularioValido.value) {\n  return;\n}\n\n// 1. Si ya se está enviando, no sigas. Si no, indícalo.\n//    Borra los errores y el mensaje anteriores.\n\n// 2. Crea el evento con obtenerDatosEvento() y añádelo.\n//    Muestra el mensaje y vacía el formulario.\n//    Pon intentoEnvio a false.\n\n// 3. Si falla, guarda los errores de los campos\n//    y muestra el mensaje.\n\n// 4. En los dos casos, ya no se está enviando.\n',
+  req:["Mientras espera, <code>enviando</code> es <code>true</code>, y un segundo envío no hace nada.","Si va bien: añade el evento, muestra <code>El evento \"…\" se ha añadido correctamente.</code> y vacía el formulario.","Si falla: guarda <code>error.campos</code> en <code>erroresServidor</code> (si es un <code>ErrorApi</code>), muestra <code>mensajeDeError(error)</code> y conserva lo escrito."],
+  pista:"Estructura: <code>enviando.value = true; try { … } catch (error) { … } finally { enviando.value = false; }</code>. El formulario se vacía dentro de <code>try</code>, después de recibir el evento.",
+  casos:()=>CASOS_GA,chk:chkPagina("ga",CASOS_GA,AYUDA_GA,v=>/=\s*crearEvento\(/.test(v)?"Falta <code>await</code> delante de <code>crearEvento()</code>: sin él, <code>creado</code> es una promesa.":"")},
+ {id:"br",b:"pagina",tipo:"editor",t:"borrarResena(), optimista",alto:300,
+  esq:'// 1. Guarda la lista actual.\n\n// 2. Quita la reseña de la página.\n\n// 3. Pide al servidor que la borre con eliminarResena().\n\n// 4. Si falla, recupera la lista y avisa.\n',
+  req:["La reseña desaparece de la página <b>antes</b> de que responda el servidor.","Si el servidor falla, vuelve a aparecer en el mismo sitio y <code>mensaje</code> muestra <code>No se ha podido borrar la reseña.</code> seguido del motivo."],
+  pista:"<code>const anteriores = resenas.value;</code> Como <code>filter()</code> crea una lista nueva, <code>anteriores</code> no cambia y sirve para deshacer.",
+  casos:()=>CASOS_BR,chk:chkPagina("br",CASOS_BR,(l,v)=>{
+   if(!l[0].ok&&l[1].ok)return "Funciona, pero espera al servidor. Quita la reseña de la lista <b>antes</b> de <code>await eliminarResena()</code>.";
+   if(l[0].ok&&l[1].ok&&!l[2].ok)return /catch/.test(v)?"En <code>catch</code>, devuelve a <code>resenas.value</code> la lista que habías guardado y escribe el mensaje.":"Si la petición falla, la página y el servidor dejan de coincidir. Captura el error y deshaz el cambio.";
+   if(l[0].ok&&!l[1].ok)return "La reseña se quita de la página, pero el servidor no se entera: falta <code>await eliminarResena(resenaId)</code>.";
+   return "";})},
+ {id:"fin",b:"integracion",tipo:"auto",t:"Pruebas del paso 8",req:["Se ejecutan las pruebas sobre <b>tus</b> funciones juntas."],pista:"Revisa qué prueba falla y vuelve al reto correspondiente.",casos:()=>CASOS_FIN,chk:chkPagina(null,CASOS_FIN)}
+];
+/* ================= Arranque ================= */
+fijarUnidad(LAB.unidad);
+/* las opciones de los tests se rotan para que la correcta no esté siempre en el mismo sitio */
+RETOS.forEach(r=>{if(r.tipo==="test"&&!r.fijo)r.preguntas=r.preguntas.map((q,i)=>{const n=q[1].length,k=(i*2+1)%n; return [q[0],q[1].map((x,j)=>q[1][(j+k)%n]),(q[2]-k+n)%n,q[3]];});});
+const porId=Object.fromEntries(RETOS.map(r=>[r.id,r]));
+const PREVIOS=LAB.previos||RETOS.filter(r=>r.tipo!=="auto").map(r=>r.id);
+PRE=programa(O_VACIO);
+pestana=(LAB.necesita&&!listo(cargar()))?"partida":BLOQUES.find(b=>!b.partida).id;
+montarPagina().then(()=>{
+  if(!stoOk)$("avisoSto").hidden=false;
+  pintar();
+  if(pestana==="partida"){ALM=nuevoAlm(); ejecutar(PRE);} else prepararPagina();
+  setTimeout(ajustar,300);
+});
+window.__lab={cargar,guardar,upd,estado,porId,FN,sinTipos,programa,ejecutar,probarFuncion,correrCasos,PRE:()=>PRE,informe,construyePDF,exportarProyecto,leerProyecto,parteProyecto,tarjetas,titulos,ALM:()=>ALM,probar,pintar,irA:(p)=>{pestana=p; pintar(); if(p!=="libre"&&p!=="informe"&&p!=="partida")prepararPagina();}};
+})();
+</script>
+</body>
+</html>

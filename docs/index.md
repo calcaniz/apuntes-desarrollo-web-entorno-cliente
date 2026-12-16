@@ -42,6 +42,7 @@ A lo largo del curso aprenderemos a:
 | **[UP04](up04/01-index.md)** | Modelo de objetos del navegador, DOM y eventos | RA03, RA05, RA06 | 22 h |
 | **[UP05](up05/01-index.md)** | Funciones, colecciones, objetos y módulos | RA03, RA04 | 24 h |
 | **[UP06](up06/01-index.md)** | Programación asíncrona | RA07 | 20 h |
+| **[UP07](up07/01-index.md)** | Consumo de APIs y gestión de datos externos | RA07 | 22 h |
 |  | **Total** |  | **200 h** |
 
 ## Nuestro recorrido tecnológico

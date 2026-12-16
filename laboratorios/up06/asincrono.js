@@ -30,7 +30,7 @@ const hueco=()=>new Promise(r=>{esperasHueco.push(r); canalHueco.port2.postMessa
    o: {vivo:bool, red:{url:{ms,status,json|texto,falla}}, enLinea:bool|()=>bool} */
 let entornoActual=null;
 function crearEntorno(o){
-  const W=win(), env={salida:[],peticiones:[],vivo:!!o.vivo,vivos:new Set(),reloj:new Reloj(),t0:performance.now(),noFuncion:false,cerrado:false,red:o.red||{},enLinea:typeof o.enLinea==="function"?o.enLinea:()=>o.enLinea!==false};
+  const W=win(), env={salida:[],peticiones:[],vivo:!!o.vivo,vivos:new Set(),reloj:new Reloj(),t0:performance.now(),noFuncion:false,cerrado:false,red:o.red&&o.red.fabrica?o.red.fabrica():o.red||{},enLinea:typeof o.enLinea==="function"?o.enLinea:()=>o.enLinea!==false};
   if(entornoActual)cerrarEntorno(entornoActual);
   entornoActual=env;
   if(!W.__escuchaRechazos){W.__escuchaRechazos=true; W.addEventListener("unhandledrejection",ev=>{ev.preventDefault(); const e=ev.reason; if(entornoActual)entornoActual.apuntar("error",["Uncaught (in promise) "+(e&&e.message!==undefined?e.name+": "+e.message:texto(e))]);});}
@@ -50,8 +50,9 @@ function crearEntorno(o){
     setInterval:(f,ms,...a)=>poner(f,ms,a,true), clearInterval:quitar,
     fetch:crearFetch(env,W), XMLHttpRequest:crearXHR(env,W), AbortController:W.AbortController,
     AbortSignal:{timeout:ms=>{const c=new W.AbortController(); poner(()=>c.abort(new W.DOMException("signal timed out","TimeoutError")),ms,[],false); return c.signal;},any:l=>W.AbortSignal.any(l),abort:m=>W.AbortSignal.abort(m)},
-    navigator:{get onLine(){return env.enLinea();}}
+    navigator:Object.defineProperties({get onLine(){return env.enLinea();}},Object.getOwnPropertyDescriptors(o.nav||{}))
   };
+  if(typeof globalesExtra==="function")Object.assign(env.globales,globalesExtra(env,W));
   return env;
 }
 const textoConsola=v=>v&&typeof v==="object"&&typeof v.then==="function"?"Promise {…}":v&&v.name&&v.message!==undefined?v.name+": "+v.message:texto(v);
@@ -70,24 +71,28 @@ async function avanzar(env,hasta,parar){
 }
 
 /* ----- Red simulada ----- */
-function respuestaPara(env,url,acepta){
+function respuestaPara(env,url,acepta,p){
+  if(typeof env.red==="function")return Object.assign({ms:600,status:200},env.red(p));
   const r=env.red[url];
   if(r)return Object.assign({ms:600,status:200},r);
   /* como Vite: si no existe, index.html con código 200, salvo que se pida JSON expresamente */
   return /json/.test(acepta||"")?{ms:300,status:404,texto:""}:{ms:300,status:200,texto:"<!DOCTYPE html>\n<html lang=\"es\">…</html>",tipo:"text/html"};
 }
-const FRASES={200:"OK",404:"Not Found",500:"Internal Server Error",503:"Service Unavailable"};
-const cuerpoDe=r=>r.texto!==undefined?r.texto:JSON.stringify(r.json);
-function apuntarPeticion(env,url,metodo,via){const p={url,metodo,via,t:env.t(),fin:null,estado:"pendiente",cab:{}}; env.peticiones.push(p); if(env.vivo)pintarRed(); return p;}
+const FRASES={200:"OK",201:"Created",204:"No Content",400:"Bad Request",409:"Conflict",413:"Payload Too Large",415:"Unsupported Media Type",404:"Not Found",500:"Internal Server Error",503:"Service Unavailable"};
+const cuerpoDe=r=>r.texto!==undefined?r.texto:r.json===undefined?"":JSON.stringify(r.json);
+function apuntarPeticion(env,url,metodo,via){const p={url,metodo,via,t:env.t(),fin:null,estado:"pendiente",cab:{},cuerpo:undefined}; env.peticiones.push(p); if(env.vivo)pintarRed(); return p;}
 function cerrarPeticion(env,p,estado){p.estado=estado; p.fin=env.t(); if(env.vivo)pintarRed();}
 function crearFetch(env,W){
   return function fetch(url,op){
     op=op||{}; url=String(url);
-    const P=W.Promise, cab=new W.Headers(op.headers||{}), s=op.signal, p=apuntarPeticion(env,url,op.method||"GET","fetch");
-    cab.forEach((v,k)=>{p.cab[k]=v;}); p.conSenal=!!s;
+    const P=W.Promise, cab=new W.Headers(op.headers||{}), s=op.signal;
+    /* como el navegador: si hay cuerpo y no se indica su tipo, lo pone él */
+    if(op.body!==undefined&&!cab.has("content-type"))cab.set("content-type",op.body instanceof W.FormData?"multipart/form-data; boundary=----FestWeb":op.body instanceof W.URLSearchParams?"application/x-www-form-urlencoded;charset=UTF-8":"text/plain;charset=UTF-8");
+    const p=apuntarPeticion(env,url,op.method||"GET","fetch");
+    cab.forEach((v,k)=>{p.cab[k]=v;}); p.conSenal=!!s; p.cuerpo=op.body;
     return new P((res,rej)=>{
       if(s&&s.aborted){cerrarPeticion(env,p,"cancelada"); rej(s.reason); return;}
-      const r=respuestaPara(env,url,cab.get("accept")), sin=!env.enLinea();
+      const r=respuestaPara(env,url,cab.get("accept"),p), sin=!env.enLinea();
       const abortar=()=>{ if(p.estado!=="pendiente")return; env.quitar(id); cerrarPeticion(env,p,"cancelada"); rej(s.reason); };
       const id=env.poner(()=>{
         if(s)s.removeEventListener("abort",abortar);
@@ -102,7 +107,7 @@ function crearRespuesta(W,r,url){
   const tx=cuerpoDe(r), P=W.Promise;
   const leerUna=f=>function(){ if(o.bodyUsed)return P.reject(new W.TypeError("Body has already been consumed.")); o.bodyUsed=true; return new P((res,rej)=>{try{res(f(tx));}catch(e){rej(e);}}); };
   const o={ok:r.status>=200&&r.status<300,status:r.status,statusText:FRASES[r.status]||"",url,redirected:false,type:"basic",bodyUsed:false,
-    headers:new W.Headers({"content-type":r.tipo||"application/json"}),json:leerUna(t=>W.JSON.parse(t)),text:leerUna(t=>t)};
+    headers:new W.Headers({"content-type":r.tipo||"application/json"}),json:leerUna(t=>W.JSON.parse(t)),text:leerUna(t=>t),blob:leerUna(t=>new W.Blob([t],{type:r.tipo||"application/json"}))};
   return o;
 }
 function crearXHR(env,W){
@@ -148,7 +153,7 @@ function pintarRed(){
 /* ----- Programas con salida en la consola ----- */
 /* caso: {nombre, antes:"código previo", espera:["línea"|[ms,"línea"]], red, enLinea, hasta} */
 async function ejecutarProgAsync(codigo,c){
-  const env=crearEntorno({red:c.red,enLinea:c.enLinea});
+  const env=crearEntorno({red:c.red,enLinea:c.enLinea,nav:c.nav});
   let err=null;
   try{ const g=Object.assign({localStorage:ALM.local,sessionStorage:ALM.sesion},env.globales);
     new (win().Function)(...Object.keys(g),'"use strict";\n'+protegerBucles((c.antes||"")+sinTipos(codigo)))(...Object.values(g));
@@ -209,7 +214,7 @@ async function asentar(v,env,limite){
 async function probarAsync(id,v){
   const o=cargar(), lista=[], sobre={}; sobre[id]=v;
   for(const c of CASOS_AS[id]){
-    const env=crearEntorno({red:c.red,enLinea:c.enLinea}), alm=nuevoAlm(); let F, res;
+    const env=crearEntorno({red:c.red,enLinea:c.enLinea,nav:c.nav}), alm=nuevoAlm(); let F, res;
     const g=Object.assign({localStorage:alm.local,sessionStorage:alm.sesion},env.globales);
     try{ F=new (win().Function)(...Object.keys(g),'"use strict";\n'+(c.cte||CTE)+libreria(o,sobre)+"return { "+todasLasFunciones().map(f=>FN[f].nombre).join(", ")+" };")(...Object.values(g)); }
     catch(e){return {lista:null,html:mensajeError(e)};}
@@ -245,7 +250,7 @@ async function correrPagina(codigo,casos){
   try{
     for(const c of casos){
       const cond={enLinea:c.enLinea!==false,red:c.red||{}};
-      const env=crearEntorno({red:cond.red,enLinea:()=>cond.enLinea});
+      const env=crearEntorno({red:cond.red,enLinea:()=>cond.enLinea,nav:c.nav});
       const alm=nuevoAlm(); if(c.preparar)c.preparar(alm);
       reiniciar(); LOG=[];
       const g=Object.assign({localStorage:alm.local,sessionStorage:alm.sesion},env.globales);
