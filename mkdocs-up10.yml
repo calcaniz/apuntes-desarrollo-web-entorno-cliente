@@ -1,0 +1,38 @@
+INHERIT: mkdocs.yml
+
+plugins:
+  - search:
+      lang: es
+
+  - print-site:
+      add_to_navigation: true
+      print_page_title: "Versión imprimible de la UP10"
+      print_page_basename: "imprimir-up10"
+
+      add_table_of_contents: true
+      toc_title: "Índice"
+      toc_depth: 2
+
+      enumerate_headings: false
+      enumerate_figures: false
+
+      add_cover_page: true
+      cover_page_template: "docs/assets/templates/portada-pdf.tpl"
+
+      add_print_site_banner: false
+      add_full_urls: false
+      include_css: true
+
+nav:
+  - UP10:
+      - 1. Relación Curricular: up10/01-index.md
+      - A10.01. Proyecto FestWeb: up10/a1001-proyecto.md
+
+extra:
+  generator: false
+
+  pdf:
+    modulo: "Desarrollo Web en Entorno Cliente"
+    codigo_up: "UP10"
+    titulo_up: "Proyecto FestWeb"
+    curso: "2026-2027"

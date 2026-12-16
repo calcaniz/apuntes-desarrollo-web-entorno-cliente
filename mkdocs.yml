@@ -243,3 +243,7 @@ nav:
           - A09.04. Probar y documentar: up09/a0904-pruebas-componentes.md
       - "Actividad calificable":
           - A09.05. Entradas nominativas: up09/a0905-asistentes.md
+  - UP10:
+      - 1. Relación Curricular: up10/01-index.md
+      - "Actividad calificable":
+          - A10.01. Proyecto FestWeb: up10/a1001-proyecto.md

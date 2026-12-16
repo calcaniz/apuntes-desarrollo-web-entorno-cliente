@@ -45,6 +45,7 @@ A lo largo del curso aprenderemos a:
 | **[UP07](up07/01-index.md)** | Consumo de APIs y gestión de datos externos | RA07 | 22 h |
 | **[UP08](up08/01-index.md)** | Desarrollo de componentes con Vue | RA06, RA07 | 18 h |
 | **[UP09](up09/01-index.md)** | Aplicaciones Vue con TypeScript | RA05 | 18 h |
+| **[UP10](up10/01-index.md)** | Proyecto FestWeb | RA07 | 16 h |
 |  | **Total** |  | **200 h** |
 
 ## Nuestro recorrido tecnológico
