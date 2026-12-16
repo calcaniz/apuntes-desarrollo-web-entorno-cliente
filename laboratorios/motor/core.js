@@ -189,10 +189,13 @@ function huecos(o,id,sobre){
 }
 const O_VACIO={retos:{},proyecto:null,alumno:"",libre:0};
 let PRE="";
+/* objetos que recibe el programa en lugar de los del navegador. La unidad puede añadir los suyos con globalesUnidad() (UP06) */
+function globalesEjecucion(){return Object.assign({console:consolaFalsa,localStorage:ALM.local,sessionStorage:ALM.sesion},typeof globalesUnidad==="function"?globalesUnidad():{});}
 function ejecutar(codigo,alm){
   if(alm)ALM=alm;
   reiniciar(); LOG=[];
-  try{ new (win().Function)("console","localStorage","sessionStorage",'"use strict";\n'+codigo)(consolaFalsa,ALM.local,ALM.sesion); return {ok:true}; }
+  const g=globalesEjecucion();
+  try{ new (win().Function)(...Object.keys(g),'"use strict";\n'+codigo)(...Object.values(g)); return {ok:true}; }
   catch(e){ return {ok:false,err:e}; }
   finally{ ajustar(); pintarArbol(); pintarAlmacen(); }
 }
@@ -351,10 +354,10 @@ function htmlReto(r,o){
   }else if(r.tipo==="editor"){
     const f=FN[r.id];
     h+='<div class="codigo">'+(r.antes?lineasCodigo(r.antes)+'<span class="l"> </span>':"")+
-      '<span class="l">'+colorTS(r.cab||f.cab)+'</span><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+r.id+'" aria-label="Cuerpo de '+esc(r.t)+'">'+esc(guardado||r.esq||"")+'</textarea>'+
+      '<span class="l">'+colorTS(r.cab||f.cab)+'</span><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+r.id+'" aria-label="Cuerpo de '+esc(r.t)+'"'+(r.alto?' style="min-height:'+r.alto+'px"':'')+'>'+esc(guardado||(r.esqDe?r.esqDe(o):r.esq)||"")+'</textarea>'+
       '<span class="l">};</span></div>'+botones(r,e);
   }else if(r.tipo==="texto"){
-    h+='<div class="codigo"><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+r.id+'" aria-label="'+esc(r.t)+'" style="min-height:'+(r.alto||160)+'px">'+esc(guardado||r.esq||"")+'</textarea>'+lineasCodigo(r.despues)+'</div>'+botones(r,e);
+    h+='<div class="codigo"><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+r.id+'" aria-label="'+esc(r.t)+'" style="min-height:'+(r.alto||160)+'px">'+esc(guardado||(r.esqDe?r.esqDe(o):r.esq)||"")+'</textarea>'+lineasCodigo(r.despues)+'</div>'+botones(r,e);
   }else if(r.tipo==="test"){
     const v=guardado||[];
     h+=r.preguntas.map((q,i)=>'<fieldset class="preg"><legend>'+(i+1)+'. '+q[0]+'</legend>'+q[1].map((op,j)=>'<label><input type="radio" name="'+r.id+'-'+i+'" data-reto="'+r.id+'" data-n="'+i+'" value="'+j+'"'+(String(v[i])===String(j)?" checked":"")+'> '+op+'</label>').join("")+(e.ok?'<p class="explica">'+q[3]+'</p>':'')+'</fieldset>').join("")+botones(r,e);
@@ -402,7 +405,9 @@ function chkSeleccion(r,v){
   const ok=lista.every(x=>x.ok), n=lista.filter(x=>x.ok).length;
   return {ok,html:(ok?"Correcto: todas las respuestas son correctas.":n+" de "+lista.length+" correctas. Revisa las marcadas con ✖.")+tablaCasos(lista)};
 }
+let ocupado=false;
 function probar(id){
+  if(ocupado)return;
   const r=porId[id], v=leer(r), fb=$("fb-"+id), o=cargar();
   if((r.tipo==="editor"||r.tipo==="texto")&&!v.replace(/\/\/.*$/gm,"").trim()){fb.innerHTML='<div class="fb neutro">Escribe el código antes de probar.</div>'; return;}
   if(r.tipo==="huecos"&&v.some(x=>!x)){fb.innerHTML='<div class="fb neutro">Completa todos los huecos antes de probar.</div>'; return;}
@@ -411,7 +416,16 @@ function probar(id){
   const sobre={}; if(v!==null&&(r.tipo==="editor"||r.tipo==="huecos"))sobre[id]=v;
   const prog=r.tipo==="auto"?programa(o):programa(o,sobre);
   if(r.tipo==="test"||r.tipo==="clasificar"){const c=(r.chk||(x=>chkSeleccion(r,x)))(v); ok=c.ok; html=c.html;}
-  else if(r.chk){ ALM=nuevoAlm(); ejecutar(PRE); const c=r.chk(v); ok=c.ok; html=c.html; hl=c.hl||[]; }
+  else if(r.chk){
+    ALM=nuevoAlm(); ejecutar(PRE);
+    const c=r.chk(v);
+    if(c&&typeof c.then==="function"){   // comprobación asíncrona (UP06)
+      ocupado=true; fb.innerHTML='<div class="fb neutro">Ejecutando las pruebas…</div>';
+      c.catch(e=>({ok:false,html:mensajeError(e)})).then(x=>{ocupado=false; ok=x.ok; html=x.html; hl=x.hl||[]; resumenFin=x.resumen||null; cerrar();});
+      return;
+    }
+    ok=c.ok; html=c.html; hl=c.hl||[];
+  }
   else{
     const previo=r.previo?r.previo(v):"";
     const res=correrCasos(prog,r.casos());
@@ -423,6 +437,8 @@ function probar(id){
       if(r.tipo==="auto"){const n=res.lista.filter(x=>x.ok).length; resumenFin=n+" de "+res.lista.length+" pruebas superadas"+(n<res.lista.length?": fallan «"+res.lista.filter(x=>!x.ok).map(x=>x.desc).join("», «")+"»":"");}
     }
   }
+  cerrar();
+  function cerrar(){
   const textoResp=r.tipo==="auto"?(resumenFin||"Error al ejecutar el código"):(r.tipo==="editor"||r.tipo==="texto"?v:JSON.stringify(v));
   const antes=estado(o,id).ok;
   tocar(id,e=>{ if(!e.ok){e.n++; e.ultima=textoResp; if(ok){e.ok=true; e.resp=textoResp; e.t=ahora();}} });
@@ -432,7 +448,8 @@ function probar(id){
   pintar();
   if(antes&&!ok&&v!==null)restaurarEntrada(r,v);
   const pie=!r.sinPagina&&(r.tipo==="editor"||r.tipo==="huecos"||r.tipo==="auto")?'<p style="margin-top:6px">La página de FestWeb se ha generado con este código: compruébalo a la izquierda.</p>':'';
-  $("fb-"+id).innerHTML='<div class="fb '+(ok?"ok":"ko")+'">'+html+pie+'</div>';
+  const caja=$("fb-"+id); if(caja)caja.innerHTML='<div class="fb '+(ok?"ok":"ko")+'">'+html+pie+'</div>';
+  }
 }
 function restaurarEntrada(r,v){
   if(r.tipo==="editor"||r.tipo==="texto")document.querySelector('textarea[data-reto="'+r.id+'"]').value=v;
@@ -442,10 +459,17 @@ function restaurarEntrada(r,v){
 function libre(){
   const entrada=$("inLibre").value.trim(); if(!entrada)return;
   upd(o=>{o.libre++;});
-  let v;
-  try{v=new (win().Function)("document","localStorage","sessionStorage",'"use strict";\n'+(typeof DATOS==="string"?DATOS:"")+libreria(cargar())+'return ('+sinTipos(entrada)+'\n);')(doc(),ALM.local,ALM.sesion);}
+  let v; const g=globalesEjecucion();
+  try{v=new (win().Function)("document",...Object.keys(g),'"use strict";\n'+(typeof DATOS==="string"?DATOS:"")+libreria(cargar())+'return ('+sinTipos(entrada)+'\n);')(doc(),...Object.values(g));}
   catch(e){resaltar([]); $("fbLibre").innerHTML='<div class="fb ko">'+mensajeError(e)+'</div>'; return;}
   pintarArbol(); pintarAlmacen();
+  if(v&&typeof v.then==="function"){
+    const caja=$("fbLibre"), t0=performance.now(), s=()=>' <span class="nota">('+((performance.now()-t0)/1000).toFixed(1).replace(".",",")+' s)</span>';
+    resaltar([]); caja.innerHTML='<div class="fb neutro"><span class="res">→ Promise (pendiente)…</span></div>';
+    v.then(x=>{caja.innerHTML='<div class="fb neutro"><span class="res">→ Promesa cumplida: '+esc(describir(x))+'</span>'+s()+'</div>';},
+           e=>{caja.innerHTML='<div class="fb ko"><b>Promesa rechazada:</b> '+esc(e&&e.message?e.name+": "+e.message:describir(e))+s()+'</div>';});
+    return;
+  }
   const lista=v&&typeof v==="object"&&typeof v.length==="number"&&typeof v.item==="function"?Array.from(v):(v&&v.nodeType===1?[v]:[]);
   resaltar(lista);
   $("fbLibre").innerHTML='<div class="fb neutro"><span class="res">→ '+esc(describir(v))+'</span></div>';

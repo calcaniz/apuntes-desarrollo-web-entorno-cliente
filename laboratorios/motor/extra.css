@@ -17,3 +17,5 @@ table.clasif select{font:inherit;font-size:13px;width:100%;padding:2px}
 .almacen .clave{color:#0b5cad;font-weight:700}.almacen .valor{color:#333}.almacen .vacia{color:#999}
 .sintoma{display:block;background:#fdecea;border:1px solid #e6a49f;border-left:4px solid var(--ko);border-radius:6px;padding:6px 10px;margin:0 0 8px;font-size:13.5px}
 .sintoma code{font-family:var(--mono);background:#f8d7d4;padding:0 4px;border-radius:3px}
+.codigo.tiempo .ms{display:inline-block;min-width:5.5em;margin-right:.8em;text-align:right;color:#d3b98f;font-size:.9em}
+summary select{font:inherit;font-size:12.5px;font-weight:400;padding:1px 3px}

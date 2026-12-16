@@ -6,6 +6,7 @@ const out=[]; const S=ms=>new Promise(r=>setTimeout(r,ms));
 const fin=()=>{const p=document.createElement("pre");p.id="RESULT";p.textContent=out.join("\n");document.body.appendChild(p);};
 try{
   await S(600);
+  const listo=async id=>{for(let k=0;k<100&&/Ejecutando las pruebas/.test((document.querySelector("#fb-"+id)||{}).textContent||"");k++)await S(50);};
   const L=window.__lab; const q=s=>document.querySelector(s);
   const clic=el=>el.dispatchEvent(new MouseEvent("click",{bubbles:true}));
   if(q('[data-act="p-defecto"]')||q('[data-act="p-navegador"]')){
@@ -22,11 +23,11 @@ try{
       else if(r.tipo==="test"){r.preguntas.forEach((p,i)=>{const v=bien?p[2]:(p[2]+1)%p[1].length; q('input[name="'+id+'-'+i+'"][value="'+v+'"]').checked=true;});}
       else if(r.tipo==="clasificar"){document.querySelectorAll('select[data-reto="'+id+'"]').forEach(s=>{const k=r.items[+s.dataset.n][1]; s.value=String(bien?k:(k+1)%r.opciones.length);});}
     };
-    if(window.__MAL===id||window.__MAL==="*"){ if(r.tipo!=="auto"){rellenar(false); clic(q('[data-probar="'+id+'"]')); await S(80);
+    if(window.__MAL===id||window.__MAL==="*"){ if(r.tipo!=="auto"){rellenar(false); clic(q('[data-probar="'+id+'"]')); await S(80); await listo(id);
       out.push("MAL "+id+": ok="+L.estado(L.cargar(),id).ok);} }
     rellenar(true);
     const b=q('[data-probar="'+id+'"]'); if(!b||b.disabled){out.push("NO SE PUEDE "+id); continue;}
-    clic(b); await S(120);
+    clic(b); await S(120); await listo(id);
     const e=L.estado(L.cargar(),id), fb=q("#fb-"+id);
     out.push((e.ok?"ok  ":"MAL ")+id+(e.ok?"":" :: "+(fb?fb.innerText.slice(0,900):"")));
   }

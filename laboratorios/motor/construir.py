@@ -19,7 +19,8 @@ def _leer(carpeta, nombre):
 
 
 def construir(unidad_dir, labs, salida, comunes=("funciones.js",), imagenes="{}", pagina_dir=None, scripts=()):
-    """labs: {clave: dict(archivo, titulo, sub, alm=False, extras=[...], imagenes=None)}
+    """labs: {clave: dict(archivo, titulo, sub, alm=False, extras=[...], imagenes=None, panel="")}
+    panel: HTML de un panel propio de la unidad, entre el almacenamiento y la consola (UP06: la red simulada).
     pagina_dir: carpeta con fw-css.txt y fw-html.txt (por defecto, la de la unidad).
     scripts: archivos JavaScript externos que la página carga antes que el laboratorio
     (rutas relativas a la página, por ejemplo el compilador de TypeScript de la UP03)."""
@@ -74,7 +75,7 @@ def construir(unidad_dir, labs, salida, comunes=("funciones.js",), imagenes="{}"
       <summary>Árbol DOM del documento <span style="font-weight:400">▾</span></summary>
       <div class="arbol" id="arbol"></div>
     </details>
-{alm_panel}    <details class="panel"{consola_abierta}>
+{alm_panel}{meta.get("panel", "")}    <details class="panel"{consola_abierta}>
       <summary>Consola <span><button class="btn mini" id="btnConsola">Limpiar</button></span></summary>
       <div class="consola" id="consola"></div>
     </details>

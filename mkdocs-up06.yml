@@ -1,0 +1,51 @@
+INHERIT: mkdocs.yml
+
+plugins:
+  - search:
+      lang: es
+
+  - print-site:
+      add_to_navigation: true
+      print_page_title: "Versión imprimible de la UP06"
+      print_page_basename: "imprimir-up06"
+
+      add_table_of_contents: true
+      toc_title: "Índice"
+      toc_depth: 2
+
+      enumerate_headings: false
+      enumerate_figures: false
+
+      add_cover_page: true
+      cover_page_template: "docs/assets/templates/portada-pdf.tpl"
+
+      add_print_site_banner: false
+      add_full_urls: false
+      include_css: true
+
+nav:
+  - UP06:
+      - 1. Relación Curricular: up06/01-index.md
+      - "Sesión 1 · Esperar sin bloquear":
+          - 2. Código síncrono y asíncrono: up06/02-sincrono-asincrono.md
+          - 3. Temporizadores y bucle de eventos: up06/03-temporizadores-bucle-eventos.md
+      - "Sesión 2 · Promesas":
+          - 4. Usar promesas: up06/04-promesas.md
+          - 5. Crear promesas: up06/05-crear-promesas.md
+      - "Sesión 3 · async y await":
+          - 6. async y await: up06/06-async-await.md
+          - 7. Estados de carga en Vue: up06/07-estados-carga-vue.md
+          - 8. Varias tareas a la vez: up06/08-varias-tareas.md
+      - "Sesión 4 · Objetos de la petición":
+          - 9. Mecanismos y XMLHttpRequest: up06/09-mecanismos-xmlhttprequest.md
+          - 10. fetch: up06/10-fetch.md
+          - 11. Cancelar y analizar peticiones: up06/11-cancelar-analizar.md
+
+extra:
+  generator: false
+
+  pdf:
+    modulo: "Desarrollo Web en Entorno Cliente"
+    codigo_up: "UP06"
+    titulo_up: "Programación asíncrona"
+    curso: "2026-2027"

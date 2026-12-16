@@ -19,7 +19,7 @@ function sinTipos(c){
   let s=String(c);
   s=s.replace(/^\s*import\s+type\b[^\n]*\n?/gm,"");
   /* genéricos en llamadas y constructores: new Set<string>(), lista.reduce<number>(), querySelector<HTMLElement>() */
-  const T="(?:[A-Z][\\w.]*|string|number|boolean|unknown|any|null|undefined)(?:\\s*\\[\\])*";
+  const T="(?:[A-Z][\\w.]*|string|number|boolean|unknown|any|void|null|undefined)(?:\\s*\\[\\])*";
   s=s.replace(new RegExp("([\\w$\\]\\)])\\s*<\\s*"+T+"(?:\\s*[|,]\\s*"+T+")*\\s*>(?=\\s*\\()","g"),"$1");
   /* «as Tipo», «as const», «satisfies Tipo» */
   s=s.replace(/\s+(?:as|satisfies)\s+(?:const\b|readonly\s+)?(?:[A-Za-z_$][\w.$]*)(?:\s*<[^<>;\n]*>)?(?:\s*\[\])*(?:\s*\|\s*[A-Za-z_$][\w.$]*(?:\[\])*)*/g,"");

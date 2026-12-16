@@ -158,3 +158,25 @@ nav:
           - A05.04. Módulos, depuración y documentación: up05/a0504-modulos-calidad.md
       - "Actividad calificable":
           - A05.05. Cesta de entradas: up05/a0505-cesta-entradas.md
+  - UP06:
+      - 1. Relación Curricular: up06/01-index.md
+      - "Sesión 1 · Esperar sin bloquear":
+          - 2. Código síncrono y asíncrono: up06/02-sincrono-asincrono.md
+          - 3. Temporizadores y bucle de eventos: up06/03-temporizadores-bucle-eventos.md
+          - A06.01. El orden de ejecución: up06/a0601-orden-ejecucion.md
+      - "Sesión 2 · Promesas":
+          - 4. Usar promesas: up06/04-promesas.md
+          - 5. Crear promesas: up06/05-crear-promesas.md
+          - A06.02. Una carga con promesas: up06/a0602-carga-promesas.md
+      - "Sesión 3 · async y await":
+          - 6. async y await: up06/06-async-await.md
+          - 7. Estados de carga en Vue: up06/07-estados-carga-vue.md
+          - 8. Varias tareas a la vez: up06/08-varias-tareas.md
+          - A06.03. El catálogo que carga: up06/a0603-catalogo-async-await.md
+      - "Sesión 4 · Objetos de la petición":
+          - 9. Mecanismos y XMLHttpRequest: up06/09-mecanismos-xmlhttprequest.md
+          - 10. fetch: up06/10-fetch.md
+          - 11. Cancelar y analizar peticiones: up06/11-cancelar-analizar.md
+          - A06.04. Pedir, esperar y cancelar: up06/a0604-peticiones-cancelacion.md
+      - "Actividad calificable":
+          - A06.05. Disponibilidad de entradas: up06/a0605-disponibilidad-entradas.md

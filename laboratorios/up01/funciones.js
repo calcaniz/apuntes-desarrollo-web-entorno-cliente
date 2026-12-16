@@ -2,7 +2,7 @@
    La UP01 no programa funciones encadenadas: los retos son de clasificar, test, huecos
    y pequeños programas o secuencias de comandos con su propio comprobador. */
 const FN={}, CONSTANTES="", CASOS={}, AYUDA={};
-const programa=()=>"";
+let programa=()=>"";   // la UP06 la sustituye: sus laboratorios generan la página
 
 /* normaliza una respuesta corta: espacios, comillas y mayúsculas no importan */
 const normR=s=>String(s||"").trim().replace(/^["'`]|["'`]$/g,"").replace(/\s+/g," ").toLowerCase();
