@@ -200,3 +200,26 @@ nav:
           - A07.04. FestWeb en cualquier navegador: up07/a0704-compatibilidad.md
       - "Actividad calificable":
           - A07.05. Reservas de entradas: up07/a0705-reservas.md
+
+  - UP08:
+      - 1. Relación Curricular: up08/01-index.md
+      - "Sesión 1 · Componentes reutilizables":
+          - 2. Comunicación entre componentes: up08/02-comunicacion-componentes.md
+          - 3. Slots: up08/03-slots.md
+          - 4. Composables: up08/04-composables.md
+          - A08.01. Piezas reutilizables: up08/a0801-componentes.md
+      - "Sesión 2 · Vistas y direcciones":
+          - 5. Vue Router: up08/05-vue-router.md
+          - 6. Parámetros y navegación: up08/06-parametros-navegacion.md
+          - A08.02. Una dirección para cada vista: up08/a0802-rutas.md
+      - "Sesión 3 · Estado compartido":
+          - 7. Pinia: up08/07-pinia.md
+          - 8. Diseñar los stores: up08/08-disenar-stores.md
+          - A08.03. Un estado para toda la aplicación: up08/a0803-pinia.md
+      - "Sesión 4 · Facetas, navegadores y librerías":
+          - 9. Las tres facetas: up08/09-tres-facetas.md
+          - 10. El modelo en cada navegador: up08/10-modelo-navegadores.md
+          - 11. Librerías: up08/11-librerias.md
+          - A08.04. Tres facetas y varios navegadores: up08/a0804-facetas.md
+      - "Actividad calificable":
+          - A08.05. Mi agenda: up08/a0805-agenda.md

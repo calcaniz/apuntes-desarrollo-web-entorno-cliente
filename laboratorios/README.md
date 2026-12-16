@@ -15,13 +15,14 @@ Fuentes de los laboratorios interactivos del módulo. Cada laboratorio es un HTM
 | `up05/` | A05.01–A05.04. Ver `up05/README.md` |
 | `up06/` | A06.01–A06.04. `asincrono.js`: reloj virtual, red simulada (`fetch`, `XMLHttpRequest`, `AbortController`, `navigator.onLine`) y modo en vivo con tiempo real. `funciones.js`: comprobaciones de la unidad |
 | `up07/` | A07.01–A07.04. `api.js`: la API de FestWeb en memoria, con las mismas rutas que el servidor del alumnado. `funciones.js`: comprobaciones de la unidad |
+| `up08/` | A08.01–A08.04. `vue.js`: convierte archivos `.vue` y los ejecuta con Vue, Vue Router y Pinia de verdad. `festweb/`: componentes de la aplicación que ya vienen hechos. `preparar-vue.sh`: descarga las librerías. `funciones.js`: comprobaciones de la unidad |
 
 ## Generar los laboratorios
 
 Cada unidad tiene su `build.py`. Desde la carpeta de la unidad:
 
 ```bash
-python3 build.py ../../docs/assets/up01   # igual para up02, up03, up05, up06 y up07
+python3 build.py ../../docs/assets/up01   # igual para up02, up03, up05, up06, up07 y up08
 ```
 
 Para probar sin tocar `docs/`, pasa otra carpeta de salida.
@@ -36,6 +37,7 @@ Para probar sin tocar `docs/`, pasa otra carpeta de salida.
 | UP05 | `up05/funciones.js` |
 | UP06 | `up01/funciones.js`, `up02/programas.js`, `up06/asincrono.js` (y `up06/funciones.js` desde la A06.02). La página y las imágenes son las de la UP05 |
 | UP07 | Los de la UP06, incluido `up06/funciones.js`, más `up07/api.js` y `up07/funciones.js` |
+| UP08 | Los de la UP06, más `up07/api.js`, `up08/vue.js` y `up08/funciones.js`. `base.js` y `festweb/*.vue` se incluyen como texto: son los archivos del proyecto |
 
 ### Código asíncrono (UP06)
 
@@ -44,6 +46,18 @@ Para probar sin tocar `docs/`, pasa otra carpeta de salida.
 - El campo `panel` de cada laboratorio añade HTML a la columna izquierda. La UP06 lo usa para la **Red simulada**.
 - `red` puede ser una función: recibe cada petición y decide la respuesta. La UP07 la usa para simular una API con estado.
 - `nav` sustituye propiedades de `navigator` (por ejemplo, un navegador sin `share`), y `globalesExtra()` añade otros objetos simulados.
+
+### Vue de verdad (UP08)
+
+Los laboratorios de la UP08 cargan tres scripts que deben estar en la misma carpeta que los HTML: `vue.js`, `vue-router.js` y `pinia.js`. Se generan con Node y npm; solo hay que repetirlo para cambiar de versión:
+
+```bash
+cd up08 && bash preparar-vue.sh ../../docs/assets/up08
+```
+
+- `up08/vue.js` quita los tipos, interpreta `defineProps`, `defineEmits`, `defineModel` y `defineSlots`, y compila la plantilla en el navegador. No comprueba los tipos: eso se hace en el proyecto, con `npm run type-check`.
+- Los avisos de Vue se muestran traducidos en la consola del laboratorio.
+- En `core.js`, `ENLACES_VIVOS` permite que los enlaces de la página simulada funcionen, y `codigoPropio()` deja que una unidad cambie cómo se carga el código del alumnado.
 
 ### Compilador de TypeScript (UP03)
 
@@ -82,6 +96,7 @@ pruebas/runtest.sh <laboratorio.html> <prueba.js>
 | `t-variantes-a0501.js` … `t-variantes-a0504.js` | Errores verosímiles de la UP05 que deben fallar con una pista (también cuando el código lanza un error: `extraError`) |
 | `t-variantes-up06.js` | Errores verosímiles de la UP06 que deben fallar con una pista |
 | `t-variantes-up07.js` | Errores verosímiles de la UP07 que deben fallar con una pista |
+| `t-variantes-up08.js` | Errores verosímiles de la UP08 que deben fallar con una pista. Ejecutar con `VT=120000` |
 | `t-programas.js` | En Node: `node pruebas/t-programas.js aNNNN variantes.json` prueba los retos de programas de la UP02 y la UP03 con variantes `{reto, esperado, codigo, nota}` |
 | `prueba-sintipos.js` | En Node: la eliminación de tipos funciona con todas las referencias de la UP05 |
 

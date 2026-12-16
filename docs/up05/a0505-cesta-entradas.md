@@ -132,6 +132,8 @@ export class Cesta {
 | `vaciar()` | Deja la cesta sin líneas. |
 | `calcularImporte()` | Suma de cantidad × precio de cada línea, buscando el precio en `eventos`. Las líneas de eventos que no estén en la lista no suman. |
 
+Resuelve las búsquedas y los cálculos con los métodos de los arrays del apartado 7, como `find()`, `filter()` o `reduce()`, y no con bucles.
+
 `_lineas` es privada: el resto de la aplicación solo puede cambiar la cesta mediante sus métodos, que garantizan que nunca haya cantidades negativas ni más entradas de las disponibles (apartados 2.6 y 8.4, y UP03).
 
 ### 4. Parte B · Guardar y recuperar la cesta
@@ -328,26 +330,19 @@ Responde en la memoria, en pocas líneas:
 
 1. ¿Por qué `guardarCesta()` guarda `cesta.lineas` y no la instancia? ¿Qué obtendrías con `JSON.parse()` si guardases la instancia?
 2. ¿Por qué el getter `lineas` devuelve una copia? Pon un ejemplo de lo que podría ocurrir si devolviera el array interno.
-3. Indica dos funciones, módulos o componentes que ya existían y que has reutilizado en esta actividad. ¿Qué habría pasado si hubieras escrito de nuevo su código?
+3. Busca en tu código de esta actividad dos patrones de diseño del apartado 10.9. Indica en qué archivo está cada uno y qué problema evita.
 4. ¿Por qué `agregar()` recibe las entradas disponibles como parámetro en lugar de calcularlas con `calcularDisponibles()`? Piensa en la dirección de las dependencias (apartado 10.7).
 
-### 11. Criterios de calificación
+### 11. Evaluación
 
-La actividad se califica sobre 10 puntos:
+La actividad evalúa cinco criterios de la unidad.
 
-| Criterio { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Qué se valora { .table-content .table-bg-principal .table-cl-secundario } | Puntos { .table-content .table-bg-principal .table-cl-secundario } |
-|---|---|:---:|
-| **CE04-e** · Orientación a objetos | La clase `Cesta` cumple la tabla del apartado 3: estado privado, copias en el constructor y en `lineas`, getters y métodos que impiden estados no válidos. La cesta se reconstruye como instancia al recuperarla. Preguntas 1 y 2. | 2,5 |
-| **CE03-g** · Almacenamiento | La cesta se recupera al arrancar y se guarda cada vez que cambia, con un `watch()`. `recuperarCesta()` valida los datos, descarta las líneas no válidas y nunca detiene la aplicación (pruebas 3, 9 y 10). `App.vue` no accede al almacenamiento. | 2 |
-| **CE04-j** · Reutilización | Reutiliza `formatearPrecio()`, `calcularDisponibles()`, los componentes `EventoCard` y `CatalogoEventos` y el servicio de almacenamiento sin duplicar código. Los componentes comunican las acciones con eventos y no modifican el estado que reciben. Respeta la dirección de las dependencias. Preguntas 3 y 4. | 2 |
-| **CE04-k** · Depuración | Los dos fallos están corregidos, cada uno en su *commit*. La tabla describe el síntoma, la causa y la corrección, y las capturas muestran el punto de interrupción y los valores que revelan el fallo. `npm run build` termina sin errores. | 2 |
-| **CE03-h** · Documentación | La clase, sus miembros públicos y las funciones de almacenamiento tienen bloques TSDoc completos, que explican los casos especiales. No hay comentarios inútiles ni código comentado. La versión `v0.5.1` está publicada. | 1,5 |
-
-En cada criterio se aplica esta escala:
-
-| Nivel { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Descripción { .table-content .table-bg-principal .table-cl-secundario } | Puntuación { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+| Criterio { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Apartados { .table-content .table-bg-principal .table-cl-secundario } | Qué se valora { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|---|
-| Conseguido | Cumple todo lo indicado y funciona en todas las pruebas relacionadas. | 100 % |
-| Casi conseguido | Cumple lo esencial, con algún detalle incompleto o un caso especial sin resolver. | 70 % |
-| En proceso | Está empezado o funciona solo en parte: falla en varias pruebas o falta alguna pieza importante. | 40 % |
-| No conseguido | No se ha realizado o no funciona. | 0 % |
+| **CE03-g** · Almacenamiento y recuperación de información | Partes B y C, pruebas 3, 9 y 10, y pregunta 1 | La cesta se recupera al arrancar, como instancia, y se guarda cada vez que cambia, con un `watch()`. `recuperarCesta()` descarta las líneas no válidas y nunca detiene la aplicación. |
+| **CE03-h** · Documentación | Parte D | La clase, sus miembros públicos y las funciones de almacenamiento tienen bloques TSDoc completos, que explican los casos especiales. No hay comentarios inútiles ni código comentado. |
+| **CE04-e** · Operaciones agregadas sobre colecciones | Partes A y B, y pruebas 2, 4, 5, 7, 8 y 10 | Los totales, las búsquedas y la selección de líneas se resuelven con `reduce()`, `find()`, `filter()` o `map()`, con el método adecuado en cada caso y sin modificar los datos recibidos. |
+| **CE04-j** · Patrones de diseño | Partes A, B y C, pruebas 6 y 7, y preguntas 2, 3 y 4 | La clase protege su estado, el servicio oculta el almacenamiento y los componentes comunican las acciones con eventos. Se reutiliza lo que ya existe y se respeta la dirección de las dependencias. |
+| **CE04-k** · Depuración | Parte D y prueba 11 | Los dos fallos están corregidos, cada uno en su *commit*. La tabla describe el síntoma, la causa y la corrección, y las capturas muestran los valores que revelan el fallo. |
+
+El profesorado te facilitará la rúbrica antes de empezar la actividad.

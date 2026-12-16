@@ -191,6 +191,19 @@ const eventosVisibles = computed(() =>
 
 `CatalogoEventos.vue` no busca los eventos ni sabe si vienen del almacenamiento: los recibe como propiedad, igual que una función recibe sus parámetros. Leyendo solo `App.vue` se entiende qué hace la aplicación. Para saber **cómo** lo hace, se abre el módulo o el componente correspondiente.
 
+### 10.9. Patrones de diseño que ya utilizas
+
+Un **patrón de diseño** es una solución conocida para un problema que se repite al programar. No es un código que se copia, sino una forma de organizarlo, y tiene nombre para que el equipo se entienda. En FestWeb ya hay varios:
+
+| Patrón { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Qué problema resuelve { .table-content .table-bg-principal .table-cl-secundario } | Dónde está en FestWeb { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+|---|---|---|
+| **Módulo** | Ocultar los detalles y compartir solo lo necesario. | `almacenamiento.ts`: nadie más conoce las claves (apartado 9.5). |
+| **Estrategia** | Cambiar una parte de un algoritmo sin reescribirlo. | Los callbacks: `filter()` recorre y el criterio decide (apartado 5.4). |
+| **Fábrica** | Crear piezas parecidas a partir de unos datos. | `crearFiltroCategoria()` (apartado 5.5). |
+| **Observador** | Reaccionar a un cambio sin que quien cambia sepa quién escucha. | `computed()`, `watch()` y los eventos de los componentes. |
+
+Un patrón se utiliza cuando aparece su problema. Si se aplica sin necesidad, solo añade código.
+
 !!! example "Práctica guiada · Tu primer módulo de datos"
 
     En tu proyecto `festweb-vue` (el de la actividad en la que estés):

@@ -45,7 +45,7 @@ function montarPagina(){
     frame.onload=()=>{
       const d=doc(), w=win();
       cuerpo0=d.body.cloneNode(true);
-      d.addEventListener("click",ev=>{const a=ev.target.closest&&ev.target.closest("a"); if(a)ev.preventDefault(); setTimeout(refrescar,0);},true);
+      d.addEventListener("click",ev=>{const a=ev.target.closest&&ev.target.closest("a"); if(a&&typeof ENLACES_VIVOS==="undefined")ev.preventDefault(); setTimeout(refrescar,0);},true);
       d.addEventListener("input",()=>setTimeout(refrescar,0),true);
       d.addEventListener("change",()=>setTimeout(refrescar,0),true);
       /* último manejador del envío: si nadie lo ha cancelado, lo cancela el laboratorio (si no, la página se recargaría) */
@@ -179,7 +179,8 @@ function origenFuncion(o,id){
 }
 function todasLasFunciones(){return LAB.cadena.concat(LAB.propias);}
 function libreria(o,sobre){
-  return CONSTANTES+todasLasFunciones().map(id=>FN[id].js+"\n"+sinTipos(cuerpo(o,id,sobre))+"\n};\n").join("");
+  /* codigoPropio(): la UP08 monta a su manera los componentes .vue, las rutas y los stores */
+  return CONSTANTES+todasLasFunciones().map(id=>(typeof codigoPropio==="function"&&codigoPropio(FN[id],cuerpo(o,id,sobre)))||FN[id].js+"\n"+sinTipos(cuerpo(o,id,sobre))+"\n};\n").join("");
 }
 /* valores de un reto de huecos: indicados, resueltos o de referencia */
 function huecos(o,id,sobre){
@@ -355,7 +356,7 @@ function htmlReto(r,o){
     const f=FN[r.id];
     h+='<div class="codigo">'+(r.antes?lineasCodigo(r.antes)+'<span class="l"> </span>':"")+
       '<span class="l">'+colorTS(r.cab||f.cab)+'</span><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+r.id+'" aria-label="Cuerpo de '+esc(r.t)+'"'+(r.alto?' style="min-height:'+r.alto+'px"':'')+'>'+esc(guardado||(r.esqDe?r.esqDe(o):r.esq)||"")+'</textarea>'+
-      '<span class="l">};</span></div>'+botones(r,e);
+      '<span class="l">'+esc(f&&f.cierre!==undefined?f.cierre:"};")+'</span></div>'+botones(r,e);
   }else if(r.tipo==="texto"){
     h+='<div class="codigo"><textarea spellcheck="false" autocomplete="off" autocapitalize="off" data-reto="'+r.id+'" aria-label="'+esc(r.t)+'" style="min-height:'+(r.alto||160)+'px">'+esc(guardado||(r.esqDe?r.esqDe(o):r.esq)||"")+'</textarea>'+lineasCodigo(r.despues)+'</div>'+botones(r,e);
   }else if(r.tipo==="test"){
@@ -503,9 +504,10 @@ function exportarProyecto(){
   bajar(new Blob([JSON.stringify(d,null,2)],{type:"application/json"}),f); return f;
 }
 function listo(o){return !LAB.necesita||(o.proyecto&&LAB.necesita.every(k=>o.proyecto[k]));}
+const nombreFN=id=>FN[id].nombre+(FN[id].sfc?".vue":"()");
 function resumenCadena(o){
   if(typeof resumenCadenaLab==="function")return resumenCadenaLab(o);
-  const filas=LAB.cadena.map(id=>'<tr><td><code>'+FN[id].nombre+'()</code></td><td>'+NOMBRE_LAB(FN[id].lab)+'</td><td>'+origenFuncion(o,id)+'</td></tr>').join("");
+  const filas=LAB.cadena.map(id=>'<tr><td><code>'+nombreFN(id)+'</code></td><td>'+NOMBRE_LAB(FN[id].lab)+'</td><td>'+origenFuncion(o,id)+'</td></tr>').join("");
   return '<table class="res"><tr><th>Función</th><th>Actividad</th><th>Versión que se usa</th></tr>'+filas+'</table>';
 }
 function htmlPartida(o){
@@ -571,7 +573,7 @@ function informe(o){
   t("Retos resueltos: "+hechos+" de "+RETOS.length+"   ·   Intentos totales: "+intentos+"   ·   Pistas usadas: "+pistas+"   ·   Pruebas en consola libre: "+o.libre,10);
   t("");
   if(LAB.necesita&&typeof informeCadenaLab==="function"){t(LAB.tituloCadena||"Código de actividades anteriores",11,true); informeCadenaLab(o).forEach(x=>t(x,9,false,1)); t("");}
-  else if(LAB.necesita&&LAB.cadena.length){t("Funciones de actividades anteriores",11,true); LAB.cadena.forEach(id=>t(FN[id].nombre+"(): "+origenFuncion(o,id),9,false,1)); t("");}
+  else if(LAB.necesita&&LAB.cadena.length){t("Funciones de actividades anteriores",11,true); LAB.cadena.forEach(id=>t(nombreFN(id)+": "+origenFuncion(o,id),9,false,1)); t("");}
   BLOQUES.filter(b=>!b.partida).forEach(b=>{
     const rs=RETOS.filter(r=>r.b===b.id);
     t(b.titulo+" ("+rs.filter(r=>estado(o,r.id).ok).length+"/"+rs.length+")",11,true);

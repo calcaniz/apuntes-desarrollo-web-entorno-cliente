@@ -18,7 +18,7 @@ Toda la lógica del buscador irá en un módulo nuevo, `utils/colecciones.ts`, f
 |---|---|
 | Tipo | Actividad formativa guiada |
 | Sesión | Sesión 2 · Callbacks y colecciones (apartados 5 a 7) |
-| Criterios | CE04-b, CE04-c, CE04-d, CE04-j |
+| Criterios | CE04-b, CE04-c, CE04-d, CE04-e, CE04-j |
 | Duración | 2 horas |
 | Agrupamiento | Grupo-clase |
 | Herramientas | Vue 3, Vite, TypeScript, Git (Git Flow), DevTools y Laboratorio de colecciones |

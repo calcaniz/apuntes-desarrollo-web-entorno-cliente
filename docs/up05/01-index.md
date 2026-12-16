@@ -36,8 +36,8 @@ title: UP05 · Funciones, colecciones, objetos y módulos · Relación curricula
 | CE04-b { .table-cl-secundario .table-text-bold } | Se han creado y utilizado funciones definidas por el usuario. | Apartados 3, 4 y 5 · A05.01 y A05.02 |
 | CE04-c { .table-cl-secundario .table-text-bold } | Se han reconocido las características del lenguaje relativas a la creación y uso de arrays. | Apartados 6 y 7 · A05.02 |
 | CE04-d { .table-cl-secundario .table-text-bold } | Se han creado y utilizado arrays. | Apartados 6 y 7 · A05.02 y A05.03 |
-| CE04-e { .table-cl-secundario .table-text-bold } | Se han reconocido las características de orientación a objetos del lenguaje. | Apartados 2 y 8 · A05.03 y A05.05 |
-| CE04-j { .table-cl-secundario .table-text-bold } | Se han identificado y aplicado mecanismos y patrones de reutilización de código. | Apartados 5 y 10 · todas las actividades, A05.05 |
+| CE04-e { .table-cl-secundario .table-text-bold } | Se han utilizado operaciones agregadas para el manejo de información almacenada en colecciones. | Apartado 7 · A05.02 y A05.05 |
+| CE04-j { .table-cl-secundario .table-text-bold } | Se han utilizado patrones de diseño de software. | Apartados 5, 9.5 y 10 · A05.02, A05.04 y A05.05 |
 | CE04-k { .table-cl-secundario .table-text-bold } | Se han depurado y documentado los programas. | Apartado 11 · A05.04 y A05.05 |
 
 !!! salto-pagina-pdf ""
@@ -132,8 +132,8 @@ La unidad se trabaja en **cuatro sesiones**. Cada sesión empieza con sus objeti
 | Sesión { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Apartados { .table-content .table-bg-principal .table-cl-secundario } | Actividad { .table-content .table-bg-principal .table-cl-secundario } | Criterios { .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|---|---|
 | **S1. Objetos y funciones** | 2. Objetos predefinidos · 3. Funciones · 4. Parámetros, retorno y funciones flecha | A05.01. Utilidades de formato | CE03-a, CE04-a, CE04-b |
-| **S2. Callbacks y colecciones** | 5. Callbacks y funciones de orden superior · 6. Arrays · 7. Procesamiento de colecciones | A05.02. Buscador del catálogo | CE04-b, CE04-c, CE04-d, CE04-j |
-| **S3. Persistencia** | 8. JSON · 9. Almacenamiento web | A05.03. Favoritos y datos guardados | CE03-g, CE04-d, CE04-e |
+| **S2. Callbacks y colecciones** | 5. Callbacks y funciones de orden superior · 6. Arrays · 7. Procesamiento de colecciones | A05.02. Buscador del catálogo | CE04-b, CE04-c, CE04-d, CE04-e, CE04-j |
+| **S3. Persistencia** | 8. JSON · 9. Almacenamiento web | A05.03. Favoritos y datos guardados | CE03-g, CE04-d |
 | **S4. Módulos y calidad** | 10. Módulos · 11. Depuración y documentación | A05.04. Módulos, depuración y documentación | CE03-h, CE04-j, CE04-k |
 | **Trabajo autónomo** | Toda la unidad | A05.05. Cesta de entradas (**calificable**) | CE03-g, CE03-h, CE04-e, CE04-j, CE04-k |
 

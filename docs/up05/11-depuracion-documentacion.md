@@ -194,6 +194,7 @@ Herramientas como **Prettier**, que da formato al código automáticamente, y **
 - FestWeb se organiza en `domain`, `datos`, `utils` (funciones puras), `services` (almacenamiento) y `components` (interfaz), y `App.vue` guarda el estado y coordina. Los componentes `.vue` se importan con su extensión y sin llaves.
 - Se usan **exportaciones con nombre** e `import type` para los tipos. Las rutas de importación son relativas al archivo.
 - Las dependencias van en una sola dirección: `utils` nunca importa un componente y un hijo nunca importa a su padre. Las **dependencias circulares** indican responsabilidades mal repartidas.
+- Un **patrón de diseño** es una solución conocida para un problema que se repite: módulo, estrategia, fábrica y observador ya están en FestWeb.
 - Hay errores de **tipos** (`npm run type-check`, con `vue-tsc`), de **ejecución** (consola y pila de llamadas) y de **lógica** (puntos de interrupción y pruebas). `npm run build` debe terminar sin errores antes de entregar.
 - Los **puntos de interrupción**, normales o condicionales, permiten detener el programa y consultar el valor de cada variable. `console.table()` muestra colecciones como tablas y las Vue DevTools, el estado de cada componente.
 - Los comentarios explican el **porqué**. Las funciones exportadas se documentan con **TSDoc**: descripción, `@param`, `@returns` y, si ayuda, `@example`.

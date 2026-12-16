@@ -37,12 +37,13 @@ A lo largo del curso aprenderemos a:
 | Unidad { .table-full-container .table-cl-secundario .table-bg-principal } | Título { .table-cl-secundario .table-bg-principal } | Resultado de aprendizaje { .table-cl-secundario .table-bg-principal } | Duración { .table-cl-secundario .table-bg-principal } |
 |---|---|:---:|:---:|
 | **[UP01](up01/01-index.md)** | Arquitecturas y tecnologías de programación web en cliente | RA01 | 12 h |
-| **[UP02](up02/01-index.md)** | Fundamentos de JavaScript | RA02 | 26 h |
+| **[UP02](up02/01-index.md)** | Fundamentos de JavaScript | RA02 | 24 h |
 | **[UP03](up03/01-index.md)** | Programación con TypeScript | RA04 | 22 h |
-| **[UP04](up04/01-index.md)** | Modelo de objetos del navegador, DOM y eventos | RA03, RA05, RA06 | 22 h |
+| **[UP04](up04/01-index.md)** | Modelo de objetos del navegador, DOM y eventos | RA03, RA05, RA06 | 24 h |
 | **[UP05](up05/01-index.md)** | Funciones, colecciones, objetos y módulos | RA03, RA04 | 24 h |
 | **[UP06](up06/01-index.md)** | Programación asíncrona | RA07 | 20 h |
 | **[UP07](up07/01-index.md)** | Consumo de APIs y gestión de datos externos | RA07 | 22 h |
+| **[UP08](up08/01-index.md)** | Desarrollo de componentes con Vue | RA06, RA07 | 18 h |
 |  | **Total** |  | **200 h** |
 
 ## Nuestro recorrido tecnológico

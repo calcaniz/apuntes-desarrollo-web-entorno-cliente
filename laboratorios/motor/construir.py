@@ -47,6 +47,8 @@ def construir(unidad_dir, labs, salida, comunes=("funciones.js",), imagenes="{}"
               + u(clave + ".js")
               + m("arranque.js")
               + "})();\n")
+        # dentro de <script>, estos textos cerrarían la etiqueta (UP08: archivos .vue)
+        js = js.replace("</script", "<\\/script").replace("<!--", "<\\!--")
         consola_abierta = " open"
         externos = "".join(f'<script src="{x}"></script>\n' for x in scripts)
         html = f'''<!doctype html>

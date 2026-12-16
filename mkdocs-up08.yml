@@ -1,0 +1,51 @@
+INHERIT: mkdocs.yml
+
+plugins:
+  - search:
+      lang: es
+
+  - print-site:
+      add_to_navigation: true
+      print_page_title: "Versión imprimible de la UP08"
+      print_page_basename: "imprimir-up08"
+
+      add_table_of_contents: true
+      toc_title: "Índice"
+      toc_depth: 2
+
+      enumerate_headings: false
+      enumerate_figures: false
+
+      add_cover_page: true
+      cover_page_template: "docs/assets/templates/portada-pdf.tpl"
+
+      add_print_site_banner: false
+      add_full_urls: false
+      include_css: true
+
+nav:
+  - UP08:
+      - 1. Relación Curricular: up08/01-index.md
+      - "Sesión 1 · Componentes reutilizables":
+          - 2. Comunicación entre componentes: up08/02-comunicacion-componentes.md
+          - 3. Slots: up08/03-slots.md
+          - 4. Composables: up08/04-composables.md
+      - "Sesión 2 · Vistas y direcciones":
+          - 5. Vue Router: up08/05-vue-router.md
+          - 6. Parámetros y navegación: up08/06-parametros-navegacion.md
+      - "Sesión 3 · Estado compartido":
+          - 7. Pinia: up08/07-pinia.md
+          - 8. Diseñar los stores: up08/08-disenar-stores.md
+      - "Sesión 4 · Facetas, navegadores y librerías":
+          - 9. Las tres facetas: up08/09-tres-facetas.md
+          - 10. El modelo en cada navegador: up08/10-modelo-navegadores.md
+          - 11. Librerías: up08/11-librerias.md
+
+extra:
+  generator: false
+
+  pdf:
+    modulo: "Desarrollo Web en Entorno Cliente"
+    codigo_up: "UP08"
+    titulo_up: "Desarrollo de componentes con Vue"
+    curso: "2026-2027"

@@ -20,7 +20,7 @@ Es la actividad de la **sesión 3** y pone en práctica los apartados 8 y 9: JSO
 |---|---|
 | Tipo | Actividad formativa guiada |
 | Sesión | Sesión 3 · Persistencia (apartados 8 y 9) |
-| Criterios | CE03-g, CE04-d, CE04-e |
+| Criterios | CE03-g, CE04-d |
 | Duración | 1,5 horas |
 | Agrupamiento | Grupo-clase |
 | Herramientas | Vue 3, Vite, TypeScript, Git (Git Flow), DevTools (pestaña Aplicación) y Laboratorio de almacenamiento |

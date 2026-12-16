@@ -590,22 +590,15 @@ Responde en la memoria, en pocas líneas:
 4. Enumera los tipos de evento que gestiona tu código (`click`, `input`, `close`…) e indica qué acción de la persona usuaria produce cada uno.
 5. Dibuja el subárbol DOM de una reseña, desde el `<ul>` hasta los nodos de texto. En la ventana nueva, ¿quién crea esos nodos, Vue o tu código? Si una persona escribe `<b>Genial</b>` como nombre, ¿qué se ve en la página? ¿Qué ocurriría con `innerHTML`?
 
-### 11. Criterios de calificación
+### 11. Evaluación
 
-La actividad se califica sobre 10 puntos:
+La actividad evalúa los dieciséis criterios de la unidad, agrupados en cuatro bloques. Cada criterio tiene su propia nota.
 
-| Criterio { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Qué se valora { .table-content .table-bg-principal .table-cl-secundario } | Puntos { .table-content .table-bg-principal .table-cl-secundario } |
-|---|---|:---:|
-| **CE06-a, CE06-b, CE06-c, CE06-d** y **CE03-d** · El documento | `textoValoracion()` y `textoEstrellas()` generan los textos indicados. La tarjeta muestra la valoración y el botón nuevo. Los controles se obtienen con referencias de plantilla y las interfaces adecuadas. La ventana nueva se construye con `createElement()` y `textContent` (pruebas 1, 5, 7, 8 y 10). `npm run build` termina sin errores. Pregunta 5. | 2,5 |
-| **CE05-a, CE05-b, CE05-c, CE05-d** y **CE06-e** · Los eventos | Las tarjetas y el panel comunican las acciones con eventos y el estado pertenece a `App.vue`. El panel se abre desde la tarjeta, también en los eventos dados de alta. El borrado usa un único manejador en la lista con `closest()`. El cierre se gestiona en el evento `close` y funciona con ✕ y con Escape (pruebas 2, 6, 7, 9, 11 y 12). Preguntas 2, 3 y 4. | 2,5 |
-| **CE05-e, CE05-f** y **CE03-e** · El formulario | Las restricciones están en la plantilla y las reglas propias usan `setCustomValidity()`. El contador reacciona al escribir. La publicación cancela el envío, valida, lee los datos con `FormData` y solo publica con datos válidos. El borrado pide confirmación (pruebas 3 a 7). | 2,5 |
-| **CE03-b, CE03-c** y **CE03-f** · El navegador y las ventanas | El título de la pestaña cambia al abrir el panel y se recupera al cerrarlo. La ventana nueva se abre, se construye con su propio documento, se cierra con su botón y el bloqueo se comunica (pruebas 2, 8 y 9). La versión `v0.4.0` está publicada. Pregunta 1. | 2,5 |
-
-En cada criterio se aplica esta escala:
-
-| Nivel { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Descripción { .table-content .table-bg-principal .table-cl-secundario } | Puntuación { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
+| Criterio { .table-main-column .table-content .table-bg-principal .table-cl-secundario } | Apartados { .table-content .table-bg-principal .table-cl-secundario } | Qué se valora { .table-full-container .table-content .table-bg-principal .table-cl-secundario } |
 |---|---|---|
-| Conseguido | Cumple todo lo indicado y funciona en todas las pruebas relacionadas. | 100 % |
-| Casi conseguido | Cumple lo esencial, con algún detalle incompleto o un caso especial sin resolver. | 70 % |
-| En proceso | Está empezado o funciona solo en parte: falla en varias pruebas o falta alguna pieza importante. | 40 % |
-| No conseguido | No se ha realizado o no funciona. | 0 % |
+| **CE06-a, CE06-b, CE06-c, CE06-d** y **CE03-d** · El documento | Partes A, B y D, pruebas 1, 5, 7, 8 y 10, y pregunta 5 | `textoValoracion()` y `textoEstrellas()` generan los textos indicados. La tarjeta muestra la valoración y el botón nuevo. Los controles se obtienen con referencias de plantilla y las interfaces adecuadas. La ventana nueva se construye con `createElement()` y `textContent`. |
+| **CE05-a, CE05-b, CE05-c, CE05-d** y **CE06-e** · Los eventos | Partes A, B y C, pruebas 2, 6, 7, 9, 11 y 12, y preguntas 2, 3 y 4 | Las tarjetas y el panel comunican las acciones con eventos y el estado pertenece a `App.vue`. El borrado usa un único manejador en la lista con `closest()`. El cierre se gestiona en el evento `close` y funciona con ✕ y con Escape. |
+| **CE05-e, CE05-f** y **CE03-e** · El formulario | Parte C y pruebas 3 a 7 | Las restricciones están en la plantilla y las reglas propias usan `setCustomValidity()`. El contador reacciona al escribir. Solo se publica con datos válidos, leídos con `FormData`. El borrado pide confirmación. |
+| **CE03-b, CE03-c** y **CE03-f** · El navegador y las ventanas | Partes B y D, pruebas 2, 8 y 9, y pregunta 1 | El título de la pestaña cambia al abrir el panel y se recupera al cerrarlo. La ventana nueva se abre, se construye con su propio documento y se cierra con su botón. Si se bloquea, se comunica. |
+
+El profesorado te facilitará la rúbrica antes de empezar la actividad.
