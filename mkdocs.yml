@@ -223,3 +223,23 @@ nav:
           - A08.04. Tres facetas y varios navegadores: up08/a0804-facetas.md
       - "Actividad calificable":
           - A08.05. Mi agenda: up08/a0805-agenda.md
+  - UP09:
+      - 1. Relación Curricular: up09/01-index.md
+      - "Sesión 1 · Formularios tipados":
+          - 2. Formularios con reglas: up09/02-formularios-reglas.md
+          - 3. Campos accesibles: up09/03-campos-accesibles.md
+          - A09.01. Reglas que se reutilizan: up09/a0901-formularios.md
+      - "Sesión 2 · Expresiones regulares":
+          - 4. Expresiones regulares: up09/04-expresiones-regulares.md
+          - 5. Grupos y reemplazos: up09/05-grupos-reemplazos.md
+          - A09.02. Patrones para validar: up09/a0902-patrones.md
+      - "Sesión 3 · Pruebas unitarias":
+          - 6. Vitest: up09/06-vitest.md
+          - 7. Probar el estado: up09/07-probar-estado.md
+          - A09.03. Pruebas que encuentran defectos: up09/a0903-pruebas.md
+      - "Sesión 4 · Componentes y documentación":
+          - 8. Probar componentes: up09/08-probar-componentes.md
+          - 9. Documentar y medir: up09/09-documentar-medir.md
+          - A09.04. Probar y documentar: up09/a0904-pruebas-componentes.md
+      - "Actividad calificable":
+          - A09.05. Entradas nominativas: up09/a0905-asistentes.md

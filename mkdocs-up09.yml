@@ -1,0 +1,49 @@
+INHERIT: mkdocs.yml
+
+plugins:
+  - search:
+      lang: es
+
+  - print-site:
+      add_to_navigation: true
+      print_page_title: "Versión imprimible de la UP09"
+      print_page_basename: "imprimir-up09"
+
+      add_table_of_contents: true
+      toc_title: "Índice"
+      toc_depth: 2
+
+      enumerate_headings: false
+      enumerate_figures: false
+
+      add_cover_page: true
+      cover_page_template: "docs/assets/templates/portada-pdf.tpl"
+
+      add_print_site_banner: false
+      add_full_urls: false
+      include_css: true
+
+nav:
+  - UP09:
+      - 1. Relación Curricular: up09/01-index.md
+      - "Sesión 1 · Formularios tipados":
+          - 2. Formularios con reglas: up09/02-formularios-reglas.md
+          - 3. Campos accesibles: up09/03-campos-accesibles.md
+      - "Sesión 2 · Expresiones regulares":
+          - 4. Expresiones regulares: up09/04-expresiones-regulares.md
+          - 5. Grupos y reemplazos: up09/05-grupos-reemplazos.md
+      - "Sesión 3 · Pruebas unitarias":
+          - 6. Vitest: up09/06-vitest.md
+          - 7. Probar el estado: up09/07-probar-estado.md
+      - "Sesión 4 · Componentes y documentación":
+          - 8. Probar componentes: up09/08-probar-componentes.md
+          - 9. Documentar y medir: up09/09-documentar-medir.md
+
+extra:
+  generator: false
+
+  pdf:
+    modulo: "Desarrollo Web en Entorno Cliente"
+    codigo_up: "UP09"
+    titulo_up: "Aplicaciones Vue con TypeScript"
+    curso: "2026-2027"

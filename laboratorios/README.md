@@ -16,13 +16,14 @@ Fuentes de los laboratorios interactivos del módulo. Cada laboratorio es un HTM
 | `up06/` | A06.01–A06.04. `asincrono.js`: reloj virtual, red simulada (`fetch`, `XMLHttpRequest`, `AbortController`, `navigator.onLine`) y modo en vivo con tiempo real. `funciones.js`: comprobaciones de la unidad |
 | `up07/` | A07.01–A07.04. `api.js`: la API de FestWeb en memoria, con las mismas rutas que el servidor del alumnado. `funciones.js`: comprobaciones de la unidad |
 | `up08/` | A08.01–A08.04. `vue.js`: convierte archivos `.vue` y los ejecuta con Vue, Vue Router y Pinia de verdad. `festweb/`: componentes de la aplicación que ya vienen hechos. `preparar-vue.sh`: descarga las librerías. `funciones.js`: comprobaciones de la unidad |
+| `up09/` | A09.01–A09.04. `ejecutor.js`: ejecuta los archivos `.test.ts` del alumnado contra el código correcto y contra copias con un defecto. `tests/`: pruebas de referencia. `preparar-pruebas.sh`: genera `typescript.js` y `pruebas.js`. `funciones.js`: archivos de la unidad y ayudas para formularios |
 
 ## Generar los laboratorios
 
 Cada unidad tiene su `build.py`. Desde la carpeta de la unidad:
 
 ```bash
-python3 build.py ../../docs/assets/up01   # igual para up02, up03, up05, up06, up07 y up08
+python3 build.py ../../docs/assets/up01   # igual para up02, up03, up05, up06, up07, up08 y up09
 ```
 
 Para probar sin tocar `docs/`, pasa otra carpeta de salida.
@@ -38,6 +39,7 @@ Para probar sin tocar `docs/`, pasa otra carpeta de salida.
 | UP06 | `up01/funciones.js`, `up02/programas.js`, `up06/asincrono.js` (y `up06/funciones.js` desde la A06.02). La página y las imágenes son las de la UP05 |
 | UP07 | Los de la UP06, incluido `up06/funciones.js`, más `up07/api.js` y `up07/funciones.js` |
 | UP08 | Los de la UP06, más `up07/api.js`, `up08/vue.js` y `up08/funciones.js`. `base.js` y `festweb/*.vue` se incluyen como texto: son los archivos del proyecto |
+| UP09 | Los de la UP06, más `up07/api.js`, `up08/vue.js`, `up08/funciones.js` y `up09/funciones.js`. La A09.03 y la A09.04 añaden `up09/ejecutor.js` |
 
 ### Código asíncrono (UP06)
 
@@ -58,6 +60,19 @@ cd up08 && bash preparar-vue.sh ../../docs/assets/up08
 - `up08/vue.js` quita los tipos, interpreta `defineProps`, `defineEmits`, `defineModel` y `defineSlots`, y compila la plantilla en el navegador. No comprueba los tipos: eso se hace en el proyecto, con `npm run type-check`.
 - Los avisos de Vue se muestran traducidos en la consola del laboratorio.
 - En `core.js`, `ENLACES_VIVOS` permite que los enlaces de la página simulada funcionen, y `codigoPropio()` deja que una unidad cambie cómo se carga el código del alumnado.
+
+### Vitest en el navegador (UP09)
+
+Los laboratorios de la UP09 cargan `vue.js`, `vue-router.js` y `pinia.js` de la carpeta de la UP08, que debe estar junto a la suya, y dos scripts propios:
+
+```bash
+cd up09 && bash preparar-pruebas.sh ../../docs/assets/up09
+```
+
+- `typescript.js` es Sucrase: sustituye a `sintipos.js` para quitar los tipos de archivos completos. Si el código tiene un error de sintaxis, indica la línea.
+- `pruebas.js` contiene el `expect()` y el `vi.fn()` de Vitest y el `mount()` de Vue Test Utils. `describe()`, `it()`, los ganchos, `vi.mock()` y el reloj falso son un ejecutor propio (`pruebas-entrada.js`), porque el de Vitest necesita Node.
+- Los defectos de cada reto están en `DEFECTOS`, en `ejecutor.js`: cada uno sustituye un texto del código de referencia. Si se cambia la referencia y ya no se puede aplicar, el laboratorio lanza un error.
+- `tests/*.test.ts` se pueden copiar a un proyecto real: pasan también con Vitest.
 
 ### Compilador de TypeScript (UP03)
 
@@ -97,6 +112,7 @@ pruebas/runtest.sh <laboratorio.html> <prueba.js>
 | `t-variantes-up06.js` | Errores verosímiles de la UP06 que deben fallar con una pista |
 | `t-variantes-up07.js` | Errores verosímiles de la UP07 que deben fallar con una pista |
 | `t-variantes-up08.js` | Errores verosímiles de la UP08 que deben fallar con una pista. Ejecutar con `VT=120000` |
+| `t-variantes-up09.js` | Errores verosímiles de la UP09 que deben fallar con una pista. Ejecutar con `VT=200000` |
 | `t-programas.js` | En Node: `node pruebas/t-programas.js aNNNN variantes.json` prueba los retos de programas de la UP02 y la UP03 con variantes `{reto, esperado, codigo, nota}` |
 | `prueba-sintipos.js` | En Node: la eliminación de tipos funciona con todas las referencias de la UP05 |
 

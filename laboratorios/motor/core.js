@@ -504,7 +504,7 @@ function exportarProyecto(){
   bajar(new Blob([JSON.stringify(d,null,2)],{type:"application/json"}),f); return f;
 }
 function listo(o){return !LAB.necesita||(o.proyecto&&LAB.necesita.every(k=>o.proyecto[k]));}
-const nombreFN=id=>FN[id].nombre+(FN[id].sfc?".vue":"()");
+const nombreFN=id=>FN[id].etiqueta||FN[id].nombre+(FN[id].sfc?".vue":"()");
 function resumenCadena(o){
   if(typeof resumenCadenaLab==="function")return resumenCadenaLab(o);
   const filas=LAB.cadena.map(id=>'<tr><td><code>'+nombreFN(id)+'</code></td><td>'+NOMBRE_LAB(FN[id].lab)+'</td><td>'+origenFuncion(o,id)+'</td></tr>').join("");
